@@ -393,6 +393,37 @@ export class ChatRepository {
     return { message, recipientUserIds: recipients.map((x) => x.userId) };
   }
 
+  async resolveConversationRecipients(
+    conversationId: string,
+    excludeUserId?: string,
+  ) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { familyId: true },
+    });
+    if (!conversation) return [];
+    const recipients = await this.prisma.conversationMember.findMany({
+      where: {
+        conversationId,
+        isActive: true,
+        profile: {
+          family_members_family_members_user_idToprofiles: {
+            some: {
+              familyId: conversation.familyId,
+              status: 'accepted',
+              family: { status: 'active' },
+            },
+          },
+        },
+      },
+      distinct: ['userId'],
+      select: { userId: true },
+    });
+    return recipients
+      .map((x) => x.userId)
+      .filter((id) => !excludeUserId || id !== excludeUserId);
+  }
+
   async history(
     userId: string,
     conversationId: string,
@@ -559,6 +590,7 @@ export class ChatRepository {
       select: {
         userId: true,
         joinedAt: true,
+        lastReadMessageId: true,
         profile: { select: { fullName: true, avatarUrl: true } },
       },
       orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }],
@@ -620,6 +652,7 @@ export class ChatRepository {
         string,
         Array<{
           userId: string;
+          lastReadMessageId?: string | null;
           profile: { fullName: string | null; avatarUrl: string | null };
         }>
       >();
@@ -628,12 +661,14 @@ export class ChatRepository {
       Array<{
         conversationId: string;
         userId: string;
+        lastReadMessageId: string | null;
         fullName: string | null;
         avatarUrl: string | null;
       }>
     >(Prisma.sql`
       SELECT cm.conversation_id AS "conversationId",
              cm.user_id AS "userId",
+             cm.last_read_message_id AS "lastReadMessageId",
              p.full_name AS "fullName",
              p.avatar_url AS "avatarUrl"
       FROM conversation_members cm
@@ -654,6 +689,7 @@ export class ChatRepository {
       string,
       Array<{
         userId: string;
+        lastReadMessageId?: string | null;
         profile: { fullName: string | null; avatarUrl: string | null };
       }>
     >();
@@ -661,6 +697,7 @@ export class ChatRepository {
       const values = grouped.get(row.conversationId) ?? [];
       values.push({
         userId: row.userId,
+        lastReadMessageId: row.lastReadMessageId,
         profile: { fullName: row.fullName, avatarUrl: row.avatarUrl },
       });
       grouped.set(row.conversationId, values);

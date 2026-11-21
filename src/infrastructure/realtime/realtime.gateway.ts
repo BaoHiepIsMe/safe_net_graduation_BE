@@ -20,6 +20,13 @@ import {
 } from '../../modules/calls/calls.constants';
 import { callSignalSchema } from '../../modules/calls/dto/call.dto';
 import { CallSignalingService } from '../../modules/calls/call-signaling.service';
+import {
+  MESSAGE_TYPING_EVENT,
+  MESSAGE_TYPING_MAX_PER_WINDOW,
+  MESSAGE_TYPING_WINDOW_MS,
+} from '../../modules/chat/chat.constants';
+import { messageTypingSchema } from '../../modules/chat/dto/chat.dto';
+import { ChatRepository } from '../../modules/chat/chat.repository';
 
 @WebSocketGateway()
 export class RealtimeGateway
@@ -31,6 +38,10 @@ export class RealtimeGateway
   private readonly logger = new Logger(RealtimeGateway.name);
   private authenticatedUsers = new Map<string, string>(); // socket.id -> userId
   private signalWindows = new Map<
+    string,
+    { startedAt: number; count: number }
+  >();
+  private typingWindows = new Map<
     string,
     { startedAt: number; count: number }
   >();
@@ -79,6 +90,7 @@ export class RealtimeGateway
   handleDisconnect(client: Socket) {
     this.authenticatedUsers.delete(client.id);
     this.signalWindows.delete(client.id);
+    this.typingWindows.delete(client.id);
     this.logger.log(`WS Client disconnected: ${client.id}`);
   }
 
@@ -156,6 +168,52 @@ export class RealtimeGateway
     };
   }
 
+  @SubscribeMessage(MESSAGE_TYPING_EVENT)
+  async handleMessageTyping(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: unknown,
+  ) {
+    const userId = this.authenticatedUsers.get(client.id);
+    if (!userId) {
+      return this.messageTypingDenied();
+    }
+    const parsed = messageTypingSchema.safeParse(payload);
+    if (!parsed.success) return this.messageTypingInvalid();
+
+    const rateLimitKey = `${client.id}:${parsed.data.conversationId}`;
+    if (!this.consumeTypingCapacity(rateLimitKey)) {
+      return this.messageTypingDenied();
+    }
+
+    const hasMembership =
+      await this.roomAuthorization.hasConversationMembership(
+        userId,
+        parsed.data.conversationId,
+      );
+    if (!hasMembership) return this.messageTypingDenied();
+
+    const chatRepo = this.moduleRef?.get(ChatRepository, { strict: false });
+    if (chatRepo) {
+      const recipientUserIds = await chatRepo.resolveConversationRecipients(
+        parsed.data.conversationId,
+        userId,
+      );
+      for (const recipientUserId of recipientUserIds) {
+        this.emitToUser(recipientUserId, MESSAGE_TYPING_EVENT, {
+          conversationId: parsed.data.conversationId,
+          userId,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        conversationId: parsed.data.conversationId,
+      },
+    };
+  }
+
   // Broadcasters for domain services
   emitToUser(userId: string, event: string, data: any) {
     if (this.server) {
@@ -198,6 +256,18 @@ export class RealtimeGateway
     return true;
   }
 
+  private consumeTypingCapacity(key: string) {
+    const now = Date.now();
+    const current = this.typingWindows.get(key);
+    if (!current || now - current.startedAt >= MESSAGE_TYPING_WINDOW_MS) {
+      this.typingWindows.set(key, { startedAt: now, count: 1 });
+      return true;
+    }
+    if (current.count >= MESSAGE_TYPING_MAX_PER_WINDOW) return false;
+    current.count++;
+    return true;
+  }
+
   private callSignalDenied() {
     return {
       success: false,
@@ -215,6 +285,28 @@ export class RealtimeGateway
       error: {
         code: ErrorCode.CALL_SIGNAL_INVALID,
         message: 'Invalid Call signaling payload',
+        details: null,
+      },
+    };
+  }
+
+  private messageTypingDenied() {
+    return {
+      success: false,
+      error: {
+        code: ErrorCode.MESSAGE_TYPING_NOT_ALLOWED,
+        message: 'Message typing is not allowed',
+        details: null,
+      },
+    };
+  }
+
+  private messageTypingInvalid() {
+    return {
+      success: false,
+      error: {
+        code: ErrorCode.MESSAGE_TYPING_INVALID,
+        message: 'Invalid message typing payload',
         details: null,
       },
     };

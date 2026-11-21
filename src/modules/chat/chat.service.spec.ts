@@ -54,6 +54,7 @@ describe('ChatService', () => {
       resolveMessageRecipients: jest
         .fn()
         .mockResolvedValue({ message, recipientUserIds: [USER, OTHER] }),
+      resolveConversationRecipients: jest.fn().mockResolvedValue([OTHER]),
       history: jest.fn().mockResolvedValue({ outcome: 'listed', messages: [] }),
       markRead: jest.fn().mockResolvedValue({
         outcome: 'updated',
@@ -215,6 +216,40 @@ describe('ChatService', () => {
       lastReadMessageId: MESSAGE,
       lastReadAt: now,
       updated: true,
+    });
+  });
+
+  it('emits message.seen to other conversation members when read cursor advances', async () => {
+    const { repository, service, realtime } = setup();
+    await service.markRead(USER, CONVERSATION, MESSAGE);
+    expect(repository.resolveConversationRecipients).toHaveBeenCalledWith(
+      CONVERSATION,
+      USER,
+    );
+    expect(realtime.emitToUser).toHaveBeenCalledWith(OTHER, 'message.seen', {
+      conversationId: CONVERSATION,
+      userId: USER,
+      lastReadMessageId: MESSAGE,
+    });
+  });
+
+  it('returns lastReadMessageId for each member in members()', async () => {
+    const { repository, service } = setup();
+    repository.listMembers.mockResolvedValue([
+      {
+        userId: OTHER,
+        joinedAt: now,
+        lastReadMessageId: MESSAGE,
+        profile: { fullName: 'Other', avatarUrl: null },
+      },
+    ]);
+    const res = await service.members(USER, CONVERSATION);
+    expect(res.data[0]).toEqual({
+      userId: OTHER,
+      fullName: 'Other',
+      avatarUrl: null,
+      joinedAt: now,
+      lastReadMessageId: MESSAGE,
     });
   });
 

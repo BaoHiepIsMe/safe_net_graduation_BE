@@ -51,6 +51,12 @@ export const sendMessageSchema = z
 
 export const markReadSchema = z.object({ lastReadMessageId: uuid }).strict();
 
+export const messageTypingSchema = z
+  .object({
+    conversationId: uuid,
+  })
+  .strict();
+
 export const chatListQuerySchema = z.object({ limit, cursor }).strict();
 
 export type FamilyParam = z.infer<typeof familyParamSchema>;
@@ -63,6 +69,7 @@ export type CreateGroupDto = z.infer<typeof createGroupSchema>;
 export type AddGroupMemberDto = z.infer<typeof addGroupMemberSchema>;
 export type SendMessageDto = z.infer<typeof sendMessageSchema>;
 export type MarkReadDto = z.infer<typeof markReadSchema>;
+export type MessageTypingDto = z.infer<typeof messageTypingSchema>;
 export type ChatListQueryDto = z.infer<typeof chatListQuerySchema>;
 
 export interface ChatCursor {

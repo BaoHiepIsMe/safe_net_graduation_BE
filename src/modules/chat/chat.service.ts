@@ -10,7 +10,7 @@ import {
 } from '../../common/errors/app.error';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
-import { MESSAGE_CREATED_EVENT } from './chat.constants';
+import { MESSAGE_CREATED_EVENT, MESSAGE_SEEN_EVENT } from './chat.constants';
 import { ChatRepository } from './chat.repository';
 import type {
   ChatListQueryDto,
@@ -209,6 +209,24 @@ export class ChatService {
       throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
     }
     const access = result.access;
+    if (result.outcome === 'updated') {
+      const recipientUserIds =
+        await this.repository.resolveConversationRecipients(
+          conversationId,
+          userId,
+        );
+      for (const recipientUserId of recipientUserIds) {
+        try {
+          this.realtime.emitToUser(recipientUserId, MESSAGE_SEEN_EVENT, {
+            conversationId,
+            userId,
+            lastReadMessageId: access.lastReadMessageId,
+          });
+        } catch {
+          this.logger.warn('Realtime message.seen delivery failed');
+        }
+      }
+    }
     return {
       conversationId,
       lastReadMessageId: access.lastReadMessageId,
@@ -247,6 +265,7 @@ export class ChatService {
       fullName: member.profile.fullName,
       avatarUrl: member.profile.avatarUrl,
       joinedAt: member.joinedAt ?? null,
+      lastReadMessageId: member.lastReadMessageId ?? null,
     };
   }
 
