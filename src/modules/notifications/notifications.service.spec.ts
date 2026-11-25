@@ -186,6 +186,38 @@ describe('NotificationsService', () => {
     });
   });
 
+  it('pushes chat messages with their conversation but keeps them out of the in-app feed', async () => {
+    const { repository, firebase, realtime, service } = setup();
+    const messageRow = { ...row, notification_type: 'message' };
+    repository.createFromMessage.mockResolvedValue([
+      { notification: messageRow, recipientUserId: USER_ID },
+    ]);
+    const conversationId = crypto.randomUUID();
+    const d = delivery();
+    repository.listPendingDeliveries.mockResolvedValue([
+      {
+        ...d,
+        notification: {
+          ...d.notification,
+          notification_type: 'message',
+          metadata: { conversationId, messageId: crypto.randomUUID() },
+        },
+      },
+    ]);
+    firebase.sendPushNotification.mockResolvedValue({ status: 'success' });
+    await service.processMessage(crypto.randomUUID());
+    expect(realtime.emitToUser).not.toHaveBeenCalled();
+    expect(firebase.sendPushNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          notificationId: NOTIFICATION_ID,
+          type: 'message',
+          conversationId,
+        },
+      }),
+    );
+  });
+
   it('clears only a permanently invalid token and does not retry it', async () => {
     const { repository, firebase, service } = setup();
     repository.createFromGeofenceEvent.mockResolvedValue([

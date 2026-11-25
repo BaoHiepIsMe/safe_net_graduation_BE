@@ -449,3 +449,27 @@ describe('NotificationsRepository SOS integration', () => {
     expect(tx.notification.create).not.toHaveBeenCalled();
   });
 });
+
+describe('NotificationsRepository notification center', () => {
+  it('excludes chat messages from the list, unread count and mark-all-read', async () => {
+    const prisma: any = {
+      notification: {
+        findMany: jest.fn().mockResolvedValue([]),
+        count: jest.fn().mockResolvedValue(0),
+        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
+    };
+    const repository = new NotificationsRepository(prisma);
+    const hidden = { NOT: { notification_type: 'message' } };
+    await repository.listOwned('u1', { limit: 20 } as any);
+    await repository.unreadCount('u1');
+    await repository.markAllRead('u1');
+    for (const call of [
+      prisma.notification.findMany.mock.calls[0][0],
+      prisma.notification.count.mock.calls[0][0],
+      prisma.notification.updateMany.mock.calls[0][0],
+    ]) {
+      expect(call.where).toMatchObject(hidden);
+    }
+  });
+});

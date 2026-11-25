@@ -26,6 +26,12 @@ export const safeNotificationSelect = {
   created_at: true,
 } as const;
 
+/**
+ * Chat messages only produce a push (FCM); in the app they are surfaced by the
+ * messages badge, not by the notification center.
+ */
+const HIDE_MESSAGES = { NOT: { notification_type: 'message' } } as const;
+
 @Injectable()
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -613,6 +619,7 @@ export class NotificationsRepository {
     return this.prisma.notification.findMany({
       where: {
         recipient_user_id: userId,
+        ...HIDE_MESSAGES,
         ...(query.read === 'read'
           ? { is_read: true }
           : query.read === 'unread'
@@ -643,14 +650,14 @@ export class NotificationsRepository {
 
   unreadCount(userId: string) {
     return this.prisma.notification.count({
-      where: { recipient_user_id: userId, is_read: false },
+      where: { recipient_user_id: userId, is_read: false, ...HIDE_MESSAGES },
     });
   }
 
   markAllRead(userId: string) {
     const now = new Date();
     return this.prisma.notification.updateMany({
-      where: { recipient_user_id: userId, is_read: false },
+      where: { recipient_user_id: userId, is_read: false, ...HIDE_MESSAGES },
       data: { is_read: true, read_at: now },
     });
   }
@@ -683,6 +690,7 @@ export class NotificationsRepository {
             title: true,
             message: true,
             notification_type: true,
+            metadata: true,
             profiles_notifications_recipient_user_idToprofiles: {
               select: {
                 UserSetting: {

@@ -50,9 +50,9 @@ export class NotificationsService {
     return created;
   }
 
+  /** Push only: no `notification.created`, messages have their own badge. */
   async processMessage(messageId: string) {
     const created = await this.repository.createFromMessage(messageId);
-    this.emitCreated(created);
     await this.deliverCreated(created);
     return created;
   }
@@ -158,6 +158,7 @@ export class NotificationsService {
           data: {
             notificationId: delivery.notification.id,
             type: delivery.notification.notification_type,
+            ...conversationIdOf(delivery.notification.metadata),
           },
         });
         attempts++;
@@ -289,4 +290,13 @@ export class NotificationsService {
       ErrorCode.NOTIFICATION_NOT_FOUND,
     );
   }
+}
+
+/** Lets a tapped chat push open the conversation directly. */
+function conversationIdOf(metadata: unknown): { conversationId?: string } {
+  const id =
+    metadata && typeof metadata === 'object'
+      ? (metadata as Record<string, unknown>).conversationId
+      : undefined;
+  return typeof id === 'string' ? { conversationId: id } : {};
 }
