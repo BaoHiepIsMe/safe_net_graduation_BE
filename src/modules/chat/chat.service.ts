@@ -158,13 +158,14 @@ export class ChatService {
           this.logger.warn('Realtime message delivery failed');
         }
       }
-      try {
-        await this.notifications.processMessage(result.message.id);
-      } catch {
-        this.logger.warn(
-          'Message notification delivery failed after message commit',
+      // Push delivery (FCM) is slow; don't make the sender wait for it.
+      void this.notifications
+        .processMessage(result.message.id)
+        .catch(() =>
+          this.logger.warn(
+            'Message notification delivery failed after message commit',
+          ),
         );
-      }
     }
     return { ...message, created: result.outcome === 'created' };
   }
