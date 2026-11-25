@@ -144,10 +144,7 @@ export class ChatService {
     }
     const message = this.mapMessage(result.message);
     if (result.outcome === 'created') {
-      const resolved = await this.repository.resolveMessageRecipients(
-        result.message.id,
-      );
-      for (const recipientUserId of resolved?.recipientUserIds ?? []) {
+      for (const recipientUserId of result.recipientUserIds) {
         try {
           this.realtime.emitToUser(
             recipientUserId,

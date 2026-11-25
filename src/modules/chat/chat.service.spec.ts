@@ -50,10 +50,11 @@ describe('ChatService', () => {
       listMembers: jest.fn().mockResolvedValue([]),
       addGroupMember: jest.fn().mockResolvedValue({ outcome: 'added' }),
       removeGroupMember: jest.fn().mockResolvedValue({ outcome: 'removed' }),
-      sendMessage: jest.fn().mockResolvedValue({ outcome: 'created', message }),
-      resolveMessageRecipients: jest
-        .fn()
-        .mockResolvedValue({ message, recipientUserIds: [USER, OTHER] }),
+      sendMessage: jest.fn().mockResolvedValue({
+        outcome: 'created',
+        message,
+        recipientUserIds: [USER, OTHER],
+      }),
       resolveConversationRecipients: jest.fn().mockResolvedValue([OTHER]),
       history: jest.fn().mockResolvedValue({ outcome: 'listed', messages: [] }),
       markRead: jest.fn().mockResolvedValue({

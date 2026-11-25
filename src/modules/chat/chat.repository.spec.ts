@@ -1,3 +1,4 @@
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { ChatRepository } from './chat.repository';
 
@@ -83,35 +84,106 @@ describe('ChatRepository authorization and concurrency controls', () => {
     expect(prisma.conversationMember.findMany).toHaveBeenCalledTimes(1);
   });
 
-  it('resolves message recipients only from active conversation/current family memberships', async () => {
-    const prisma: any = {
-      message: {
-        findUnique: jest.fn().mockResolvedValue({
-          id: CLIENT,
-          conversationId: CONVERSATION,
-          senderUserId: A,
-          type: 'text',
-          content: 'safe',
-          createdAt: new Date(),
-          sender: { id: A, fullName: 'A', avatarUrl: null },
-          conversation: { familyId: FAMILY },
-        }),
-      },
-      conversationMember: {
-        findMany: jest.fn().mockResolvedValue([{ userId: B }]),
-      },
+  describe('sendMessage', () => {
+    const row = {
+      id: CLIENT,
+      conversationId: CONVERSATION,
+      senderUserId: A,
+      type: 'text',
+      content: 'safe',
+      createdAt: new Date(),
+      sender: { id: A, fullName: 'A', avatarUrl: null },
     };
-    const repository = new ChatRepository(prisma as PrismaService);
-    await expect(
-      repository.resolveMessageRecipients(CLIENT),
-    ).resolves.toMatchObject({ recipientUserIds: [B] });
-    expect(prisma.conversationMember.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          conversationId: CONVERSATION,
-          isActive: true,
+    const dto = { clientMessageId: CLIENT, content: 'safe' };
+
+    function setup(existing: unknown = null) {
+      const prisma: any = {
+        conversationMember: {
+          findFirst: jest
+            .fn()
+            .mockResolvedValue({ conversation: { familyId: FAMILY } }),
+          findMany: jest.fn().mockResolvedValue([{ userId: A }, { userId: B }]),
+        },
+        message: {
+          findUnique: jest.fn().mockResolvedValue(existing),
+          create: jest.fn().mockResolvedValue(row),
+        },
+        conversation: { update: jest.fn() },
+        $transaction: jest.fn(),
+      };
+      return {
+        prisma,
+        repository: new ChatRepository(prisma as PrismaService),
+      };
+    }
+
+    it('creates without a transaction and returns current-family recipients', async () => {
+      const { prisma, repository } = setup();
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toEqual({
+        outcome: 'created',
+        message: row,
+        recipientUserIds: [A, B],
+      });
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.conversation.update).toHaveBeenCalledWith({
+        where: { id: CONVERSATION },
+        data: { updatedAt: row.createdAt },
+      });
+      expect(prisma.conversationMember.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            conversationId: CONVERSATION,
+            isActive: true,
+            profile: {
+              family_members_family_members_user_idToprofiles: {
+                some: {
+                  familyId: FAMILY,
+                  status: 'accepted',
+                  family: { status: 'active' },
+                },
+              },
+            },
+          }),
         }),
-      }),
-    );
+      );
+    });
+
+    it('rejects a sender without current access before writing', async () => {
+      const { prisma, repository } = setup();
+      prisma.conversationMember.findFirst.mockResolvedValue(null);
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toEqual({ outcome: 'forbidden' });
+      expect(prisma.message.create).not.toHaveBeenCalled();
+    });
+
+    it('reuses or conflicts on an existing clientMessageId', async () => {
+      const { repository } = setup({ ...row, requestFingerprint: 'fp' });
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toMatchObject({ outcome: 'reused' });
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'other'),
+      ).resolves.toEqual({ outcome: 'conflict' });
+    });
+
+    it('treats a unique-constraint race as an idempotent reuse', async () => {
+      const { prisma, repository } = setup();
+      prisma.message.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('dup', {
+          code: 'P2002',
+          clientVersion: 'test',
+        }),
+      );
+      prisma.message.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...row, requestFingerprint: 'fp' });
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toMatchObject({ outcome: 'reused' });
+      expect(prisma.conversation.update).not.toHaveBeenCalled();
+    });
   });
 });

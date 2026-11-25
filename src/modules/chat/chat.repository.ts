@@ -313,74 +313,102 @@ export class ChatRepository {
     });
   }
 
-  sendMessage(
+  /**
+   * Latency-sensitive (DB is remote): 3 sequential round trips instead of a
+   * Serializable transaction (~10). Idempotency relies on the
+   * (conversationId, senderUserId, clientMessageId) unique constraint.
+   */
+  async sendMessage(
     userId: string,
     conversationId: string,
     dto: SendMessageDto,
     fingerprint: string,
   ) {
-    return this.withRetry(() =>
-      this.prisma.$transaction(
-        async (tx) => {
-          await tx.$queryRaw(
-            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`message:${conversationId}:${userId}:${dto.clientMessageId}`}, 0))`,
-          );
-          const access = await this.getAccess(userId, conversationId, tx);
-          if (!access) return { outcome: 'forbidden' as const };
-          const existing = await tx.message.findUnique({
-            where: {
-              conversationId_senderUserId_clientMessageId: {
-                conversationId,
-                senderUserId: userId,
-                clientMessageId: dto.clientMessageId,
-              },
-            },
-            select: { ...messageSelect, requestFingerprint: true },
-          });
-          if (existing) {
-            return existing.requestFingerprint === fingerprint
-              ? { outcome: 'reused' as const, message: existing }
-              : { outcome: 'conflict' as const };
-          }
-          const message = await tx.message.create({
-            data: {
-              conversationId,
-              senderUserId: userId,
-              clientMessageId: dto.clientMessageId,
-              requestFingerprint: fingerprint,
-              type: 'text',
-              content: dto.content,
-            },
-            select: messageSelect,
-          });
-          await tx.conversation.update({
-            where: { id: conversationId },
-            data: { updatedAt: message.createdAt },
-          });
-          return { outcome: 'created' as const, message };
+    const [access, existing] = await Promise.all([
+      this.getAccess(userId, conversationId),
+      this.findClientMessage(userId, conversationId, dto.clientMessageId),
+    ]);
+    if (!access) return { outcome: 'forbidden' as const };
+    if (existing) return this.reuseOutcome(existing, fingerprint);
+    let message;
+    try {
+      message = await this.prisma.message.create({
+        data: {
+          conversationId,
+          senderUserId: userId,
+          clientMessageId: dto.clientMessageId,
+          requestFingerprint: fingerprint,
+          type: 'text',
+          content: dto.content,
         },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        select: messageSelect,
+      });
+    } catch (error) {
+      // Lost a race with a retry of the same clientMessageId.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const raced = await this.findClientMessage(
+          userId,
+          conversationId,
+          dto.clientMessageId,
+        );
+        if (raced) return this.reuseOutcome(raced, fingerprint);
+      }
+      throw error;
+    }
+    const [, recipientUserIds] = await Promise.all([
+      this.prisma.conversation.update({
+        where: { id: conversationId },
+        data: { updatedAt: message.createdAt },
+      }),
+      this.messageRecipientUserIds(
+        conversationId,
+        access.conversation.familyId,
       ),
-    );
+    ]);
+    return { outcome: 'created' as const, message, recipientUserIds };
   }
 
-  async resolveMessageRecipients(messageId: string) {
-    const message = await this.prisma.message.findUnique({
-      where: { id: messageId },
-      select: {
-        ...messageSelect,
-        conversation: { select: { familyId: true } },
+  private findClientMessage(
+    userId: string,
+    conversationId: string,
+    clientMessageId: string,
+  ) {
+    return this.prisma.message.findUnique({
+      where: {
+        conversationId_senderUserId_clientMessageId: {
+          conversationId,
+          senderUserId: userId,
+          clientMessageId,
+        },
       },
+      select: { ...messageSelect, requestFingerprint: true },
     });
-    if (!message) return null;
+  }
+
+  private reuseOutcome<T extends { requestFingerprint: string | null }>(
+    existing: T,
+    fingerprint: string,
+  ) {
+    return existing.requestFingerprint === fingerprint
+      ? { outcome: 'reused' as const, message: existing }
+      : { outcome: 'conflict' as const };
+  }
+
+  private async messageRecipientUserIds(
+    conversationId: string,
+    familyId: string,
+  ) {
     const recipients = await this.prisma.conversationMember.findMany({
       where: {
-        conversationId: message.conversationId,
+        conversationId,
         isActive: true,
         profile: {
           family_members_family_members_user_idToprofiles: {
             some: {
-              familyId: message.conversation.familyId,
+              familyId,
               status: 'accepted',
               family: { status: 'active' },
             },
@@ -390,7 +418,7 @@ export class ChatRepository {
       distinct: ['userId'],
       select: { userId: true },
     });
-    return { message, recipientUserIds: recipients.map((x) => x.userId) };
+    return recipients.map((x) => x.userId);
   }
 
   async resolveConversationRecipients(
