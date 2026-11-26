@@ -189,6 +189,26 @@ describe('CallsRepository concurrency and authorization', () => {
     ).resolves.toBeNull();
   });
 
+  it('allows renegotiation offer/answer from either participant once accepted', async () => {
+    const prisma: any = {
+      callLog: {
+        findFirst: jest
+          .fn()
+          .mockResolvedValue(baseCall({ status: 'accepted' })),
+      },
+      conversation: {
+        findFirst: jest.fn().mockResolvedValue({ id: CONVERSATION }),
+      },
+    };
+    const repository = new CallsRepository(prisma as PrismaService);
+    await expect(
+      repository.authorizeSignal(B, CALL, 'offer'),
+    ).resolves.toMatchObject({ targetUserId: A });
+    await expect(
+      repository.authorizeSignal(A, CALL, 'answer'),
+    ).resolves.toMatchObject({ targetUserId: B });
+  });
+
   it('keeps history authorization bound to durable caller/callee provenance', async () => {
     const prisma: any = {
       callLog: { findMany: jest.fn().mockResolvedValue([]) },

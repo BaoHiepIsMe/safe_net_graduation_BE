@@ -117,11 +117,18 @@ export class CallsService {
     }
     if (result.outcome === 'expired') {
       await this.emitCurrent(result.call.id, CALL_MISSED_EVENT);
+      await this.safeNotifyCallEnded(result.call.calleeUserId, result.call.id);
       await this.emitCallMessage(result.call.id, result.callMessage, true);
       throw new ConflictError('The Call has expired', ErrorCode.CALL_EXPIRED);
     }
     if (result.outcome === 'updated') {
       await this.emitCurrent(result.call.id, this.eventFor(action));
+      if (action === 'cancel' || action === 'accept' || action === 'reject') {
+        await this.safeNotifyCallEnded(
+          result.call.calleeUserId,
+          result.call.id,
+        );
+      }
       if (result.callMessage) {
         await this.emitCallMessage(result.call.id, result.callMessage, false);
       }
@@ -187,9 +194,20 @@ export class CallsService {
   }
 
   async emitMissed(callId: string, callMessage?: any) {
-    await this.emitCurrent(callId, CALL_MISSED_EVENT);
+    const resolved = await this.emitCurrent(callId, CALL_MISSED_EVENT);
+    if (resolved) {
+      await this.safeNotifyCallEnded(resolved.call.calleeUserId, callId);
+    }
     if (callMessage) {
       await this.emitCallMessage(callId, callMessage, true);
+    }
+  }
+
+  private async safeNotifyCallEnded(calleeUserId: string, callId: string) {
+    try {
+      await this.notifications.notifyCallEnded?.(calleeUserId, callId);
+    } catch {
+      this.logger.warn('call_ended data push delivery failed');
     }
   }
 
@@ -237,7 +255,7 @@ export class CallsService {
 
   private async emitCurrent(callId: string, event: string) {
     const resolved = await this.repository.resolveCurrentParticipants(callId);
-    if (!resolved) return;
+    if (!resolved) return null;
     const payload = this.mapCall(resolved.call);
     for (const userId of resolved.userIds) {
       try {
@@ -246,6 +264,7 @@ export class CallsService {
         this.logger.warn('Realtime Call delivery failed');
       }
     }
+    return resolved;
   }
 
   private mapCall(call: any) {

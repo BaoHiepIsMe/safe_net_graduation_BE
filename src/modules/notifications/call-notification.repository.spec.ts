@@ -25,7 +25,8 @@ describe('NotificationsRepository incoming Call integration', () => {
                 callerUserId: CALLER,
                 calleeUserId: CALLEE,
                 callType: 'video',
-                createdAt: new Date(),
+                createdAt: new Date('2030-01-01T00:00:00.000Z'),
+                expiresAt: new Date('2030-01-01T00:00:45.000Z'),
                 caller: { fullName: 'Caller' },
                 callee: {
                   UserSetting: { pushNotificationsEnabled: true },
@@ -100,6 +101,13 @@ describe('NotificationsRepository incoming Call integration', () => {
     await repository.createFromCall(CALL);
     const data = tx.notification.create.mock.calls[0][0].data;
     expect(data.message).toBe('Caller đang gọi');
+    expect(data.metadata).toMatchObject({
+      callId: CALL,
+      conversationId: CONVERSATION,
+      callType: 'video',
+      callerName: 'Caller',
+      expiresAt: '2030-01-01T00:00:45.000Z',
+    });
     expect(JSON.stringify(data)).not.toMatch(
       /sdp|candidate|token|installation/i,
     );

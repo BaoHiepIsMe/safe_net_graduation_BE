@@ -518,6 +518,7 @@ export class NotificationsRepository {
             calleeUserId: true,
             callType: true,
             createdAt: true,
+            expiresAt: true,
             caller: { select: { fullName: true } },
             callee: {
               select: {
@@ -598,6 +599,8 @@ export class NotificationsRepository {
               callId: call.id,
               conversationId: call.conversationId,
               callType: call.callType,
+              callerName: displayName,
+              expiresAt: call.expiresAt.toISOString(),
               occurredAt: call.createdAt.toISOString(),
             },
           },
@@ -746,6 +749,13 @@ export class NotificationsRepository {
     return this.prisma.device.updateMany({
       where: { id: deviceId, fcmToken: token },
       data: { fcmToken: null, updatedAt: new Date() },
+    });
+  }
+
+  listActivePushDevices(userId: string) {
+    return this.prisma.device.findMany({
+      where: { userId, isActive: true, fcmToken: { not: null } },
+      select: { id: true, fcmToken: true },
     });
   }
 }

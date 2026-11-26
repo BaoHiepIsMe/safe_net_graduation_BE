@@ -50,6 +50,7 @@ describe('CallsService', () => {
     const notifications = {
       processCall: jest.fn().mockResolvedValue([]),
       processMessage: jest.fn().mockResolvedValue([]),
+      notifyCallEnded: jest.fn().mockResolvedValue(undefined),
     };
     const realtime = { emitToUser: jest.fn() };
     const config = {
@@ -356,6 +357,22 @@ describe('CallsService', () => {
         }),
       );
       expect(notifications.processMessage).toHaveBeenCalledWith('msg-1');
+      expect(notifications.notifyCallEnded).toHaveBeenCalledWith(B, CALL);
+    });
+
+    it.each(['cancel', 'accept', 'reject'] as const)(
+      'sends call_ended data push to callee on %s',
+      async (action) => {
+        const { notifications, service } = setup();
+        await service.transition(action === 'cancel' ? A : B, CALL, action);
+        expect(notifications.notifyCallEnded).toHaveBeenCalledWith(B, CALL);
+      },
+    );
+
+    it('does not send call_ended data push on end (already answered)', async () => {
+      const { notifications, service } = setup();
+      await service.transition(A, CALL, 'end');
+      expect(notifications.notifyCallEnded).not.toHaveBeenCalled();
     });
   });
 });

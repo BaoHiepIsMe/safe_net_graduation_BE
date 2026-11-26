@@ -328,12 +328,9 @@ export class CallsRepository {
       return null;
     }
     if (!['ringing', 'accepted'].includes(call.status)) return null;
-    if (signalType === 'offer' && call.callerUserId !== userId) return null;
-    if (
-      signalType === 'answer' &&
-      (call.calleeUserId !== userId || call.status !== 'accepted')
-    ) {
-      return null;
+    if (call.status === 'ringing') {
+      if (signalType === 'offer' && call.callerUserId !== userId) return null;
+      if (signalType === 'answer') return null;
     }
     return {
       call,
