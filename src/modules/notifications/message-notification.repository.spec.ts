@@ -125,4 +125,45 @@ describe('NotificationsRepository message integration', () => {
       }),
     );
   });
+
+  it('sends "Cuộc gọi nhỡ từ <tên>" push for missed call messages only', async () => {
+    const { repository, tx } = setup();
+    tx.message.findFirst.mockResolvedValue({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'call',
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Mẹ' },
+      callLog: { status: 'missed' },
+      conversation: { familyId: FAMILY, family: { status: 'active' } },
+    });
+    await expect(repository.createFromMessage(MESSAGE)).resolves.toHaveLength(
+      1,
+    );
+    expect(tx.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'Cuộc gọi nhỡ',
+          message: 'Cuộc gọi nhỡ từ Mẹ',
+        }),
+      }),
+    );
+  });
+
+  it('does not push for non-missed call messages', async () => {
+    const { repository, tx } = setup();
+    tx.message.findFirst.mockResolvedValue({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'call',
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Mẹ' },
+      callLog: { status: 'ended' },
+      conversation: { familyId: FAMILY, family: { status: 'active' } },
+    });
+    await expect(repository.createFromMessage(MESSAGE)).resolves.toEqual([]);
+    expect(tx.notification.create).not.toHaveBeenCalled();
+  });
 });

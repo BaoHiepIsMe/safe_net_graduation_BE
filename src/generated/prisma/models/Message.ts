@@ -33,6 +33,7 @@ export type MessageMinAggregateOutputType = {
   type: string | null
   content: string | null
   mediaUrl: string | null
+  callLogId: string | null
   createdAt: Date | null
   legacyReadAt: Date | null
 }
@@ -46,6 +47,7 @@ export type MessageMaxAggregateOutputType = {
   type: string | null
   content: string | null
   mediaUrl: string | null
+  callLogId: string | null
   createdAt: Date | null
   legacyReadAt: Date | null
 }
@@ -59,6 +61,7 @@ export type MessageCountAggregateOutputType = {
   type: number
   content: number
   mediaUrl: number
+  callLogId: number
   createdAt: number
   legacyReadAt: number
   _all: number
@@ -74,6 +77,7 @@ export type MessageMinAggregateInputType = {
   type?: true
   content?: true
   mediaUrl?: true
+  callLogId?: true
   createdAt?: true
   legacyReadAt?: true
 }
@@ -87,6 +91,7 @@ export type MessageMaxAggregateInputType = {
   type?: true
   content?: true
   mediaUrl?: true
+  callLogId?: true
   createdAt?: true
   legacyReadAt?: true
 }
@@ -100,6 +105,7 @@ export type MessageCountAggregateInputType = {
   type?: true
   content?: true
   mediaUrl?: true
+  callLogId?: true
   createdAt?: true
   legacyReadAt?: true
   _all?: true
@@ -186,6 +192,7 @@ export type MessageGroupByOutputType = {
   type: string
   content: string
   mediaUrl: string | null
+  callLogId: string | null
   createdAt: Date
   legacyReadAt: Date | null
   _count: MessageCountAggregateOutputType | null
@@ -220,10 +227,12 @@ export type MessageWhereInput = {
   type?: Prisma.StringFilter<"Message"> | string
   content?: Prisma.StringFilter<"Message"> | string
   mediaUrl?: Prisma.StringNullableFilter<"Message"> | string | null
+  callLogId?: Prisma.UuidNullableFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   sender?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
+  callLog?: Prisma.XOR<Prisma.CallLogNullableScalarRelationFilter, Prisma.CallLogWhereInput> | null
   readCursors?: Prisma.ConversationMemberListRelationFilter
 }
 
@@ -236,15 +245,18 @@ export type MessageOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   content?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  callLogId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
   sender?: Prisma.ProfileOrderByWithRelationInput
+  callLog?: Prisma.CallLogOrderByWithRelationInput
   readCursors?: Prisma.ConversationMemberOrderByRelationAggregateInput
 }
 
 export type MessageWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  callLogId?: string
   conversationId_senderUserId_clientMessageId?: Prisma.MessageConversationIdSenderUserIdClientMessageIdCompoundUniqueInput
   AND?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   OR?: Prisma.MessageWhereInput[]
@@ -260,8 +272,9 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   legacyReadAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   sender?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
+  callLog?: Prisma.XOR<Prisma.CallLogNullableScalarRelationFilter, Prisma.CallLogWhereInput> | null
   readCursors?: Prisma.ConversationMemberListRelationFilter
-}, "id" | "conversationId_senderUserId_clientMessageId">
+}, "id" | "callLogId" | "conversationId_senderUserId_clientMessageId">
 
 export type MessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -272,6 +285,7 @@ export type MessageOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   content?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  callLogId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
@@ -291,6 +305,7 @@ export type MessageScalarWhereWithAggregatesInput = {
   type?: Prisma.StringWithAggregatesFilter<"Message"> | string
   content?: Prisma.StringWithAggregatesFilter<"Message"> | string
   mediaUrl?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  callLogId?: Prisma.UuidNullableWithAggregatesFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
 }
@@ -306,6 +321,7 @@ export type MessageCreateInput = {
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
   sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
+  callLog?: Prisma.CallLogCreateNestedOneWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
 }
 
@@ -318,6 +334,7 @@ export type MessageUncheckedCreateInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
@@ -334,6 +351,7 @@ export type MessageUpdateInput = {
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
+  callLog?: Prisma.CallLogUpdateOneWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
 }
 
@@ -346,6 +364,7 @@ export type MessageUncheckedUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
@@ -360,6 +379,7 @@ export type MessageCreateManyInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -384,6 +404,7 @@ export type MessageUncheckedUpdateManyInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -418,6 +439,7 @@ export type MessageCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   content?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrder
+  callLogId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrder
 }
@@ -431,6 +453,7 @@ export type MessageMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   content?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrder
+  callLogId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrder
 }
@@ -444,8 +467,41 @@ export type MessageMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   content?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrder
+  callLogId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrder
+}
+
+export type MessageCreateNestedOneWithoutCallLogInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutCallLogInput, Prisma.MessageUncheckedCreateWithoutCallLogInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutCallLogInput
+  connect?: Prisma.MessageWhereUniqueInput
+}
+
+export type MessageUncheckedCreateNestedOneWithoutCallLogInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutCallLogInput, Prisma.MessageUncheckedCreateWithoutCallLogInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutCallLogInput
+  connect?: Prisma.MessageWhereUniqueInput
+}
+
+export type MessageUpdateOneWithoutCallLogNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutCallLogInput, Prisma.MessageUncheckedCreateWithoutCallLogInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutCallLogInput
+  upsert?: Prisma.MessageUpsertWithoutCallLogInput
+  disconnect?: Prisma.MessageWhereInput | boolean
+  delete?: Prisma.MessageWhereInput | boolean
+  connect?: Prisma.MessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MessageUpdateToOneWithWhereWithoutCallLogInput, Prisma.MessageUpdateWithoutCallLogInput>, Prisma.MessageUncheckedUpdateWithoutCallLogInput>
+}
+
+export type MessageUncheckedUpdateOneWithoutCallLogNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutCallLogInput, Prisma.MessageUncheckedCreateWithoutCallLogInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutCallLogInput
+  upsert?: Prisma.MessageUpsertWithoutCallLogInput
+  disconnect?: Prisma.MessageWhereInput | boolean
+  delete?: Prisma.MessageWhereInput | boolean
+  connect?: Prisma.MessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MessageUpdateToOneWithWhereWithoutCallLogInput, Prisma.MessageUpdateWithoutCallLogInput>, Prisma.MessageUncheckedUpdateWithoutCallLogInput>
 }
 
 export type MessageCreateNestedOneWithoutReadCursorsInput = {
@@ -548,6 +604,78 @@ export type MessageUncheckedUpdateManyWithoutSenderNestedInput = {
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
+export type MessageCreateWithoutCallLogInput = {
+  id?: string
+  clientMessageId: string
+  requestFingerprint: string
+  type?: string
+  content: string
+  mediaUrl?: string | null
+  createdAt?: Date | string
+  legacyReadAt?: Date | string | null
+  conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
+  sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
+  readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
+}
+
+export type MessageUncheckedCreateWithoutCallLogInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  clientMessageId: string
+  requestFingerprint: string
+  type?: string
+  content: string
+  mediaUrl?: string | null
+  createdAt?: Date | string
+  legacyReadAt?: Date | string | null
+  readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
+}
+
+export type MessageCreateOrConnectWithoutCallLogInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutCallLogInput, Prisma.MessageUncheckedCreateWithoutCallLogInput>
+}
+
+export type MessageUpsertWithoutCallLogInput = {
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutCallLogInput, Prisma.MessageUncheckedUpdateWithoutCallLogInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutCallLogInput, Prisma.MessageUncheckedCreateWithoutCallLogInput>
+  where?: Prisma.MessageWhereInput
+}
+
+export type MessageUpdateToOneWithWhereWithoutCallLogInput = {
+  where?: Prisma.MessageWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutCallLogInput, Prisma.MessageUncheckedUpdateWithoutCallLogInput>
+}
+
+export type MessageUpdateWithoutCallLogInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
+  sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
+  readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutCallLogInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
+}
+
 export type MessageCreateWithoutReadCursorsInput = {
   id?: string
   clientMessageId: string
@@ -559,6 +687,7 @@ export type MessageCreateWithoutReadCursorsInput = {
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
   sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
+  callLog?: Prisma.CallLogCreateNestedOneWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutReadCursorsInput = {
@@ -570,6 +699,7 @@ export type MessageUncheckedCreateWithoutReadCursorsInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -601,6 +731,7 @@ export type MessageUpdateWithoutReadCursorsInput = {
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
+  callLog?: Prisma.CallLogUpdateOneWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutReadCursorsInput = {
@@ -612,6 +743,7 @@ export type MessageUncheckedUpdateWithoutReadCursorsInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -626,6 +758,7 @@ export type MessageCreateWithoutConversationInput = {
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
+  callLog?: Prisma.CallLogCreateNestedOneWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
 }
 
@@ -637,6 +770,7 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
@@ -680,6 +814,7 @@ export type MessageScalarWhereInput = {
   type?: Prisma.StringFilter<"Message"> | string
   content?: Prisma.StringFilter<"Message"> | string
   mediaUrl?: Prisma.StringNullableFilter<"Message"> | string | null
+  callLogId?: Prisma.UuidNullableFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
 }
@@ -694,6 +829,7 @@ export type MessageCreateWithoutSenderInput = {
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
+  callLog?: Prisma.CallLogCreateNestedOneWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
 }
 
@@ -705,6 +841,7 @@ export type MessageUncheckedCreateWithoutSenderInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
@@ -744,6 +881,7 @@ export type MessageCreateManyConversationInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -758,6 +896,7 @@ export type MessageUpdateWithoutConversationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
+  callLog?: Prisma.CallLogUpdateOneWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
 }
 
@@ -769,6 +908,7 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
@@ -782,6 +922,7 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -794,6 +935,7 @@ export type MessageCreateManySenderInput = {
   type?: string
   content: string
   mediaUrl?: string | null
+  callLogId?: string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -808,6 +950,7 @@ export type MessageUpdateWithoutSenderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
+  callLog?: Prisma.CallLogUpdateOneWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
 }
 
@@ -819,6 +962,7 @@ export type MessageUncheckedUpdateWithoutSenderInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
@@ -832,6 +976,7 @@ export type MessageUncheckedUpdateManyWithoutSenderInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -876,10 +1021,12 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   type?: boolean
   content?: boolean
   mediaUrl?: boolean
+  callLogId?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  callLog?: boolean | Prisma.Message$callLogArgs<ExtArgs>
   readCursors?: boolean | Prisma.Message$readCursorsArgs<ExtArgs>
   _count?: boolean | Prisma.MessageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
@@ -893,10 +1040,12 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   type?: boolean
   content?: boolean
   mediaUrl?: boolean
+  callLogId?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  callLog?: boolean | Prisma.Message$callLogArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -908,10 +1057,12 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   type?: boolean
   content?: boolean
   mediaUrl?: boolean
+  callLogId?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  callLog?: boolean | Prisma.Message$callLogArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectScalar = {
@@ -923,24 +1074,28 @@ export type MessageSelectScalar = {
   type?: boolean
   content?: boolean
   mediaUrl?: boolean
+  callLogId?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderUserId" | "clientMessageId" | "requestFingerprint" | "type" | "content" | "mediaUrl" | "createdAt" | "legacyReadAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderUserId" | "clientMessageId" | "requestFingerprint" | "type" | "content" | "mediaUrl" | "callLogId" | "createdAt" | "legacyReadAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  callLog?: boolean | Prisma.Message$callLogArgs<ExtArgs>
   readCursors?: boolean | Prisma.Message$readCursorsArgs<ExtArgs>
   _count?: boolean | Prisma.MessageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  callLog?: boolean | Prisma.Message$callLogArgs<ExtArgs>
 }
 export type MessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  callLog?: boolean | Prisma.Message$callLogArgs<ExtArgs>
 }
 
 export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -948,6 +1103,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     conversation: Prisma.$ConversationPayload<ExtArgs>
     sender: Prisma.$ProfilePayload<ExtArgs>
+    callLog: Prisma.$CallLogPayload<ExtArgs> | null
     readCursors: Prisma.$ConversationMemberPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -959,6 +1115,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     type: string
     content: string
     mediaUrl: string | null
+    callLogId: string | null
     createdAt: Date
     legacyReadAt: Date | null
   }, ExtArgs["result"]["message"]>
@@ -1357,6 +1514,7 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   conversation<T extends Prisma.ConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sender<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  callLog<T extends Prisma.Message$callLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$callLogArgs<ExtArgs>>): Prisma.Prisma__CallLogClient<runtime.Types.Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   readCursors<T extends Prisma.Message$readCursorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$readCursorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1395,6 +1553,7 @@ export interface MessageFieldRefs {
   readonly type: Prisma.FieldRef<"Message", 'String'>
   readonly content: Prisma.FieldRef<"Message", 'String'>
   readonly mediaUrl: Prisma.FieldRef<"Message", 'String'>
+  readonly callLogId: Prisma.FieldRef<"Message", 'String'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly legacyReadAt: Prisma.FieldRef<"Message", 'DateTime'>
 }
@@ -1795,6 +1954,25 @@ export type MessageDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Messages to delete.
    */
   limit?: number
+}
+
+/**
+ * Message.callLog
+ */
+export type Message$callLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CallLog
+   */
+  select?: Prisma.CallLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CallLog
+   */
+  omit?: Prisma.CallLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CallLogInclude<ExtArgs> | null
+  where?: Prisma.CallLogWhereInput
 }
 
 /**

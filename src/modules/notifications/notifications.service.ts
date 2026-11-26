@@ -57,9 +57,9 @@ export class NotificationsService {
     return created;
   }
 
+  /** Push only: call_incoming is hidden from the notification center. */
   async processCall(callId: string) {
     const created = await this.repository.createFromCall(callId);
-    this.emitCreated(created);
     await this.deliverCreated(created);
     return created;
   }

@@ -271,7 +271,7 @@ export class ChatService {
     return {
       id: row.id,
       conversationId: row.conversationId,
-      type: 'text',
+      type: row.type ?? 'text',
       content: row.content,
       sender: {
         id: row.sender.id,
@@ -279,6 +279,16 @@ export class ChatService {
         avatarUrl: row.sender.avatarUrl,
       },
       createdAt: row.createdAt,
+      ...(row.type === 'call' && row.callLog
+        ? {
+            call: {
+              callId: row.callLog.id,
+              callType: row.callLog.callType,
+              status: row.callLog.status,
+              durationSeconds: row.callLog.durationSeconds ?? null,
+            },
+          }
+        : {}),
     };
   }
 

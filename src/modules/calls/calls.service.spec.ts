@@ -47,13 +47,22 @@ describe('CallsService', () => {
         .fn()
         .mockResolvedValue({ call: callRow(), userIds: [A, B] }),
     };
-    const notifications = { processCall: jest.fn().mockResolvedValue([]) };
+    const notifications = {
+      processCall: jest.fn().mockResolvedValue([]),
+      processMessage: jest.fn().mockResolvedValue([]),
+    };
     const realtime = { emitToUser: jest.fn() };
-    const config = { get: jest.fn().mockReturnValue(45) };
+    const config = {
+      get: jest.fn<unknown, [string]>((key: string) => {
+        if (key === 'calls.ringTimeoutSeconds') return 45;
+        return undefined;
+      }),
+    };
     return {
       repository,
       notifications,
       realtime,
+      config,
       service: new CallsService(
         repository as unknown as CallsRepository,
         notifications as unknown as NotificationsService,
@@ -236,6 +245,117 @@ describe('CallsService', () => {
     repository.findOwned.mockResolvedValue(null);
     await expect(service.detail(A, CALL)).rejects.toMatchObject({
       code: ErrorCode.CALL_NOT_FOUND,
+    });
+  });
+
+  describe('getIceServers', () => {
+    it('returns public STUN only when TURN env is not configured', () => {
+      const { service } = setup();
+      expect(service.getIceServers()).toEqual({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+        ttlSeconds: 3600,
+      });
+    });
+
+    it('returns STUN without credentials and TURN with credentials when configured', () => {
+      const { config, service } = setup();
+      config.get.mockImplementation((key: string) => {
+        if (key === 'calls.turnUrls') {
+          return [
+            'stun:stun.example.test:80',
+            'turn:turn.example.test:80',
+            'turns:turn.example.test:443?transport=tcp',
+          ];
+        }
+        if (key === 'calls.turnUsername') return 'demo-user';
+        if (key === 'calls.turnCredential') return 'demo-pass';
+        return undefined;
+      });
+      expect(service.getIceServers()).toEqual({
+        iceServers: [
+          { urls: 'stun:stun.example.test:80' },
+          {
+            urls: 'turn:turn.example.test:80',
+            username: 'demo-user',
+            credential: 'demo-pass',
+          },
+          {
+            urls: 'turns:turn.example.test:443?transport=tcp',
+            username: 'demo-user',
+            credential: 'demo-pass',
+          },
+        ],
+        ttlSeconds: 3600,
+      });
+    });
+
+    it('prepends default STUN when TURN_URLS only contains TURN entries', () => {
+      const { config, service } = setup();
+      config.get.mockImplementation((key: string) => {
+        if (key === 'calls.turnUrls') return ['turn:turn.example.test:80'];
+        if (key === 'calls.turnUsername') return 'demo-user';
+        if (key === 'calls.turnCredential') return 'demo-pass';
+        return undefined;
+      });
+      expect(service.getIceServers().iceServers).toEqual([
+        { urls: 'stun:stun.l.google.com:19302' },
+        {
+          urls: 'turn:turn.example.test:80',
+          username: 'demo-user',
+          credential: 'demo-pass',
+        },
+      ]);
+    });
+  });
+
+  describe('call history messages', () => {
+    const callMessage = (status: string, durationSeconds: number | null) => ({
+      id: 'msg-1',
+      conversationId: CONVERSATION,
+      type: 'call',
+      content: status === 'missed' ? 'Cuộc gọi nhỡ' : 'Cuộc gọi thoại',
+      sender: { id: A, fullName: 'A', avatarUrl: null },
+      createdAt: now,
+      callLog: { id: CALL, callType: 'voice', status, durationSeconds },
+    });
+
+    it('emits message.created with call payload on ended without push', async () => {
+      const { repository, notifications, realtime, service } = setup();
+      repository.transition.mockResolvedValue({
+        outcome: 'updated',
+        call: callRow({ status: 'ended', durationSeconds: 42 }),
+        callMessage: callMessage('ended', 42),
+      });
+      await service.transition(A, CALL, 'end');
+      expect(realtime.emitToUser).toHaveBeenCalledWith(
+        A,
+        'message.created',
+        expect.objectContaining({
+          id: 'msg-1',
+          type: 'call',
+          call: {
+            callId: CALL,
+            callType: 'voice',
+            status: 'ended',
+            durationSeconds: 42,
+          },
+        }),
+      );
+      expect(notifications.processMessage).not.toHaveBeenCalled();
+    });
+
+    it('emits message.created and sends missed-call push on emitMissed', async () => {
+      const { notifications, realtime, service } = setup();
+      await service.emitMissed(CALL, callMessage('missed', null));
+      expect(realtime.emitToUser).toHaveBeenCalledWith(
+        B,
+        'message.created',
+        expect.objectContaining({
+          type: 'call',
+          call: expect.objectContaining({ status: 'missed' }),
+        }),
+      );
+      expect(notifications.processMessage).toHaveBeenCalledWith('msg-1');
     });
   });
 });

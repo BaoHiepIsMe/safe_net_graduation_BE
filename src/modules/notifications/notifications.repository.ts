@@ -27,10 +27,12 @@ export const safeNotificationSelect = {
 } as const;
 
 /**
- * Chat messages only produce a push (FCM); in the app they are surfaced by the
- * messages badge, not by the notification center.
+ * Chat messages and incoming calls only produce a push (FCM); in the app they
+ * are surfaced by chat/call UI instead of the notification center.
  */
-const HIDE_MESSAGES = { NOT: { notification_type: 'message' } } as const;
+const HIDE_NON_CENTER_TYPES: Prisma.NotificationWhereInput = {
+  notification_type: { notIn: ['message', 'call_incoming'] },
+};
 
 @Injectable()
 export class NotificationsRepository {
@@ -372,7 +374,7 @@ export class NotificationsRepository {
         const message = await tx.message.findFirst({
           where: {
             id: messageId,
-            type: 'text',
+            type: { in: ['text', 'call'] },
             conversation: {
               family: { status: 'active' },
             },
@@ -381,8 +383,10 @@ export class NotificationsRepository {
             id: true,
             conversationId: true,
             senderUserId: true,
+            type: true,
             createdAt: true,
             sender: { select: { fullName: true } },
+            callLog: { select: { status: true } },
             conversation: {
               select: {
                 familyId: true,
@@ -392,6 +396,9 @@ export class NotificationsRepository {
           },
         });
         if (!message) return [];
+        if (message.type === 'call' && message.callLog?.status !== 'missed') {
+          return [];
+        }
         const senderCurrent = await tx.conversationMember.findFirst({
           where: {
             conversationId: message.conversationId,
@@ -454,14 +461,17 @@ export class NotificationsRepository {
           if (existing) continue;
           const displayName =
             message.sender.fullName ?? 'Một thành viên gia đình';
+          const isMissedCall = message.type === 'call';
           const notification = await tx.notification.create({
             data: {
               family_id: message.conversation.familyId,
               recipient_user_id: recipient.userId,
               sender_user_id: message.senderUserId,
               notification_type: 'message',
-              title: 'Tin nhắn mới',
-              message: `Tin nhắn mới từ ${displayName}`,
+              title: isMissedCall ? 'Cuộc gọi nhỡ' : 'Tin nhắn mới',
+              message: isMissedCall
+                ? `Cuộc gọi nhỡ từ ${displayName}`
+                : `Tin nhắn mới từ ${displayName}`,
               related_table: NOTIFICATION_SOURCE_MESSAGE,
               related_id: message.id,
               metadata: {
@@ -619,13 +629,15 @@ export class NotificationsRepository {
     return this.prisma.notification.findMany({
       where: {
         recipient_user_id: userId,
-        ...HIDE_MESSAGES,
+        AND: [
+          HIDE_NON_CENTER_TYPES,
+          ...(query.type ? [{ notification_type: query.type }] : []),
+        ],
         ...(query.read === 'read'
           ? { is_read: true }
           : query.read === 'unread'
             ? { is_read: false }
             : {}),
-        ...(query.type ? { notification_type: query.type } : {}),
         ...(cursor
           ? {
               OR: [
@@ -650,14 +662,22 @@ export class NotificationsRepository {
 
   unreadCount(userId: string) {
     return this.prisma.notification.count({
-      where: { recipient_user_id: userId, is_read: false, ...HIDE_MESSAGES },
+      where: {
+        recipient_user_id: userId,
+        is_read: false,
+        ...HIDE_NON_CENTER_TYPES,
+      },
     });
   }
 
   markAllRead(userId: string) {
     const now = new Date();
     return this.prisma.notification.updateMany({
-      where: { recipient_user_id: userId, is_read: false, ...HIDE_MESSAGES },
+      where: {
+        recipient_user_id: userId,
+        is_read: false,
+        ...HIDE_NON_CENTER_TYPES,
+      },
       data: { is_read: true, read_at: now },
     });
   }

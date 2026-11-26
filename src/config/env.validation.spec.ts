@@ -32,4 +32,15 @@ describe('environment validation', () => {
       }).NODE_ENV,
     ).toBe('production');
   });
+
+  it('allows TURN variables to be omitted or empty', () => {
+    const parsed = validateEnv({
+      TURN_URLS: '',
+      TURN_USERNAME: '',
+      TURN_CREDENTIAL: '',
+    });
+    expect(parsed.TURN_URLS).toBeUndefined();
+    expect(parsed.TURN_USERNAME).toBeUndefined();
+    expect(parsed.TURN_CREDENTIAL).toBeUndefined();
+  });
 });

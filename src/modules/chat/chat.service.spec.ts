@@ -279,4 +279,34 @@ describe('ChatService', () => {
       count: 2,
     });
   });
+
+  it('maps call history messages with call payload', async () => {
+    const { repository, service } = setup();
+    repository.history.mockResolvedValue({
+      outcome: 'listed',
+      messages: [
+        {
+          ...message,
+          type: 'call',
+          content: 'Cuộc gọi video · 2 phút 05 giây',
+          callLog: {
+            id: 'call-1',
+            callType: 'video',
+            status: 'ended',
+            durationSeconds: 125,
+          },
+        },
+      ],
+    });
+    const res = await service.history(USER, CONVERSATION, { limit: 30 });
+    expect(res.data[0]).toMatchObject({
+      type: 'call',
+      call: {
+        callId: 'call-1',
+        callType: 'video',
+        status: 'ended',
+        durationSeconds: 125,
+      },
+    });
+  });
 });

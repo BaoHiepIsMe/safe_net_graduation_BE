@@ -2804,7 +2804,7 @@ export const CallLogScalarFieldEnum = {
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   terminalAt: 'terminalAt',
-  legacyDurationSeconds: 'legacyDurationSeconds',
+  durationSeconds: 'durationSeconds',
   updatedAt: 'updatedAt'
 } as const
 
@@ -3070,6 +3070,7 @@ export const MessageScalarFieldEnum = {
   type: 'type',
   content: 'content',
   mediaUrl: 'mediaUrl',
+  callLogId: 'callLogId',
   createdAt: 'createdAt',
   legacyReadAt: 'legacyReadAt'
 } as const

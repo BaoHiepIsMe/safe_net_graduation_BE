@@ -186,4 +186,30 @@ describe('ChatRepository authorization and concurrency controls', () => {
       expect(prisma.conversation.update).not.toHaveBeenCalled();
     });
   });
+
+  it('counts unread messages excluding non-missed call messages', async () => {
+    const prisma: any = {
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'cm-1',
+          joinedAt: new Date('2030-01-01T00:00:00Z'),
+          lastReadMessageId: null,
+          lastReadMessageCreatedAt: null,
+          conversation: { id: CONVERSATION, familyId: FAMILY },
+        }),
+      },
+      message: { count: jest.fn().mockResolvedValue(1) },
+    };
+    const repository = new ChatRepository(prisma as PrismaService);
+    await expect(repository.unreadCount(A, CONVERSATION)).resolves.toBe(1);
+    expect(prisma.message.count).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        AND: expect.arrayContaining([
+          {
+            OR: [{ type: { not: 'call' } }, { callLog: { status: 'missed' } }],
+          },
+        ]),
+      }),
+    });
+  });
 });

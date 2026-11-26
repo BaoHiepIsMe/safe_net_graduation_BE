@@ -17,6 +17,14 @@ const messageSelect = {
   content: true,
   createdAt: true,
   sender: { select: { id: true, fullName: true, avatarUrl: true } },
+  callLog: {
+    select: {
+      id: true,
+      callType: true,
+      status: true,
+      durationSeconds: true,
+    },
+  },
 } as const;
 
 @Injectable()
@@ -632,17 +640,24 @@ export class ChatRepository {
         conversationId: access.conversation.id,
         senderUserId: { not: userId },
         createdAt: { gte: access.joinedAt },
-        ...(access.lastReadMessageCreatedAt
-          ? {
-              OR: [
-                { createdAt: { gt: access.lastReadMessageCreatedAt } },
+        AND: [
+          {
+            OR: [{ type: { not: 'call' } }, { callLog: { status: 'missed' } }],
+          },
+          ...(access.lastReadMessageCreatedAt
+            ? [
                 {
-                  createdAt: access.lastReadMessageCreatedAt,
-                  id: { gt: access.lastReadMessageId },
+                  OR: [
+                    { createdAt: { gt: access.lastReadMessageCreatedAt } },
+                    {
+                      createdAt: access.lastReadMessageCreatedAt,
+                      id: { gt: access.lastReadMessageId },
+                    },
+                  ],
                 },
-              ],
-            }
-          : {}),
+              ]
+            : []),
+        ],
       },
     });
   }
@@ -655,6 +670,7 @@ export class ChatRepository {
       SELECT cm.conversation_id AS "conversationId", count(m.id)::int AS count
       FROM conversation_members cm
       JOIN messages m ON m.conversation_id = cm.conversation_id
+      LEFT JOIN call_logs cl ON cl.id = m.call_log_id
       WHERE cm.user_id = ${userId}::uuid
         AND cm.is_active = TRUE
         AND cm.conversation_id IN (${Prisma.join(
@@ -662,6 +678,7 @@ export class ChatRepository {
         )})
         AND m.sender_id <> ${userId}::uuid
         AND m.created_at >= cm.joined_at
+        AND (m.message_type <> 'call' OR cl.status = 'missed')
         AND (
           cm.last_read_message_id IS NULL
           OR (m.created_at, m.id) > (

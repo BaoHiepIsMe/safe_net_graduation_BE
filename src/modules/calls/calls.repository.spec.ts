@@ -203,4 +203,114 @@ describe('CallsRepository concurrency and authorization', () => {
       }),
     );
   });
+
+  it('creates one call message with duration_seconds on ended and skips duplicates', async () => {
+    const acceptedAt = new Date('2030-01-01T00:00:00Z');
+    const endedAt = new Date('2030-01-01T00:02:05Z');
+    let state: any = baseCall({ status: 'accepted', acceptedAt });
+    let createdMsg: any = null;
+    const tx: any = {
+      $queryRaw: jest.fn(),
+      callLog: {
+        findFirst: jest
+          .fn()
+          .mockImplementation(() => Promise.resolve({ ...state })),
+        update: jest.fn().mockImplementation(({ data }: any) => {
+          state = { ...state, ...data };
+          return Promise.resolve({ ...state });
+        }),
+      },
+      conversation: {
+        findFirst: jest.fn().mockResolvedValue({ id: CONVERSATION }),
+        update: jest.fn().mockResolvedValue({ id: CONVERSATION }),
+      },
+      message: {
+        findUnique: jest
+          .fn()
+          .mockImplementation(() => Promise.resolve(createdMsg)),
+        create: jest.fn().mockImplementation(({ data }: any) => {
+          createdMsg = {
+            id: 'msg-call-1',
+            ...data,
+            createdAt: endedAt,
+            sender: state.caller,
+            callLog: {
+              id: CALL,
+              callType: state.callType,
+              status: state.status,
+              durationSeconds: state.durationSeconds,
+            },
+          };
+          return Promise.resolve(createdMsg);
+        }),
+      },
+    };
+    const repository = new CallsRepository(serialPrisma(tx));
+    const first = await repository.transition(A, CALL, 'end', endedAt);
+    expect(first.outcome).toBe('updated');
+    expect(state.durationSeconds).toBe(125);
+    expect(tx.message.create).toHaveBeenCalledTimes(1);
+    expect(tx.message.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          type: 'call',
+          callLogId: CALL,
+          content: 'Cuộc gọi thoại · 2 phút 05 giây',
+        }),
+      }),
+    );
+
+    // Repeating end is a no-op and never creates a second call message.
+    const second = await repository.transition(A, CALL, 'end', endedAt);
+    expect(second.outcome).toBe('unchanged');
+    expect(tx.message.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates one missed call message during expireDue', async () => {
+    const now = new Date('2030-01-01T00:01:00Z');
+    let state: any = baseCall({
+      expiresAt: new Date('2030-01-01T00:00:45Z'),
+    });
+    const tx: any = {
+      $queryRaw: jest.fn(),
+      callLog: {
+        updateMany: jest.fn().mockImplementation(({ data }: any) => {
+          state = { ...state, ...data };
+          return Promise.resolve({ count: 1 });
+        }),
+        findUnique: jest
+          .fn()
+          .mockImplementation(() => Promise.resolve({ ...state })),
+      },
+      conversation: {
+        update: jest.fn().mockResolvedValue({ id: CONVERSATION }),
+      },
+      message: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(({ data }: any) =>
+          Promise.resolve({
+            id: 'msg-missed-1',
+            ...data,
+            createdAt: now,
+            sender: state.caller,
+            callLog: {
+              id: CALL,
+              callType: state.callType,
+              status: 'missed',
+              durationSeconds: null,
+            },
+          }),
+        ),
+      },
+    };
+    const prisma: any = serialPrisma(tx);
+    prisma.callLog = {
+      findMany: jest.fn().mockResolvedValue([{ id: CALL }]),
+    };
+    const repository = new CallsRepository(prisma as PrismaService);
+    const expired = await repository.expireDue(now, 50);
+    expect(expired).toHaveLength(1);
+    expect(expired[0].callMessage?.id).toBe('msg-missed-1');
+    expect(tx.message.create).toHaveBeenCalledTimes(1);
+  });
 });

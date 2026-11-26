@@ -33,14 +33,15 @@ model CallLog {
   createdAt             DateTime                @default(now()) @map("started_at") @db.Timestamptz(6)
   expiresAt             DateTime                @map("expires_at") @db.Timestamptz(6)
   acceptedAt            DateTime?               @map("accepted_at") @db.Timestamptz(6)
-  terminalAt            DateTime?               @map("ended_at") @db.Timestamptz(6)
-  legacyDurationSeconds Int?                    @map("duration_seconds")
-  updatedAt             DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
-  caller                Profile                 @relation("call_logs_caller_idToprofiles", fields: [callerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  callee                Profile                 @relation("call_logs_receiver_idToprofiles", fields: [calleeUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  family                Family                  @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  conversation          Conversation            @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  activeParticipants    CallActiveParticipant[]
+  terminalAt         DateTime?               @map("ended_at") @db.Timestamptz(6)
+  durationSeconds    Int?                    @map("duration_seconds")
+  updatedAt          DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
+  caller             Profile                 @relation("call_logs_caller_idToprofiles", fields: [callerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callee             Profile                 @relation("call_logs_receiver_idToprofiles", fields: [calleeUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  family             Family                  @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  conversation       Conversation            @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  activeParticipants CallActiveParticipant[]
+  message            Message?
 
   @@unique([callerUserId, clientRequestId], map: "call_logs_caller_request_key")
   @@index([callerUserId, createdAt(sort: Desc), id(sort: Desc)], map: "idx_call_logs_caller_time")
@@ -434,10 +435,12 @@ model Message {
   type               String               @default("text") @map("message_type") @db.VarChar(20)
   content            String
   mediaUrl           String?              @map("media_url")
+  callLogId          String?              @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   legacyReadAt       DateTime?            @map("read_at") @db.Timestamptz(6)
   conversation       Conversation         @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   sender             Profile              @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callLog            CallLog?             @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   readCursors        ConversationMember[] @relation("conversation_member_read_cursor")
 
   @@unique([conversationId, senderUserId, clientMessageId], map: "messages_conversation_sender_client_key")

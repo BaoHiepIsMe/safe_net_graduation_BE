@@ -402,5 +402,20 @@ describe('Phase 13 Calls/Signaling (e2e)', () => {
       .expect(400);
   });
 
+  it('I: GET /calls/ice-servers requires auth and returns ICE servers', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/calls/ice-servers')
+      .expect(401);
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/calls/ice-servers')
+      .set(auth('a'))
+      .expect(200);
+
+    expect(Array.isArray(res.body.data.iceServers)).toBe(true);
+    expect(res.body.data.iceServers.length).toBeGreaterThanOrEqual(1);
+    expect(typeof res.body.data.ttlSeconds).toBe('number');
+  });
+
   afterAll(async () => app.close());
 });

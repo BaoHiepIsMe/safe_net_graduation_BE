@@ -451,7 +451,7 @@ describe('NotificationsRepository SOS integration', () => {
 });
 
 describe('NotificationsRepository notification center', () => {
-  it('excludes chat messages from the list, unread count and mark-all-read', async () => {
+  it('excludes chat messages and call_incoming from the list, unread count and mark-all-read', async () => {
     const prisma: any = {
       notification: {
         findMany: jest.fn().mockResolvedValue([]),
@@ -460,16 +460,20 @@ describe('NotificationsRepository notification center', () => {
       },
     };
     const repository = new NotificationsRepository(prisma);
-    const hidden = { NOT: { notification_type: 'message' } };
+    const hidden = {
+      notification_type: { notIn: ['message', 'call_incoming'] },
+    };
     await repository.listOwned('u1', { limit: 20 } as any);
     await repository.unreadCount('u1');
     await repository.markAllRead('u1');
-    for (const call of [
-      prisma.notification.findMany.mock.calls[0][0],
-      prisma.notification.count.mock.calls[0][0],
-      prisma.notification.updateMany.mock.calls[0][0],
-    ]) {
-      expect(call.where).toMatchObject(hidden);
-    }
+    expect(prisma.notification.findMany.mock.calls[0][0].where).toMatchObject({
+      AND: expect.arrayContaining([hidden]),
+    });
+    expect(prisma.notification.count.mock.calls[0][0].where).toMatchObject(
+      hidden,
+    );
+    expect(prisma.notification.updateMany.mock.calls[0][0].where).toMatchObject(
+      hidden,
+    );
   });
 });
