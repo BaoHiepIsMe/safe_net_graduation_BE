@@ -212,4 +212,45 @@ describe('ChatRepository authorization and concurrency controls', () => {
       }),
     });
   });
+
+  it('advances delivery cursor monotonically and ignores older messages', async () => {
+    const t1 = new Date('2030-01-01T00:00:00Z');
+    const t2 = new Date('2030-01-01T00:01:00Z');
+    const tx: any = {
+      $queryRaw: jest.fn(),
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'cm-1',
+          joinedAt: new Date('2029-01-01T00:00:00Z'),
+          lastDeliveredMessageId: CLIENT,
+          lastDeliveredMessageCreatedAt: t2,
+          conversation: { id: CONVERSATION, familyId: FAMILY },
+        }),
+        update: jest.fn().mockResolvedValue({
+          lastDeliveredMessageId: MEMBER,
+        }),
+      },
+      message: {
+        findFirst: jest.fn().mockResolvedValue({ id: A, createdAt: t1 }),
+      },
+    };
+    const prisma: any = {
+      $transaction: jest.fn((work: (client: any) => unknown) => work(tx)),
+    };
+    const repository = new ChatRepository(prisma as PrismaService);
+
+    await expect(repository.markDelivered(A, CONVERSATION, A)).resolves.toEqual(
+      { outcome: 'unchanged', lastDeliveredMessageId: CLIENT },
+    );
+    expect(tx.conversationMember.update).not.toHaveBeenCalled();
+
+    tx.message.findFirst.mockResolvedValue({
+      id: MEMBER,
+      createdAt: new Date('2030-01-01T00:02:00Z'),
+    });
+    await expect(
+      repository.markDelivered(A, CONVERSATION, MEMBER),
+    ).resolves.toEqual({ outcome: 'updated', lastDeliveredMessageId: MEMBER });
+    expect(tx.conversationMember.update).toHaveBeenCalledTimes(1);
+  });
 });

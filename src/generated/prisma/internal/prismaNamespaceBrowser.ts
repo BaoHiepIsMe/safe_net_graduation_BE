@@ -69,6 +69,7 @@ export const ModelName = {
   GeofenceState: 'GeofenceState',
   Location: 'Location',
   Message: 'Message',
+  MessageReaction: 'MessageReaction',
   Notification: 'Notification',
   NotificationDelivery: 'NotificationDelivery',
   PhoneCommand: 'PhoneCommand',
@@ -167,7 +168,9 @@ export const ConversationMemberScalarFieldEnum = {
   removedAt: 'removedAt',
   lastReadMessageId: 'lastReadMessageId',
   lastReadMessageCreatedAt: 'lastReadMessageCreatedAt',
-  lastReadAt: 'lastReadAt'
+  lastReadAt: 'lastReadAt',
+  lastDeliveredMessageId: 'lastDeliveredMessageId',
+  lastDeliveredMessageCreatedAt: 'lastDeliveredMessageCreatedAt'
 } as const
 
 export type ConversationMemberScalarFieldEnum = (typeof ConversationMemberScalarFieldEnum)[keyof typeof ConversationMemberScalarFieldEnum]
@@ -390,12 +393,26 @@ export const MessageScalarFieldEnum = {
   type: 'type',
   content: 'content',
   mediaUrl: 'mediaUrl',
+  mediaDurationMs: 'mediaDurationMs',
   callLogId: 'callLogId',
+  replyToMessageId: 'replyToMessageId',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   legacyReadAt: 'legacyReadAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MessageReactionScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  emoji: 'emoji',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageReactionScalarFieldEnum = (typeof MessageReactionScalarFieldEnum)[keyof typeof MessageReactionScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {
@@ -498,6 +515,7 @@ export const ProfileScalarFieldEnum = {
   gender: 'gender',
   role: 'role',
   accountStatus: 'accountStatus',
+  lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

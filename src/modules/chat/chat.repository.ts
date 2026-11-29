@@ -15,6 +15,10 @@ const messageSelect = {
   senderUserId: true,
   type: true,
   content: true,
+  mediaUrl: true,
+  mediaDurationMs: true,
+  replyToMessageId: true,
+  deletedAt: true,
   createdAt: true,
   sender: { select: { id: true, fullName: true, avatarUrl: true } },
   callLog: {
@@ -24,6 +28,19 @@ const messageSelect = {
       status: true,
       durationSeconds: true,
     },
+  },
+  replyTo: {
+    select: {
+      id: true,
+      type: true,
+      content: true,
+      deletedAt: true,
+      sender: { select: { id: true, fullName: true } },
+    },
+  },
+  reactions: {
+    select: { userId: true, emoji: true },
+    orderBy: { createdAt: 'asc' },
   },
 } as const;
 
@@ -271,6 +288,8 @@ export class ChatRepository {
             lastReadMessageId: latest?.id ?? null,
             lastReadMessageCreatedAt: latest?.createdAt ?? null,
             lastReadAt: latest ? now : null,
+            lastDeliveredMessageId: latest?.id ?? null,
+            lastDeliveredMessageCreatedAt: latest?.createdAt ?? null,
           },
         });
       } else {
@@ -282,6 +301,8 @@ export class ChatRepository {
             lastReadMessageId: latest?.id,
             lastReadMessageCreatedAt: latest?.createdAt,
             lastReadAt: latest ? now : null,
+            lastDeliveredMessageId: latest?.id,
+            lastDeliveredMessageCreatedAt: latest?.createdAt,
           },
         });
       }
@@ -321,6 +342,11 @@ export class ChatRepository {
     });
   }
 
+  async hasAccess(userId: string, conversationId: string): Promise<boolean> {
+    const access = await this.getAccess(userId, conversationId);
+    return access !== null;
+  }
+
   /**
    * Latency-sensitive (DB is remote): 3 sequential round trips instead of a
    * Serializable transaction (~10). Idempotency relies on the
@@ -338,6 +364,22 @@ export class ChatRepository {
     ]);
     if (!access) return { outcome: 'forbidden' as const };
     if (existing) return this.reuseOutcome(existing, fingerprint);
+    if (dto.replyToMessageId) {
+      const target = await this.prisma.message.findFirst({
+        where: { id: dto.replyToMessageId, conversationId },
+        select: { id: true },
+      });
+      if (!target) return { outcome: 'invalid_reply' as const };
+    }
+    const type = dto.type ?? 'text';
+    const fallbackContent =
+      type === 'image'
+        ? '📷 Ảnh'
+        : type === 'audio'
+          ? '🎤 Tin nhắn thoại'
+          : (dto.content ?? '');
+    const content =
+      dto.content && dto.content.length > 0 ? dto.content : fallbackContent;
     let message;
     try {
       message = await this.prisma.message.create({
@@ -346,8 +388,11 @@ export class ChatRepository {
           senderUserId: userId,
           clientMessageId: dto.clientMessageId,
           requestFingerprint: fingerprint,
-          type: 'text',
-          content: dto.content,
+          type,
+          content,
+          mediaUrl: type === 'text' ? null : (dto.mediaPath ?? null),
+          mediaDurationMs: type === 'audio' ? (dto.durationMs ?? null) : null,
+          replyToMessageId: dto.replyToMessageId ?? null,
         },
         select: messageSelect,
       });
@@ -535,10 +580,139 @@ export class ChatRepository {
     });
   }
 
+  markDelivered(userId: string, conversationId: string, messageId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw(
+        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`conversation-delivered:${conversationId}:${userId}`}, 0))`,
+      );
+      const access = await this.getAccess(userId, conversationId, tx);
+      if (!access) return { outcome: 'forbidden' as const };
+      const message = await tx.message.findFirst({
+        where: {
+          id: messageId,
+          conversationId,
+          createdAt: { gte: access.joinedAt },
+        },
+        select: { id: true, createdAt: true },
+      });
+      if (!message) return { outcome: 'not_found' as const };
+      const currentTime = access.lastDeliveredMessageCreatedAt;
+      const currentId = access.lastDeliveredMessageId;
+      if (
+        currentTime &&
+        (message.createdAt < currentTime ||
+          (message.createdAt.getTime() === currentTime.getTime() &&
+            currentId &&
+            message.id.localeCompare(currentId) <= 0))
+      ) {
+        return {
+          outcome: 'unchanged' as const,
+          lastDeliveredMessageId: currentId,
+        };
+      }
+      const updated = await tx.conversationMember.update({
+        where: { id: access.id },
+        data: {
+          lastDeliveredMessageId: message.id,
+          lastDeliveredMessageCreatedAt: message.createdAt,
+        },
+        select: { lastDeliveredMessageId: true },
+      });
+      return {
+        outcome: 'updated' as const,
+        lastDeliveredMessageId: updated.lastDeliveredMessageId,
+      };
+    });
+  }
+
   async unreadCount(userId: string, conversationId: string) {
     const access = await this.getAccess(userId, conversationId);
     if (!access) return null;
     return this.countUnread(userId, access);
+  }
+
+  async setReaction(userId: string, messageId: string, emoji: string) {
+    const msg = await this.prisma.message.findUnique({
+      where: { id: messageId },
+      select: { id: true, conversationId: true, deletedAt: true },
+    });
+    if (!msg) return { outcome: 'not_found' as const };
+    const access = await this.getAccess(userId, msg.conversationId);
+    if (!access) return { outcome: 'forbidden' as const };
+    if (msg.deletedAt) return { outcome: 'deleted' as const };
+    await this.prisma.messageReaction.upsert({
+      where: { messageId_userId: { messageId, userId } },
+      create: { messageId, userId, emoji },
+      update: { emoji },
+    });
+    const recipientUserIds = await this.messageRecipientUserIds(
+      msg.conversationId,
+      access.conversation.familyId,
+    );
+    return {
+      outcome: 'ok' as const,
+      conversationId: msg.conversationId,
+      recipientUserIds,
+    };
+  }
+
+  async removeReaction(userId: string, messageId: string) {
+    const msg = await this.prisma.message.findUnique({
+      where: { id: messageId },
+      select: { id: true, conversationId: true },
+    });
+    if (!msg) return { outcome: 'not_found' as const };
+    const access = await this.getAccess(userId, msg.conversationId);
+    if (!access) return { outcome: 'forbidden' as const };
+    await this.prisma.messageReaction.deleteMany({
+      where: { messageId, userId },
+    });
+    const recipientUserIds = await this.messageRecipientUserIds(
+      msg.conversationId,
+      access.conversation.familyId,
+    );
+    return {
+      outcome: 'ok' as const,
+      conversationId: msg.conversationId,
+      recipientUserIds,
+    };
+  }
+
+  async unsendMessage(userId: string, messageId: string) {
+    const msg = await this.prisma.message.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        conversationId: true,
+        senderUserId: true,
+        mediaUrl: true,
+        deletedAt: true,
+      },
+    });
+    if (!msg) return { outcome: 'not_found' as const };
+    const access = await this.getAccess(userId, msg.conversationId);
+    if (!access) return { outcome: 'forbidden' as const };
+    if (msg.senderUserId !== userId) return { outcome: 'not_sender' as const };
+    if (msg.deletedAt) {
+      return {
+        outcome: 'already_deleted' as const,
+        conversationId: msg.conversationId,
+      };
+    }
+    await this.prisma.message.update({
+      where: { id: messageId },
+      data: { deletedAt: new Date() },
+    });
+    const recipientUserIds = await this.messageRecipientUserIds(
+      msg.conversationId,
+      access.conversation.familyId,
+    );
+    return {
+      outcome: 'deleted' as const,
+      conversationId: msg.conversationId,
+      mediaPath: msg.mediaUrl,
+      recipientUserIds,
+    };
   }
 
   private getAccess(
@@ -564,6 +738,8 @@ export class ChatRepository {
         lastReadMessageId: true,
         lastReadMessageCreatedAt: true,
         lastReadAt: true,
+        lastDeliveredMessageId: true,
+        lastDeliveredMessageCreatedAt: true,
         conversation: {
           select: {
             id: true,
@@ -627,6 +803,7 @@ export class ChatRepository {
         userId: true,
         joinedAt: true,
         lastReadMessageId: true,
+        lastDeliveredMessageId: true,
         profile: { select: { fullName: true, avatarUrl: true } },
       },
       orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }],
@@ -698,6 +875,7 @@ export class ChatRepository {
         Array<{
           userId: string;
           lastReadMessageId?: string | null;
+          lastDeliveredMessageId?: string | null;
           profile: { fullName: string | null; avatarUrl: string | null };
         }>
       >();
@@ -707,6 +885,7 @@ export class ChatRepository {
         conversationId: string;
         userId: string;
         lastReadMessageId: string | null;
+        lastDeliveredMessageId: string | null;
         fullName: string | null;
         avatarUrl: string | null;
       }>
@@ -714,6 +893,7 @@ export class ChatRepository {
       SELECT cm.conversation_id AS "conversationId",
              cm.user_id AS "userId",
              cm.last_read_message_id AS "lastReadMessageId",
+             cm.last_delivered_message_id AS "lastDeliveredMessageId",
              p.full_name AS "fullName",
              p.avatar_url AS "avatarUrl"
       FROM conversation_members cm
@@ -735,6 +915,7 @@ export class ChatRepository {
       Array<{
         userId: string;
         lastReadMessageId?: string | null;
+        lastDeliveredMessageId?: string | null;
         profile: { fullName: string | null; avatarUrl: string | null };
       }>
     >();
@@ -743,6 +924,7 @@ export class ChatRepository {
       values.push({
         userId: row.userId,
         lastReadMessageId: row.lastReadMessageId,
+        lastDeliveredMessageId: row.lastDeliveredMessageId,
         profile: { fullName: row.fullName, avatarUrl: row.avatarUrl },
       });
       grouped.set(row.conversationId, values);

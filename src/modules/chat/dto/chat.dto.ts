@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import {
+  CHAT_ALLOWED_REACTION_EMOJIS,
+  CHAT_AUDIO_MAX_DURATION_MS,
   CHAT_DEFAULT_LIMIT,
   CHAT_MAX_GROUP_MEMBERS,
   CHAT_MAX_LIMIT,
   CHAT_MAX_MESSAGE_LENGTH,
+  CHAT_MEDIA_MAX_BYTES,
 } from '../chat.constants';
 
 const uuid = z.string().uuid();
@@ -26,6 +29,10 @@ export const conversationParamSchema = z
 export const conversationMemberParamSchema = z
   .object({ conversationId: uuid, memberId: uuid })
   .strict();
+export const messageParamSchema = z.object({ messageId: uuid }).strict();
+export const reactionSchema = z
+  .object({ emoji: z.enum(CHAT_ALLOWED_REACTION_EMOJIS) })
+  .strict();
 
 export const createDirectSchema = z.object({ targetMemberId: uuid }).strict();
 export const createGroupSchema = z
@@ -42,18 +49,67 @@ export const createGroupSchema = z
   .strict();
 export const addGroupMemberSchema = z.object({ memberId: uuid }).strict();
 
+export const createAttachmentSchema = z
+  .object({
+    kind: z.enum(['image', 'audio']),
+    contentType: z.string().trim().min(1).max(100),
+    size: z.number().int().min(1).max(CHAT_MEDIA_MAX_BYTES),
+  })
+  .strict();
+
 export const sendMessageSchema = z
   .object({
     clientMessageId: uuid,
-    content: z.string().trim().min(1).max(CHAT_MAX_MESSAGE_LENGTH),
+    type: z.enum(['text', 'image', 'audio']).optional(),
+    content: z.string().trim().max(CHAT_MAX_MESSAGE_LENGTH).optional(),
+    mediaPath: z.string().trim().min(1).max(255).optional(),
+    durationMs: z
+      .number()
+      .int()
+      .min(0)
+      .max(CHAT_AUDIO_MAX_DURATION_MS)
+      .optional(),
+    replyToMessageId: uuid.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const type = data.type ?? 'text';
+    if (type === 'text') {
+      if (!data.content || data.content.length < 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['content'],
+          message: 'Content is required for text messages',
+        });
+      }
+      if (data.mediaPath !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['mediaPath'],
+          message: 'mediaPath is not allowed for text messages',
+        });
+      }
+    } else if (!data.mediaPath) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['mediaPath'],
+        message: 'mediaPath is required for media messages',
+      });
+    }
+  });
 
 export const markReadSchema = z.object({ lastReadMessageId: uuid }).strict();
 
 export const messageTypingSchema = z
   .object({
     conversationId: uuid,
+  })
+  .strict();
+
+export const messageDeliveredSchema = z
+  .object({
+    conversationId: uuid,
+    messageId: uuid,
   })
   .strict();
 
@@ -64,12 +120,16 @@ export type ConversationParam = z.infer<typeof conversationParamSchema>;
 export type ConversationMemberParam = z.infer<
   typeof conversationMemberParamSchema
 >;
+export type MessageParam = z.infer<typeof messageParamSchema>;
+export type ReactionDto = z.infer<typeof reactionSchema>;
 export type CreateDirectDto = z.infer<typeof createDirectSchema>;
 export type CreateGroupDto = z.infer<typeof createGroupSchema>;
 export type AddGroupMemberDto = z.infer<typeof addGroupMemberSchema>;
+export type CreateAttachmentDto = z.infer<typeof createAttachmentSchema>;
 export type SendMessageDto = z.infer<typeof sendMessageSchema>;
 export type MarkReadDto = z.infer<typeof markReadSchema>;
 export type MessageTypingDto = z.infer<typeof messageTypingSchema>;
+export type MessageDeliveredDto = z.infer<typeof messageDeliveredSchema>;
 export type ChatListQueryDto = z.infer<typeof chatListQuerySchema>;
 
 export interface ChatCursor {

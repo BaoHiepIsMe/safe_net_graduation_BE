@@ -374,7 +374,7 @@ export class NotificationsRepository {
         const message = await tx.message.findFirst({
           where: {
             id: messageId,
-            type: { in: ['text', 'call'] },
+            type: { in: ['text', 'image', 'audio', 'call'] },
             conversation: {
               family: { status: 'active' },
             },
@@ -384,12 +384,15 @@ export class NotificationsRepository {
             conversationId: true,
             senderUserId: true,
             type: true,
+            content: true,
             createdAt: true,
             sender: { select: { fullName: true } },
             callLog: { select: { status: true } },
             conversation: {
               select: {
                 familyId: true,
+                type: true,
+                title: true,
                 family: { select: { status: true } },
               },
             },
@@ -462,16 +465,36 @@ export class NotificationsRepository {
           const displayName =
             message.sender.fullName ?? 'Một thành viên gia đình';
           const isMissedCall = message.type === 'call';
+          const isGroup =
+            message.conversation.type === 'group' &&
+            Boolean(message.conversation.title?.trim());
+          const pushTitle = isMissedCall
+            ? 'Cuộc gọi nhỡ'
+            : isGroup
+              ? `${displayName} · ${message.conversation.title!.trim()}`
+              : displayName;
+          let pushBody: string;
+          if (isMissedCall) {
+            pushBody = `Cuộc gọi nhỡ từ ${displayName}`;
+          } else if (message.type === 'image') {
+            pushBody = '📷 Ảnh';
+          } else if (message.type === 'audio') {
+            pushBody = '🎤 Tin nhắn thoại';
+          } else {
+            const raw = (message.content ?? '').trim();
+            pushBody =
+              raw.length > 100
+                ? raw.slice(0, 100)
+                : raw || `Tin nhắn mới từ ${displayName}`;
+          }
           const notification = await tx.notification.create({
             data: {
               family_id: message.conversation.familyId,
               recipient_user_id: recipient.userId,
               sender_user_id: message.senderUserId,
               notification_type: 'message',
-              title: isMissedCall ? 'Cuộc gọi nhỡ' : 'Tin nhắn mới',
-              message: isMissedCall
-                ? `Cuộc gọi nhỡ từ ${displayName}`
-                : `Tin nhắn mới từ ${displayName}`,
+              title: pushTitle,
+              message: pushBody,
               related_table: NOTIFICATION_SOURCE_MESSAGE,
               related_id: message.id,
               metadata: {

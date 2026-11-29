@@ -34,6 +34,8 @@ export type ConversationMemberMinAggregateOutputType = {
   lastReadMessageId: string | null
   lastReadMessageCreatedAt: Date | null
   lastReadAt: Date | null
+  lastDeliveredMessageId: string | null
+  lastDeliveredMessageCreatedAt: Date | null
 }
 
 export type ConversationMemberMaxAggregateOutputType = {
@@ -46,6 +48,8 @@ export type ConversationMemberMaxAggregateOutputType = {
   lastReadMessageId: string | null
   lastReadMessageCreatedAt: Date | null
   lastReadAt: Date | null
+  lastDeliveredMessageId: string | null
+  lastDeliveredMessageCreatedAt: Date | null
 }
 
 export type ConversationMemberCountAggregateOutputType = {
@@ -58,6 +62,8 @@ export type ConversationMemberCountAggregateOutputType = {
   lastReadMessageId: number
   lastReadMessageCreatedAt: number
   lastReadAt: number
+  lastDeliveredMessageId: number
+  lastDeliveredMessageCreatedAt: number
   _all: number
 }
 
@@ -72,6 +78,8 @@ export type ConversationMemberMinAggregateInputType = {
   lastReadMessageId?: true
   lastReadMessageCreatedAt?: true
   lastReadAt?: true
+  lastDeliveredMessageId?: true
+  lastDeliveredMessageCreatedAt?: true
 }
 
 export type ConversationMemberMaxAggregateInputType = {
@@ -84,6 +92,8 @@ export type ConversationMemberMaxAggregateInputType = {
   lastReadMessageId?: true
   lastReadMessageCreatedAt?: true
   lastReadAt?: true
+  lastDeliveredMessageId?: true
+  lastDeliveredMessageCreatedAt?: true
 }
 
 export type ConversationMemberCountAggregateInputType = {
@@ -96,6 +106,8 @@ export type ConversationMemberCountAggregateInputType = {
   lastReadMessageId?: true
   lastReadMessageCreatedAt?: true
   lastReadAt?: true
+  lastDeliveredMessageId?: true
+  lastDeliveredMessageCreatedAt?: true
   _all?: true
 }
 
@@ -181,6 +193,8 @@ export type ConversationMemberGroupByOutputType = {
   lastReadMessageId: string | null
   lastReadMessageCreatedAt: Date | null
   lastReadAt: Date | null
+  lastDeliveredMessageId: string | null
+  lastDeliveredMessageCreatedAt: Date | null
   _count: ConversationMemberCountAggregateOutputType | null
   _min: ConversationMemberMinAggregateOutputType | null
   _max: ConversationMemberMaxAggregateOutputType | null
@@ -214,9 +228,12 @@ export type ConversationMemberWhereInput = {
   lastReadMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  lastDeliveredMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   lastReadMessage?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
+  lastDeliveredMessage?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
 }
 
 export type ConversationMemberOrderByWithRelationInput = {
@@ -229,9 +246,12 @@ export type ConversationMemberOrderByWithRelationInput = {
   lastReadMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastDeliveredMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastDeliveredMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
   profile?: Prisma.ProfileOrderByWithRelationInput
   lastReadMessage?: Prisma.MessageOrderByWithRelationInput
+  lastDeliveredMessage?: Prisma.MessageOrderByWithRelationInput
 }
 
 export type ConversationMemberWhereUniqueInput = Prisma.AtLeast<{
@@ -248,9 +268,12 @@ export type ConversationMemberWhereUniqueInput = Prisma.AtLeast<{
   lastReadMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  lastDeliveredMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   lastReadMessage?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
+  lastDeliveredMessage?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
 }, "id" | "conversationId_userId">
 
 export type ConversationMemberOrderByWithAggregationInput = {
@@ -263,6 +286,8 @@ export type ConversationMemberOrderByWithAggregationInput = {
   lastReadMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastDeliveredMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastDeliveredMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ConversationMemberCountOrderByAggregateInput
   _max?: Prisma.ConversationMemberMaxOrderByAggregateInput
   _min?: Prisma.ConversationMemberMinOrderByAggregateInput
@@ -281,6 +306,8 @@ export type ConversationMemberScalarWhereWithAggregatesInput = {
   lastReadMessageId?: Prisma.UuidNullableWithAggregatesFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
+  lastDeliveredMessageId?: Prisma.UuidNullableWithAggregatesFilter<"ConversationMember"> | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
 }
 
 export type ConversationMemberCreateInput = {
@@ -290,9 +317,11 @@ export type ConversationMemberCreateInput = {
   removedAt?: Date | string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMembersInput
   profile: Prisma.ProfileCreateNestedOneWithoutConversationMemberInput
   lastReadMessage?: Prisma.MessageCreateNestedOneWithoutReadCursorsInput
+  lastDeliveredMessage?: Prisma.MessageCreateNestedOneWithoutDeliveredCursorsInput
 }
 
 export type ConversationMemberUncheckedCreateInput = {
@@ -305,6 +334,8 @@ export type ConversationMemberUncheckedCreateInput = {
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberUpdateInput = {
@@ -314,9 +345,11 @@ export type ConversationMemberUpdateInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMembersNestedInput
   profile?: Prisma.ProfileUpdateOneRequiredWithoutConversationMemberNestedInput
   lastReadMessage?: Prisma.MessageUpdateOneWithoutReadCursorsNestedInput
+  lastDeliveredMessage?: Prisma.MessageUpdateOneWithoutDeliveredCursorsNestedInput
 }
 
 export type ConversationMemberUncheckedUpdateInput = {
@@ -329,6 +362,8 @@ export type ConversationMemberUncheckedUpdateInput = {
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberCreateManyInput = {
@@ -341,6 +376,8 @@ export type ConversationMemberCreateManyInput = {
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberUpdateManyMutationInput = {
@@ -350,6 +387,7 @@ export type ConversationMemberUpdateManyMutationInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberUncheckedUpdateManyInput = {
@@ -362,6 +400,8 @@ export type ConversationMemberUncheckedUpdateManyInput = {
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberConversationIdUserIdCompoundUniqueInput = {
@@ -379,6 +419,8 @@ export type ConversationMemberCountOrderByAggregateInput = {
   lastReadMessageId?: Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrder
   lastReadAt?: Prisma.SortOrder
+  lastDeliveredMessageId?: Prisma.SortOrder
+  lastDeliveredMessageCreatedAt?: Prisma.SortOrder
 }
 
 export type ConversationMemberMaxOrderByAggregateInput = {
@@ -391,6 +433,8 @@ export type ConversationMemberMaxOrderByAggregateInput = {
   lastReadMessageId?: Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrder
   lastReadAt?: Prisma.SortOrder
+  lastDeliveredMessageId?: Prisma.SortOrder
+  lastDeliveredMessageCreatedAt?: Prisma.SortOrder
 }
 
 export type ConversationMemberMinOrderByAggregateInput = {
@@ -403,6 +447,8 @@ export type ConversationMemberMinOrderByAggregateInput = {
   lastReadMessageId?: Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrder
   lastReadAt?: Prisma.SortOrder
+  lastDeliveredMessageId?: Prisma.SortOrder
+  lastDeliveredMessageCreatedAt?: Prisma.SortOrder
 }
 
 export type ConversationMemberListRelationFilter = {
@@ -464,10 +510,24 @@ export type ConversationMemberCreateNestedManyWithoutLastReadMessageInput = {
   connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
 }
 
+export type ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput> | Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput[] | Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput[]
+  connectOrCreate?: Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput | Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput[]
+  createMany?: Prisma.ConversationMemberCreateManyLastDeliveredMessageInputEnvelope
+  connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+}
+
 export type ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput = {
   create?: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastReadMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastReadMessageInput> | Prisma.ConversationMemberCreateWithoutLastReadMessageInput[] | Prisma.ConversationMemberUncheckedCreateWithoutLastReadMessageInput[]
   connectOrCreate?: Prisma.ConversationMemberCreateOrConnectWithoutLastReadMessageInput | Prisma.ConversationMemberCreateOrConnectWithoutLastReadMessageInput[]
   createMany?: Prisma.ConversationMemberCreateManyLastReadMessageInputEnvelope
+  connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+}
+
+export type ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput> | Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput[] | Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput[]
+  connectOrCreate?: Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput | Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput[]
+  createMany?: Prisma.ConversationMemberCreateManyLastDeliveredMessageInputEnvelope
   connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
 }
 
@@ -485,6 +545,20 @@ export type ConversationMemberUpdateManyWithoutLastReadMessageNestedInput = {
   deleteMany?: Prisma.ConversationMemberScalarWhereInput | Prisma.ConversationMemberScalarWhereInput[]
 }
 
+export type ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput> | Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput[] | Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput[]
+  connectOrCreate?: Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput | Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput[]
+  upsert?: Prisma.ConversationMemberUpsertWithWhereUniqueWithoutLastDeliveredMessageInput | Prisma.ConversationMemberUpsertWithWhereUniqueWithoutLastDeliveredMessageInput[]
+  createMany?: Prisma.ConversationMemberCreateManyLastDeliveredMessageInputEnvelope
+  set?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  disconnect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  delete?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  update?: Prisma.ConversationMemberUpdateWithWhereUniqueWithoutLastDeliveredMessageInput | Prisma.ConversationMemberUpdateWithWhereUniqueWithoutLastDeliveredMessageInput[]
+  updateMany?: Prisma.ConversationMemberUpdateManyWithWhereWithoutLastDeliveredMessageInput | Prisma.ConversationMemberUpdateManyWithWhereWithoutLastDeliveredMessageInput[]
+  deleteMany?: Prisma.ConversationMemberScalarWhereInput | Prisma.ConversationMemberScalarWhereInput[]
+}
+
 export type ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput = {
   create?: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastReadMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastReadMessageInput> | Prisma.ConversationMemberCreateWithoutLastReadMessageInput[] | Prisma.ConversationMemberUncheckedCreateWithoutLastReadMessageInput[]
   connectOrCreate?: Prisma.ConversationMemberCreateOrConnectWithoutLastReadMessageInput | Prisma.ConversationMemberCreateOrConnectWithoutLastReadMessageInput[]
@@ -496,6 +570,20 @@ export type ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInp
   connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
   update?: Prisma.ConversationMemberUpdateWithWhereUniqueWithoutLastReadMessageInput | Prisma.ConversationMemberUpdateWithWhereUniqueWithoutLastReadMessageInput[]
   updateMany?: Prisma.ConversationMemberUpdateManyWithWhereWithoutLastReadMessageInput | Prisma.ConversationMemberUpdateManyWithWhereWithoutLastReadMessageInput[]
+  deleteMany?: Prisma.ConversationMemberScalarWhereInput | Prisma.ConversationMemberScalarWhereInput[]
+}
+
+export type ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput> | Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput[] | Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput[]
+  connectOrCreate?: Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput | Prisma.ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput[]
+  upsert?: Prisma.ConversationMemberUpsertWithWhereUniqueWithoutLastDeliveredMessageInput | Prisma.ConversationMemberUpsertWithWhereUniqueWithoutLastDeliveredMessageInput[]
+  createMany?: Prisma.ConversationMemberCreateManyLastDeliveredMessageInputEnvelope
+  set?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  disconnect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  delete?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  connect?: Prisma.ConversationMemberWhereUniqueInput | Prisma.ConversationMemberWhereUniqueInput[]
+  update?: Prisma.ConversationMemberUpdateWithWhereUniqueWithoutLastDeliveredMessageInput | Prisma.ConversationMemberUpdateWithWhereUniqueWithoutLastDeliveredMessageInput[]
+  updateMany?: Prisma.ConversationMemberUpdateManyWithWhereWithoutLastDeliveredMessageInput | Prisma.ConversationMemberUpdateManyWithWhereWithoutLastDeliveredMessageInput[]
   deleteMany?: Prisma.ConversationMemberScalarWhereInput | Prisma.ConversationMemberScalarWhereInput[]
 }
 
@@ -548,8 +636,10 @@ export type ConversationMemberCreateWithoutConversationInput = {
   removedAt?: Date | string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
   profile: Prisma.ProfileCreateNestedOneWithoutConversationMemberInput
   lastReadMessage?: Prisma.MessageCreateNestedOneWithoutReadCursorsInput
+  lastDeliveredMessage?: Prisma.MessageCreateNestedOneWithoutDeliveredCursorsInput
 }
 
 export type ConversationMemberUncheckedCreateWithoutConversationInput = {
@@ -561,6 +651,8 @@ export type ConversationMemberUncheckedCreateWithoutConversationInput = {
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberCreateOrConnectWithoutConversationInput = {
@@ -602,6 +694,8 @@ export type ConversationMemberScalarWhereInput = {
   lastReadMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  lastDeliveredMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
 }
 
 export type ConversationMemberCreateWithoutLastReadMessageInput = {
@@ -611,8 +705,10 @@ export type ConversationMemberCreateWithoutLastReadMessageInput = {
   removedAt?: Date | string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMembersInput
   profile: Prisma.ProfileCreateNestedOneWithoutConversationMemberInput
+  lastDeliveredMessage?: Prisma.MessageCreateNestedOneWithoutDeliveredCursorsInput
 }
 
 export type ConversationMemberUncheckedCreateWithoutLastReadMessageInput = {
@@ -624,6 +720,8 @@ export type ConversationMemberUncheckedCreateWithoutLastReadMessageInput = {
   removedAt?: Date | string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberCreateOrConnectWithoutLastReadMessageInput = {
@@ -633,6 +731,42 @@ export type ConversationMemberCreateOrConnectWithoutLastReadMessageInput = {
 
 export type ConversationMemberCreateManyLastReadMessageInputEnvelope = {
   data: Prisma.ConversationMemberCreateManyLastReadMessageInput | Prisma.ConversationMemberCreateManyLastReadMessageInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConversationMemberCreateWithoutLastDeliveredMessageInput = {
+  id?: string
+  isActive?: boolean
+  joinedAt?: Date | string
+  removedAt?: Date | string | null
+  lastReadMessageCreatedAt?: Date | string | null
+  lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
+  conversation: Prisma.ConversationCreateNestedOneWithoutMembersInput
+  profile: Prisma.ProfileCreateNestedOneWithoutConversationMemberInput
+  lastReadMessage?: Prisma.MessageCreateNestedOneWithoutReadCursorsInput
+}
+
+export type ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput = {
+  id?: string
+  conversationId: string
+  userId: string
+  isActive?: boolean
+  joinedAt?: Date | string
+  removedAt?: Date | string | null
+  lastReadMessageId?: string | null
+  lastReadMessageCreatedAt?: Date | string | null
+  lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
+}
+
+export type ConversationMemberCreateOrConnectWithoutLastDeliveredMessageInput = {
+  where: Prisma.ConversationMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput>
+}
+
+export type ConversationMemberCreateManyLastDeliveredMessageInputEnvelope = {
+  data: Prisma.ConversationMemberCreateManyLastDeliveredMessageInput | Prisma.ConversationMemberCreateManyLastDeliveredMessageInput[]
   skipDuplicates?: boolean
 }
 
@@ -652,6 +786,22 @@ export type ConversationMemberUpdateManyWithWhereWithoutLastReadMessageInput = {
   data: Prisma.XOR<Prisma.ConversationMemberUpdateManyMutationInput, Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageInput>
 }
 
+export type ConversationMemberUpsertWithWhereUniqueWithoutLastDeliveredMessageInput = {
+  where: Prisma.ConversationMemberWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConversationMemberUpdateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedUpdateWithoutLastDeliveredMessageInput>
+  create: Prisma.XOR<Prisma.ConversationMemberCreateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput>
+}
+
+export type ConversationMemberUpdateWithWhereUniqueWithoutLastDeliveredMessageInput = {
+  where: Prisma.ConversationMemberWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConversationMemberUpdateWithoutLastDeliveredMessageInput, Prisma.ConversationMemberUncheckedUpdateWithoutLastDeliveredMessageInput>
+}
+
+export type ConversationMemberUpdateManyWithWhereWithoutLastDeliveredMessageInput = {
+  where: Prisma.ConversationMemberScalarWhereInput
+  data: Prisma.XOR<Prisma.ConversationMemberUpdateManyMutationInput, Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageInput>
+}
+
 export type ConversationMemberCreateWithoutProfileInput = {
   id?: string
   isActive?: boolean
@@ -659,8 +809,10 @@ export type ConversationMemberCreateWithoutProfileInput = {
   removedAt?: Date | string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMembersInput
   lastReadMessage?: Prisma.MessageCreateNestedOneWithoutReadCursorsInput
+  lastDeliveredMessage?: Prisma.MessageCreateNestedOneWithoutDeliveredCursorsInput
 }
 
 export type ConversationMemberUncheckedCreateWithoutProfileInput = {
@@ -672,6 +824,8 @@ export type ConversationMemberUncheckedCreateWithoutProfileInput = {
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberCreateOrConnectWithoutProfileInput = {
@@ -709,6 +863,8 @@ export type ConversationMemberCreateManyConversationInput = {
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberUpdateWithoutConversationInput = {
@@ -718,8 +874,10 @@ export type ConversationMemberUpdateWithoutConversationInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   profile?: Prisma.ProfileUpdateOneRequiredWithoutConversationMemberNestedInput
   lastReadMessage?: Prisma.MessageUpdateOneWithoutReadCursorsNestedInput
+  lastDeliveredMessage?: Prisma.MessageUpdateOneWithoutDeliveredCursorsNestedInput
 }
 
 export type ConversationMemberUncheckedUpdateWithoutConversationInput = {
@@ -731,6 +889,8 @@ export type ConversationMemberUncheckedUpdateWithoutConversationInput = {
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberUncheckedUpdateManyWithoutConversationInput = {
@@ -742,6 +902,8 @@ export type ConversationMemberUncheckedUpdateManyWithoutConversationInput = {
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberCreateManyLastReadMessageInput = {
@@ -753,6 +915,21 @@ export type ConversationMemberCreateManyLastReadMessageInput = {
   removedAt?: Date | string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
+}
+
+export type ConversationMemberCreateManyLastDeliveredMessageInput = {
+  id?: string
+  conversationId: string
+  userId: string
+  isActive?: boolean
+  joinedAt?: Date | string
+  removedAt?: Date | string | null
+  lastReadMessageId?: string | null
+  lastReadMessageCreatedAt?: Date | string | null
+  lastReadAt?: Date | string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberUpdateWithoutLastReadMessageInput = {
@@ -762,8 +939,10 @@ export type ConversationMemberUpdateWithoutLastReadMessageInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMembersNestedInput
   profile?: Prisma.ProfileUpdateOneRequiredWithoutConversationMemberNestedInput
+  lastDeliveredMessage?: Prisma.MessageUpdateOneWithoutDeliveredCursorsNestedInput
 }
 
 export type ConversationMemberUncheckedUpdateWithoutLastReadMessageInput = {
@@ -775,6 +954,8 @@ export type ConversationMemberUncheckedUpdateWithoutLastReadMessageInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberUncheckedUpdateManyWithoutLastReadMessageInput = {
@@ -786,6 +967,47 @@ export type ConversationMemberUncheckedUpdateManyWithoutLastReadMessageInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ConversationMemberUpdateWithoutLastDeliveredMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutMembersNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutConversationMemberNestedInput
+  lastReadMessage?: Prisma.MessageUpdateOneWithoutReadCursorsNestedInput
+}
+
+export type ConversationMemberUncheckedUpdateWithoutLastDeliveredMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberCreateManyProfileInput = {
@@ -797,6 +1019,8 @@ export type ConversationMemberCreateManyProfileInput = {
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
+  lastDeliveredMessageId?: string | null
+  lastDeliveredMessageCreatedAt?: Date | string | null
 }
 
 export type ConversationMemberUpdateWithoutProfileInput = {
@@ -806,8 +1030,10 @@ export type ConversationMemberUpdateWithoutProfileInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMembersNestedInput
   lastReadMessage?: Prisma.MessageUpdateOneWithoutReadCursorsNestedInput
+  lastDeliveredMessage?: Prisma.MessageUpdateOneWithoutDeliveredCursorsNestedInput
 }
 
 export type ConversationMemberUncheckedUpdateWithoutProfileInput = {
@@ -819,6 +1045,8 @@ export type ConversationMemberUncheckedUpdateWithoutProfileInput = {
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ConversationMemberUncheckedUpdateManyWithoutProfileInput = {
@@ -830,6 +1058,8 @@ export type ConversationMemberUncheckedUpdateManyWithoutProfileInput = {
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -844,9 +1074,12 @@ export type ConversationMemberSelect<ExtArgs extends runtime.Types.Extensions.In
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
+  lastDeliveredMessageId?: boolean
+  lastDeliveredMessageCreatedAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   lastReadMessage?: boolean | Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>
+  lastDeliveredMessage?: boolean | Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>
 }, ExtArgs["result"]["conversationMember"]>
 
 export type ConversationMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -859,9 +1092,12 @@ export type ConversationMemberSelectCreateManyAndReturn<ExtArgs extends runtime.
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
+  lastDeliveredMessageId?: boolean
+  lastDeliveredMessageCreatedAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   lastReadMessage?: boolean | Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>
+  lastDeliveredMessage?: boolean | Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>
 }, ExtArgs["result"]["conversationMember"]>
 
 export type ConversationMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -874,9 +1110,12 @@ export type ConversationMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
+  lastDeliveredMessageId?: boolean
+  lastDeliveredMessageCreatedAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   lastReadMessage?: boolean | Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>
+  lastDeliveredMessage?: boolean | Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>
 }, ExtArgs["result"]["conversationMember"]>
 
 export type ConversationMemberSelectScalar = {
@@ -889,23 +1128,28 @@ export type ConversationMemberSelectScalar = {
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
+  lastDeliveredMessageId?: boolean
+  lastDeliveredMessageCreatedAt?: boolean
 }
 
-export type ConversationMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "userId" | "isActive" | "joinedAt" | "removedAt" | "lastReadMessageId" | "lastReadMessageCreatedAt" | "lastReadAt", ExtArgs["result"]["conversationMember"]>
+export type ConversationMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "userId" | "isActive" | "joinedAt" | "removedAt" | "lastReadMessageId" | "lastReadMessageCreatedAt" | "lastReadAt" | "lastDeliveredMessageId" | "lastDeliveredMessageCreatedAt", ExtArgs["result"]["conversationMember"]>
 export type ConversationMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   lastReadMessage?: boolean | Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>
+  lastDeliveredMessage?: boolean | Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>
 }
 export type ConversationMemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   lastReadMessage?: boolean | Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>
+  lastDeliveredMessage?: boolean | Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>
 }
 export type ConversationMemberIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   lastReadMessage?: boolean | Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>
+  lastDeliveredMessage?: boolean | Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>
 }
 
 export type $ConversationMemberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -914,6 +1158,7 @@ export type $ConversationMemberPayload<ExtArgs extends runtime.Types.Extensions.
     conversation: Prisma.$ConversationPayload<ExtArgs>
     profile: Prisma.$ProfilePayload<ExtArgs>
     lastReadMessage: Prisma.$MessagePayload<ExtArgs> | null
+    lastDeliveredMessage: Prisma.$MessagePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -925,6 +1170,8 @@ export type $ConversationMemberPayload<ExtArgs extends runtime.Types.Extensions.
     lastReadMessageId: string | null
     lastReadMessageCreatedAt: Date | null
     lastReadAt: Date | null
+    lastDeliveredMessageId: string | null
+    lastDeliveredMessageCreatedAt: Date | null
   }, ExtArgs["result"]["conversationMember"]>
   composites: {}
 }
@@ -1322,6 +1569,7 @@ export interface Prisma__ConversationMemberClient<T, Null = never, ExtArgs exten
   conversation<T extends Prisma.ConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   profile<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   lastReadMessage<T extends Prisma.ConversationMember$lastReadMessageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationMember$lastReadMessageArgs<ExtArgs>>): Prisma.Prisma__MessageClient<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  lastDeliveredMessage<T extends Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationMember$lastDeliveredMessageArgs<ExtArgs>>): Prisma.Prisma__MessageClient<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1360,6 +1608,8 @@ export interface ConversationMemberFieldRefs {
   readonly lastReadMessageId: Prisma.FieldRef<"ConversationMember", 'String'>
   readonly lastReadMessageCreatedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
   readonly lastReadAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
+  readonly lastDeliveredMessageId: Prisma.FieldRef<"ConversationMember", 'String'>
+  readonly lastDeliveredMessageCreatedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
 }
     
 
@@ -1764,6 +2014,25 @@ export type ConversationMemberDeleteManyArgs<ExtArgs extends runtime.Types.Exten
  * ConversationMember.lastReadMessage
  */
 export type ConversationMember$lastReadMessageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
+}
+
+/**
+ * ConversationMember.lastDeliveredMessage
+ */
+export type ConversationMember$lastDeliveredMessageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Message
    */
