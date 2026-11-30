@@ -32,7 +32,6 @@ import {
   messageTypingSchema,
 } from '../../modules/chat/dto/chat.dto';
 import { ChatRepository } from '../../modules/chat/chat.repository';
-import { ChatService } from '../../modules/chat/chat.service';
 
 export const PRESENCE_CHANGED_EVENT = 'presence.changed';
 export const PRESENCE_OFFLINE_GRACE_MS = 30_000;
@@ -339,9 +338,9 @@ export class RealtimeGateway
         },
       };
     }
-    const chatService = this.moduleRef?.get(ChatService, { strict: false });
-    if (!chatService) return this.messageDeliveredDenied();
-    const result = await chatService.markDelivered(
+    const chatRepo = this.moduleRef?.get(ChatRepository, { strict: false });
+    if (!chatRepo) return this.messageDeliveredDenied();
+    const result = await chatRepo.markDelivered(
       userId,
       parsed.data.conversationId,
       parsed.data.messageId,
@@ -349,11 +348,24 @@ export class RealtimeGateway
     if (result.outcome === 'forbidden' || result.outcome === 'not_found') {
       return this.messageDeliveredDenied();
     }
+    if (result.outcome === 'updated') {
+      const recipientUserIds = await chatRepo.resolveConversationRecipients(
+        parsed.data.conversationId,
+        userId,
+      );
+      for (const recipientUserId of recipientUserIds) {
+        this.emitToUser(recipientUserId, MESSAGE_DELIVERED_EVENT, {
+          conversationId: parsed.data.conversationId,
+          userId,
+          messageId: result.lastDeliveredMessageId,
+        });
+      }
+    }
     return {
       success: true,
       data: {
         conversationId: parsed.data.conversationId,
-        messageId: result.messageId,
+        messageId: result.lastDeliveredMessageId,
         updated: result.outcome === 'updated',
       },
     };

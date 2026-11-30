@@ -6,7 +6,6 @@ import { ErrorCode } from '../../common/constants/error-codes';
 import { ModuleRef } from '@nestjs/core';
 import { CallSignalingService } from '../../modules/calls/call-signaling.service';
 import { ChatRepository } from '../../modules/chat/chat.repository';
-import { ChatService } from '../../modules/chat/chat.service';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const FAMILY_ID = '33333333-3333-4333-8333-333333333333';
@@ -21,8 +20,10 @@ describe('RealtimeGateway', () => {
     hasConversationMembership: jest.fn(),
   };
   const signaling = { authorize: jest.fn() };
-  const chatRepo = { resolveConversationRecipients: jest.fn() };
-  const chatService = { markDelivered: jest.fn() };
+  const chatRepo = {
+    resolveConversationRecipients: jest.fn(),
+    markDelivered: jest.fn(),
+  };
   const prisma = {
     familyMember: { findMany: jest.fn().mockResolvedValue([]) },
     profile: { update: jest.fn().mockResolvedValue({}) },
@@ -31,7 +32,6 @@ describe('RealtimeGateway', () => {
     get: jest.fn((token) => {
       if (token === CallSignalingService) return signaling;
       if (token === ChatRepository) return chatRepo;
-      if (token === ChatService) return chatService;
       if (token === PrismaService) return prisma;
       return null;
     }),
@@ -274,7 +274,10 @@ describe('RealtimeGateway', () => {
   });
 
   describe('message.delivered', () => {
-    it('delegates valid delivery receipts to ChatService and rejects non-members', async () => {
+    it('advances delivery cursor via ChatRepository, emits to other members, and rejects non-members', async () => {
+      const emit = jest.fn();
+      const to = jest.fn().mockReturnValue({ emit });
+      (gateway as any).server = { to };
       const client: any = {
         id: 'socket-1',
         handshake: { auth: { token: 'verified' }, headers: {} },
@@ -284,25 +287,32 @@ describe('RealtimeGateway', () => {
       supabase.verifyToken.mockResolvedValue({ id: USER_ID });
       await gateway.handleConnection(client);
 
-      chatService.markDelivered.mockResolvedValueOnce({
+      chatRepo.markDelivered.mockResolvedValueOnce({
         outcome: 'updated',
-        messageId: CALL_ID,
+        lastDeliveredMessageId: CALL_ID,
       });
+      chatRepo.resolveConversationRecipients.mockResolvedValueOnce([OTHER_ID]);
       const ok: any = await gateway.handleMessageDelivered(client, {
         conversationId: CONV_ID,
         messageId: CALL_ID,
       });
-      expect(chatService.markDelivered).toHaveBeenCalledWith(
+      expect(chatRepo.markDelivered).toHaveBeenCalledWith(
         USER_ID,
         CONV_ID,
         CALL_ID,
       );
+      expect(to).toHaveBeenCalledWith(`user:${OTHER_ID}`);
+      expect(emit).toHaveBeenCalledWith('message.delivered', {
+        conversationId: CONV_ID,
+        userId: USER_ID,
+        messageId: CALL_ID,
+      });
       expect(ok).toEqual({
         success: true,
         data: { conversationId: CONV_ID, messageId: CALL_ID, updated: true },
       });
 
-      chatService.markDelivered.mockResolvedValueOnce({ outcome: 'forbidden' });
+      chatRepo.markDelivered.mockResolvedValueOnce({ outcome: 'forbidden' });
       const denied: any = await gateway.handleMessageDelivered(client, {
         conversationId: CONV_ID,
         messageId: CALL_ID,
