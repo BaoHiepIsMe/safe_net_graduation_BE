@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { isEffectiveCareRecipient } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
+import {
+  effectiveCareRecipientWhere,
+  findCareManagerUserIds,
+} from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
   NotificationCursor,
@@ -8,6 +13,7 @@ import {
 import {
   NOTIFICATION_SOURCE_CALL,
   NOTIFICATION_SOURCE_GEOFENCE_EVENT,
+  NOTIFICATION_SOURCE_LOCATION_SIGNAL,
   NOTIFICATION_SOURCE_REMINDER_LOG,
   NOTIFICATION_SOURCE_MESSAGE,
   NOTIFICATION_SOURCE_SOS_EVENT,
@@ -49,10 +55,12 @@ export class NotificationsRepository {
             id: eventId,
             event_type: { in: ['enter', 'exit'] },
             Family: { status: 'active' },
+            // Zone alerts exist only for care recipients and go to the people
+            // who canManage them; the recipient's own sharing, visibility and
+            // exit-alert switches cannot silence them.
             FamilyMember: {
               status: 'accepted',
-              locationSharingEnabled: true,
-              profile: { UserSetting: { locationSharingEnabled: true } },
+              ...effectiveCareRecipientWhere(),
             },
             Geofence: { is_active: true },
           },
@@ -91,12 +99,19 @@ export class NotificationsRepository {
           return [];
         }
 
+        const managerUserIds = await findCareManagerUserIds(
+          tx,
+          event.family_id,
+          { memberId: event.member_id, userId: event.FamilyMember.userId },
+        );
+        if (managerUserIds.length === 0) return [];
+
         const recipients = await tx.familyMember.findMany({
           where: {
             familyId: event.family_id,
             status: 'accepted',
-            locationSharingEnabled: true,
             family: { status: 'active' },
+            userId: { in: managerUserIds },
           },
           distinct: ['userId'],
           select: {
@@ -178,6 +193,183 @@ export class NotificationsRepository {
     );
   }
 
+  /**
+   * Tells the family that [input.userId]'s phone went silent. One notification
+   * per recipient per silence: the key is the last location id, which changes
+   * as soon as the phone reports again.
+   */
+  async createFromSignalLoss(input: {
+    userId: string;
+    locationId: string;
+    reason: 'no_connection' | 'no_location';
+    silentMinutes: number;
+    lastLocationAt: Date;
+    lastSeenAt: Date;
+    latitude: number;
+    longitude: number;
+  }) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw(
+          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`notification:signal:${input.locationId}`}, 0))`,
+        );
+        const owner = await tx.userSetting.findUnique({
+          where: { userId: input.userId },
+          select: {
+            locationSharingEnabled: true,
+            notifyOnSignalLost: true,
+            locationVisibility: true,
+          },
+        });
+        const ownerMemberships = await tx.familyMember.findMany({
+          where: {
+            userId: input.userId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: {
+            id: true,
+            familyId: true,
+            displayName: true,
+            isCareRecipient: true,
+            locationSharingEnabled: true,
+            profile: { select: { fullName: true, dateOfBirth: true } },
+          },
+        });
+        if (ownerMemberships.length === 0) return [];
+        const allowedViewers =
+          owner?.locationVisibility === 'selected'
+            ? new Set(
+                (
+                  await tx.locationShareViewer.findMany({
+                    where: { ownerUserId: input.userId },
+                    select: { viewerUserId: true },
+                  })
+                ).map((v) => v.viewerUserId),
+              )
+            : null;
+
+        // Per family: a care recipient's care managers are always told (their
+        // own switches cannot silence it); anyone else follows their sharing,
+        // notifyOnSignalLost and visibility settings.
+        const allowedByFamily = new Map<string, Set<string> | null>();
+        for (const membership of ownerMemberships) {
+          if (isEffectiveCareRecipient(membership)) {
+            allowedByFamily.set(
+              membership.familyId,
+              new Set(
+                await findCareManagerUserIds(tx, membership.familyId, {
+                  memberId: membership.id,
+                  userId: input.userId,
+                }),
+              ),
+            );
+          } else if (
+            owner?.locationSharingEnabled &&
+            owner.notifyOnSignalLost &&
+            membership.locationSharingEnabled
+          ) {
+            allowedByFamily.set(membership.familyId, allowedViewers);
+          }
+        }
+        if (allowedByFamily.size === 0) return [];
+
+        const candidates = await tx.familyMember.findMany({
+          where: {
+            familyId: { in: [...allowedByFamily.keys()] },
+            status: 'accepted',
+            userId: { not: input.userId },
+            family: { status: 'active' },
+          },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          select: {
+            userId: true,
+            familyId: true,
+            profile: {
+              select: {
+                UserSetting: { select: { pushNotificationsEnabled: true } },
+                Device: {
+                  where: { isActive: true, fcmToken: { not: null } },
+                  select: { id: true },
+                },
+              },
+            },
+          },
+        });
+        const seenUserIds = new Set<string>();
+        const recipients = candidates.filter((candidate) => {
+          const allowed = allowedByFamily.get(candidate.familyId);
+          if (allowed === undefined) return false;
+          if (allowed !== null && !allowed.has(candidate.userId)) return false;
+          if (seenUserIds.has(candidate.userId)) return false;
+          seenUserIds.add(candidate.userId);
+          return true;
+        });
+
+        const name =
+          ownerMemberships[0].displayName ??
+          ownerMemberships[0].profile.fullName ??
+          'Thành viên gia đình';
+        const message =
+          input.reason === 'no_connection'
+            ? `${name} đã khoảng ${input.silentMinutes} phút không gửi vị trí. Có thể điện thoại đã tắt, hết mạng hoặc ứng dụng bị đóng.`
+            : `${name} đang mở ứng dụng nhưng không lấy được vị trí. Có thể đã tắt GPS hoặc thu hồi quyền vị trí.`;
+        const created = [];
+        for (const recipient of recipients) {
+          const existing = await tx.notification.findUnique({
+            where: {
+              recipient_user_id_related_table_related_id: {
+                recipient_user_id: recipient.userId,
+                related_table: NOTIFICATION_SOURCE_LOCATION_SIGNAL,
+                related_id: input.locationId,
+              },
+            },
+            select: { id: true },
+          });
+          if (existing) continue;
+          const memberId = ownerMemberships.find(
+            (m) => m.familyId === recipient.familyId,
+          )?.id;
+          const notification = await tx.notification.create({
+            data: {
+              family_id: recipient.familyId,
+              recipient_user_id: recipient.userId,
+              sender_user_id: input.userId,
+              notification_type: 'location_signal_lost',
+              title: 'Mất tín hiệu vị trí',
+              message,
+              related_table: NOTIFICATION_SOURCE_LOCATION_SIGNAL,
+              related_id: input.locationId,
+              metadata: {
+                memberId,
+                reason: input.reason,
+                lastLocationAt: input.lastLocationAt.toISOString(),
+                lastSeenAt: input.lastSeenAt.toISOString(),
+                latitude: input.latitude,
+                longitude: input.longitude,
+              },
+            },
+            select: safeNotificationSelect,
+          });
+          const pushEnabled =
+            recipient.profile.UserSetting?.pushNotificationsEnabled !== false;
+          if (pushEnabled && recipient.profile.Device.length > 0) {
+            await tx.notificationDelivery.createMany({
+              data: recipient.profile.Device.map((device) => ({
+                notificationId: notification.id,
+                deviceId: device.id,
+              })),
+              skipDuplicates: true,
+            });
+          }
+          created.push({ notification, recipientUserId: recipient.userId });
+        }
+        return created;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  }
+
   async createFromSosEvent(eventId: string) {
     return this.prisma.$transaction(
       async (tx) => {
@@ -213,6 +405,7 @@ export class NotificationsRepository {
 
         const created = [];
         for (const recipient of event.recipients) {
+          if (recipient.recipientUserId === event.actorUserId) continue;
           const existing = await tx.notification.findUnique({
             where: {
               recipient_user_id_related_table_related_id: {
@@ -645,6 +838,71 @@ export class NotificationsRepository {
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+  }
+
+  async createFamilyNotifications(input: {
+    familyId: string;
+    senderUserId: string | null;
+    recipientUserIds: string[];
+    type: NotificationType;
+    title: string;
+    message: string;
+    metadata?: Record<string, unknown>;
+  }) {
+    const uniqueRecipientIds = [...new Set(input.recipientUserIds)].filter(
+      Boolean,
+    );
+    if (uniqueRecipientIds.length === 0) return [];
+
+    return this.prisma.$transaction(async (tx) => {
+      const profiles = await tx.profile.findMany({
+        where: { id: { in: uniqueRecipientIds } },
+        select: {
+          id: true,
+          UserSetting: { select: { pushNotificationsEnabled: true } },
+          Device: {
+            where: { isActive: true, fcmToken: { not: null } },
+            select: { id: true },
+          },
+        },
+      });
+      const created: Array<{
+        notification: Prisma.NotificationGetPayload<{
+          select: typeof safeNotificationSelect;
+        }>;
+        recipientUserId: string;
+      }> = [];
+
+      for (const recipient of profiles) {
+        const notification = await tx.notification.create({
+          data: {
+            family_id: input.familyId,
+            recipient_user_id: recipient.id,
+            sender_user_id: input.senderUserId,
+            notification_type: input.type,
+            title: input.title,
+            message: input.message,
+            related_table: null,
+            related_id: null,
+            metadata: (input.metadata ?? {}) as Prisma.InputJsonValue,
+          },
+          select: safeNotificationSelect,
+        });
+        const pushEnabled =
+          recipient.UserSetting?.pushNotificationsEnabled !== false;
+        if (pushEnabled && recipient.Device.length > 0) {
+          await tx.notificationDelivery.createMany({
+            data: recipient.Device.map((device) => ({
+              notificationId: notification.id,
+              deviceId: device.id,
+            })),
+            skipDuplicates: true,
+          });
+        }
+        created.push({ notification, recipientUserId: recipient.id });
+      }
+      return created;
+    });
   }
 
   listOwned(

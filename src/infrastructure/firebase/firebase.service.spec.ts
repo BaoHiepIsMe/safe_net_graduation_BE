@@ -84,6 +84,10 @@ describe('FirebaseService.sendDataMessage', () => {
       token: 'dev-token',
       data: { type: 'call_incoming', callId: 'call-1' },
       android: { priority: 'high', ttl: 42_500 },
+      apns: {
+        headers: { 'apns-priority': '5', 'apns-push-type': 'background' },
+        payload: { aps: { contentAvailable: true } },
+      },
     });
     const sent = sendMock.mock.calls[0][0] as Record<string, unknown>;
     expect(sent).not.toHaveProperty('notification');

@@ -15,6 +15,7 @@ export interface PushNotificationPayload {
   data?: Record<string, string>;
 }
 
+/** A silent message the app handles itself, even in the background. */
 export interface DataMessagePayload {
   token: string;
   data: Record<string, string>;
@@ -112,6 +113,10 @@ export class FirebaseService implements OnModuleInit {
     }
   }
 
+  /**
+   * Data-only and high priority: Android wakes the app to run its
+   * background handler instead of showing a notification.
+   */
   async sendDataMessage(
     payload: DataMessagePayload,
   ): Promise<FcmDeliveryResult> {
@@ -130,6 +135,10 @@ export class FirebaseService implements OnModuleInit {
         token: payload.token,
         data: payload.data,
         android,
+        apns: {
+          headers: { 'apns-priority': '5', 'apns-push-type': 'background' },
+          payload: { aps: { contentAvailable: true } },
+        },
       };
 
       await getMessaging(this.firebaseApp).send(message);

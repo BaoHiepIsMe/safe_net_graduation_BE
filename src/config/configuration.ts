@@ -44,6 +44,9 @@ export default () => ({
     turnUsername: process.env.TURN_USERNAME || '',
     turnCredential: process.env.TURN_CREDENTIAL || '',
   },
+  signalLoss: {
+    enabled: (process.env.SIGNAL_LOSS_ALERTS_ENABLED || 'true') !== 'false',
+  },
   dailyStatus: {
     defaultTimezone: process.env.DAILY_STATUS_DEFAULT_TIMEZONE || 'UTC',
     generationGraceMinutes: parseInt(
