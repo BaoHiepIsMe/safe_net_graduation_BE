@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { initializeApp, cert, getApps, type App } from 'firebase-admin/app';
 import {
   getMessaging,
+  type AndroidConfig,
   type Message,
   type MulticastMessage,
 } from 'firebase-admin/messaging';
@@ -12,6 +13,13 @@ export interface PushNotificationPayload {
   title: string;
   body: string;
   data?: Record<string, string>;
+}
+
+export interface DataMessagePayload {
+  token: string;
+  data: Record<string, string>;
+  androidPriority?: 'high' | 'normal';
+  ttlMs?: number;
 }
 
 export interface MulticastNotificationPayload {
@@ -100,6 +108,34 @@ export class FirebaseService implements OnModuleInit {
       return { status: 'success' };
     } catch (error) {
       this.logger.error('FCM single-message delivery failed');
+      return { status: 'failure', ...classifyFcmError(error) };
+    }
+  }
+
+  async sendDataMessage(
+    payload: DataMessagePayload,
+  ): Promise<FcmDeliveryResult> {
+    if (!this.isInitialized || !this.firebaseApp) {
+      return { status: 'disabled' };
+    }
+
+    try {
+      const android: AndroidConfig = {
+        priority: payload.androidPriority ?? 'high',
+      };
+      if (payload.ttlMs !== undefined) {
+        android.ttl = Math.max(0, Math.floor(payload.ttlMs));
+      }
+      const message: Message = {
+        token: payload.token,
+        data: payload.data,
+        android,
+      };
+
+      await getMessaging(this.firebaseApp).send(message);
+      return { status: 'success' };
+    } catch (error) {
+      this.logger.error('FCM data-message delivery failed');
       return { status: 'failure', ...classifyFcmError(error) };
     }
   }

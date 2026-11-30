@@ -1,5 +1,6 @@
 import { ErrorCode } from '../../common/constants/error-codes';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { SupabaseService } from '../../infrastructure/supabase/supabase.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ChatRepository } from './chat.repository';
 import { ChatService } from './chat.service';
@@ -61,18 +62,62 @@ describe('ChatService', () => {
         outcome: 'updated',
         access: { lastReadMessageId: MESSAGE, lastReadAt: now },
       }),
+      markDelivered: jest.fn().mockResolvedValue({
+        outcome: 'updated',
+        lastDeliveredMessageId: MESSAGE,
+      }),
+      hasAccess: jest.fn().mockResolvedValue(true),
+      setReaction: jest.fn().mockResolvedValue({
+        outcome: 'ok',
+        conversationId: CONVERSATION,
+        recipientUserIds: [USER, OTHER],
+      }),
+      removeReaction: jest.fn().mockResolvedValue({
+        outcome: 'ok',
+        conversationId: CONVERSATION,
+        recipientUserIds: [USER, OTHER],
+      }),
+      unsendMessage: jest.fn().mockResolvedValue({
+        outcome: 'deleted',
+        conversationId: CONVERSATION,
+        mediaPath: `${CONVERSATION}/img.jpg`,
+        recipientUserIds: [USER, OTHER],
+      }),
       unreadCount: jest.fn().mockResolvedValue(2),
     };
     const notifications = { processMessage: jest.fn().mockResolvedValue([]) };
     const realtime = { emitToUser: jest.fn() };
+    const storageFrom = {
+      createSignedUploadUrl: jest.fn().mockResolvedValue({
+        data: { signedUrl: 'https://upload.signed/url', token: 'tok-1' },
+        error: null,
+      }),
+      createSignedUrls: jest.fn().mockResolvedValue({
+        data: [
+          {
+            path: `${CONVERSATION}/img.jpg`,
+            signedUrl: 'https://download.signed/img.jpg',
+          },
+        ],
+        error: null,
+      }),
+      remove: jest.fn().mockResolvedValue({ data: [], error: null }),
+    };
+    const supabase = {
+      getAdminAuthClient: jest.fn().mockReturnValue({
+        storage: { from: jest.fn().mockReturnValue(storageFrom) },
+      }),
+    };
     return {
       repository,
       notifications,
       realtime,
+      storageFrom,
       service: new ChatService(
         repository as unknown as ChatRepository,
         notifications as unknown as NotificationsService,
         realtime as unknown as RealtimeGateway,
+        supabase as unknown as SupabaseService,
       ),
     };
   };
@@ -251,6 +296,7 @@ describe('ChatService', () => {
       avatarUrl: null,
       joinedAt: now,
       lastReadMessageId: MESSAGE,
+      lastDeliveredMessageId: null,
     });
   });
 
@@ -278,5 +324,216 @@ describe('ChatService', () => {
     await expect(service.unreadCount(USER, CONVERSATION)).resolves.toEqual({
       count: 2,
     });
+  });
+
+  it('maps call history messages with call payload', async () => {
+    const { repository, service } = setup();
+    repository.history.mockResolvedValue({
+      outcome: 'listed',
+      messages: [
+        {
+          ...message,
+          type: 'call',
+          content: 'Cuộc gọi video · 2 phút 05 giây',
+          callLog: {
+            id: 'call-1',
+            callType: 'video',
+            status: 'ended',
+            durationSeconds: 125,
+          },
+        },
+      ],
+    });
+    const res = await service.history(USER, CONVERSATION, { limit: 30 });
+    expect(res.data[0]).toMatchObject({
+      type: 'call',
+      call: {
+        callId: 'call-1',
+        callType: 'video',
+        status: 'ended',
+        durationSeconds: 125,
+      },
+    });
+  });
+
+  it('emits message.delivered to other members when cursor advances and skips emit when unchanged', async () => {
+    const { repository, realtime, service } = setup();
+    await expect(
+      service.markDelivered(USER, CONVERSATION, MESSAGE),
+    ).resolves.toEqual({ outcome: 'updated', messageId: MESSAGE });
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      OTHER,
+      'message.delivered',
+      {
+        conversationId: CONVERSATION,
+        userId: USER,
+        messageId: MESSAGE,
+      },
+    );
+
+    realtime.emitToUser.mockClear();
+    repository.markDelivered.mockResolvedValue({
+      outcome: 'unchanged',
+      lastDeliveredMessageId: MESSAGE,
+    });
+    await expect(
+      service.markDelivered(USER, CONVERSATION, MESSAGE),
+    ).resolves.toEqual({ outcome: 'unchanged', messageId: MESSAGE });
+    expect(realtime.emitToUser).not.toHaveBeenCalled();
+  });
+
+  it('includes lastDeliveredMessageId in member list', async () => {
+    const { repository, service } = setup();
+    repository.listMembers.mockResolvedValue([
+      {
+        userId: OTHER,
+        joinedAt: now,
+        lastReadMessageId: null,
+        lastDeliveredMessageId: MESSAGE,
+        profile: { fullName: 'Other', avatarUrl: null },
+      },
+    ]);
+    await expect(service.members(USER, CONVERSATION)).resolves.toEqual({
+      data: [
+        {
+          userId: OTHER,
+          fullName: 'Other',
+          avatarUrl: null,
+          joinedAt: now,
+          lastReadMessageId: null,
+          lastDeliveredMessageId: MESSAGE,
+        },
+      ],
+    });
+  });
+
+  it('issues signed upload URL for authorized members and rejects non-members or bad MIME', async () => {
+    const { repository, storageFrom, service } = setup();
+    const res = await service.createAttachment(USER, CONVERSATION, {
+      kind: 'image',
+      contentType: 'image/jpeg',
+      size: 1024,
+    });
+    expect(res.mediaPath).toMatch(new RegExp(`^${CONVERSATION}/.+\\.jpg$`));
+    expect(res.uploadUrl).toBe('https://upload.signed/url');
+    expect(storageFrom.createSignedUploadUrl).toHaveBeenCalledWith(
+      res.mediaPath,
+    );
+
+    await expect(
+      service.createAttachment(USER, CONVERSATION, {
+        kind: 'image',
+        contentType: 'application/pdf',
+        size: 1024,
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.INVALID_FILE_TYPE });
+
+    repository.hasAccess.mockResolvedValueOnce(false);
+    await expect(
+      service.createAttachment(USER, CONVERSATION, {
+        kind: 'image',
+        contentType: 'image/jpeg',
+        size: 1024,
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.CONVERSATION_NOT_FOUND });
+  });
+
+  it('rejects cross-conversation mediaPath and signs download URLs (1h TTL) in history', async () => {
+    const { repository, storageFrom, service } = setup();
+    await expect(
+      service.send(USER, CONVERSATION, {
+        clientMessageId: CLIENT,
+        type: 'image',
+        mediaPath: `${OTHER}/hack.jpg`,
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_ERROR });
+
+    repository.history.mockResolvedValueOnce({
+      outcome: 'listed',
+      messages: [
+        {
+          ...message,
+          type: 'image',
+          content: '📷 Ảnh',
+          mediaUrl: `${CONVERSATION}/img.jpg`,
+          mediaDurationMs: null,
+        },
+      ],
+    });
+    const hist = await service.history(USER, CONVERSATION, { limit: 30 });
+    expect(storageFrom.createSignedUrls).toHaveBeenCalledWith(
+      [`${CONVERSATION}/img.jpg`],
+      3600,
+    );
+    expect(hist.data[0]).toMatchObject({
+      type: 'image',
+      media: {
+        url: 'https://download.signed/img.jpg',
+        path: `${CONVERSATION}/img.jpg`,
+        durationMs: null,
+      },
+    });
+  });
+
+  it('sets and removes reactions and broadcasts message.reaction', async () => {
+    const { realtime, service } = setup();
+    await service.setReaction(USER, MESSAGE, '❤️');
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      OTHER,
+      'message.reaction',
+      {
+        messageId: MESSAGE,
+        conversationId: CONVERSATION,
+        userId: USER,
+        emoji: '❤️',
+      },
+    );
+
+    realtime.emitToUser.mockClear();
+    await service.removeReaction(USER, MESSAGE);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      OTHER,
+      'message.reaction',
+      {
+        messageId: MESSAGE,
+        conversationId: CONVERSATION,
+        userId: USER,
+        emoji: null,
+      },
+    );
+  });
+
+  it('unsends only for sender, removes storage object, emits message.deleted, and strips deleted content/media', async () => {
+    const { repository, realtime, storageFrom, service } = setup();
+    await service.unsendMessage(USER, MESSAGE);
+    expect(storageFrom.remove).toHaveBeenCalledWith([
+      `${CONVERSATION}/img.jpg`,
+    ]);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(OTHER, 'message.deleted', {
+      messageId: MESSAGE,
+      conversationId: CONVERSATION,
+    });
+
+    repository.unsendMessage.mockResolvedValueOnce({ outcome: 'not_sender' });
+    await expect(service.unsendMessage(OTHER, MESSAGE)).rejects.toMatchObject({
+      code: ErrorCode.MESSAGE_ACCESS_DENIED,
+    });
+
+    repository.history.mockResolvedValueOnce({
+      outcome: 'listed',
+      messages: [
+        {
+          ...message,
+          type: 'image',
+          content: 'secret',
+          mediaUrl: `${CONVERSATION}/img.jpg`,
+          deletedAt: now,
+        },
+      ],
+    });
+    const hist = await service.history(USER, CONVERSATION, { limit: 30 });
+    expect(hist.data[0].content).toBe('');
+    expect(hist.data[0].isDeleted).toBe(true);
+    expect((hist.data[0] as any).media).toBeUndefined();
   });
 });

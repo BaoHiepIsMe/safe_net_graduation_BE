@@ -125,4 +125,131 @@ describe('NotificationsRepository message integration', () => {
       }),
     );
   });
+
+  it('sends "Cuộc gọi nhỡ từ <tên>" push for missed call messages only', async () => {
+    const { repository, tx } = setup();
+    tx.message.findFirst.mockResolvedValue({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'call',
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Mẹ' },
+      callLog: { status: 'missed' },
+      conversation: { familyId: FAMILY, family: { status: 'active' } },
+    });
+    await expect(repository.createFromMessage(MESSAGE)).resolves.toHaveLength(
+      1,
+    );
+    expect(tx.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'Cuộc gọi nhỡ',
+          message: 'Cuộc gọi nhỡ từ Mẹ',
+        }),
+      }),
+    );
+  });
+
+  it('does not push for non-missed call messages', async () => {
+    const { repository, tx } = setup();
+    tx.message.findFirst.mockResolvedValue({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'call',
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Mẹ' },
+      callLog: { status: 'ended' },
+      conversation: { familyId: FAMILY, family: { status: 'active' } },
+    });
+    await expect(repository.createFromMessage(MESSAGE)).resolves.toEqual([]);
+    expect(tx.notification.create).not.toHaveBeenCalled();
+  });
+
+  it('formats D12 push titles and bodies for long text, image, audio, and group chats', async () => {
+    const { repository, tx } = setup();
+
+    // Long text (>100 chars) in direct chat
+    const longText = 'A'.repeat(130);
+    tx.message.findFirst.mockResolvedValueOnce({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'text',
+      content: longText,
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Nhật' },
+      callLog: null,
+      conversation: {
+        familyId: FAMILY,
+        type: 'direct',
+        title: null,
+        family: { status: 'active' },
+      },
+    });
+    await repository.createFromMessage(MESSAGE);
+    expect(tx.notification.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'Nhật',
+          message: 'A'.repeat(100),
+        }),
+      }),
+    );
+
+    // Image in group chat
+    tx.message.findFirst.mockResolvedValueOnce({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'image',
+      content: '📷 Ảnh',
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Nhật' },
+      callLog: null,
+      conversation: {
+        familyId: FAMILY,
+        type: 'group',
+        title: 'Gia đình',
+        family: { status: 'active' },
+      },
+    });
+    await repository.createFromMessage(MESSAGE);
+    expect(tx.notification.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'Nhật · Gia đình',
+          message: '📷 Ảnh',
+        }),
+      }),
+    );
+
+    // Audio in direct chat
+    tx.message.findFirst.mockResolvedValueOnce({
+      id: MESSAGE,
+      conversationId: CONVERSATION,
+      senderUserId: SENDER,
+      type: 'audio',
+      content: '🎤 Tin nhắn thoại',
+      createdAt: new Date('2030-01-01T00:00:00Z'),
+      sender: { fullName: 'Mẹ' },
+      callLog: null,
+      conversation: {
+        familyId: FAMILY,
+        type: 'direct',
+        title: null,
+        family: { status: 'active' },
+      },
+    });
+    await repository.createFromMessage(MESSAGE);
+    expect(tx.notification.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'Mẹ',
+          message: '🎤 Tin nhắn thoại',
+        }),
+      }),
+    );
+  });
 });

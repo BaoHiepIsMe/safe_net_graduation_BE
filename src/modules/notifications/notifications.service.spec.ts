@@ -33,6 +33,7 @@ describe('NotificationsService', () => {
       listPendingDeliveries: jest.fn().mockResolvedValue([]),
       recordDeliveryAttempt: jest.fn().mockResolvedValue({}),
       clearInvalidToken: jest.fn().mockResolvedValue({ count: 1 }),
+      listActivePushDevices: jest.fn().mockResolvedValue([]),
       listOwned: jest.fn().mockResolvedValue([]),
       findOwned: jest.fn().mockResolvedValue(row),
       unreadCount: jest.fn().mockResolvedValue(2),
@@ -41,7 +42,10 @@ describe('NotificationsService', () => {
         .fn()
         .mockResolvedValue({ ...row, is_read: true, read_at: now }),
     };
-    const firebase = { sendPushNotification: jest.fn() };
+    const firebase = {
+      sendPushNotification: jest.fn(),
+      sendDataMessage: jest.fn(),
+    };
     const realtime = { emitToUser: jest.fn() };
     return {
       repository,
@@ -341,5 +345,89 @@ describe('NotificationsService', () => {
     await expect(
       service.list(USER_ID, { limit: 20, read: 'all', cursor: 'bad' }),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('sends data-only high-priority push with remaining TTL for call_incoming', async () => {
+    const { repository, firebase, realtime, service } = setup();
+    const callId = crypto.randomUUID();
+    const conversationId = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 30_000).toISOString();
+    repository.createFromCall.mockResolvedValue([
+      {
+        notification: { ...row, notification_type: 'call_incoming' },
+        recipientUserId: USER_ID,
+      },
+    ]);
+    const d = delivery();
+    repository.listPendingDeliveries.mockResolvedValue([
+      {
+        ...d,
+        notification: {
+          ...d.notification,
+          notification_type: 'call_incoming',
+          metadata: {
+            callId,
+            callType: 'video',
+            callerName: 'Mẹ',
+            conversationId,
+            expiresAt,
+          },
+        },
+      },
+    ]);
+    firebase.sendDataMessage.mockResolvedValue({ status: 'success' });
+
+    await service.processCall(callId);
+
+    expect(realtime.emitToUser).not.toHaveBeenCalled();
+    expect(firebase.sendPushNotification).not.toHaveBeenCalled();
+    expect(firebase.sendDataMessage).toHaveBeenCalledWith({
+      token: 'private-token',
+      data: {
+        type: 'call_incoming',
+        callId,
+        callType: 'video',
+        callerName: 'Mẹ',
+        conversationId,
+        expiresAt,
+      },
+      androidPriority: 'high',
+      ttlMs: expect.any(Number),
+    });
+    const ttlMs = firebase.sendDataMessage.mock.calls[0][0].ttlMs as number;
+    expect(ttlMs).toBeGreaterThan(20_000);
+    expect(ttlMs).toBeLessThanOrEqual(30_000);
+  });
+
+  it('sends call_ended data-only push to all active callee devices and clears invalid tokens', async () => {
+    const { repository, firebase, service } = setup();
+    const callId = crypto.randomUUID();
+    const secondDevice = crypto.randomUUID();
+    repository.listActivePushDevices.mockResolvedValue([
+      { id: DEVICE_ID, fcmToken: 'good-token' },
+      { id: secondDevice, fcmToken: 'dead-token' },
+    ]);
+    firebase.sendDataMessage
+      .mockResolvedValueOnce({ status: 'success' })
+      .mockResolvedValueOnce({
+        status: 'failure',
+        errorCategory: 'invalid_token',
+        invalidToken: true,
+        retryable: false,
+      });
+
+    await service.notifyCallEnded(USER_ID, callId);
+
+    expect(firebase.sendDataMessage).toHaveBeenCalledTimes(2);
+    expect(firebase.sendDataMessage).toHaveBeenCalledWith({
+      token: 'good-token',
+      data: { type: 'call_ended', callId },
+      androidPriority: 'high',
+      ttlMs: 30_000,
+    });
+    expect(repository.clearInvalidToken).toHaveBeenCalledWith(
+      secondDevice,
+      'dead-token',
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { RealtimeGateway } from './realtime.gateway';
+import { PrismaService } from '../database/prisma.service';
 import { SupabaseService } from '../supabase/supabase.service';
 import { RealtimeRoomAuthorizationService } from './realtime-room-authorization.service';
 import { ErrorCode } from '../../common/constants/error-codes';
@@ -19,11 +20,19 @@ describe('RealtimeGateway', () => {
     hasConversationMembership: jest.fn(),
   };
   const signaling = { authorize: jest.fn() };
-  const chatRepo = { resolveConversationRecipients: jest.fn() };
+  const chatRepo = {
+    resolveConversationRecipients: jest.fn(),
+    markDelivered: jest.fn(),
+  };
+  const prisma = {
+    familyMember: { findMany: jest.fn().mockResolvedValue([]) },
+    profile: { update: jest.fn().mockResolvedValue({}) },
+  };
   const moduleRef = {
     get: jest.fn((token) => {
       if (token === CallSignalingService) return signaling;
       if (token === ChatRepository) return chatRepo;
+      if (token === PrismaService) return prisma;
       return null;
     }),
   };
@@ -261,6 +270,121 @@ describe('RealtimeGateway', () => {
         conversationId: CONV_ID,
       });
       expect(rateLimited.error.code).toBe(ErrorCode.MESSAGE_TYPING_NOT_ALLOWED);
+    });
+  });
+
+  describe('message.delivered', () => {
+    it('advances delivery cursor via ChatRepository, emits to other members, and rejects non-members', async () => {
+      const emit = jest.fn();
+      const to = jest.fn().mockReturnValue({ emit });
+      (gateway as any).server = { to };
+      const client: any = {
+        id: 'socket-1',
+        handshake: { auth: { token: 'verified' }, headers: {} },
+        join: jest.fn(),
+        disconnect: jest.fn(),
+      };
+      supabase.verifyToken.mockResolvedValue({ id: USER_ID });
+      await gateway.handleConnection(client);
+
+      chatRepo.markDelivered.mockResolvedValueOnce({
+        outcome: 'updated',
+        lastDeliveredMessageId: CALL_ID,
+      });
+      chatRepo.resolveConversationRecipients.mockResolvedValueOnce([OTHER_ID]);
+      const ok: any = await gateway.handleMessageDelivered(client, {
+        conversationId: CONV_ID,
+        messageId: CALL_ID,
+      });
+      expect(chatRepo.markDelivered).toHaveBeenCalledWith(
+        USER_ID,
+        CONV_ID,
+        CALL_ID,
+      );
+      expect(to).toHaveBeenCalledWith(`user:${OTHER_ID}`);
+      expect(emit).toHaveBeenCalledWith('message.delivered', {
+        conversationId: CONV_ID,
+        userId: USER_ID,
+        messageId: CALL_ID,
+      });
+      expect(ok).toEqual({
+        success: true,
+        data: { conversationId: CONV_ID, messageId: CALL_ID, updated: true },
+      });
+
+      chatRepo.markDelivered.mockResolvedValueOnce({ outcome: 'forbidden' });
+      const denied: any = await gateway.handleMessageDelivered(client, {
+        conversationId: CONV_ID,
+        messageId: CALL_ID,
+      });
+      expect(denied.success).toBe(false);
+      expect(denied.error.code).toBe(ErrorCode.CONVERSATION_ACCESS_DENIED);
+    });
+  });
+
+  describe('presence.changed', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => {
+      gateway.onModuleDestroy();
+      jest.useRealTimers();
+    });
+
+    it('emits presence only to family peers, and suppresses offline if reconnected within 30s', async () => {
+      const emit = jest.fn();
+      const to = jest.fn().mockReturnValue({ emit });
+      (gateway as any).server = { to };
+      prisma.familyMember.findMany
+        .mockResolvedValueOnce([{ familyId: FAMILY_ID }])
+        .mockResolvedValueOnce([{ userId: OTHER_ID }]);
+
+      const client1: any = {
+        id: 'socket-1',
+        handshake: { auth: { token: 'verified' }, headers: {} },
+        join: jest.fn(),
+        disconnect: jest.fn(),
+      };
+      supabase.verifyToken.mockResolvedValue({ id: USER_ID });
+      await gateway.handleConnection(client1);
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(to).toHaveBeenCalledWith(`user:${OTHER_ID}`);
+      expect(to).not.toHaveBeenCalledWith(`user:${USER_ID}`);
+      expect(emit).toHaveBeenCalledWith('presence.changed', {
+        userId: USER_ID,
+        online: true,
+        lastSeenAt: null,
+      });
+
+      // Disconnect and reconnect within 10s (< 30s grace) -> no offline event
+      emit.mockClear();
+      gateway.handleDisconnect(client1);
+      jest.advanceTimersByTime(10_000);
+      expect(gateway.isUserOnline(USER_ID)).toBe(true);
+
+      const client2: any = { ...client1, id: 'socket-2' };
+      await gateway.handleConnection(client2);
+      jest.advanceTimersByTime(30_000);
+      await Promise.resolve();
+      expect(emit).not.toHaveBeenCalled();
+
+      // Disconnect and stay disconnected > 30s -> persists lastSeenAt and emits offline
+      prisma.familyMember.findMany
+        .mockResolvedValueOnce([{ familyId: FAMILY_ID }])
+        .mockResolvedValueOnce([{ userId: OTHER_ID }]);
+      gateway.handleDisconnect(client2);
+      jest.advanceTimersByTime(30_000);
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(prisma.profile.update).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: USER_ID } }),
+      );
+      expect(emit).toHaveBeenCalledWith(
+        'presence.changed',
+        expect.objectContaining({ userId: USER_ID, online: false }),
+      );
     });
   });
 });
