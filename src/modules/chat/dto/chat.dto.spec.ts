@@ -1,8 +1,10 @@
 import {
   chatListQuerySchema,
+  createAttachmentSchema,
   createDirectSchema,
   createGroupSchema,
   markReadSchema,
+  reactionSchema,
   sendMessageSchema,
 } from './chat.dto';
 
@@ -58,5 +60,46 @@ describe('Phase 12 chat DTO validation', () => {
     expect(chatListQuerySchema.parse({})).toEqual({ limit: 30 });
     expect(chatListQuerySchema.safeParse({ limit: 101 }).success).toBe(false);
     expect(chatListQuerySchema.safeParse({ senderId: ID }).success).toBe(false);
+  });
+
+  it('validates attachment size <= 10MB and media message payloads', () => {
+    expect(
+      createAttachmentSchema.safeParse({
+        kind: 'image',
+        contentType: 'image/jpeg',
+        size: 10 * 1024 * 1024,
+      }).success,
+    ).toBe(true);
+    expect(
+      createAttachmentSchema.safeParse({
+        kind: 'image',
+        contentType: 'image/jpeg',
+        size: 10 * 1024 * 1024 + 1,
+      }).success,
+    ).toBe(false);
+    expect(
+      sendMessageSchema.safeParse({
+        clientMessageId: ID,
+        type: 'audio',
+        mediaPath: `${ID}/a.m4a`,
+        durationMs: 120_000,
+      }).success,
+    ).toBe(true);
+    expect(
+      sendMessageSchema.safeParse({
+        clientMessageId: ID,
+        type: 'audio',
+        mediaPath: `${ID}/a.m4a`,
+        durationMs: 120_001,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('allows only whitelisted reaction emojis', () => {
+    for (const emoji of ['❤️', '😆', '😮', '😢', '😡', '👍']) {
+      expect(reactionSchema.safeParse({ emoji }).success).toBe(true);
+    }
+    expect(reactionSchema.safeParse({ emoji: '🔥' }).success).toBe(false);
+    expect(reactionSchema.safeParse({ emoji: '💩' }).success).toBe(false);
   });
 });

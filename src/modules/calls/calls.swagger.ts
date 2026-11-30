@@ -32,3 +32,24 @@ export const callSchema = {
     updatedAt: { type: 'string', format: 'date-time' },
   },
 };
+
+export const iceServersSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    iceServers: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['urls'],
+        properties: {
+          urls: { type: 'string' },
+          username: { type: 'string' },
+          credential: { type: 'string' },
+        },
+      },
+    },
+    ttlSeconds: { type: 'integer' },
+  },
+};

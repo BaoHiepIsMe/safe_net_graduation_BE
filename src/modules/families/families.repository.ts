@@ -368,6 +368,17 @@ export class FamiliesRepository {
     return { members, total };
   }
 
+  listPresenceMembers(familyId: string) {
+    return this.prisma.familyMember.findMany({
+      where: { familyId, status: 'accepted' },
+      select: {
+        userId: true,
+        profile: { select: { lastSeenAt: true } },
+      },
+      take: 100,
+    });
+  }
+
   findMember(familyId: string, memberId: string) {
     return this.prisma.familyMember.findFirst({
       where: { id: memberId, familyId },

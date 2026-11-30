@@ -59,18 +59,47 @@ export class NotificationsService {
     return created;
   }
 
+  /** Push only: no `notification.created`, messages have their own badge. */
   async processMessage(messageId: string) {
     const created = await this.repository.createFromMessage(messageId);
-    this.emitCreated(created);
     await this.deliverCreated(created);
     return created;
   }
 
+  /** Push only: call_incoming is hidden from the notification center. */
   async processCall(callId: string) {
     const created = await this.repository.createFromCall(callId);
-    this.emitCreated(created);
     await this.deliverCreated(created);
     return created;
+  }
+
+  /** Silent data-only push so callee's CallKit ringing UI dismisses immediately. */
+  async notifyCallEnded(calleeUserId: string, callId: string) {
+    let devices;
+    try {
+      devices = await this.repository.listActivePushDevices(calleeUserId);
+    } catch {
+      this.logger.warn('Active device lookup failed for call_ended push');
+      return;
+    }
+    await Promise.all(
+      devices.map(async (device) => {
+        if (!device.fcmToken) return;
+        const result = await this.firebase.sendDataMessage({
+          token: device.fcmToken,
+          data: { type: 'call_ended', callId },
+          androidPriority: 'high',
+          ttlMs: 30_000,
+        });
+        if (result.invalidToken) {
+          try {
+            await this.repository.clearInvalidToken(device.id, device.fcmToken);
+          } catch {
+            this.logger.warn('Invalid FCM token cleanup failed');
+          }
+        }
+      }),
+    );
   }
 
   async notifyFamilyEvent(
@@ -169,15 +198,19 @@ export class NotificationsService {
       }
       let attempts = delivery.attemptCount;
       while (attempts < NOTIFICATION_DELIVERY_MAX_ATTEMPTS) {
-        const result = await this.firebase.sendPushNotification({
-          token,
-          title: delivery.notification.title,
-          body: delivery.notification.message,
-          data: {
-            notificationId: delivery.notification.id,
-            type: delivery.notification.notification_type,
-          },
-        });
+        const result =
+          delivery.notification.notification_type === 'call_incoming'
+            ? await this.sendIncomingCallDataPush(token, delivery.notification)
+            : await this.firebase.sendPushNotification({
+                token,
+                title: delivery.notification.title,
+                body: delivery.notification.message,
+                data: {
+                  notificationId: delivery.notification.id,
+                  type: delivery.notification.notification_type,
+                  ...conversationIdOf(delivery.notification.metadata),
+                },
+              });
         attempts++;
         if (result.status === 'success') {
           await this.safeRecord(delivery.id, 'sent');
@@ -206,6 +239,38 @@ export class NotificationsService {
         if (!retry) break;
       }
     }
+  }
+
+  private sendIncomingCallDataPush(
+    token: string,
+    notification: { metadata: unknown },
+  ) {
+    const meta =
+      notification.metadata && typeof notification.metadata === 'object'
+        ? (notification.metadata as Record<string, unknown>)
+        : {};
+    const expiresAt = typeof meta.expiresAt === 'string' ? meta.expiresAt : '';
+    const expiresAtMs = expiresAt ? Date.parse(expiresAt) : Number.NaN;
+    const ttlMs = Number.isFinite(expiresAtMs)
+      ? Math.max(0, expiresAtMs - Date.now())
+      : 45_000;
+    return this.firebase.sendDataMessage({
+      token,
+      data: {
+        type: 'call_incoming',
+        callId: typeof meta.callId === 'string' ? meta.callId : '',
+        callType: typeof meta.callType === 'string' ? meta.callType : 'voice',
+        callerName:
+          typeof meta.callerName === 'string'
+            ? meta.callerName
+            : 'Một thành viên gia đình',
+        conversationId:
+          typeof meta.conversationId === 'string' ? meta.conversationId : '',
+        expiresAt,
+      },
+      androidPriority: 'high',
+      ttlMs,
+    });
   }
 
   private async safeRecord(
@@ -316,4 +381,13 @@ export class NotificationsService {
       ErrorCode.NOTIFICATION_NOT_FOUND,
     );
   }
+}
+
+/** Lets a tapped chat push open the conversation directly. */
+function conversationIdOf(metadata: unknown): { conversationId?: string } {
+  const id =
+    metadata && typeof metadata === 'object'
+      ? (metadata as Record<string, unknown>).conversationId
+      : undefined;
+  return typeof id === 'string' ? { conversationId: id } : {};
 }

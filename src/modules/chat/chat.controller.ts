@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -28,10 +29,13 @@ import {
   chatListQuerySchema,
   conversationMemberParamSchema,
   conversationParamSchema,
+  createAttachmentSchema,
   createDirectSchema,
   createGroupSchema,
   familyParamSchema,
   markReadSchema,
+  messageParamSchema,
+  reactionSchema,
   sendMessageSchema,
 } from './dto/chat.dto';
 import type {
@@ -39,10 +43,13 @@ import type {
   ChatListQueryDto,
   ConversationMemberParam,
   ConversationParam,
+  CreateAttachmentDto,
   CreateDirectDto,
   CreateGroupDto,
   FamilyParam,
   MarkReadDto,
+  MessageParam,
+  ReactionDto,
   SendMessageDto,
 } from './dto/chat.dto';
 import {
@@ -203,6 +210,25 @@ export class ConversationsController {
     await this.service.removeMember(user.id, p.conversationId, p.memberId);
   }
 
+  @Post(':conversationId/attachments')
+  @ApiOperation({
+    summary: 'Issue a signed upload URL for a private chat image or audio file',
+  })
+  @ApiParam({ name: 'conversationId', format: 'uuid' })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500)
+  @ApiResponse({
+    status: 201,
+    description: 'Signed upload URL and target storage path',
+  })
+  createAttachment(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+    @Body(new ZodValidationPipe(createAttachmentSchema))
+    dto: CreateAttachmentDto,
+  ) {
+    return this.service.createAttachment(user.id, p.conversationId, dto);
+  }
+
   @Post(':conversationId/messages')
   @ApiOperation({
     summary: 'Persist one idempotent text message, then deliver it',
@@ -280,5 +306,52 @@ export class ConversationsController {
     @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
   ) {
     return this.service.unreadCount(user.id, p.conversationId);
+  }
+}
+
+@ApiBearerAuth('JWT-auth')
+@ApiTags('Chat')
+@Controller('messages')
+export class MessagesController {
+  constructor(private readonly service: ChatService) {}
+
+  @Put(':messageId/reaction')
+  @ApiOperation({ summary: 'Add or change a reaction emoji on a message' })
+  @ApiParam({ name: 'messageId', format: 'uuid' })
+  @ApiStandardErrors(400, 401, 404, 422, 429, 500)
+  @ApiResponse({ status: 200, description: 'Reaction updated' })
+  setReaction(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+    @Body(new ZodValidationPipe(reactionSchema)) dto: ReactionDto,
+  ) {
+    return this.service.setReaction(user.id, p.messageId, dto.emoji);
+  }
+
+  @Delete(':messageId/reaction')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Remove the authenticated user reaction on a message',
+  })
+  @ApiParam({ name: 'messageId', format: 'uuid' })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  @ApiResponse({ status: 204, description: 'Reaction removed' })
+  async removeReaction(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+  ) {
+    await this.service.removeReaction(user.id, p.messageId);
+  }
+
+  @Delete(':messageId')
+  @ApiOperation({ summary: 'Unsend a message sent by the authenticated user' })
+  @ApiParam({ name: 'messageId', format: 'uuid' })
+  @ApiStandardErrors(400, 401, 403, 404, 429, 500)
+  @ApiResponse({ status: 200, description: 'Message unsent' })
+  unsend(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+  ) {
+    return this.service.unsendMessage(user.id, p.messageId);
   }
 }

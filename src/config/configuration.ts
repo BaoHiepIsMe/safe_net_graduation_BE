@@ -37,6 +37,12 @@ export default () => ({
       process.env.CALL_RING_TIMEOUT_SECONDS || '45',
       10,
     ),
+    turnUrls: (process.env.TURN_URLS || '')
+      .split(',')
+      .map((url) => url.trim())
+      .filter(Boolean),
+    turnUsername: process.env.TURN_USERNAME || '',
+    turnCredential: process.env.TURN_CREDENTIAL || '',
   },
   signalLoss: {
     enabled: (process.env.SIGNAL_LOSS_ALERTS_ENABLED || 'true') !== 'false',

@@ -1,3 +1,4 @@
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { ChatRepository } from './chat.repository';
 
@@ -83,35 +84,173 @@ describe('ChatRepository authorization and concurrency controls', () => {
     expect(prisma.conversationMember.findMany).toHaveBeenCalledTimes(1);
   });
 
-  it('resolves message recipients only from active conversation/current family memberships', async () => {
+  describe('sendMessage', () => {
+    const row = {
+      id: CLIENT,
+      conversationId: CONVERSATION,
+      senderUserId: A,
+      type: 'text',
+      content: 'safe',
+      createdAt: new Date(),
+      sender: { id: A, fullName: 'A', avatarUrl: null },
+    };
+    const dto = { clientMessageId: CLIENT, content: 'safe' };
+
+    function setup(existing: unknown = null) {
+      const prisma: any = {
+        conversationMember: {
+          findFirst: jest
+            .fn()
+            .mockResolvedValue({ conversation: { familyId: FAMILY } }),
+          findMany: jest.fn().mockResolvedValue([{ userId: A }, { userId: B }]),
+        },
+        message: {
+          findUnique: jest.fn().mockResolvedValue(existing),
+          create: jest.fn().mockResolvedValue(row),
+        },
+        conversation: { update: jest.fn() },
+        $transaction: jest.fn(),
+      };
+      return {
+        prisma,
+        repository: new ChatRepository(prisma as PrismaService),
+      };
+    }
+
+    it('creates without a transaction and returns current-family recipients', async () => {
+      const { prisma, repository } = setup();
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toEqual({
+        outcome: 'created',
+        message: row,
+        recipientUserIds: [A, B],
+      });
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.conversation.update).toHaveBeenCalledWith({
+        where: { id: CONVERSATION },
+        data: { updatedAt: row.createdAt },
+      });
+      expect(prisma.conversationMember.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            conversationId: CONVERSATION,
+            isActive: true,
+            profile: {
+              family_members_family_members_user_idToprofiles: {
+                some: {
+                  familyId: FAMILY,
+                  status: 'accepted',
+                  family: { status: 'active' },
+                },
+              },
+            },
+          }),
+        }),
+      );
+    });
+
+    it('rejects a sender without current access before writing', async () => {
+      const { prisma, repository } = setup();
+      prisma.conversationMember.findFirst.mockResolvedValue(null);
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toEqual({ outcome: 'forbidden' });
+      expect(prisma.message.create).not.toHaveBeenCalled();
+    });
+
+    it('reuses or conflicts on an existing clientMessageId', async () => {
+      const { repository } = setup({ ...row, requestFingerprint: 'fp' });
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toMatchObject({ outcome: 'reused' });
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'other'),
+      ).resolves.toEqual({ outcome: 'conflict' });
+    });
+
+    it('treats a unique-constraint race as an idempotent reuse', async () => {
+      const { prisma, repository } = setup();
+      prisma.message.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('dup', {
+          code: 'P2002',
+          clientVersion: 'test',
+        }),
+      );
+      prisma.message.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...row, requestFingerprint: 'fp' });
+      await expect(
+        repository.sendMessage(A, CONVERSATION, dto, 'fp'),
+      ).resolves.toMatchObject({ outcome: 'reused' });
+      expect(prisma.conversation.update).not.toHaveBeenCalled();
+    });
+  });
+
+  it('counts unread messages excluding non-missed call messages', async () => {
     const prisma: any = {
-      message: {
-        findUnique: jest.fn().mockResolvedValue({
-          id: CLIENT,
-          conversationId: CONVERSATION,
-          senderUserId: A,
-          type: 'text',
-          content: 'safe',
-          createdAt: new Date(),
-          sender: { id: A, fullName: 'A', avatarUrl: null },
-          conversation: { familyId: FAMILY },
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'cm-1',
+          joinedAt: new Date('2030-01-01T00:00:00Z'),
+          lastReadMessageId: null,
+          lastReadMessageCreatedAt: null,
+          conversation: { id: CONVERSATION, familyId: FAMILY },
         }),
       },
-      conversationMember: {
-        findMany: jest.fn().mockResolvedValue([{ userId: B }]),
-      },
+      message: { count: jest.fn().mockResolvedValue(1) },
     };
     const repository = new ChatRepository(prisma as PrismaService);
-    await expect(
-      repository.resolveMessageRecipients(CLIENT),
-    ).resolves.toMatchObject({ recipientUserIds: [B] });
-    expect(prisma.conversationMember.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          conversationId: CONVERSATION,
-          isActive: true,
-        }),
+    await expect(repository.unreadCount(A, CONVERSATION)).resolves.toBe(1);
+    expect(prisma.message.count).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        AND: expect.arrayContaining([
+          {
+            OR: [{ type: { not: 'call' } }, { callLog: { status: 'missed' } }],
+          },
+        ]),
       }),
+    });
+  });
+
+  it('advances delivery cursor monotonically and ignores older messages', async () => {
+    const t1 = new Date('2030-01-01T00:00:00Z');
+    const t2 = new Date('2030-01-01T00:01:00Z');
+    const tx: any = {
+      $queryRaw: jest.fn(),
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'cm-1',
+          joinedAt: new Date('2029-01-01T00:00:00Z'),
+          lastDeliveredMessageId: CLIENT,
+          lastDeliveredMessageCreatedAt: t2,
+          conversation: { id: CONVERSATION, familyId: FAMILY },
+        }),
+        update: jest.fn().mockResolvedValue({
+          lastDeliveredMessageId: MEMBER,
+        }),
+      },
+      message: {
+        findFirst: jest.fn().mockResolvedValue({ id: A, createdAt: t1 }),
+      },
+    };
+    const prisma: any = {
+      $transaction: jest.fn((work: (client: any) => unknown) => work(tx)),
+    };
+    const repository = new ChatRepository(prisma as PrismaService);
+
+    await expect(repository.markDelivered(A, CONVERSATION, A)).resolves.toEqual(
+      { outcome: 'unchanged', lastDeliveredMessageId: CLIENT },
     );
+    expect(tx.conversationMember.update).not.toHaveBeenCalled();
+
+    tx.message.findFirst.mockResolvedValue({
+      id: MEMBER,
+      createdAt: new Date('2030-01-01T00:02:00Z'),
+    });
+    await expect(
+      repository.markDelivered(A, CONVERSATION, MEMBER),
+    ).resolves.toEqual({ outcome: 'updated', lastDeliveredMessageId: MEMBER });
+    expect(tx.conversationMember.update).toHaveBeenCalledTimes(1);
   });
 });

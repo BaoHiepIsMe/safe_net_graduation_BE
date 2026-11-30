@@ -5,11 +5,16 @@ import { ChatService } from './chat.service';
 import {
   ConversationsController,
   FamilyConversationsController,
+  MessagesController,
 } from './chat.controller';
 
 @Module({
   imports: [NotificationsModule],
-  controllers: [FamilyConversationsController, ConversationsController],
+  controllers: [
+    FamilyConversationsController,
+    ConversationsController,
+    MessagesController,
+  ],
   providers: [ChatRepository, ChatService],
 })
 export class ChatModule {}

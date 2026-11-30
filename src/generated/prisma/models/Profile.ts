@@ -35,6 +35,7 @@ export type ProfileMinAggregateOutputType = {
   role: string | null
   uiMode: string | null
   accountStatus: string | null
+  lastSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +51,7 @@ export type ProfileMaxAggregateOutputType = {
   role: string | null
   uiMode: string | null
   accountStatus: string | null
+  lastSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,6 +67,7 @@ export type ProfileCountAggregateOutputType = {
   role: number
   uiMode: number
   accountStatus: number
+  lastSeenAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -82,6 +85,7 @@ export type ProfileMinAggregateInputType = {
   role?: true
   uiMode?: true
   accountStatus?: true
+  lastSeenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -97,6 +101,7 @@ export type ProfileMaxAggregateInputType = {
   role?: true
   uiMode?: true
   accountStatus?: true
+  lastSeenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +117,7 @@ export type ProfileCountAggregateInputType = {
   role?: true
   uiMode?: true
   accountStatus?: true
+  lastSeenAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -200,6 +206,7 @@ export type ProfileGroupByOutputType = {
   role: string | null
   uiMode: string
   accountStatus: string | null
+  lastSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   _count: ProfileCountAggregateOutputType | null
@@ -236,6 +243,7 @@ export type ProfileWhereInput = {
   role?: Prisma.StringNullableFilter<"Profile"> | string | null
   uiMode?: Prisma.StringFilter<"Profile"> | string
   accountStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   createdAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   updatedAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   BiometricSetting?: Prisma.XOR<Prisma.BiometricSettingNullableScalarRelationFilter, Prisma.BiometricSettingWhereInput> | null
@@ -256,6 +264,7 @@ export type ProfileWhereInput = {
   Geofence?: Prisma.GeofenceListRelationFilter
   Location?: Prisma.LocationListRelationFilter
   Message?: Prisma.MessageListRelationFilter
+  messageReactions?: Prisma.MessageReactionListRelationFilter
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationListRelationFilter
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationListRelationFilter
   PhoneCommand?: Prisma.PhoneCommandListRelationFilter
@@ -282,6 +291,7 @@ export type ProfileOrderByWithRelationInput = {
   role?: Prisma.SortOrderInput | Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   BiometricSetting?: Prisma.BiometricSettingOrderByWithRelationInput
@@ -302,6 +312,7 @@ export type ProfileOrderByWithRelationInput = {
   Geofence?: Prisma.GeofenceOrderByRelationAggregateInput
   Location?: Prisma.LocationOrderByRelationAggregateInput
   Message?: Prisma.MessageOrderByRelationAggregateInput
+  messageReactions?: Prisma.MessageReactionOrderByRelationAggregateInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationOrderByRelationAggregateInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationOrderByRelationAggregateInput
   PhoneCommand?: Prisma.PhoneCommandOrderByRelationAggregateInput
@@ -331,6 +342,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.StringNullableFilter<"Profile"> | string | null
   uiMode?: Prisma.StringFilter<"Profile"> | string
   accountStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   createdAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   updatedAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   BiometricSetting?: Prisma.XOR<Prisma.BiometricSettingNullableScalarRelationFilter, Prisma.BiometricSettingWhereInput> | null
@@ -351,6 +363,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   Geofence?: Prisma.GeofenceListRelationFilter
   Location?: Prisma.LocationListRelationFilter
   Message?: Prisma.MessageListRelationFilter
+  messageReactions?: Prisma.MessageReactionListRelationFilter
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationListRelationFilter
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationListRelationFilter
   PhoneCommand?: Prisma.PhoneCommandListRelationFilter
@@ -377,6 +390,7 @@ export type ProfileOrderByWithAggregationInput = {
   role?: Prisma.SortOrderInput | Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ProfileCountOrderByAggregateInput
@@ -398,6 +412,7 @@ export type ProfileScalarWhereWithAggregatesInput = {
   role?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   uiMode?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   accountStatus?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
   createdAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
   updatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
 }
@@ -413,6 +428,7 @@ export type ProfileCreateInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -433,6 +449,7 @@ export type ProfileCreateInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -459,6 +476,7 @@ export type ProfileUncheckedCreateInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -479,6 +497,7 @@ export type ProfileUncheckedCreateInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -505,6 +524,7 @@ export type ProfileUpdateInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -525,6 +545,7 @@ export type ProfileUpdateInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -551,6 +572,7 @@ export type ProfileUncheckedUpdateInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -571,6 +593,7 @@ export type ProfileUncheckedUpdateInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -597,6 +620,7 @@ export type ProfileCreateManyInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
 }
@@ -612,6 +636,7 @@ export type ProfileUpdateManyMutationInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -627,6 +652,7 @@ export type ProfileUncheckedUpdateManyInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -652,6 +678,7 @@ export type ProfileCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -667,6 +694,7 @@ export type ProfileMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -682,6 +710,7 @@ export type ProfileMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -946,6 +975,20 @@ export type ProfileUpdateOneRequiredWithoutMessageNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutMessageInput, Prisma.ProfileUpdateWithoutMessageInput>, Prisma.ProfileUncheckedUpdateWithoutMessageInput>
 }
 
+export type ProfileCreateNestedOneWithoutMessageReactionsInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutMessageReactionsInput, Prisma.ProfileUncheckedCreateWithoutMessageReactionsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutMessageReactionsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutMessageReactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutMessageReactionsInput, Prisma.ProfileUncheckedCreateWithoutMessageReactionsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutMessageReactionsInput
+  upsert?: Prisma.ProfileUpsertWithoutMessageReactionsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutMessageReactionsInput, Prisma.ProfileUpdateWithoutMessageReactionsInput>, Prisma.ProfileUncheckedUpdateWithoutMessageReactionsInput>
+}
+
 export type ProfileCreateNestedOneWithoutNotifications_notifications_recipient_user_idToprofilesInput = {
   create?: Prisma.XOR<Prisma.ProfileCreateWithoutNotifications_notifications_recipient_user_idToprofilesInput, Prisma.ProfileUncheckedCreateWithoutNotifications_notifications_recipient_user_idToprofilesInput>
   connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutNotifications_notifications_recipient_user_idToprofilesInput
@@ -1145,6 +1188,7 @@ export type ProfileCreateWithoutBiometricSettingInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCallerInput
@@ -1164,6 +1208,7 @@ export type ProfileCreateWithoutBiometricSettingInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -1190,6 +1235,7 @@ export type ProfileUncheckedCreateWithoutBiometricSettingInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
@@ -1209,6 +1255,7 @@ export type ProfileUncheckedCreateWithoutBiometricSettingInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -1251,6 +1298,7 @@ export type ProfileUpdateWithoutBiometricSettingInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
@@ -1270,6 +1318,7 @@ export type ProfileUpdateWithoutBiometricSettingInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -1296,6 +1345,7 @@ export type ProfileUncheckedUpdateWithoutBiometricSettingInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
@@ -1315,6 +1365,7 @@ export type ProfileUncheckedUpdateWithoutBiometricSettingInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1341,6 +1392,7 @@ export type ProfileCreateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -1360,6 +1412,7 @@ export type ProfileCreateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -1386,6 +1439,7 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_caller_idToprofiles
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -1405,6 +1459,7 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_caller_idToprofiles
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -1436,6 +1491,7 @@ export type ProfileCreateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -1455,6 +1511,7 @@ export type ProfileCreateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -1481,6 +1538,7 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_receiver_idToprofil
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -1500,6 +1558,7 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_receiver_idToprofil
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -1542,6 +1601,7 @@ export type ProfileUpdateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -1561,6 +1621,7 @@ export type ProfileUpdateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -1587,6 +1648,7 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_caller_idToprofiles
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -1606,6 +1668,7 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_caller_idToprofiles
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1643,6 +1706,7 @@ export type ProfileUpdateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -1662,6 +1726,7 @@ export type ProfileUpdateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -1688,6 +1753,7 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_receiver_idToprofil
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -1707,6 +1773,7 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_receiver_idToprofil
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1733,6 +1800,7 @@ export type ProfileCreateWithoutCallActiveParticipantInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -1752,6 +1820,7 @@ export type ProfileCreateWithoutCallActiveParticipantInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -1778,6 +1847,7 @@ export type ProfileUncheckedCreateWithoutCallActiveParticipantInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -1797,6 +1867,7 @@ export type ProfileUncheckedCreateWithoutCallActiveParticipantInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -1839,6 +1910,7 @@ export type ProfileUpdateWithoutCallActiveParticipantInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -1858,6 +1930,7 @@ export type ProfileUpdateWithoutCallActiveParticipantInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -1884,6 +1957,7 @@ export type ProfileUncheckedUpdateWithoutCallActiveParticipantInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -1903,6 +1977,7 @@ export type ProfileUncheckedUpdateWithoutCallActiveParticipantInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1929,6 +2004,7 @@ export type ProfileCreateWithoutCameraInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -1948,6 +2024,7 @@ export type ProfileCreateWithoutCameraInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -1974,6 +2051,7 @@ export type ProfileUncheckedCreateWithoutCameraInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -1993,6 +2071,7 @@ export type ProfileUncheckedCreateWithoutCameraInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -2035,6 +2114,7 @@ export type ProfileUpdateWithoutCameraInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -2054,6 +2134,7 @@ export type ProfileUpdateWithoutCameraInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -2080,6 +2161,7 @@ export type ProfileUncheckedUpdateWithoutCameraInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -2099,6 +2181,7 @@ export type ProfileUncheckedUpdateWithoutCameraInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2125,6 +2208,7 @@ export type ProfileCreateWithoutConversationMemberInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -2144,6 +2228,7 @@ export type ProfileCreateWithoutConversationMemberInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -2170,6 +2255,7 @@ export type ProfileUncheckedCreateWithoutConversationMemberInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -2189,6 +2275,7 @@ export type ProfileUncheckedCreateWithoutConversationMemberInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -2231,6 +2318,7 @@ export type ProfileUpdateWithoutConversationMemberInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -2250,6 +2338,7 @@ export type ProfileUpdateWithoutConversationMemberInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -2276,6 +2365,7 @@ export type ProfileUncheckedUpdateWithoutConversationMemberInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -2295,6 +2385,7 @@ export type ProfileUncheckedUpdateWithoutConversationMemberInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2321,6 +2412,7 @@ export type ProfileCreateWithoutCurrentLocationInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -2340,6 +2432,7 @@ export type ProfileCreateWithoutCurrentLocationInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -2366,6 +2459,7 @@ export type ProfileUncheckedCreateWithoutCurrentLocationInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -2385,6 +2479,7 @@ export type ProfileUncheckedCreateWithoutCurrentLocationInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -2427,6 +2522,7 @@ export type ProfileUpdateWithoutCurrentLocationInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -2446,6 +2542,7 @@ export type ProfileUpdateWithoutCurrentLocationInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -2472,6 +2569,7 @@ export type ProfileUncheckedUpdateWithoutCurrentLocationInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -2491,6 +2589,7 @@ export type ProfileUncheckedUpdateWithoutCurrentLocationInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2517,6 +2616,7 @@ export type ProfileCreateWithoutDailyStatusReportsInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -2536,6 +2636,7 @@ export type ProfileCreateWithoutDailyStatusReportsInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -2562,6 +2663,7 @@ export type ProfileUncheckedCreateWithoutDailyStatusReportsInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -2581,6 +2683,7 @@ export type ProfileUncheckedCreateWithoutDailyStatusReportsInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -2623,6 +2726,7 @@ export type ProfileUpdateWithoutDailyStatusReportsInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -2642,6 +2746,7 @@ export type ProfileUpdateWithoutDailyStatusReportsInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -2668,6 +2773,7 @@ export type ProfileUncheckedUpdateWithoutDailyStatusReportsInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -2687,6 +2793,7 @@ export type ProfileUncheckedUpdateWithoutDailyStatusReportsInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2713,6 +2820,7 @@ export type ProfileCreateWithoutDeviceInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -2732,6 +2840,7 @@ export type ProfileCreateWithoutDeviceInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -2758,6 +2867,7 @@ export type ProfileUncheckedCreateWithoutDeviceInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -2777,6 +2887,7 @@ export type ProfileUncheckedCreateWithoutDeviceInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -2819,6 +2930,7 @@ export type ProfileUpdateWithoutDeviceInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -2838,6 +2950,7 @@ export type ProfileUpdateWithoutDeviceInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -2864,6 +2977,7 @@ export type ProfileUncheckedUpdateWithoutDeviceInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -2883,6 +2997,7 @@ export type ProfileUncheckedUpdateWithoutDeviceInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2909,6 +3024,7 @@ export type ProfileCreateWithoutFallEventInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -2928,6 +3044,7 @@ export type ProfileCreateWithoutFallEventInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -2954,6 +3071,7 @@ export type ProfileUncheckedCreateWithoutFallEventInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -2973,6 +3091,7 @@ export type ProfileUncheckedCreateWithoutFallEventInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -3015,6 +3134,7 @@ export type ProfileUpdateWithoutFallEventInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -3034,6 +3154,7 @@ export type ProfileUpdateWithoutFallEventInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -3060,6 +3181,7 @@ export type ProfileUncheckedUpdateWithoutFallEventInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -3079,6 +3201,7 @@ export type ProfileUncheckedUpdateWithoutFallEventInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3105,6 +3228,7 @@ export type ProfileCreateWithoutFamilyInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -3124,6 +3248,7 @@ export type ProfileCreateWithoutFamilyInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -3150,6 +3275,7 @@ export type ProfileUncheckedCreateWithoutFamilyInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -3169,6 +3295,7 @@ export type ProfileUncheckedCreateWithoutFamilyInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -3211,6 +3338,7 @@ export type ProfileUpdateWithoutFamilyInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -3230,6 +3358,7 @@ export type ProfileUpdateWithoutFamilyInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -3256,6 +3385,7 @@ export type ProfileUncheckedUpdateWithoutFamilyInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -3275,6 +3405,7 @@ export type ProfileUncheckedUpdateWithoutFamilyInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3301,6 +3432,7 @@ export type ProfileCreateWithoutFamily_members_family_members_invited_by_user_id
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -3320,6 +3452,7 @@ export type ProfileCreateWithoutFamily_members_family_members_invited_by_user_id
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -3346,6 +3479,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_invited_b
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -3365,6 +3499,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_invited_b
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -3396,6 +3531,7 @@ export type ProfileCreateWithoutFamily_members_family_members_care_granted_byTop
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -3415,6 +3551,7 @@ export type ProfileCreateWithoutFamily_members_family_members_care_granted_byTop
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -3441,6 +3578,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_gran
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -3460,6 +3598,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_gran
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -3491,6 +3630,7 @@ export type ProfileCreateWithoutFamily_members_family_members_care_recipient_set
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -3510,6 +3650,7 @@ export type ProfileCreateWithoutFamily_members_family_members_care_recipient_set
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -3536,6 +3677,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_reci
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -3555,6 +3697,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_reci
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -3586,6 +3729,7 @@ export type ProfileCreateWithoutFamily_members_family_members_user_idToprofilesI
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -3605,6 +3749,7 @@ export type ProfileCreateWithoutFamily_members_family_members_user_idToprofilesI
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -3631,6 +3776,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_user_idTo
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -3650,6 +3796,7 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_user_idTo
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -3692,6 +3839,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_invited_by_user_id
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -3711,6 +3859,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_invited_by_user_id
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -3737,6 +3886,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_invited_b
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -3756,6 +3906,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_invited_b
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3793,6 +3944,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_granted_byTop
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -3812,6 +3964,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_granted_byTop
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -3838,6 +3991,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_gran
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -3857,6 +4011,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_gran
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3894,6 +4049,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_recipient_set
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -3913,6 +4069,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_recipient_set
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -3939,6 +4096,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_reci
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -3958,6 +4116,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_reci
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3995,6 +4154,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_user_idToprofilesI
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -4014,6 +4174,7 @@ export type ProfileUpdateWithoutFamily_members_family_members_user_idToprofilesI
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -4040,6 +4201,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_user_idTo
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -4059,6 +4221,7 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_user_idTo
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4085,6 +4248,7 @@ export type ProfileCreateWithoutGeofenceInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -4104,6 +4268,7 @@ export type ProfileCreateWithoutGeofenceInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -4130,6 +4295,7 @@ export type ProfileUncheckedCreateWithoutGeofenceInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -4149,6 +4315,7 @@ export type ProfileUncheckedCreateWithoutGeofenceInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -4191,6 +4358,7 @@ export type ProfileUpdateWithoutGeofenceInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -4210,6 +4378,7 @@ export type ProfileUpdateWithoutGeofenceInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -4236,6 +4405,7 @@ export type ProfileUncheckedUpdateWithoutGeofenceInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -4255,6 +4425,7 @@ export type ProfileUncheckedUpdateWithoutGeofenceInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4281,6 +4452,7 @@ export type ProfileCreateWithoutLocationInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -4300,6 +4472,7 @@ export type ProfileCreateWithoutLocationInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -4326,6 +4499,7 @@ export type ProfileUncheckedCreateWithoutLocationInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -4345,6 +4519,7 @@ export type ProfileUncheckedCreateWithoutLocationInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -4387,6 +4562,7 @@ export type ProfileUpdateWithoutLocationInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -4406,6 +4582,7 @@ export type ProfileUpdateWithoutLocationInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -4432,6 +4609,7 @@ export type ProfileUncheckedUpdateWithoutLocationInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -4451,6 +4629,7 @@ export type ProfileUncheckedUpdateWithoutLocationInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4477,6 +4656,7 @@ export type ProfileCreateWithoutMessageInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -4496,6 +4676,7 @@ export type ProfileCreateWithoutMessageInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -4522,6 +4703,7 @@ export type ProfileUncheckedCreateWithoutMessageInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -4541,6 +4723,7 @@ export type ProfileUncheckedCreateWithoutMessageInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -4583,6 +4766,7 @@ export type ProfileUpdateWithoutMessageInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -4602,6 +4786,7 @@ export type ProfileUpdateWithoutMessageInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -4628,6 +4813,7 @@ export type ProfileUncheckedUpdateWithoutMessageInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -4647,6 +4833,211 @@ export type ProfileUncheckedUpdateWithoutMessageInput = {
   family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUncheckedUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileCreateWithoutMessageReactionsInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  role?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileUncheckedCreateWithoutMessageReactionsInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  role?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraUncheckedCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceUncheckedCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyUncheckedCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderUncheckedCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileCreateOrConnectWithoutMessageReactionsInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutMessageReactionsInput, Prisma.ProfileUncheckedCreateWithoutMessageReactionsInput>
+}
+
+export type ProfileUpsertWithoutMessageReactionsInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutMessageReactionsInput, Prisma.ProfileUncheckedUpdateWithoutMessageReactionsInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutMessageReactionsInput, Prisma.ProfileUncheckedCreateWithoutMessageReactionsInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutMessageReactionsInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutMessageReactionsInput, Prisma.ProfileUncheckedUpdateWithoutMessageReactionsInput>
+}
+
+export type ProfileUpdateWithoutMessageReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutMessageReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUncheckedUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUncheckedUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUncheckedUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4673,6 +5064,7 @@ export type ProfileCreateWithoutNotifications_notifications_recipient_user_idTop
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -4693,6 +5085,7 @@ export type ProfileCreateWithoutNotifications_notifications_recipient_user_idTop
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
@@ -4718,6 +5111,7 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_recipient_u
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -4738,6 +5132,7 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_recipient_u
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
@@ -4768,6 +5163,7 @@ export type ProfileCreateWithoutNotifications_notifications_sender_user_idToprof
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -4788,6 +5184,7 @@ export type ProfileCreateWithoutNotifications_notifications_sender_user_idToprof
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
@@ -4813,6 +5210,7 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_sender_user
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -4833,6 +5231,7 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_sender_user
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
@@ -4874,6 +5273,7 @@ export type ProfileUpdateWithoutNotifications_notifications_recipient_user_idTop
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -4894,6 +5294,7 @@ export type ProfileUpdateWithoutNotifications_notifications_recipient_user_idTop
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
@@ -4919,6 +5320,7 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_recipient_u
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -4939,6 +5341,7 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_recipient_u
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4975,6 +5378,7 @@ export type ProfileUpdateWithoutNotifications_notifications_sender_user_idToprof
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -4995,6 +5399,7 @@ export type ProfileUpdateWithoutNotifications_notifications_sender_user_idToprof
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
@@ -5020,6 +5425,7 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_sender_user
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -5040,6 +5446,7 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_sender_user
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
@@ -5065,6 +5472,7 @@ export type ProfileCreateWithoutPhoneCommandInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -5085,6 +5493,7 @@ export type ProfileCreateWithoutPhoneCommandInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
@@ -5110,6 +5519,7 @@ export type ProfileUncheckedCreateWithoutPhoneCommandInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -5130,6 +5540,7 @@ export type ProfileUncheckedCreateWithoutPhoneCommandInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
@@ -5171,6 +5582,7 @@ export type ProfileUpdateWithoutPhoneCommandInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -5191,6 +5603,7 @@ export type ProfileUpdateWithoutPhoneCommandInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
@@ -5216,6 +5629,7 @@ export type ProfileUncheckedUpdateWithoutPhoneCommandInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -5236,6 +5650,7 @@ export type ProfileUncheckedUpdateWithoutPhoneCommandInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
@@ -5261,6 +5676,7 @@ export type ProfileCreateWithoutPhoneRuleInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -5281,6 +5697,7 @@ export type ProfileCreateWithoutPhoneRuleInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -5306,6 +5723,7 @@ export type ProfileUncheckedCreateWithoutPhoneRuleInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -5326,6 +5744,7 @@ export type ProfileUncheckedCreateWithoutPhoneRuleInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -5367,6 +5786,7 @@ export type ProfileUpdateWithoutPhoneRuleInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -5387,6 +5807,7 @@ export type ProfileUpdateWithoutPhoneRuleInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -5412,6 +5833,7 @@ export type ProfileUncheckedUpdateWithoutPhoneRuleInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -5432,6 +5854,7 @@ export type ProfileUncheckedUpdateWithoutPhoneRuleInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -5457,6 +5880,7 @@ export type ProfileCreateWithoutRemindersCreatedInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -5477,6 +5901,7 @@ export type ProfileCreateWithoutRemindersCreatedInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -5502,6 +5927,7 @@ export type ProfileUncheckedCreateWithoutRemindersCreatedInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -5522,6 +5948,7 @@ export type ProfileUncheckedCreateWithoutRemindersCreatedInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -5563,6 +5990,7 @@ export type ProfileUpdateWithoutRemindersCreatedInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -5583,6 +6011,7 @@ export type ProfileUpdateWithoutRemindersCreatedInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -5608,6 +6037,7 @@ export type ProfileUncheckedUpdateWithoutRemindersCreatedInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -5628,6 +6058,7 @@ export type ProfileUncheckedUpdateWithoutRemindersCreatedInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -5653,6 +6084,7 @@ export type ProfileCreateWithoutSosContactsOwnedInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -5673,6 +6105,7 @@ export type ProfileCreateWithoutSosContactsOwnedInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -5698,6 +6131,7 @@ export type ProfileUncheckedCreateWithoutSosContactsOwnedInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -5718,6 +6152,7 @@ export type ProfileUncheckedCreateWithoutSosContactsOwnedInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -5748,6 +6183,7 @@ export type ProfileCreateWithoutSosContactsLinkedInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -5768,6 +6204,7 @@ export type ProfileCreateWithoutSosContactsLinkedInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -5793,6 +6230,7 @@ export type ProfileUncheckedCreateWithoutSosContactsLinkedInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -5813,6 +6251,7 @@ export type ProfileUncheckedCreateWithoutSosContactsLinkedInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -5854,6 +6293,7 @@ export type ProfileUpdateWithoutSosContactsOwnedInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -5874,6 +6314,7 @@ export type ProfileUpdateWithoutSosContactsOwnedInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -5899,6 +6340,7 @@ export type ProfileUncheckedUpdateWithoutSosContactsOwnedInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -5919,6 +6361,7 @@ export type ProfileUncheckedUpdateWithoutSosContactsOwnedInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -5955,6 +6398,7 @@ export type ProfileUpdateWithoutSosContactsLinkedInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -5975,6 +6419,7 @@ export type ProfileUpdateWithoutSosContactsLinkedInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -6000,6 +6445,7 @@ export type ProfileUncheckedUpdateWithoutSosContactsLinkedInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -6020,6 +6466,7 @@ export type ProfileUncheckedUpdateWithoutSosContactsLinkedInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -6045,6 +6492,7 @@ export type ProfileCreateWithoutSosEventsTriggeredInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -6065,6 +6513,7 @@ export type ProfileCreateWithoutSosEventsTriggeredInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -6090,6 +6539,7 @@ export type ProfileUncheckedCreateWithoutSosEventsTriggeredInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -6110,6 +6560,7 @@ export type ProfileUncheckedCreateWithoutSosEventsTriggeredInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -6140,6 +6591,7 @@ export type ProfileCreateWithoutSosEventsHandledInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -6160,6 +6612,7 @@ export type ProfileCreateWithoutSosEventsHandledInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -6185,6 +6638,7 @@ export type ProfileUncheckedCreateWithoutSosEventsHandledInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -6205,6 +6659,7 @@ export type ProfileUncheckedCreateWithoutSosEventsHandledInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -6246,6 +6701,7 @@ export type ProfileUpdateWithoutSosEventsTriggeredInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -6266,6 +6722,7 @@ export type ProfileUpdateWithoutSosEventsTriggeredInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -6291,6 +6748,7 @@ export type ProfileUncheckedUpdateWithoutSosEventsTriggeredInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -6311,6 +6769,7 @@ export type ProfileUncheckedUpdateWithoutSosEventsTriggeredInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -6347,6 +6806,7 @@ export type ProfileUpdateWithoutSosEventsHandledInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -6367,6 +6827,7 @@ export type ProfileUpdateWithoutSosEventsHandledInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -6392,6 +6853,7 @@ export type ProfileUncheckedUpdateWithoutSosEventsHandledInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -6412,6 +6874,7 @@ export type ProfileUncheckedUpdateWithoutSosEventsHandledInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -6437,6 +6900,7 @@ export type ProfileCreateWithoutSosRecipientInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -6457,6 +6921,7 @@ export type ProfileCreateWithoutSosRecipientInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -6482,6 +6947,7 @@ export type ProfileUncheckedCreateWithoutSosRecipientInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -6502,6 +6968,7 @@ export type ProfileUncheckedCreateWithoutSosRecipientInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -6543,6 +7010,7 @@ export type ProfileUpdateWithoutSosRecipientInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -6563,6 +7031,7 @@ export type ProfileUpdateWithoutSosRecipientInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -6588,6 +7057,7 @@ export type ProfileUncheckedUpdateWithoutSosRecipientInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -6608,6 +7078,7 @@ export type ProfileUncheckedUpdateWithoutSosRecipientInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -6633,6 +7104,7 @@ export type ProfileCreateWithoutUserSettingInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -6653,6 +7125,7 @@ export type ProfileCreateWithoutUserSettingInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -6678,6 +7151,7 @@ export type ProfileUncheckedCreateWithoutUserSettingInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -6698,6 +7172,7 @@ export type ProfileUncheckedCreateWithoutUserSettingInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -6739,6 +7214,7 @@ export type ProfileUpdateWithoutUserSettingInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -6759,6 +7235,7 @@ export type ProfileUpdateWithoutUserSettingInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -6784,6 +7261,7 @@ export type ProfileUncheckedUpdateWithoutUserSettingInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -6804,6 +7282,7 @@ export type ProfileUncheckedUpdateWithoutUserSettingInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -6829,6 +7308,7 @@ export type ProfileCreateWithoutSharedLocationViewersInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -6849,6 +7329,7 @@ export type ProfileCreateWithoutSharedLocationViewersInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -6874,6 +7355,7 @@ export type ProfileUncheckedCreateWithoutSharedLocationViewersInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -6894,6 +7376,7 @@ export type ProfileUncheckedCreateWithoutSharedLocationViewersInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -6924,6 +7407,7 @@ export type ProfileCreateWithoutLocationsSharedWithMeInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
@@ -6944,6 +7428,7 @@ export type ProfileCreateWithoutLocationsSharedWithMeInput = {
   Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
@@ -6969,6 +7454,7 @@ export type ProfileUncheckedCreateWithoutLocationsSharedWithMeInput = {
   role?: string | null
   uiMode?: string
   accountStatus?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
@@ -6989,6 +7475,7 @@ export type ProfileUncheckedCreateWithoutLocationsSharedWithMeInput = {
   Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
   Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
@@ -7030,6 +7517,7 @@ export type ProfileUpdateWithoutSharedLocationViewersInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -7050,6 +7538,7 @@ export type ProfileUpdateWithoutSharedLocationViewersInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -7075,6 +7564,7 @@ export type ProfileUncheckedUpdateWithoutSharedLocationViewersInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -7095,6 +7585,7 @@ export type ProfileUncheckedUpdateWithoutSharedLocationViewersInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -7131,6 +7622,7 @@ export type ProfileUpdateWithoutLocationsSharedWithMeInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
@@ -7151,6 +7643,7 @@ export type ProfileUpdateWithoutLocationsSharedWithMeInput = {
   Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
@@ -7176,6 +7669,7 @@ export type ProfileUncheckedUpdateWithoutLocationsSharedWithMeInput = {
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
@@ -7196,6 +7690,7 @@ export type ProfileUncheckedUpdateWithoutLocationsSharedWithMeInput = {
   Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
   Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
   notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
   notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
@@ -7232,6 +7727,7 @@ export type ProfileCountOutputType = {
   Geofence: number
   Location: number
   Message: number
+  messageReactions: number
   notifications_notifications_recipient_user_idToprofiles: number
   notifications_notifications_sender_user_idToprofiles: number
   PhoneCommand: number
@@ -7263,6 +7759,7 @@ export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   Geofence?: boolean | ProfileCountOutputTypeCountGeofenceArgs
   Location?: boolean | ProfileCountOutputTypeCountLocationArgs
   Message?: boolean | ProfileCountOutputTypeCountMessageArgs
+  messageReactions?: boolean | ProfileCountOutputTypeCountMessageReactionsArgs
   notifications_notifications_recipient_user_idToprofiles?: boolean | ProfileCountOutputTypeCountNotifications_notifications_recipient_user_idToprofilesArgs
   notifications_notifications_sender_user_idToprofiles?: boolean | ProfileCountOutputTypeCountNotifications_notifications_sender_user_idToprofilesArgs
   PhoneCommand?: boolean | ProfileCountOutputTypeCountPhoneCommandArgs
@@ -7402,6 +7899,13 @@ export type ProfileCountOutputTypeCountMessageArgs<ExtArgs extends runtime.Types
 /**
  * ProfileCountOutputType without action
  */
+export type ProfileCountOutputTypeCountMessageReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageReactionWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
 export type ProfileCountOutputTypeCountNotifications_notifications_recipient_user_idToprofilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NotificationWhereInput
 }
@@ -7495,6 +7999,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   BiometricSetting?: boolean | Prisma.Profile$BiometricSettingArgs<ExtArgs>
@@ -7515,6 +8020,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   Geofence?: boolean | Prisma.Profile$GeofenceArgs<ExtArgs>
   Location?: boolean | Prisma.Profile$LocationArgs<ExtArgs>
   Message?: boolean | Prisma.Profile$MessageArgs<ExtArgs>
+  messageReactions?: boolean | Prisma.Profile$messageReactionsArgs<ExtArgs>
   notifications_notifications_recipient_user_idToprofiles?: boolean | Prisma.Profile$notifications_notifications_recipient_user_idToprofilesArgs<ExtArgs>
   notifications_notifications_sender_user_idToprofiles?: boolean | Prisma.Profile$notifications_notifications_sender_user_idToprofilesArgs<ExtArgs>
   PhoneCommand?: boolean | Prisma.Profile$PhoneCommandArgs<ExtArgs>
@@ -7542,6 +8048,7 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profile"]>
@@ -7557,6 +8064,7 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profile"]>
@@ -7572,11 +8080,12 @@ export type ProfileSelectScalar = {
   role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "phoneNumber" | "avatarUrl" | "dateOfBirth" | "gender" | "role" | "uiMode" | "accountStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "phoneNumber" | "avatarUrl" | "dateOfBirth" | "gender" | "role" | "uiMode" | "accountStatus" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   BiometricSetting?: boolean | Prisma.Profile$BiometricSettingArgs<ExtArgs>
   call_logs_call_logs_caller_idToprofiles?: boolean | Prisma.Profile$call_logs_call_logs_caller_idToprofilesArgs<ExtArgs>
@@ -7596,6 +8105,7 @@ export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   Geofence?: boolean | Prisma.Profile$GeofenceArgs<ExtArgs>
   Location?: boolean | Prisma.Profile$LocationArgs<ExtArgs>
   Message?: boolean | Prisma.Profile$MessageArgs<ExtArgs>
+  messageReactions?: boolean | Prisma.Profile$messageReactionsArgs<ExtArgs>
   notifications_notifications_recipient_user_idToprofiles?: boolean | Prisma.Profile$notifications_notifications_recipient_user_idToprofilesArgs<ExtArgs>
   notifications_notifications_sender_user_idToprofiles?: boolean | Prisma.Profile$notifications_notifications_sender_user_idToprofilesArgs<ExtArgs>
   PhoneCommand?: boolean | Prisma.Profile$PhoneCommandArgs<ExtArgs>
@@ -7635,6 +8145,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     Geofence: Prisma.$GeofencePayload<ExtArgs>[]
     Location: Prisma.$LocationPayload<ExtArgs>[]
     Message: Prisma.$MessagePayload<ExtArgs>[]
+    messageReactions: Prisma.$MessageReactionPayload<ExtArgs>[]
     notifications_notifications_recipient_user_idToprofiles: Prisma.$NotificationPayload<ExtArgs>[]
     notifications_notifications_sender_user_idToprofiles: Prisma.$NotificationPayload<ExtArgs>[]
     PhoneCommand: Prisma.$PhoneCommandPayload<ExtArgs>[]
@@ -7660,6 +8171,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     role: string | null
     uiMode: string
     accountStatus: string | null
+    lastSeenAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }, ExtArgs["result"]["profile"]>
@@ -8074,6 +8586,7 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
   Geofence<T extends Prisma.Profile$GeofenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$GeofenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GeofencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Location<T extends Prisma.Profile$LocationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$LocationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Message<T extends Prisma.Profile$MessageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$MessageArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messageReactions<T extends Prisma.Profile$messageReactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$messageReactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications_notifications_recipient_user_idToprofiles<T extends Prisma.Profile$notifications_notifications_recipient_user_idToprofilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$notifications_notifications_recipient_user_idToprofilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications_notifications_sender_user_idToprofiles<T extends Prisma.Profile$notifications_notifications_sender_user_idToprofilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$notifications_notifications_sender_user_idToprofilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PhoneCommand<T extends Prisma.Profile$PhoneCommandArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$PhoneCommandArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneCommandPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -8126,6 +8639,7 @@ export interface ProfileFieldRefs {
   readonly role: Prisma.FieldRef<"Profile", 'String'>
   readonly uiMode: Prisma.FieldRef<"Profile", 'String'>
   readonly accountStatus: Prisma.FieldRef<"Profile", 'String'>
+  readonly lastSeenAt: Prisma.FieldRef<"Profile", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Profile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Profile", 'DateTime'>
 }
@@ -8940,6 +9454,30 @@ export type Profile$MessageArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * Profile.messageReactions
+ */
+export type Profile$messageReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessageReaction
+   */
+  select?: Prisma.MessageReactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessageReaction
+   */
+  omit?: Prisma.MessageReactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageReactionInclude<ExtArgs> | null
+  where?: Prisma.MessageReactionWhereInput
+  orderBy?: Prisma.MessageReactionOrderByWithRelationInput | Prisma.MessageReactionOrderByWithRelationInput[]
+  cursor?: Prisma.MessageReactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageReactionScalarFieldEnum | Prisma.MessageReactionScalarFieldEnum[]
 }
 
 /**

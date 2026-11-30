@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -24,10 +25,60 @@ const safeCallSelect = {
   expiresAt: true,
   acceptedAt: true,
   terminalAt: true,
+  durationSeconds: true,
   updatedAt: true,
   caller: { select: { id: true, fullName: true, avatarUrl: true } },
   callee: { select: { id: true, fullName: true, avatarUrl: true } },
 } as const;
+
+const callMessageSelect = {
+  id: true,
+  conversationId: true,
+  senderUserId: true,
+  type: true,
+  content: true,
+  createdAt: true,
+  sender: { select: { id: true, fullName: true, avatarUrl: true } },
+  callLog: {
+    select: {
+      id: true,
+      callType: true,
+      status: true,
+      durationSeconds: true,
+    },
+  },
+} as const;
+
+function formatCallDuration(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  if (m > 0) {
+    return `${m} phút ${s.toString().padStart(2, '0')} giây`;
+  }
+  return `${s} giây`;
+}
+
+function formatCallSummary(
+  callType: string,
+  status: string,
+  durationSeconds: number | null,
+): string {
+  const label = callType === 'video' ? 'Cuộc gọi video' : 'Cuộc gọi thoại';
+  switch (status) {
+    case 'missed':
+      return 'Cuộc gọi nhỡ';
+    case 'rejected':
+      return 'Đã từ chối';
+    case 'cancelled':
+      return 'Đã hủy';
+    case 'ended':
+      return durationSeconds != null && durationSeconds > 0
+        ? `${label} · ${formatCallDuration(durationSeconds)}`
+        : label;
+    default:
+      return label;
+  }
+}
 
 @Injectable()
 export class CallsRepository {
@@ -184,23 +235,37 @@ export class CallsRepository {
               data: { status: 'missed', terminalAt: now, updatedAt: now },
               select: safeCallSelect,
             });
-            return { outcome: 'expired' as const, call: expired };
+            const callMessage = await this.createCallMessageTx(tx, expired);
+            return { outcome: 'expired' as const, call: expired, callMessage };
           }
           if (!this.allowedTransition(call.status as CallStatus, target)) {
             return { outcome: 'invalid_state' as const, call };
           }
           const terminal = ['rejected', 'cancelled', 'ended'].includes(target);
+          const durationSeconds =
+            target === 'ended' && call.acceptedAt
+              ? Math.max(
+                  0,
+                  Math.floor(
+                    (now.getTime() - call.acceptedAt.getTime()) / 1000,
+                  ),
+                )
+              : null;
           const updated = await tx.callLog.update({
             where: { id: call.id },
             data: {
               status: target,
               acceptedAt: target === 'accepted' ? now : call.acceptedAt,
               terminalAt: terminal ? now : call.terminalAt,
+              ...(target === 'ended' ? { durationSeconds } : {}),
               updatedAt: now,
             },
             select: safeCallSelect,
           });
-          return { outcome: 'updated' as const, call: updated };
+          const callMessage = terminal
+            ? await this.createCallMessageTx(tx, updated)
+            : null;
+          return { outcome: 'updated' as const, call: updated, callMessage };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       ),
@@ -263,12 +328,9 @@ export class CallsRepository {
       return null;
     }
     if (!['ringing', 'accepted'].includes(call.status)) return null;
-    if (signalType === 'offer' && call.callerUserId !== userId) return null;
-    if (
-      signalType === 'answer' &&
-      (call.calleeUserId !== userId || call.status !== 'accepted')
-    ) {
-      return null;
+    if (call.status === 'ringing') {
+      if (signalType === 'offer' && call.callerUserId !== userId) return null;
+      if (signalType === 'answer') return null;
     }
     return {
       call,
@@ -294,16 +356,64 @@ export class CallsRepository {
           where: { id: item.id, status: 'ringing', expiresAt: { lte: now } },
           data: { status: 'missed', terminalAt: now, updatedAt: now },
         });
-        return updated.count === 1
-          ? tx.callLog.findUnique({
-              where: { id: item.id },
-              select: safeCallSelect,
-            })
-          : null;
+        if (updated.count !== 1) return null;
+        const call = await tx.callLog.findUnique({
+          where: { id: item.id },
+          select: safeCallSelect,
+        });
+        if (!call) return null;
+        const callMessage = await this.createCallMessageTx(tx, call);
+        return { ...call, callMessage };
       });
       if (result) expired.push(result);
     }
     return expired;
+  }
+
+  private async createCallMessageTx(
+    tx: Prisma.TransactionClient,
+    call: {
+      id: string;
+      conversationId: string;
+      callerUserId: string;
+      callType: string;
+      status: string;
+      durationSeconds?: number | null;
+    },
+  ) {
+    if (!tx.message) return null;
+    const existing = await tx.message.findUnique({
+      where: { callLogId: call.id },
+      select: callMessageSelect,
+    });
+    if (existing) return null;
+    const content = formatCallSummary(
+      call.callType,
+      call.status,
+      call.durationSeconds ?? null,
+    );
+    const fingerprint = createHash('sha256')
+      .update(`call-message:${call.id}`)
+      .digest('hex');
+    const message = await tx.message.create({
+      data: {
+        conversationId: call.conversationId,
+        senderUserId: call.callerUserId,
+        clientMessageId: randomUUID(),
+        requestFingerprint: fingerprint,
+        type: 'call',
+        content,
+        callLogId: call.id,
+      },
+      select: callMessageSelect,
+    });
+    if (tx.conversation?.update) {
+      await tx.conversation.update({
+        where: { id: call.conversationId },
+        data: { updatedAt: message.createdAt },
+      });
+    }
+    return message;
   }
 
   private currentlyAuthorized(
