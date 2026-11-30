@@ -172,6 +172,24 @@ export class FamiliesController {
     return this.familiesService.joinByCode(user.id, dto);
   }
 
+  @Get(':familyId/presence')
+  @ApiOperation({
+    summary:
+      'Lấy trạng thái hoạt động hiện tại của các thành viên trong gia đình',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Danh sách trạng thái online/lastSeenAt',
+  })
+  @ApiStandardErrors(400, 401, 403, 404, 429, 500)
+  getPresence(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(familyIdParamSchema)) params: FamilyIdParam,
+  ) {
+    return this.familiesService.getFamilyPresence(user.id, params.familyId);
+  }
+
   @Get(':familyId/invitations')
   @ApiOperation({
     summary: 'Quản lý xem lời mời đang chờ đã gửi (kể cả đã hết hạn)',

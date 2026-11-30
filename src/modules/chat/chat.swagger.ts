@@ -9,6 +9,7 @@ export const chatMemberSchema = {
     fullName: { type: 'string' },
     avatarUrl: { type: 'string', nullable: true },
     joinedAt: { type: 'string', format: 'date-time', nullable: true },
+    lastReadMessageId: { type: 'string', format: 'uuid', nullable: true },
   },
 };
 

@@ -88,7 +88,7 @@ export class RealtimeRoomAuthorizationService {
     return this.hasAcceptedFamilyMembership(userId, member.familyId);
   }
 
-  private async hasConversationMembership(
+  async hasConversationMembership(
     userId: string,
     conversationId: string,
   ): Promise<boolean> {

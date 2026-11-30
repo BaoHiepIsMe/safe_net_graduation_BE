@@ -54,3 +54,68 @@ describe('Supabase Auth request deadlines', () => {
     await expect(response).rejects.toThrow('Request aborted');
   });
 });
+
+describe('Supabase access-token verification cache', () => {
+  const user = { id: 'u1', email: 'a@b.c', role: 'authenticated' };
+  const jwt = (exp: number) =>
+    `h.${Buffer.from(JSON.stringify({ exp })).toString('base64url')}.s`;
+
+  function setup() {
+    const getUser = jest
+      .fn()
+      .mockResolvedValue({ data: { user }, error: null });
+    jest.mocked(createClient).mockReturnValue({ auth: { getUser } } as never);
+    const service = new SupabaseService(
+      new ConfigService({
+        supabase: {
+          url: 'https://supabase.example',
+          anonKey: 'anon',
+          serviceRoleKey: 'server',
+        },
+      }),
+    );
+    service.onModuleInit();
+    return { service, getUser };
+  }
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.mocked(createClient).mockReset();
+  });
+
+  it('verifies a token remotely once, then reuses it for up to 60s', async () => {
+    jest.useFakeTimers({ now: 1_000_000 });
+    const { service, getUser } = setup();
+    const token = jwt(1_000_000 / 1000 + 3600);
+    await expect(service.verifyToken(token)).resolves.toMatchObject({
+      id: 'u1',
+    });
+    await service.verifyToken(token);
+    expect(getUser).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(60_001);
+    await service.verifyToken(token);
+    expect(getUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('never caches past the token exp claim', async () => {
+    jest.useFakeTimers({ now: 1_000_000 });
+    const { service, getUser } = setup();
+    const token = jwt(1_000_000 / 1000 + 5);
+    await service.verifyToken(token);
+    jest.advanceTimersByTime(5_001);
+    await service.verifyToken(token);
+    expect(getUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache rejected tokens', async () => {
+    const { service, getUser } = setup();
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: new Error('bad'),
+    });
+    const token = jwt(Date.now() / 1000 + 3600);
+    await expect(service.verifyToken(token)).resolves.toBeNull();
+    await expect(service.verifyToken(token)).resolves.toBeNull();
+    expect(getUser).toHaveBeenCalledTimes(2);
+  });
+});

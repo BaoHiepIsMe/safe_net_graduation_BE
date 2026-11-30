@@ -26,6 +26,14 @@ export const safeNotificationSelect = {
   created_at: true,
 } as const;
 
+/**
+ * Chat messages and incoming calls only produce a push (FCM); in the app they
+ * are surfaced by chat/call UI instead of the notification center.
+ */
+const HIDE_NON_CENTER_TYPES: Prisma.NotificationWhereInput = {
+  notification_type: { notIn: ['message', 'call_incoming'] },
+};
+
 @Injectable()
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -366,7 +374,7 @@ export class NotificationsRepository {
         const message = await tx.message.findFirst({
           where: {
             id: messageId,
-            type: 'text',
+            type: { in: ['text', 'image', 'audio', 'call'] },
             conversation: {
               family: { status: 'active' },
             },
@@ -375,17 +383,25 @@ export class NotificationsRepository {
             id: true,
             conversationId: true,
             senderUserId: true,
+            type: true,
+            content: true,
             createdAt: true,
             sender: { select: { fullName: true } },
+            callLog: { select: { status: true } },
             conversation: {
               select: {
                 familyId: true,
+                type: true,
+                title: true,
                 family: { select: { status: true } },
               },
             },
           },
         });
         if (!message) return [];
+        if (message.type === 'call' && message.callLog?.status !== 'missed') {
+          return [];
+        }
         const senderCurrent = await tx.conversationMember.findFirst({
           where: {
             conversationId: message.conversationId,
@@ -448,14 +464,37 @@ export class NotificationsRepository {
           if (existing) continue;
           const displayName =
             message.sender.fullName ?? 'Một thành viên gia đình';
+          const isMissedCall = message.type === 'call';
+          const isGroup =
+            message.conversation.type === 'group' &&
+            Boolean(message.conversation.title?.trim());
+          const pushTitle = isMissedCall
+            ? 'Cuộc gọi nhỡ'
+            : isGroup
+              ? `${displayName} · ${message.conversation.title!.trim()}`
+              : displayName;
+          let pushBody: string;
+          if (isMissedCall) {
+            pushBody = `Cuộc gọi nhỡ từ ${displayName}`;
+          } else if (message.type === 'image') {
+            pushBody = '📷 Ảnh';
+          } else if (message.type === 'audio') {
+            pushBody = '🎤 Tin nhắn thoại';
+          } else {
+            const raw = (message.content ?? '').trim();
+            pushBody =
+              raw.length > 100
+                ? raw.slice(0, 100)
+                : raw || `Tin nhắn mới từ ${displayName}`;
+          }
           const notification = await tx.notification.create({
             data: {
               family_id: message.conversation.familyId,
               recipient_user_id: recipient.userId,
               sender_user_id: message.senderUserId,
               notification_type: 'message',
-              title: 'Tin nhắn mới',
-              message: `Tin nhắn mới từ ${displayName}`,
+              title: pushTitle,
+              message: pushBody,
               related_table: NOTIFICATION_SOURCE_MESSAGE,
               related_id: message.id,
               metadata: {
@@ -502,6 +541,7 @@ export class NotificationsRepository {
             calleeUserId: true,
             callType: true,
             createdAt: true,
+            expiresAt: true,
             caller: { select: { fullName: true } },
             callee: {
               select: {
@@ -582,6 +622,8 @@ export class NotificationsRepository {
               callId: call.id,
               conversationId: call.conversationId,
               callType: call.callType,
+              callerName: displayName,
+              expiresAt: call.expiresAt.toISOString(),
               occurredAt: call.createdAt.toISOString(),
             },
           },
@@ -613,12 +655,15 @@ export class NotificationsRepository {
     return this.prisma.notification.findMany({
       where: {
         recipient_user_id: userId,
+        AND: [
+          HIDE_NON_CENTER_TYPES,
+          ...(query.type ? [{ notification_type: query.type }] : []),
+        ],
         ...(query.read === 'read'
           ? { is_read: true }
           : query.read === 'unread'
             ? { is_read: false }
             : {}),
-        ...(query.type ? { notification_type: query.type } : {}),
         ...(cursor
           ? {
               OR: [
@@ -643,14 +688,22 @@ export class NotificationsRepository {
 
   unreadCount(userId: string) {
     return this.prisma.notification.count({
-      where: { recipient_user_id: userId, is_read: false },
+      where: {
+        recipient_user_id: userId,
+        is_read: false,
+        ...HIDE_NON_CENTER_TYPES,
+      },
     });
   }
 
   markAllRead(userId: string) {
     const now = new Date();
     return this.prisma.notification.updateMany({
-      where: { recipient_user_id: userId, is_read: false },
+      where: {
+        recipient_user_id: userId,
+        is_read: false,
+        ...HIDE_NON_CENTER_TYPES,
+      },
       data: { is_read: true, read_at: now },
     });
   }
@@ -683,6 +736,7 @@ export class NotificationsRepository {
             title: true,
             message: true,
             notification_type: true,
+            metadata: true,
             profiles_notifications_recipient_user_idToprofiles: {
               select: {
                 UserSetting: {
@@ -718,6 +772,13 @@ export class NotificationsRepository {
     return this.prisma.device.updateMany({
       where: { id: deviceId, fcmToken: token },
       data: { fcmToken: null, updatedAt: new Date() },
+    });
+  }
+
+  listActivePushDevices(userId: string) {
+    return this.prisma.device.findMany({
+      where: { userId, isActive: true, fcmToken: { not: null } },
+      select: { id: true, fcmToken: true },
     });
   }
 }

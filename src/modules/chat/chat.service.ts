@@ -1,19 +1,33 @@
-import { createHash } from 'node:crypto';
-import { Injectable, Logger } from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
   BusinessRuleError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
+  ServiceUnavailableError,
   ValidationError,
 } from '../../common/errors/app.error';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { SupabaseService } from '../../infrastructure/supabase/supabase.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { MESSAGE_CREATED_EVENT } from './chat.constants';
+import {
+  CHAT_ALLOWED_AUDIO_MIME,
+  CHAT_ALLOWED_IMAGE_MIME,
+  CHAT_MEDIA_BUCKET,
+  CHAT_MEDIA_DOWNLOAD_TTL_SECONDS,
+  MESSAGE_CREATED_EVENT,
+  MESSAGE_DELETED_EVENT,
+  MESSAGE_DELIVERED_EVENT,
+  MESSAGE_REACTION_EVENT,
+  MESSAGE_SEEN_EVENT,
+} from './chat.constants';
 import { ChatRepository } from './chat.repository';
 import type {
   ChatListQueryDto,
+  CreateAttachmentDto,
   CreateGroupDto,
   SendMessageDto,
 } from './dto/chat.dto';
@@ -30,6 +44,7 @@ export class ChatService {
     private readonly repository: ChatRepository,
     private readonly notifications: NotificationsService,
     private readonly realtime: RealtimeGateway,
+    @Optional() private readonly supabase?: SupabaseService,
   ) {}
 
   async createDirect(userId: string, familyId: string, targetMemberId: string) {
@@ -64,9 +79,13 @@ export class ChatService {
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
     const last = page.at(-1)?.conversation;
+    const latestMessages = page
+      .map((row) => row.conversation.messages?.[0])
+      .filter(Boolean);
+    const signedUrls = await this.signMediaUrls(latestMessages);
     return {
       data: page.map((row) =>
-        this.mapConversation(row.conversation, row.unreadCount),
+        this.mapConversation(row.conversation, row.unreadCount, signedUrls),
       ),
       pagination: {
         limit: query.limit,
@@ -80,9 +99,12 @@ export class ChatService {
   async detail(userId: string, conversationId: string) {
     const result = await this.repository.detail(userId, conversationId);
     if (!result) this.notFound();
+    const latest = result.access.conversation.messages?.[0];
+    const signedUrls = latest ? await this.signMediaUrls([latest]) : undefined;
     return this.mapConversation(
       { ...result.access.conversation, members: result.members },
       result.unreadCount,
+      signedUrls,
     );
   }
 
@@ -125,9 +147,72 @@ export class ChatService {
     }
   }
 
+  async createAttachment(
+    userId: string,
+    conversationId: string,
+    dto: CreateAttachmentDto,
+  ) {
+    const allowed = await this.repository.hasAccess(userId, conversationId);
+    if (!allowed) this.accessDenied();
+    const mimeTable =
+      dto.kind === 'image' ? CHAT_ALLOWED_IMAGE_MIME : CHAT_ALLOWED_AUDIO_MIME;
+    const ext = mimeTable[dto.contentType.toLowerCase()];
+    if (!ext) {
+      throw new BusinessRuleError(
+        ErrorCode.INVALID_FILE_TYPE,
+        'Unsupported attachment content type',
+      );
+    }
+    const mediaPath = `${conversationId}/${randomUUID()}.${ext}`;
+    if (!this.supabase) {
+      throw new ServiceUnavailableError('Chat media storage is not configured');
+    }
+    const { data, error } = await this.supabase
+      .getAdminAuthClient()
+      .storage.from(CHAT_MEDIA_BUCKET)
+      .createSignedUploadUrl(mediaPath);
+    if (error || !data?.signedUrl) {
+      this.logger.warn('Failed to create signed upload URL for chat media');
+      throw new ServiceUnavailableError('Unable to create upload URL');
+    }
+    return {
+      mediaPath,
+      uploadUrl: data.signedUrl,
+      token: data.token,
+    };
+  }
+
   async send(userId: string, conversationId: string, dto: SendMessageDto) {
+    const type = dto.type ?? 'text';
+    if (type !== 'text') {
+      const expectedPrefix = `${conversationId}/`;
+      if (
+        !dto.mediaPath ||
+        !dto.mediaPath.startsWith(expectedPrefix) ||
+        dto.mediaPath.includes('..')
+      ) {
+        throw new ValidationError(
+          [
+            {
+              path: ['mediaPath'],
+              message: 'mediaPath must belong to this conversation',
+            },
+          ],
+          'Invalid mediaPath',
+        );
+      }
+    }
     const fingerprint = createHash('sha256')
-      .update(JSON.stringify({ conversationId, content: dto.content }))
+      .update(
+        JSON.stringify({
+          conversationId,
+          type,
+          content: dto.content ?? null,
+          mediaPath: dto.mediaPath ?? null,
+          durationMs: dto.durationMs ?? null,
+          replyToMessageId: dto.replyToMessageId ?? null,
+        }),
+      )
       .digest('hex');
     const result = await this.repository.sendMessage(
       userId,
@@ -136,18 +221,22 @@ export class ChatService {
       fingerprint,
     );
     if (result.outcome === 'forbidden') this.accessDenied();
+    if (result.outcome === 'invalid_reply') {
+      throw new NotFoundError(
+        'Replied message not found in this conversation',
+        ErrorCode.MESSAGE_NOT_FOUND,
+      );
+    }
     if (result.outcome === 'conflict') {
       throw new ConflictError(
         'The client message ID was already used with different content',
         ErrorCode.MESSAGE_IDEMPOTENCY_CONFLICT,
       );
     }
-    const message = this.mapMessage(result.message);
+    const signedUrls = await this.signMediaUrls([result.message]);
+    const message = this.mapMessage(result.message, signedUrls);
     if (result.outcome === 'created') {
-      const resolved = await this.repository.resolveMessageRecipients(
-        result.message.id,
-      );
-      for (const recipientUserId of resolved?.recipientUserIds ?? []) {
+      for (const recipientUserId of result.recipientUserIds) {
         try {
           this.realtime.emitToUser(
             recipientUserId,
@@ -158,13 +247,14 @@ export class ChatService {
           this.logger.warn('Realtime message delivery failed');
         }
       }
-      try {
-        await this.notifications.processMessage(result.message.id);
-      } catch {
-        this.logger.warn(
-          'Message notification delivery failed after message commit',
+      // Push delivery (FCM) is slow; don't make the sender wait for it.
+      void this.notifications
+        .processMessage(result.message.id)
+        .catch(() =>
+          this.logger.warn(
+            'Message notification delivery failed after message commit',
+          ),
         );
-      }
     }
     return { ...message, created: result.outcome === 'created' };
   }
@@ -187,8 +277,9 @@ export class ChatService {
       ? result.messages.slice(0, query.limit)
       : result.messages;
     const last = page.at(-1);
+    const signedUrls = await this.signMediaUrls(page);
     return {
-      data: page.map((message) => this.mapMessage(message)),
+      data: page.map((message) => this.mapMessage(message, signedUrls)),
       pagination: {
         limit: query.limit,
         hasMore,
@@ -209,11 +300,66 @@ export class ChatService {
       throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
     }
     const access = result.access;
+    if (result.outcome === 'updated') {
+      const recipientUserIds =
+        await this.repository.resolveConversationRecipients(
+          conversationId,
+          userId,
+        );
+      for (const recipientUserId of recipientUserIds) {
+        try {
+          this.realtime.emitToUser(recipientUserId, MESSAGE_SEEN_EVENT, {
+            conversationId,
+            userId,
+            lastReadMessageId: access.lastReadMessageId,
+          });
+        } catch {
+          this.logger.warn('Realtime message.seen delivery failed');
+        }
+      }
+    }
     return {
       conversationId,
       lastReadMessageId: access.lastReadMessageId,
       lastReadAt: access.lastReadAt,
       updated: result.outcome === 'updated',
+    };
+  }
+
+  async markDelivered(
+    userId: string,
+    conversationId: string,
+    messageId: string,
+  ) {
+    const result = await this.repository.markDelivered(
+      userId,
+      conversationId,
+      messageId,
+    );
+    if (result.outcome === 'forbidden' || result.outcome === 'not_found') {
+      return result;
+    }
+    if (result.outcome === 'updated') {
+      const recipientUserIds =
+        await this.repository.resolveConversationRecipients(
+          conversationId,
+          userId,
+        );
+      for (const recipientUserId of recipientUserIds) {
+        try {
+          this.realtime.emitToUser(recipientUserId, MESSAGE_DELIVERED_EVENT, {
+            conversationId,
+            userId,
+            messageId: result.lastDeliveredMessageId,
+          });
+        } catch {
+          this.logger.warn('Realtime message.delivered delivery failed');
+        }
+      }
+    }
+    return {
+      outcome: result.outcome,
+      messageId: result.lastDeliveredMessageId,
     };
   }
 
@@ -223,7 +369,131 @@ export class ChatService {
     return { count };
   }
 
-  private mapConversation(row: any, unreadCount: number) {
+  async setReaction(userId: string, messageId: string, emoji: string) {
+    const result = await this.repository.setReaction(userId, messageId, emoji);
+    if (result.outcome === 'not_found' || result.outcome === 'forbidden') {
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    }
+    if (result.outcome === 'deleted') {
+      throw new BusinessRuleError(
+        ErrorCode.MESSAGE_INVALID_CONTENT,
+        'Cannot react to a deleted message',
+      );
+    }
+    for (const recipientUserId of result.recipientUserIds) {
+      try {
+        this.realtime.emitToUser(recipientUserId, MESSAGE_REACTION_EVENT, {
+          messageId,
+          conversationId: result.conversationId,
+          userId,
+          emoji,
+        });
+      } catch {
+        this.logger.warn('Realtime message.reaction delivery failed');
+      }
+    }
+    return { messageId, conversationId: result.conversationId, userId, emoji };
+  }
+
+  async removeReaction(userId: string, messageId: string) {
+    const result = await this.repository.removeReaction(userId, messageId);
+    if (result.outcome === 'not_found' || result.outcome === 'forbidden') {
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    }
+    for (const recipientUserId of result.recipientUserIds) {
+      try {
+        this.realtime.emitToUser(recipientUserId, MESSAGE_REACTION_EVENT, {
+          messageId,
+          conversationId: result.conversationId,
+          userId,
+          emoji: null,
+        });
+      } catch {
+        this.logger.warn('Realtime message.reaction removal failed');
+      }
+    }
+  }
+
+  async unsendMessage(userId: string, messageId: string) {
+    const result = await this.repository.unsendMessage(userId, messageId);
+    if (result.outcome === 'not_found' || result.outcome === 'forbidden') {
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    }
+    if (result.outcome === 'not_sender') {
+      throw new ForbiddenError(
+        'Chỉ người gửi mới có thể thu hồi tin nhắn',
+        ErrorCode.MESSAGE_ACCESS_DENIED,
+      );
+    }
+    if (result.outcome === 'deleted') {
+      if (result.mediaPath && this.supabase) {
+        void this.supabase
+          .getAdminAuthClient()
+          .storage.from(CHAT_MEDIA_BUCKET)
+          .remove([result.mediaPath])
+          .catch(() =>
+            this.logger.warn('Failed to remove unsent chat media object'),
+          );
+      }
+      for (const recipientUserId of result.recipientUserIds) {
+        try {
+          this.realtime.emitToUser(recipientUserId, MESSAGE_DELETED_EVENT, {
+            messageId,
+            conversationId: result.conversationId,
+          });
+        } catch {
+          this.logger.warn('Realtime message.deleted delivery failed');
+        }
+      }
+    }
+    return { messageId, conversationId: result.conversationId, deleted: true };
+  }
+
+  private async signMediaUrls(
+    rows: Array<{
+      type?: string | null;
+      mediaUrl?: string | null;
+      deletedAt?: Date | null;
+    }>,
+  ): Promise<Map<string, string>> {
+    const urls = new Map<string, string>();
+    if (!this.supabase) return urls;
+    const paths = [
+      ...new Set(
+        rows
+          .filter(
+            (r) =>
+              !r.deletedAt &&
+              (r.type === 'image' || r.type === 'audio') &&
+              typeof r.mediaUrl === 'string' &&
+              r.mediaUrl.length > 0,
+          )
+          .map((r) => r.mediaUrl as string),
+      ),
+    ];
+    if (paths.length === 0) return urls;
+    try {
+      const { data, error } = await this.supabase
+        .getAdminAuthClient()
+        .storage.from(CHAT_MEDIA_BUCKET)
+        .createSignedUrls(paths, CHAT_MEDIA_DOWNLOAD_TTL_SECONDS);
+      if (error || !data) return urls;
+      for (const item of data) {
+        if (item.path && item.signedUrl) {
+          urls.set(item.path, item.signedUrl);
+        }
+      }
+    } catch {
+      this.logger.warn('Failed to sign chat media download URLs');
+    }
+    return urls;
+  }
+
+  private mapConversation(
+    row: any,
+    unreadCount: number,
+    signedUrls?: Map<string, string>,
+  ) {
     return {
       id: row.id,
       familyId: row.familyId,
@@ -233,7 +503,7 @@ export class ChatService {
         this.mapMember(member),
       ),
       latestMessage: row.messages?.[0]
-        ? this.mapMessage(row.messages[0])
+        ? this.mapMessage(row.messages[0], signedUrls)
         : null,
       unreadCount,
       createdAt: row.createdAt,
@@ -247,21 +517,66 @@ export class ChatService {
       fullName: member.profile.fullName,
       avatarUrl: member.profile.avatarUrl,
       joinedAt: member.joinedAt ?? null,
+      lastReadMessageId: member.lastReadMessageId ?? null,
+      lastDeliveredMessageId: member.lastDeliveredMessageId ?? null,
     };
   }
 
-  private mapMessage(row: any) {
+  private mapMessage(row: any, signedUrls?: Map<string, string>) {
+    const isDeleted = Boolean(row.deletedAt);
+    const isMedia =
+      !isDeleted &&
+      (row.type === 'image' || row.type === 'audio') &&
+      typeof row.mediaUrl === 'string' &&
+      row.mediaUrl.length > 0;
     return {
       id: row.id,
       conversationId: row.conversationId,
-      type: 'text',
-      content: row.content,
+      type: row.type ?? 'text',
+      content: isDeleted ? '' : row.content,
+      isDeleted,
+      deletedAt: row.deletedAt ?? null,
       sender: {
         id: row.sender.id,
         fullName: row.sender.fullName,
         avatarUrl: row.sender.avatarUrl,
       },
       createdAt: row.createdAt,
+      ...(row.replyTo
+        ? {
+            replyTo: {
+              id: row.replyTo.id,
+              type: row.replyTo.type ?? 'text',
+              content: row.replyTo.deletedAt ? '' : row.replyTo.content,
+              isDeleted: Boolean(row.replyTo.deletedAt),
+              senderId: row.replyTo.sender?.id ?? null,
+              senderName: row.replyTo.sender?.fullName ?? null,
+            },
+          }
+        : {}),
+      reactions: (row.reactions ?? []).map((r: any) => ({
+        userId: r.userId,
+        emoji: r.emoji,
+      })),
+      ...(isMedia
+        ? {
+            media: {
+              url: signedUrls?.get(row.mediaUrl) ?? null,
+              path: row.mediaUrl,
+              durationMs: row.mediaDurationMs ?? null,
+            },
+          }
+        : {}),
+      ...(!isDeleted && row.type === 'call' && row.callLog
+        ? {
+            call: {
+              callId: row.callLog.id,
+              callType: row.callLog.callType,
+              status: row.callLog.status,
+              durationSeconds: row.callLog.durationSeconds ?? null,
+            },
+          }
+        : {}),
     };
   }
 

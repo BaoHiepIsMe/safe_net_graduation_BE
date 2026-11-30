@@ -11,12 +11,15 @@ import {
   ValidationError,
 } from '../../common/errors/app.error';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { MESSAGE_CREATED_EVENT } from '../chat/chat.constants';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   CALL_ACCEPTED_EVENT,
   CALL_CANCELLED_EVENT,
   CALL_CREATED_EVENT,
+  CALL_DEFAULT_STUN_URL,
   CALL_ENDED_EVENT,
+  CALL_ICE_SERVERS_TTL_SECONDS,
   CALL_MISSED_EVENT,
   CALL_REJECTED_EVENT,
   CallAction,
@@ -114,10 +117,21 @@ export class CallsService {
     }
     if (result.outcome === 'expired') {
       await this.emitCurrent(result.call.id, CALL_MISSED_EVENT);
+      await this.safeNotifyCallEnded(result.call.calleeUserId, result.call.id);
+      await this.emitCallMessage(result.call.id, result.callMessage, true);
       throw new ConflictError('The Call has expired', ErrorCode.CALL_EXPIRED);
     }
     if (result.outcome === 'updated') {
       await this.emitCurrent(result.call.id, this.eventFor(action));
+      if (action === 'cancel' || action === 'accept' || action === 'reject') {
+        await this.safeNotifyCallEnded(
+          result.call.calleeUserId,
+          result.call.id,
+        );
+      }
+      if (result.callMessage) {
+        await this.emitCallMessage(result.call.id, result.callMessage, false);
+      }
     }
     return {
       ...this.mapCall(result.call),
@@ -148,13 +162,100 @@ export class CallsService {
     return this.mapCall(call);
   }
 
-  async emitMissed(callId: string) {
-    await this.emitCurrent(callId, CALL_MISSED_EVENT);
+  getIceServers() {
+    const configuredUrls = this.config.get<string[]>('calls.turnUrls') ?? [];
+    const username = this.config.get<string>('calls.turnUsername') ?? '';
+    const credential = this.config.get<string>('calls.turnCredential') ?? '';
+
+    const iceServers: Array<{
+      urls: string;
+      username?: string;
+      credential?: string;
+    }> = [];
+
+    for (const rawUrl of configuredUrls) {
+      const url = rawUrl.trim();
+      if (!url) continue;
+      if (url.toLowerCase().startsWith('stun:')) {
+        iceServers.push({ urls: url });
+      } else if (username && credential) {
+        iceServers.push({ urls: url, username, credential });
+      }
+    }
+
+    if (!iceServers.some((s) => s.urls.toLowerCase().startsWith('stun:'))) {
+      iceServers.unshift({ urls: CALL_DEFAULT_STUN_URL });
+    }
+
+    return {
+      iceServers,
+      ttlSeconds: CALL_ICE_SERVERS_TTL_SECONDS,
+    };
+  }
+
+  async emitMissed(callId: string, callMessage?: any) {
+    const resolved = await this.emitCurrent(callId, CALL_MISSED_EVENT);
+    if (resolved) {
+      await this.safeNotifyCallEnded(resolved.call.calleeUserId, callId);
+    }
+    if (callMessage) {
+      await this.emitCallMessage(callId, callMessage, true);
+    }
+  }
+
+  private async safeNotifyCallEnded(calleeUserId: string, callId: string) {
+    try {
+      await this.notifications.notifyCallEnded?.(calleeUserId, callId);
+    } catch {
+      this.logger.warn('call_ended data push delivery failed');
+    }
+  }
+
+  private async emitCallMessage(
+    callId: string,
+    callMessage: any,
+    sendMissedPush: boolean,
+  ) {
+    if (!callMessage) return;
+    const resolved = await this.repository.resolveCurrentParticipants(callId);
+    if (resolved) {
+      const payload = {
+        id: callMessage.id,
+        conversationId: callMessage.conversationId,
+        type: 'call',
+        content: callMessage.content,
+        sender: callMessage.sender,
+        createdAt: callMessage.createdAt,
+        call: {
+          callId: callMessage.callLog?.id ?? resolved.call.id,
+          callType: callMessage.callLog?.callType ?? resolved.call.callType,
+          status: callMessage.callLog?.status ?? resolved.call.status,
+          durationSeconds:
+            callMessage.callLog?.durationSeconds ??
+            resolved.call.durationSeconds ??
+            null,
+        },
+      };
+      for (const userId of resolved.userIds) {
+        try {
+          this.realtime.emitToUser(userId, MESSAGE_CREATED_EVENT, payload);
+        } catch {
+          this.logger.warn('Realtime Call message delivery failed');
+        }
+      }
+    }
+    if (sendMissedPush) {
+      try {
+        await this.notifications.processMessage(callMessage.id);
+      } catch {
+        this.logger.warn('Missed Call push delivery failed');
+      }
+    }
   }
 
   private async emitCurrent(callId: string, event: string) {
     const resolved = await this.repository.resolveCurrentParticipants(callId);
-    if (!resolved) return;
+    if (!resolved) return null;
     const payload = this.mapCall(resolved.call);
     for (const userId of resolved.userIds) {
       try {
@@ -163,18 +264,21 @@ export class CallsService {
         this.logger.warn('Realtime Call delivery failed');
       }
     }
+    return resolved;
   }
 
   private mapCall(call: any) {
     const sessionDurationSeconds =
-      call.status === 'ended' && call.acceptedAt && call.terminalAt
-        ? Math.max(
-            0,
-            Math.floor(
-              (call.terminalAt.getTime() - call.acceptedAt.getTime()) / 1000,
-            ),
-          )
-        : null;
+      typeof call.durationSeconds === 'number'
+        ? call.durationSeconds
+        : call.status === 'ended' && call.acceptedAt && call.terminalAt
+          ? Math.max(
+              0,
+              Math.floor(
+                (call.terminalAt.getTime() - call.acceptedAt.getTime()) / 1000,
+              ),
+            )
+          : null;
     return {
       id: call.id,
       familyId: call.familyId,

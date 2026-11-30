@@ -33,14 +33,15 @@ model CallLog {
   createdAt             DateTime                @default(now()) @map("started_at") @db.Timestamptz(6)
   expiresAt             DateTime                @map("expires_at") @db.Timestamptz(6)
   acceptedAt            DateTime?               @map("accepted_at") @db.Timestamptz(6)
-  terminalAt            DateTime?               @map("ended_at") @db.Timestamptz(6)
-  legacyDurationSeconds Int?                    @map("duration_seconds")
-  updatedAt             DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
-  caller                Profile                 @relation("call_logs_caller_idToprofiles", fields: [callerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  callee                Profile                 @relation("call_logs_receiver_idToprofiles", fields: [calleeUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  family                Family                  @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  conversation          Conversation            @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  activeParticipants    CallActiveParticipant[]
+  terminalAt         DateTime?               @map("ended_at") @db.Timestamptz(6)
+  durationSeconds    Int?                    @map("duration_seconds")
+  updatedAt          DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
+  caller             Profile                 @relation("call_logs_caller_idToprofiles", fields: [callerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callee             Profile                 @relation("call_logs_receiver_idToprofiles", fields: [calleeUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  family             Family                  @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  conversation       Conversation            @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  activeParticipants CallActiveParticipant[]
+  message            Message?
 
   @@unique([callerUserId, clientRequestId], map: "call_logs_caller_request_key")
   @@index([callerUserId, createdAt(sort: Desc), id(sort: Desc)], map: "idx_call_logs_caller_time")
@@ -93,12 +94,15 @@ model ConversationMember {
   isActive                 Boolean      @default(true) @map("is_active")
   joinedAt                 DateTime     @default(now()) @map("joined_at") @db.Timestamptz(6)
   removedAt                DateTime?    @map("removed_at") @db.Timestamptz(6)
-  lastReadMessageId        String?      @map("last_read_message_id") @db.Uuid
-  lastReadMessageCreatedAt DateTime?    @map("last_read_message_created_at") @db.Timestamptz(6)
-  lastReadAt               DateTime?    @map("last_read_at") @db.Timestamptz(6)
-  conversation             Conversation @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  profile                  Profile      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  lastReadMessage          Message?     @relation("conversation_member_read_cursor", fields: [lastReadMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  lastReadMessageId             String?      @map("last_read_message_id") @db.Uuid
+  lastReadMessageCreatedAt      DateTime?    @map("last_read_message_created_at") @db.Timestamptz(6)
+  lastReadAt                    DateTime?    @map("last_read_at") @db.Timestamptz(6)
+  lastDeliveredMessageId        String?      @map("last_delivered_message_id") @db.Uuid
+  lastDeliveredMessageCreatedAt DateTime?    @map("last_delivered_message_created_at") @db.Timestamptz(6)
+  conversation                  Conversation @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profile                       Profile      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lastReadMessage               Message?     @relation("conversation_member_read_cursor", fields: [lastReadMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  lastDeliveredMessage          Message?     @relation("conversation_member_delivered_cursor", fields: [lastDeliveredMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([conversationId, userId])
   @@index([conversationId], map: "idx_conversation_members_conversation")
@@ -434,15 +438,40 @@ model Message {
   type               String               @default("text") @map("message_type") @db.VarChar(20)
   content            String
   mediaUrl           String?              @map("media_url")
+  mediaDurationMs    Int?                 @map("media_duration_ms")
+  callLogId          String?              @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
+  replyToMessageId   String?              @map("reply_to_message_id") @db.Uuid
+  deletedAt          DateTime?            @map("deleted_at") @db.Timestamptz(6)
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   legacyReadAt       DateTime?            @map("read_at") @db.Timestamptz(6)
   conversation       Conversation         @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   sender             Profile              @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callLog            CallLog?             @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  replyTo            Message?             @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  replies            Message[]            @relation("message_replies")
+  reactions          MessageReaction[]
   readCursors        ConversationMember[] @relation("conversation_member_read_cursor")
+  deliveredCursors   ConversationMember[] @relation("conversation_member_delivered_cursor")
 
   @@unique([conversationId, senderUserId, clientMessageId], map: "messages_conversation_sender_client_key")
   @@index([conversationId, createdAt(sort: Desc), id(sort: Desc)], map: "idx_messages_conversation_time")
+  @@index([replyToMessageId], map: "idx_messages_reply_to")
   @@map("messages")
+  @@schema("public")
+}
+
+model MessageReaction {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  emoji     String   @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profile   Profile  @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([messageId, userId], map: "message_reactions_message_user_key")
+  @@index([messageId], map: "idx_message_reactions_message")
+  @@map("message_reactions")
   @@schema("public")
 }
 
@@ -575,6 +604,7 @@ model Profile {
   gender                                                     String?                 @db.VarChar(20)
   role                                                       String?                 @db.VarChar(20)
   accountStatus                                              String?                 @default("active") @map("account_status") @db.VarChar(20)
+  lastSeenAt                                                 DateTime?               @map("last_seen_at") @db.Timestamptz(6)
   createdAt                                                  DateTime?               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                                                  DateTime?               @default(now()) @map("updated_at") @db.Timestamptz(6)
   BiometricSetting                                           BiometricSetting?
@@ -593,6 +623,7 @@ model Profile {
   Geofence                                                   Geofence[]
   Location                                                   Location[]
   Message                                                    Message[]
+  messageReactions                                           MessageReaction[]
   notifications_notifications_recipient_user_idToprofiles    Notification[]          @relation("notifications_recipient_user_idToprofiles")
   notifications_notifications_sender_user_idToprofiles       Notification[]          @relation("notifications_sender_user_idToprofiles")
   PhoneCommand                                               PhoneCommand[]

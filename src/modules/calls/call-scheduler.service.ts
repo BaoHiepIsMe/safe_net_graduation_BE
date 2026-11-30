@@ -43,7 +43,7 @@ export class CallSchedulerService
       }
       for (const call of expired) {
         try {
-          await this.calls.emitMissed(call.id);
+          await this.calls.emitMissed(call.id, call.callMessage);
         } catch {
           this.logger.warn('Missed Call realtime delivery failed');
         }
