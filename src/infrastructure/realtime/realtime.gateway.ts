@@ -99,6 +99,13 @@ export class RealtimeGateway
         return;
       }
 
+      // The socket may have dropped while the token was being verified; its
+      // handleDisconnect already ran, so registering it now would leak the
+      // socket and keep the user "online" forever.
+      if (client.disconnected) {
+        return;
+      }
+
       this.authenticatedUsers.set(client.id, user.id);
       // Automatically join user's private room
       void client.join(`user:${user.id}`);

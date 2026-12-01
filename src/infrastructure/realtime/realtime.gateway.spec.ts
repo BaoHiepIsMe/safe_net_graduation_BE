@@ -386,5 +386,32 @@ describe('RealtimeGateway', () => {
         expect.objectContaining({ userId: USER_ID, online: false }),
       );
     });
+
+    it('does not register a socket that disconnected while its token was being verified', async () => {
+      const emit = jest.fn();
+      (gateway as any).server = { to: jest.fn().mockReturnValue({ emit }) };
+      const client: any = {
+        id: 'socket-dropped',
+        disconnected: false,
+        handshake: { auth: { token: 'verified' }, headers: {} },
+        join: jest.fn(),
+        disconnect: jest.fn(),
+      };
+      supabase.verifyToken.mockImplementation(() => {
+        // The client drops mid-verification: Socket.IO runs handleDisconnect
+        // before handleConnection resumes.
+        client.disconnected = true;
+        gateway.handleDisconnect(client);
+        return Promise.resolve({ id: USER_ID });
+      });
+
+      await gateway.handleConnection(client);
+      await Promise.resolve();
+
+      expect(client.join).not.toHaveBeenCalled();
+      expect(gateway.isUserOnline(USER_ID)).toBe(false);
+      expect(emit).not.toHaveBeenCalled();
+      expect((gateway as any).authenticatedUsers.has(client.id)).toBe(false);
+    });
   });
 });

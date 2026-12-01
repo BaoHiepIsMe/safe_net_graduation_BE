@@ -9,6 +9,7 @@ import {
   NotificationListQueryDto,
 } from './dto/notification.dto';
 import {
+  type CallEndedReason,
   NOTIFICATION_CREATED_EVENT,
   NOTIFICATION_DELIVERY_MAX_ATTEMPTS,
 } from './notifications.constants';
@@ -74,7 +75,11 @@ export class NotificationsService {
   }
 
   /** Silent data-only push so callee's CallKit ringing UI dismisses immediately. */
-  async notifyCallEnded(calleeUserId: string, callId: string) {
+  async notifyCallEnded(
+    calleeUserId: string,
+    callId: string,
+    reason: CallEndedReason,
+  ) {
     let devices;
     try {
       devices = await this.repository.listActivePushDevices(calleeUserId);
@@ -87,7 +92,7 @@ export class NotificationsService {
         if (!device.fcmToken) return;
         const result = await this.firebase.sendDataMessage({
           token: device.fcmToken,
-          data: { type: 'call_ended', callId },
+          data: { type: 'call_ended', callId, reason },
           androidPriority: 'high',
           ttlMs: 30_000,
         });

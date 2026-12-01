@@ -357,15 +357,27 @@ describe('CallsService', () => {
         }),
       );
       expect(notifications.processMessage).toHaveBeenCalledWith('msg-1');
-      expect(notifications.notifyCallEnded).toHaveBeenCalledWith(B, CALL);
+      expect(notifications.notifyCallEnded).toHaveBeenCalledWith(
+        B,
+        CALL,
+        'missed',
+      );
     });
 
-    it.each(['cancel', 'accept', 'reject'] as const)(
-      'sends call_ended data push to callee on %s',
-      async (action) => {
+    it.each([
+      ['cancel', 'cancelled'],
+      ['accept', 'accepted'],
+      ['reject', 'rejected'],
+    ] as const)(
+      'sends call_ended data push to callee on %s with reason %s',
+      async (action, reason) => {
         const { notifications, service } = setup();
         await service.transition(action === 'cancel' ? A : B, CALL, action);
-        expect(notifications.notifyCallEnded).toHaveBeenCalledWith(B, CALL);
+        expect(notifications.notifyCallEnded).toHaveBeenCalledWith(
+          B,
+          CALL,
+          reason,
+        );
       },
     );
 

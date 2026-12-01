@@ -253,4 +253,43 @@ describe('ChatRepository authorization and concurrency controls', () => {
     ).resolves.toEqual({ outcome: 'updated', lastDeliveredMessageId: MEMBER });
     expect(tx.conversationMember.update).toHaveBeenCalledTimes(1);
   });
+
+  it('unsend returns the media path for removal only when no live message still references it', async () => {
+    const mediaPath = `${CONVERSATION}/${A}/x.jpg`;
+    const prisma: any = {
+      message: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: CLIENT,
+          conversationId: CONVERSATION,
+          senderUserId: A,
+          mediaUrl: mediaPath,
+          deletedAt: null,
+        }),
+        update: jest.fn().mockResolvedValue({}),
+        count: jest.fn().mockResolvedValue(0),
+      },
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'cm-1',
+          conversation: { id: CONVERSATION, familyId: FAMILY },
+        }),
+        findMany: jest.fn().mockResolvedValue([{ userId: A }]),
+      },
+    };
+    const repository = new ChatRepository(prisma as PrismaService);
+
+    await expect(repository.unsendMessage(A, CLIENT)).resolves.toMatchObject({
+      outcome: 'deleted',
+      mediaPath,
+    });
+    expect(prisma.message.count).toHaveBeenCalledWith({
+      where: { mediaUrl: mediaPath, deletedAt: null },
+    });
+
+    prisma.message.count.mockResolvedValue(1);
+    await expect(repository.unsendMessage(A, CLIENT)).resolves.toMatchObject({
+      outcome: 'deleted',
+      mediaPath: null,
+    });
+  });
 });

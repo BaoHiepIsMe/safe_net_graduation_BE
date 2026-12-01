@@ -222,7 +222,12 @@ class InMemoryChatRepository {
     };
     this.messages.push(message);
     conversation.updatedAt = now;
-    return Promise.resolve({ outcome: 'created', message });
+    // Mirrors ChatRepository.sendMessage: current accepted active members,
+    // sender included (multi-device echo).
+    const recipientUserIds = [...conversation.activeMembers].filter(
+      (id) => this.status.get(id) === 'accepted',
+    );
+    return Promise.resolve({ outcome: 'created', message, recipientUserIds });
   }
   resolveMessageRecipients(messageId: string) {
     const message = this.messages.find((m) => m.id === messageId);
