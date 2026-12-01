@@ -6,6 +6,7 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../../common/errors/app.error';
+import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import {
   isEffectiveCareRecipient,
   isMinor,
@@ -39,6 +40,7 @@ export class FamiliesService {
     private readonly familiesRepository: FamiliesRepository,
     private readonly familyAccess: FamilyAccessService,
     @Optional() private readonly notificationsService?: NotificationsService,
+    @Optional() private readonly realtime?: RealtimeGateway,
   ) {}
 
   async createFamily(actorUserId: string, dto: CreateFamilyDto) {
@@ -119,6 +121,18 @@ export class FamiliesService {
         this.mapMember(member, actor.family?.ownerUserId),
       ),
       pagination: this.page(pagination, total),
+    };
+  }
+
+  async getFamilyPresence(userId: string, familyId: string) {
+    await this.familyAccess.requireAcceptedMember(userId, familyId);
+    const members = await this.familiesRepository.listPresenceMembers(familyId);
+    return {
+      data: members.map((m) => ({
+        userId: m.userId,
+        online: this.realtime?.isUserOnline(m.userId) ?? false,
+        lastSeenAt: m.profile?.lastSeenAt?.toISOString() ?? null,
+      })),
     };
   }
 

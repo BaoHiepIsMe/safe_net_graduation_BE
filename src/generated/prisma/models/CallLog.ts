@@ -27,11 +27,11 @@ export type AggregateCallLog = {
 }
 
 export type CallLogAvgAggregateOutputType = {
-  legacyDurationSeconds: number | null
+  durationSeconds: number | null
 }
 
 export type CallLogSumAggregateOutputType = {
-  legacyDurationSeconds: number | null
+  durationSeconds: number | null
 }
 
 export type CallLogMinAggregateOutputType = {
@@ -48,7 +48,7 @@ export type CallLogMinAggregateOutputType = {
   expiresAt: Date | null
   acceptedAt: Date | null
   terminalAt: Date | null
-  legacyDurationSeconds: number | null
+  durationSeconds: number | null
   updatedAt: Date | null
 }
 
@@ -66,7 +66,7 @@ export type CallLogMaxAggregateOutputType = {
   expiresAt: Date | null
   acceptedAt: Date | null
   terminalAt: Date | null
-  legacyDurationSeconds: number | null
+  durationSeconds: number | null
   updatedAt: Date | null
 }
 
@@ -84,18 +84,18 @@ export type CallLogCountAggregateOutputType = {
   expiresAt: number
   acceptedAt: number
   terminalAt: number
-  legacyDurationSeconds: number
+  durationSeconds: number
   updatedAt: number
   _all: number
 }
 
 
 export type CallLogAvgAggregateInputType = {
-  legacyDurationSeconds?: true
+  durationSeconds?: true
 }
 
 export type CallLogSumAggregateInputType = {
-  legacyDurationSeconds?: true
+  durationSeconds?: true
 }
 
 export type CallLogMinAggregateInputType = {
@@ -112,7 +112,7 @@ export type CallLogMinAggregateInputType = {
   expiresAt?: true
   acceptedAt?: true
   terminalAt?: true
-  legacyDurationSeconds?: true
+  durationSeconds?: true
   updatedAt?: true
 }
 
@@ -130,7 +130,7 @@ export type CallLogMaxAggregateInputType = {
   expiresAt?: true
   acceptedAt?: true
   terminalAt?: true
-  legacyDurationSeconds?: true
+  durationSeconds?: true
   updatedAt?: true
 }
 
@@ -148,7 +148,7 @@ export type CallLogCountAggregateInputType = {
   expiresAt?: true
   acceptedAt?: true
   terminalAt?: true
-  legacyDurationSeconds?: true
+  durationSeconds?: true
   updatedAt?: true
   _all?: true
 }
@@ -253,7 +253,7 @@ export type CallLogGroupByOutputType = {
   expiresAt: Date
   acceptedAt: Date | null
   terminalAt: Date | null
-  legacyDurationSeconds: number | null
+  durationSeconds: number | null
   updatedAt: Date
   _count: CallLogCountAggregateOutputType | null
   _avg: CallLogAvgAggregateOutputType | null
@@ -294,13 +294,14 @@ export type CallLogWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
-  legacyDurationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
+  durationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
   updatedAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   caller?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   callee?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   activeParticipants?: Prisma.CallActiveParticipantListRelationFilter
+  message?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
 }
 
 export type CallLogOrderByWithRelationInput = {
@@ -317,13 +318,14 @@ export type CallLogOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   terminalAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  legacyDurationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   caller?: Prisma.ProfileOrderByWithRelationInput
   callee?: Prisma.ProfileOrderByWithRelationInput
   family?: Prisma.FamilyOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
   activeParticipants?: Prisma.CallActiveParticipantOrderByRelationAggregateInput
+  message?: Prisma.MessageOrderByWithRelationInput
 }
 
 export type CallLogWhereUniqueInput = Prisma.AtLeast<{
@@ -344,13 +346,14 @@ export type CallLogWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
-  legacyDurationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
+  durationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
   updatedAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   caller?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   callee?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   activeParticipants?: Prisma.CallActiveParticipantListRelationFilter
+  message?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
 }, "id" | "callerUserId_clientRequestId">
 
 export type CallLogOrderByWithAggregationInput = {
@@ -367,7 +370,7 @@ export type CallLogOrderByWithAggregationInput = {
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   terminalAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  legacyDurationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CallLogCountOrderByAggregateInput
   _avg?: Prisma.CallLogAvgOrderByAggregateInput
@@ -393,7 +396,7 @@ export type CallLogScalarWhereWithAggregatesInput = {
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"CallLog"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
-  legacyDurationSeconds?: Prisma.IntNullableWithAggregatesFilter<"CallLog"> | number | null
+  durationSeconds?: Prisma.IntNullableWithAggregatesFilter<"CallLog"> | number | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CallLog"> | Date | string
 }
 
@@ -407,13 +410,14 @@ export type CallLogCreateInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   caller: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_caller_idToprofilesInput
   callee: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_receiver_idToprofilesInput
   family: Prisma.FamilyCreateNestedOneWithoutCallLogInput
   conversation: Prisma.ConversationCreateNestedOneWithoutCallsInput
   activeParticipants?: Prisma.CallActiveParticipantCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUncheckedCreateInput = {
@@ -430,9 +434,10 @@ export type CallLogUncheckedCreateInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageUncheckedCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUpdateInput = {
@@ -445,13 +450,14 @@ export type CallLogUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   caller?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_caller_idToprofilesNestedInput
   callee?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_receiver_idToprofilesNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCallLogNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutCallsNestedInput
   activeParticipants?: Prisma.CallActiveParticipantUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateInput = {
@@ -468,9 +474,10 @@ export type CallLogUncheckedUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUncheckedUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogCreateManyInput = {
@@ -487,7 +494,7 @@ export type CallLogCreateManyInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
 }
 
@@ -501,7 +508,7 @@ export type CallLogUpdateManyMutationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -519,7 +526,7 @@ export type CallLogUncheckedUpdateManyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -542,12 +549,12 @@ export type CallLogCountOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   terminalAt?: Prisma.SortOrder
-  legacyDurationSeconds?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type CallLogAvgOrderByAggregateInput = {
-  legacyDurationSeconds?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
 }
 
 export type CallLogMaxOrderByAggregateInput = {
@@ -564,7 +571,7 @@ export type CallLogMaxOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   terminalAt?: Prisma.SortOrder
-  legacyDurationSeconds?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -582,12 +589,12 @@ export type CallLogMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   terminalAt?: Prisma.SortOrder
-  legacyDurationSeconds?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type CallLogSumOrderByAggregateInput = {
-  legacyDurationSeconds?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
 }
 
 export type CallLogScalarRelationFilter = {
@@ -603,6 +610,11 @@ export type CallLogListRelationFilter = {
 
 export type CallLogOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type CallLogNullableScalarRelationFilter = {
+  is?: Prisma.CallLogWhereInput | null
+  isNot?: Prisma.CallLogWhereInput | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -715,6 +727,22 @@ export type CallLogUncheckedUpdateManyWithoutFamilyNestedInput = {
   deleteMany?: Prisma.CallLogScalarWhereInput | Prisma.CallLogScalarWhereInput[]
 }
 
+export type CallLogCreateNestedOneWithoutMessageInput = {
+  create?: Prisma.XOR<Prisma.CallLogCreateWithoutMessageInput, Prisma.CallLogUncheckedCreateWithoutMessageInput>
+  connectOrCreate?: Prisma.CallLogCreateOrConnectWithoutMessageInput
+  connect?: Prisma.CallLogWhereUniqueInput
+}
+
+export type CallLogUpdateOneWithoutMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.CallLogCreateWithoutMessageInput, Prisma.CallLogUncheckedCreateWithoutMessageInput>
+  connectOrCreate?: Prisma.CallLogCreateOrConnectWithoutMessageInput
+  upsert?: Prisma.CallLogUpsertWithoutMessageInput
+  disconnect?: Prisma.CallLogWhereInput | boolean
+  delete?: Prisma.CallLogWhereInput | boolean
+  connect?: Prisma.CallLogWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CallLogUpdateToOneWithWhereWithoutMessageInput, Prisma.CallLogUpdateWithoutMessageInput>, Prisma.CallLogUncheckedUpdateWithoutMessageInput>
+}
+
 export type CallLogCreateNestedManyWithoutCallerInput = {
   create?: Prisma.XOR<Prisma.CallLogCreateWithoutCallerInput, Prisma.CallLogUncheckedCreateWithoutCallerInput> | Prisma.CallLogCreateWithoutCallerInput[] | Prisma.CallLogUncheckedCreateWithoutCallerInput[]
   connectOrCreate?: Prisma.CallLogCreateOrConnectWithoutCallerInput | Prisma.CallLogCreateOrConnectWithoutCallerInput[]
@@ -809,12 +837,13 @@ export type CallLogCreateWithoutActiveParticipantsInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   caller: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_caller_idToprofilesInput
   callee: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_receiver_idToprofilesInput
   family: Prisma.FamilyCreateNestedOneWithoutCallLogInput
   conversation: Prisma.ConversationCreateNestedOneWithoutCallsInput
+  message?: Prisma.MessageCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUncheckedCreateWithoutActiveParticipantsInput = {
@@ -831,8 +860,9 @@ export type CallLogUncheckedCreateWithoutActiveParticipantsInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
+  message?: Prisma.MessageUncheckedCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogCreateOrConnectWithoutActiveParticipantsInput = {
@@ -861,12 +891,13 @@ export type CallLogUpdateWithoutActiveParticipantsInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   caller?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_caller_idToprofilesNestedInput
   callee?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_receiver_idToprofilesNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCallLogNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutCallsNestedInput
+  message?: Prisma.MessageUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateWithoutActiveParticipantsInput = {
@@ -883,8 +914,9 @@ export type CallLogUncheckedUpdateWithoutActiveParticipantsInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  message?: Prisma.MessageUncheckedUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogCreateWithoutConversationInput = {
@@ -897,12 +929,13 @@ export type CallLogCreateWithoutConversationInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   caller: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_caller_idToprofilesInput
   callee: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_receiver_idToprofilesInput
   family: Prisma.FamilyCreateNestedOneWithoutCallLogInput
   activeParticipants?: Prisma.CallActiveParticipantCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUncheckedCreateWithoutConversationInput = {
@@ -918,9 +951,10 @@ export type CallLogUncheckedCreateWithoutConversationInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageUncheckedCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogCreateOrConnectWithoutConversationInput = {
@@ -966,7 +1000,7 @@ export type CallLogScalarWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
-  legacyDurationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
+  durationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
   updatedAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
 }
 
@@ -980,12 +1014,13 @@ export type CallLogCreateWithoutFamilyInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   caller: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_caller_idToprofilesInput
   callee: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_receiver_idToprofilesInput
   conversation: Prisma.ConversationCreateNestedOneWithoutCallsInput
   activeParticipants?: Prisma.CallActiveParticipantCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUncheckedCreateWithoutFamilyInput = {
@@ -1001,9 +1036,10 @@ export type CallLogUncheckedCreateWithoutFamilyInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageUncheckedCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogCreateOrConnectWithoutFamilyInput = {
@@ -1032,6 +1068,98 @@ export type CallLogUpdateManyWithWhereWithoutFamilyInput = {
   data: Prisma.XOR<Prisma.CallLogUpdateManyMutationInput, Prisma.CallLogUncheckedUpdateManyWithoutFamilyInput>
 }
 
+export type CallLogCreateWithoutMessageInput = {
+  id?: string
+  clientRequestId: string
+  requestFingerprint: string
+  callType: string
+  status?: string
+  createdAt?: Date | string
+  expiresAt: Date | string
+  acceptedAt?: Date | string | null
+  terminalAt?: Date | string | null
+  durationSeconds?: number | null
+  updatedAt?: Date | string
+  caller: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_caller_idToprofilesInput
+  callee: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_receiver_idToprofilesInput
+  family: Prisma.FamilyCreateNestedOneWithoutCallLogInput
+  conversation: Prisma.ConversationCreateNestedOneWithoutCallsInput
+  activeParticipants?: Prisma.CallActiveParticipantCreateNestedManyWithoutCallInput
+}
+
+export type CallLogUncheckedCreateWithoutMessageInput = {
+  id?: string
+  familyId: string
+  conversationId: string
+  callerUserId: string
+  calleeUserId: string
+  clientRequestId: string
+  requestFingerprint: string
+  callType: string
+  status?: string
+  createdAt?: Date | string
+  expiresAt: Date | string
+  acceptedAt?: Date | string | null
+  terminalAt?: Date | string | null
+  durationSeconds?: number | null
+  updatedAt?: Date | string
+  activeParticipants?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutCallInput
+}
+
+export type CallLogCreateOrConnectWithoutMessageInput = {
+  where: Prisma.CallLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.CallLogCreateWithoutMessageInput, Prisma.CallLogUncheckedCreateWithoutMessageInput>
+}
+
+export type CallLogUpsertWithoutMessageInput = {
+  update: Prisma.XOR<Prisma.CallLogUpdateWithoutMessageInput, Prisma.CallLogUncheckedUpdateWithoutMessageInput>
+  create: Prisma.XOR<Prisma.CallLogCreateWithoutMessageInput, Prisma.CallLogUncheckedCreateWithoutMessageInput>
+  where?: Prisma.CallLogWhereInput
+}
+
+export type CallLogUpdateToOneWithWhereWithoutMessageInput = {
+  where?: Prisma.CallLogWhereInput
+  data: Prisma.XOR<Prisma.CallLogUpdateWithoutMessageInput, Prisma.CallLogUncheckedUpdateWithoutMessageInput>
+}
+
+export type CallLogUpdateWithoutMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientRequestId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  callType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  caller?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_caller_idToprofilesNestedInput
+  callee?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_receiver_idToprofilesNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutCallLogNestedInput
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutCallsNestedInput
+  activeParticipants?: Prisma.CallActiveParticipantUpdateManyWithoutCallNestedInput
+}
+
+export type CallLogUncheckedUpdateWithoutMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  callerUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  calleeUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientRequestId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  callType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activeParticipants?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutCallNestedInput
+}
+
 export type CallLogCreateWithoutCallerInput = {
   id?: string
   clientRequestId: string
@@ -1042,12 +1170,13 @@ export type CallLogCreateWithoutCallerInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   callee: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_receiver_idToprofilesInput
   family: Prisma.FamilyCreateNestedOneWithoutCallLogInput
   conversation: Prisma.ConversationCreateNestedOneWithoutCallsInput
   activeParticipants?: Prisma.CallActiveParticipantCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUncheckedCreateWithoutCallerInput = {
@@ -1063,9 +1192,10 @@ export type CallLogUncheckedCreateWithoutCallerInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageUncheckedCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogCreateOrConnectWithoutCallerInput = {
@@ -1088,12 +1218,13 @@ export type CallLogCreateWithoutCalleeInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   caller: Prisma.ProfileCreateNestedOneWithoutCall_logs_call_logs_caller_idToprofilesInput
   family: Prisma.FamilyCreateNestedOneWithoutCallLogInput
   conversation: Prisma.ConversationCreateNestedOneWithoutCallsInput
   activeParticipants?: Prisma.CallActiveParticipantCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogUncheckedCreateWithoutCalleeInput = {
@@ -1109,9 +1240,10 @@ export type CallLogUncheckedCreateWithoutCalleeInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutCallInput
+  message?: Prisma.MessageUncheckedCreateNestedOneWithoutCallLogInput
 }
 
 export type CallLogCreateOrConnectWithoutCalleeInput = {
@@ -1169,7 +1301,7 @@ export type CallLogCreateManyConversationInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
 }
 
@@ -1183,12 +1315,13 @@ export type CallLogUpdateWithoutConversationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   caller?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_caller_idToprofilesNestedInput
   callee?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_receiver_idToprofilesNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCallLogNestedInput
   activeParticipants?: Prisma.CallActiveParticipantUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateWithoutConversationInput = {
@@ -1204,9 +1337,10 @@ export type CallLogUncheckedUpdateWithoutConversationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUncheckedUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateManyWithoutConversationInput = {
@@ -1222,7 +1356,7 @@ export type CallLogUncheckedUpdateManyWithoutConversationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1239,7 +1373,7 @@ export type CallLogCreateManyFamilyInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
 }
 
@@ -1253,12 +1387,13 @@ export type CallLogUpdateWithoutFamilyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   caller?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_caller_idToprofilesNestedInput
   callee?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_receiver_idToprofilesNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutCallsNestedInput
   activeParticipants?: Prisma.CallActiveParticipantUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateWithoutFamilyInput = {
@@ -1274,9 +1409,10 @@ export type CallLogUncheckedUpdateWithoutFamilyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUncheckedUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateManyWithoutFamilyInput = {
@@ -1292,7 +1428,7 @@ export type CallLogUncheckedUpdateManyWithoutFamilyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1309,7 +1445,7 @@ export type CallLogCreateManyCallerInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
 }
 
@@ -1326,7 +1462,7 @@ export type CallLogCreateManyCalleeInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
-  legacyDurationSeconds?: number | null
+  durationSeconds?: number | null
   updatedAt?: Date | string
 }
 
@@ -1340,12 +1476,13 @@ export type CallLogUpdateWithoutCallerInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   callee?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_receiver_idToprofilesNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCallLogNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutCallsNestedInput
   activeParticipants?: Prisma.CallActiveParticipantUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateWithoutCallerInput = {
@@ -1361,9 +1498,10 @@ export type CallLogUncheckedUpdateWithoutCallerInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUncheckedUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateManyWithoutCallerInput = {
@@ -1379,7 +1517,7 @@ export type CallLogUncheckedUpdateManyWithoutCallerInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1393,12 +1531,13 @@ export type CallLogUpdateWithoutCalleeInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   caller?: Prisma.ProfileUpdateOneRequiredWithoutCall_logs_call_logs_caller_idToprofilesNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCallLogNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutCallsNestedInput
   activeParticipants?: Prisma.CallActiveParticipantUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateWithoutCalleeInput = {
@@ -1414,9 +1553,10 @@ export type CallLogUncheckedUpdateWithoutCalleeInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeParticipants?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutCallNestedInput
+  message?: Prisma.MessageUncheckedUpdateOneWithoutCallLogNestedInput
 }
 
 export type CallLogUncheckedUpdateManyWithoutCalleeInput = {
@@ -1432,7 +1572,7 @@ export type CallLogUncheckedUpdateManyWithoutCalleeInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  legacyDurationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1481,13 +1621,14 @@ export type CallLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   expiresAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
-  legacyDurationSeconds?: boolean
+  durationSeconds?: boolean
   updatedAt?: boolean
   caller?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   callee?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   activeParticipants?: boolean | Prisma.CallLog$activeParticipantsArgs<ExtArgs>
+  message?: boolean | Prisma.CallLog$messageArgs<ExtArgs>
   _count?: boolean | Prisma.CallLogCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["callLog"]>
 
@@ -1505,7 +1646,7 @@ export type CallLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   expiresAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
-  legacyDurationSeconds?: boolean
+  durationSeconds?: boolean
   updatedAt?: boolean
   caller?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   callee?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1527,7 +1668,7 @@ export type CallLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   expiresAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
-  legacyDurationSeconds?: boolean
+  durationSeconds?: boolean
   updatedAt?: boolean
   caller?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   callee?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1549,17 +1690,18 @@ export type CallLogSelectScalar = {
   expiresAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
-  legacyDurationSeconds?: boolean
+  durationSeconds?: boolean
   updatedAt?: boolean
 }
 
-export type CallLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "conversationId" | "callerUserId" | "calleeUserId" | "clientRequestId" | "requestFingerprint" | "callType" | "status" | "createdAt" | "expiresAt" | "acceptedAt" | "terminalAt" | "legacyDurationSeconds" | "updatedAt", ExtArgs["result"]["callLog"]>
+export type CallLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "conversationId" | "callerUserId" | "calleeUserId" | "clientRequestId" | "requestFingerprint" | "callType" | "status" | "createdAt" | "expiresAt" | "acceptedAt" | "terminalAt" | "durationSeconds" | "updatedAt", ExtArgs["result"]["callLog"]>
 export type CallLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   caller?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   callee?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   activeParticipants?: boolean | Prisma.CallLog$activeParticipantsArgs<ExtArgs>
+  message?: boolean | Prisma.CallLog$messageArgs<ExtArgs>
   _count?: boolean | Prisma.CallLogCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CallLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1583,6 +1725,7 @@ export type $CallLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     family: Prisma.$FamilyPayload<ExtArgs>
     conversation: Prisma.$ConversationPayload<ExtArgs>
     activeParticipants: Prisma.$CallActiveParticipantPayload<ExtArgs>[]
+    message: Prisma.$MessagePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1598,7 +1741,7 @@ export type $CallLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     expiresAt: Date
     acceptedAt: Date | null
     terminalAt: Date | null
-    legacyDurationSeconds: number | null
+    durationSeconds: number | null
     updatedAt: Date
   }, ExtArgs["result"]["callLog"]>
   composites: {}
@@ -1999,6 +2142,7 @@ export interface Prisma__CallLogClient<T, Null = never, ExtArgs extends runtime.
   family<T extends Prisma.FamilyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   conversation<T extends Prisma.ConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   activeParticipants<T extends Prisma.CallLog$activeParticipantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CallLog$activeParticipantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CallActiveParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  message<T extends Prisma.CallLog$messageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CallLog$messageArgs<ExtArgs>>): Prisma.Prisma__MessageClient<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2041,7 +2185,7 @@ export interface CallLogFieldRefs {
   readonly expiresAt: Prisma.FieldRef<"CallLog", 'DateTime'>
   readonly acceptedAt: Prisma.FieldRef<"CallLog", 'DateTime'>
   readonly terminalAt: Prisma.FieldRef<"CallLog", 'DateTime'>
-  readonly legacyDurationSeconds: Prisma.FieldRef<"CallLog", 'Int'>
+  readonly durationSeconds: Prisma.FieldRef<"CallLog", 'Int'>
   readonly updatedAt: Prisma.FieldRef<"CallLog", 'DateTime'>
 }
     
@@ -2465,6 +2609,25 @@ export type CallLog$activeParticipantsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.CallActiveParticipantScalarFieldEnum | Prisma.CallActiveParticipantScalarFieldEnum[]
+}
+
+/**
+ * CallLog.message
+ */
+export type CallLog$messageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
 }
 
 /**

@@ -18,6 +18,8 @@ export const CALL_SIGNAL_EVENT = 'call.signal';
 
 export const CALL_NOTIFICATION_TYPE = 'call_incoming';
 export const CALL_NOTIFICATION_SOURCE = 'call_log';
+export const CALL_DEFAULT_STUN_URL = 'stun:stun.l.google.com:19302';
+export const CALL_ICE_SERVERS_TTL_SECONDS = 3600;
 
 export type CallType = 'voice' | 'video';
 export type CallStatus =

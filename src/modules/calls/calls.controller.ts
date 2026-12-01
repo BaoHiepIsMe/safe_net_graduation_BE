@@ -21,7 +21,11 @@ import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ApiStandardErrors } from '../../common/swagger/api-docs';
 import { CallsService } from './calls.service';
-import { callSchema, createCallBodySchema } from './calls.swagger';
+import {
+  callSchema,
+  createCallBodySchema,
+  iceServersSchema,
+} from './calls.swagger';
 import {
   callHistoryQuerySchema,
   callParamSchema,
@@ -83,6 +87,16 @@ export class CallsController {
     query: CallHistoryQueryDto,
   ) {
     return this.service.history(user.id, query);
+  }
+
+  @Get('ice-servers')
+  @ApiOperation({
+    summary: 'Get WebRTC ICE server configuration (STUN/TURN) for calls',
+  })
+  @ApiResponse({ status: 200, schema: iceServersSchema })
+  @ApiStandardErrors(401, 429, 500)
+  iceServers() {
+    return this.service.getIceServers();
   }
 
   @Get(':callId')

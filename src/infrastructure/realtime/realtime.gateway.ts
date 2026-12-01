@@ -7,9 +7,10 @@ import {
   ConnectedSocket,
   MessageBody,
 } from '@nestjs/websockets';
-import { Logger, Optional } from '@nestjs/common';
+import { Logger, OnModuleDestroy, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { Server, Socket } from 'socket.io';
+import { PrismaService } from '../database/prisma.service';
 import { SupabaseService } from '../supabase/supabase.service';
 import { RealtimeRoomAuthorizationService } from './realtime-room-authorization.service';
 import { ErrorCode } from '../../common/constants/error-codes';
@@ -20,17 +21,37 @@ import {
 } from '../../modules/calls/calls.constants';
 import { callSignalSchema } from '../../modules/calls/dto/call.dto';
 import { CallSignalingService } from '../../modules/calls/call-signaling.service';
+import {
+  MESSAGE_DELIVERED_EVENT,
+  MESSAGE_TYPING_EVENT,
+  MESSAGE_TYPING_MAX_PER_WINDOW,
+  MESSAGE_TYPING_WINDOW_MS,
+} from '../../modules/chat/chat.constants';
+import {
+  messageDeliveredSchema,
+  messageTypingSchema,
+} from '../../modules/chat/dto/chat.dto';
+import { ChatRepository } from '../../modules/chat/chat.repository';
+
+export const PRESENCE_CHANGED_EVENT = 'presence.changed';
+export const PRESENCE_OFFLINE_GRACE_MS = 30_000;
 
 @WebSocketGateway()
 export class RealtimeGateway
-  implements OnGatewayConnection, OnGatewayDisconnect
+  implements OnGatewayConnection, OnGatewayDisconnect, OnModuleDestroy
 {
   @WebSocketServer()
   server: Server;
 
   private readonly logger = new Logger(RealtimeGateway.name);
   private authenticatedUsers = new Map<string, string>(); // socket.id -> userId
+  private userConnectionCounts = new Map<string, number>(); // userId -> active socket count
+  private offlineTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private signalWindows = new Map<
+    string,
+    { startedAt: number; count: number }
+  >();
+  private typingWindows = new Map<
     string,
     { startedAt: number; count: number }
   >();
@@ -40,6 +61,20 @@ export class RealtimeGateway
     private readonly roomAuthorization: RealtimeRoomAuthorizationService,
     @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
+
+  onModuleDestroy() {
+    for (const timer of this.offlineTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.offlineTimers.clear();
+  }
+
+  isUserOnline(userId: string): boolean {
+    return (
+      (this.userConnectionCounts.get(userId) ?? 0) > 0 ||
+      this.offlineTimers.has(userId)
+    );
+  }
 
   async handleConnection(client: Socket) {
     try {
@@ -67,6 +102,15 @@ export class RealtimeGateway
       this.authenticatedUsers.set(client.id, user.id);
       // Automatically join user's private room
       void client.join(`user:${user.id}`);
+      const prevCount = this.userConnectionCounts.get(user.id) ?? 0;
+      this.userConnectionCounts.set(user.id, prevCount + 1);
+      const pendingOffline = this.offlineTimers.get(user.id);
+      if (pendingOffline) {
+        clearTimeout(pendingOffline);
+        this.offlineTimers.delete(user.id);
+      } else if (prevCount === 0) {
+        void this.broadcastPresence(user.id, true, null);
+      }
       this.logger.log(
         `WS Client authenticated: ${client.id} (user: ${user.id})`,
       );
@@ -77,9 +121,81 @@ export class RealtimeGateway
   }
 
   handleDisconnect(client: Socket) {
+    const userId = this.authenticatedUsers.get(client.id);
     this.authenticatedUsers.delete(client.id);
     this.signalWindows.delete(client.id);
+    this.typingWindows.delete(client.id);
+    if (userId) {
+      const nextCount = (this.userConnectionCounts.get(userId) ?? 1) - 1;
+      if (nextCount > 0) {
+        this.userConnectionCounts.set(userId, nextCount);
+      } else {
+        this.userConnectionCounts.delete(userId);
+        const disconnectedAt = new Date();
+        const existing = this.offlineTimers.get(userId);
+        if (existing) clearTimeout(existing);
+        const timer = setTimeout(() => {
+          this.offlineTimers.delete(userId);
+          if ((this.userConnectionCounts.get(userId) ?? 0) > 0) return;
+          void this.handleOfflineGraceExpired(userId, disconnectedAt);
+        }, PRESENCE_OFFLINE_GRACE_MS);
+        timer.unref?.();
+        this.offlineTimers.set(userId, timer);
+      }
+    }
     this.logger.log(`WS Client disconnected: ${client.id}`);
+  }
+
+  private async handleOfflineGraceExpired(
+    userId: string,
+    disconnectedAt: Date,
+  ) {
+    try {
+      const prisma = this.moduleRef?.get(PrismaService, { strict: false });
+      if (prisma) {
+        await prisma.profile.update({
+          where: { id: userId },
+          data: { lastSeenAt: disconnectedAt },
+        });
+      }
+    } catch {
+      this.logger.warn('Failed to persist profile lastSeenAt');
+    }
+    await this.broadcastPresence(userId, false, disconnectedAt.toISOString());
+  }
+
+  private async broadcastPresence(
+    userId: string,
+    online: boolean,
+    lastSeenAt: string | null,
+  ) {
+    try {
+      const prisma = this.moduleRef?.get(PrismaService, { strict: false });
+      if (!prisma) return;
+      const myFamilies = await prisma.familyMember.findMany({
+        where: { userId, status: 'accepted', family: { status: 'active' } },
+        select: { familyId: true },
+      });
+      if (myFamilies.length === 0) return;
+      const peers = await prisma.familyMember.findMany({
+        where: {
+          familyId: { in: myFamilies.map((f) => f.familyId) },
+          status: 'accepted',
+          userId: { not: userId },
+        },
+        distinct: ['userId'],
+        select: { userId: true },
+      });
+      for (const peer of peers) {
+        this.emitToUser(peer.userId, PRESENCE_CHANGED_EVENT, {
+          userId,
+          online,
+          lastSeenAt,
+        });
+      }
+    } catch {
+      this.logger.warn('Failed to broadcast presence change');
+    }
   }
 
   @SubscribeMessage('join_room')
@@ -156,6 +272,105 @@ export class RealtimeGateway
     };
   }
 
+  @SubscribeMessage(MESSAGE_TYPING_EVENT)
+  async handleMessageTyping(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: unknown,
+  ) {
+    const userId = this.authenticatedUsers.get(client.id);
+    if (!userId) {
+      return this.messageTypingDenied();
+    }
+    const parsed = messageTypingSchema.safeParse(payload);
+    if (!parsed.success) return this.messageTypingInvalid();
+
+    const rateLimitKey = `${client.id}:${parsed.data.conversationId}`;
+    if (!this.consumeTypingCapacity(rateLimitKey)) {
+      return this.messageTypingDenied();
+    }
+
+    const hasMembership =
+      await this.roomAuthorization.hasConversationMembership(
+        userId,
+        parsed.data.conversationId,
+      );
+    if (!hasMembership) return this.messageTypingDenied();
+
+    const chatRepo = this.moduleRef?.get(ChatRepository, { strict: false });
+    if (chatRepo) {
+      const recipientUserIds = await chatRepo.resolveConversationRecipients(
+        parsed.data.conversationId,
+        userId,
+      );
+      for (const recipientUserId of recipientUserIds) {
+        this.emitToUser(recipientUserId, MESSAGE_TYPING_EVENT, {
+          conversationId: parsed.data.conversationId,
+          userId,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        conversationId: parsed.data.conversationId,
+      },
+    };
+  }
+
+  @SubscribeMessage(MESSAGE_DELIVERED_EVENT)
+  async handleMessageDelivered(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: unknown,
+  ) {
+    const userId = this.authenticatedUsers.get(client.id);
+    if (!userId) {
+      return this.messageDeliveredDenied();
+    }
+    const parsed = messageDeliveredSchema.safeParse(payload);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: {
+          code: ErrorCode.VALIDATION_ERROR,
+          message: 'Invalid message delivered payload',
+          details: null,
+        },
+      };
+    }
+    const chatRepo = this.moduleRef?.get(ChatRepository, { strict: false });
+    if (!chatRepo) return this.messageDeliveredDenied();
+    const result = await chatRepo.markDelivered(
+      userId,
+      parsed.data.conversationId,
+      parsed.data.messageId,
+    );
+    if (result.outcome === 'forbidden' || result.outcome === 'not_found') {
+      return this.messageDeliveredDenied();
+    }
+    if (result.outcome === 'updated') {
+      const recipientUserIds = await chatRepo.resolveConversationRecipients(
+        parsed.data.conversationId,
+        userId,
+      );
+      for (const recipientUserId of recipientUserIds) {
+        this.emitToUser(recipientUserId, MESSAGE_DELIVERED_EVENT, {
+          conversationId: parsed.data.conversationId,
+          userId,
+          messageId: result.lastDeliveredMessageId,
+        });
+      }
+    }
+    return {
+      success: true,
+      data: {
+        conversationId: parsed.data.conversationId,
+        messageId: result.lastDeliveredMessageId,
+        updated: result.outcome === 'updated',
+      },
+    };
+  }
+
   // Broadcasters for domain services
   emitToUser(userId: string, event: string, data: any) {
     if (this.server) {
@@ -198,6 +413,18 @@ export class RealtimeGateway
     return true;
   }
 
+  private consumeTypingCapacity(key: string) {
+    const now = Date.now();
+    const current = this.typingWindows.get(key);
+    if (!current || now - current.startedAt >= MESSAGE_TYPING_WINDOW_MS) {
+      this.typingWindows.set(key, { startedAt: now, count: 1 });
+      return true;
+    }
+    if (current.count >= MESSAGE_TYPING_MAX_PER_WINDOW) return false;
+    current.count++;
+    return true;
+  }
+
   private callSignalDenied() {
     return {
       success: false,
@@ -215,6 +442,39 @@ export class RealtimeGateway
       error: {
         code: ErrorCode.CALL_SIGNAL_INVALID,
         message: 'Invalid Call signaling payload',
+        details: null,
+      },
+    };
+  }
+
+  private messageTypingDenied() {
+    return {
+      success: false,
+      error: {
+        code: ErrorCode.MESSAGE_TYPING_NOT_ALLOWED,
+        message: 'Message typing is not allowed',
+        details: null,
+      },
+    };
+  }
+
+  private messageTypingInvalid() {
+    return {
+      success: false,
+      error: {
+        code: ErrorCode.MESSAGE_TYPING_INVALID,
+        message: 'Invalid message typing payload',
+        details: null,
+      },
+    };
+  }
+
+  private messageDeliveredDenied() {
+    return {
+      success: false,
+      error: {
+        code: ErrorCode.CONVERSATION_ACCESS_DENIED,
+        message: 'Message delivery receipt is not allowed',
         details: null,
       },
     };

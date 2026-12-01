@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { initializeApp, cert, getApps, type App } from 'firebase-admin/app';
 import {
   getMessaging,
+  type AndroidConfig,
   type Message,
   type MulticastMessage,
 } from 'firebase-admin/messaging';
@@ -18,6 +19,8 @@ export interface PushNotificationPayload {
 export interface DataMessagePayload {
   token: string;
   data: Record<string, string>;
+  androidPriority?: 'high' | 'normal';
+  ttlMs?: number;
 }
 
 export interface MulticastNotificationPayload {
@@ -122,10 +125,16 @@ export class FirebaseService implements OnModuleInit {
     }
 
     try {
+      const android: AndroidConfig = {
+        priority: payload.androidPriority ?? 'high',
+      };
+      if (payload.ttlMs !== undefined) {
+        android.ttl = Math.max(0, Math.floor(payload.ttlMs));
+      }
       const message: Message = {
         token: payload.token,
         data: payload.data,
-        android: { priority: 'high' },
+        android,
         apns: {
           headers: { 'apns-priority': '5', 'apns-push-type': 'background' },
           payload: { aps: { contentAvailable: true } },

@@ -111,7 +111,7 @@ export class RealtimeRoomAuthorizationService {
     );
   }
 
-  private async hasConversationMembership(
+  async hasConversationMembership(
     userId: string,
     conversationId: string,
   ): Promise<boolean> {

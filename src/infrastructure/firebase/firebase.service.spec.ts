@@ -1,5 +1,18 @@
 import { ConfigService } from '@nestjs/config';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
 import { classifyFcmError, FirebaseService } from './firebase.service';
+
+jest.mock('firebase-admin/app', () => ({
+  getApps: jest.fn(() => []),
+  initializeApp: jest.fn(() => ({ name: 'test-app' })),
+  cert: jest.fn((c) => c),
+}));
+
+const sendMock = jest.fn();
+jest.mock('firebase-admin/messaging', () => ({
+  getMessaging: jest.fn(() => ({ send: sendMock })),
+}));
 
 describe('FirebaseService disabled behavior', () => {
   it('never reports a fake successful delivery when FCM is disabled', async () => {
@@ -19,7 +32,7 @@ describe('FirebaseService disabled behavior', () => {
     await expect(
       service.sendDataMessage({
         token: 'sensitive-token',
-        data: { type: 'phone_command' },
+        data: { type: 'call_incoming', callId: 'c1' },
       }),
     ).resolves.toEqual({ status: 'disabled' });
 
@@ -34,6 +47,50 @@ describe('FirebaseService disabled behavior', () => {
       successCount: 0,
       failureCount: 0,
     });
+  });
+});
+
+describe('FirebaseService.sendDataMessage', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (getApps as jest.Mock).mockReturnValue([]);
+    (initializeApp as jest.Mock).mockReturnValue({ name: 'test-app' });
+    (getMessaging as jest.Mock).mockReturnValue({ send: sendMock });
+    sendMock.mockResolvedValue('msg-id');
+  });
+
+  it('sends a data-only FCM message with high priority and android ttl', async () => {
+    const service = new FirebaseService({
+      get: jest.fn(
+        (key: string) =>
+          ({
+            'firebase.projectId': 'proj',
+            'firebase.clientEmail': 'bot@proj.iam.gserviceaccount.com',
+            'firebase.privateKey': 'key',
+          })[key],
+      ),
+    } as unknown as ConfigService);
+    service.onModuleInit();
+
+    const result = await service.sendDataMessage({
+      token: 'dev-token',
+      data: { type: 'call_incoming', callId: 'call-1' },
+      androidPriority: 'high',
+      ttlMs: 42_500.9,
+    });
+
+    expect(result).toEqual({ status: 'success' });
+    expect(sendMock).toHaveBeenCalledWith({
+      token: 'dev-token',
+      data: { type: 'call_incoming', callId: 'call-1' },
+      android: { priority: 'high', ttl: 42_500 },
+      apns: {
+        headers: { 'apns-priority': '5', 'apns-push-type': 'background' },
+        payload: { aps: { contentAvailable: true } },
+      },
+    });
+    const sent = sendMock.mock.calls[0][0] as Record<string, unknown>;
+    expect(sent).not.toHaveProperty('notification');
   });
 });
 
