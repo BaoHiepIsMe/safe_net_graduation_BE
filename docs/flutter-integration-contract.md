@@ -356,6 +356,7 @@ Server events:
 | `geofence.entered`, `geofence.exited` | Safe geofence-event DTO |
 | `notification.created` | Persisted notification DTO/identifier |
 | `sos.created`, `sos.resolved`, `sos.cancelled` | Authorized incident DTO |
+| `camera.updated` | `{ familyId, cameraId }` to every accepted family member after a camera is added, changed or turned off; re-read the camera list |
 | `phone_command.created` | Wake-up metadata (`commandId`, `commandType`, `deviceId`) for the exact target device |
 | `phone_command.updated` | The target device's ACK result (`commandId`, `memberId`, `deviceId`, `commandType`, `status`, `resultCode`, `acknowledgedAt`), sent only to the manager who created the command |
 | `message.created` | Persisted message DTO (text, image, audio, or call-history message); also echoed to the sender's other devices |
@@ -513,15 +514,53 @@ global or per-family sharing is off.
   same `clientRequestId` and a slightly different fix reuses the original event
   and keeps its original location.
 
-Fall events will follow the same rule once the fall model and ingestion API
-exist: the detector attaches its own one-shot fix to the fall event.
-`fall_events.latitude`/`longitude` already exist for this.
+### Fall events
+
+The phone runs the fall model itself. After a fall it shows a 30-second
+countdown: "Tôi ổn" ends it, otherwise the phone sends an SOS through
+`POST /sos` (same idempotency rules). Once the countdown ended, the phone
+reports the fall:
+
+- `POST /fall-events` with `clientRequestId`, `detectedAt`, `confidence`
+  (0–1), `outcome` (`confirmed_ok` | `sos_sent` | `sos_failed`), optional
+  `deviceId`,
+  `latitude`/`longitude` (together) and, for `sos_sent`, the SOS's
+  `sosClientRequestId`. One row is stored per family the reporter belongs
+  to; re-sending the same `clientRequestId` returns the stored rows.
+  The phone sends the report only once its SOS reached the server or was
+  given up: `sos_sent` means the server has the SOS (or one was already
+  open); `sos_failed` (refused, or unsent for an hour) is stored as status
+  `detected` and still needs a check.
+- `GET /families/{familyId}/fall-events?memberId&open&cursor&limit` and
+  `GET /families/{familyId}/fall-events/{id}`: a plain member sees only their
+  own falls; a care manager also sees the care recipients they manage (a
+  hired caregiver only within their scope). `sosEventId` links the SOS.
+  `open=true` keeps only falls still needing a check (`detected`,
+  `sos_sent`), filtered in the database across all pages.
+- `PATCH /families/{familyId}/fall-events/{id}` with `status`
+  (`resolved` | `false_alarm`) and optional `note`: care managers only, once
+  (`422 FALL_EVENT_ALREADY_RESOLVED` afterwards).
+- Socket: `fall.reported` and `fall.updated` (the fall DTO) go to the person
+  and their care managers.
+
+### Phone time (managed children)
+
+- `GET /families` returns the caller's own `memberId` in each family.
+- A child's phone with Android "Usage access" reports foreground time per app
+  in fixed 15-minute windows to
+  `POST /families/{familyId}/members/{memberId}/devices/{deviceId}/phone-usage`
+  for every family where the caller is a minor; the record id is derived from
+  device, member, package and window start, so a retry lands once.
+- The phone reads `GET /phone-management/me/rules` and locks itself during
+  bedtime or once the tightest daily limit is used, unlocking only a lock it
+  put up itself. Managers set the rule with the phone-rules routes and read
+  `GET .../phone-usage` and `GET .../phone-commands` (history).
 
 ## Explicitly unavailable or unverified
 
-Phone fall AI and camera fall AI are deferred. Automatic fall-to-SOS, camera
-streaming/playback, a hosted TURN server (the backend only hands out
-operator-configured ICE servers), server media relay, recording, and screen
-sharing are not implemented. Actual peer-to-peer voice/video and Android/iOS phone-policy
-enforcement require Flutter/device integration and are not verified by this
-backend.
+Camera fall AI is deferred; the phone model runs on the device and is not
+validated by this backend. Camera streaming/playback, a hosted TURN server
+(the backend only hands out operator-configured ICE servers), server media
+relay, recording, and screen sharing are not implemented. Actual peer-to-peer
+voice/video and Android/iOS phone-policy enforcement require Flutter/device
+integration and are not verified by this backend.

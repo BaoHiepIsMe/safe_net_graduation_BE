@@ -42,6 +42,15 @@ export class CamerasRepository {
     });
   }
 
+  /** Users who may see the family's cameras, read fresh for each event. */
+  async memberUserIds(familyId: string) {
+    const rows = await this.prisma.familyMember.findMany({
+      where: { familyId, status: 'accepted', family: { status: 'active' } },
+      select: { userId: true },
+    });
+    return rows.map((r) => r.userId);
+  }
+
   async create(userId: string, familyId: string, dto: CreateCameraDto) {
     return this.prisma.$transaction(async (tx) => {
       const access = await tx.familyMember.findFirst({

@@ -44,6 +44,11 @@ export const familyDataSchema = {
     status: { type: 'string', enum: ['active', 'archived'] },
     createdAt: dateTime,
     updatedAt: dateTime,
+    memberId: {
+      type: 'string',
+      format: 'uuid',
+      description: "The caller's own membership id in this family.",
+    },
     familyLabel: label,
     isOwner: { type: 'boolean' },
     canManageCare: { type: 'boolean' },

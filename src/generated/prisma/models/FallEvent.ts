@@ -55,6 +55,9 @@ export type FallEventMinAggregateOutputType = {
   resolved_by: string | null
   resolved_at: Date | null
   note: string | null
+  client_request_id: string | null
+  sos_client_request_id: string | null
+  updated_at: Date | null
 }
 
 export type FallEventMaxAggregateOutputType = {
@@ -74,6 +77,9 @@ export type FallEventMaxAggregateOutputType = {
   resolved_by: string | null
   resolved_at: Date | null
   note: string | null
+  client_request_id: string | null
+  sos_client_request_id: string | null
+  updated_at: Date | null
 }
 
 export type FallEventCountAggregateOutputType = {
@@ -95,6 +101,9 @@ export type FallEventCountAggregateOutputType = {
   resolved_by: number
   resolved_at: number
   note: number
+  client_request_id: number
+  sos_client_request_id: number
+  updated_at: number
   _all: number
 }
 
@@ -128,6 +137,9 @@ export type FallEventMinAggregateInputType = {
   resolved_by?: true
   resolved_at?: true
   note?: true
+  client_request_id?: true
+  sos_client_request_id?: true
+  updated_at?: true
 }
 
 export type FallEventMaxAggregateInputType = {
@@ -147,6 +159,9 @@ export type FallEventMaxAggregateInputType = {
   resolved_by?: true
   resolved_at?: true
   note?: true
+  client_request_id?: true
+  sos_client_request_id?: true
+  updated_at?: true
 }
 
 export type FallEventCountAggregateInputType = {
@@ -168,6 +183,9 @@ export type FallEventCountAggregateInputType = {
   resolved_by?: true
   resolved_at?: true
   note?: true
+  client_request_id?: true
+  sos_client_request_id?: true
+  updated_at?: true
   _all?: true
 }
 
@@ -276,6 +294,9 @@ export type FallEventGroupByOutputType = {
   resolved_by: string | null
   resolved_at: Date | null
   note: string | null
+  client_request_id: string | null
+  sos_client_request_id: string | null
+  updated_at: Date
   _count: FallEventCountAggregateOutputType | null
   _avg: FallEventAvgAggregateOutputType | null
   _sum: FallEventSumAggregateOutputType | null
@@ -320,6 +341,9 @@ export type FallEventWhereInput = {
   resolved_by?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   resolved_at?: Prisma.DateTimeNullableFilter<"FallEvent"> | Date | string | null
   note?: Prisma.StringNullableFilter<"FallEvent"> | string | null
+  client_request_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  sos_client_request_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  updated_at?: Prisma.DateTimeFilter<"FallEvent"> | Date | string
   Camera?: Prisma.XOR<Prisma.CameraNullableScalarRelationFilter, Prisma.CameraWhereInput> | null
   Device?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
   Family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
@@ -346,6 +370,9 @@ export type FallEventOrderByWithRelationInput = {
   resolved_by?: Prisma.SortOrderInput | Prisma.SortOrder
   resolved_at?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  client_request_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  sos_client_request_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
   Camera?: Prisma.CameraOrderByWithRelationInput
   Device?: Prisma.DeviceOrderByWithRelationInput
   Family?: Prisma.FamilyOrderByWithRelationInput
@@ -355,6 +382,7 @@ export type FallEventOrderByWithRelationInput = {
 
 export type FallEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  member_id_client_request_id?: Prisma.FallEventMember_idClient_request_idCompoundUniqueInput
   AND?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
   OR?: Prisma.FallEventWhereInput[]
   NOT?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
@@ -375,12 +403,15 @@ export type FallEventWhereUniqueInput = Prisma.AtLeast<{
   resolved_by?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   resolved_at?: Prisma.DateTimeNullableFilter<"FallEvent"> | Date | string | null
   note?: Prisma.StringNullableFilter<"FallEvent"> | string | null
+  client_request_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  sos_client_request_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  updated_at?: Prisma.DateTimeFilter<"FallEvent"> | Date | string
   Camera?: Prisma.XOR<Prisma.CameraNullableScalarRelationFilter, Prisma.CameraWhereInput> | null
   Device?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
   Family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   FamilyMember?: Prisma.XOR<Prisma.FamilyMemberScalarRelationFilter, Prisma.FamilyMemberWhereInput>
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
-}, "id">
+}, "id" | "member_id_client_request_id">
 
 export type FallEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -401,6 +432,9 @@ export type FallEventOrderByWithAggregationInput = {
   resolved_by?: Prisma.SortOrderInput | Prisma.SortOrder
   resolved_at?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  client_request_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  sos_client_request_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
   _count?: Prisma.FallEventCountOrderByAggregateInput
   _avg?: Prisma.FallEventAvgOrderByAggregateInput
   _max?: Prisma.FallEventMaxOrderByAggregateInput
@@ -430,6 +464,9 @@ export type FallEventScalarWhereWithAggregatesInput = {
   resolved_by?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
   resolved_at?: Prisma.DateTimeNullableWithAggregatesFilter<"FallEvent"> | Date | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"FallEvent"> | string | null
+  client_request_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
+  sos_client_request_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
+  updated_at?: Prisma.DateTimeWithAggregatesFilter<"FallEvent"> | Date | string
 }
 
 export type FallEventCreateInput = {
@@ -446,6 +483,9 @@ export type FallEventCreateInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
@@ -472,6 +512,9 @@ export type FallEventUncheckedCreateInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateInput = {
@@ -488,6 +531,9 @@ export type FallEventUpdateInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
@@ -514,6 +560,9 @@ export type FallEventUncheckedUpdateInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventCreateManyInput = {
@@ -535,6 +584,9 @@ export type FallEventCreateManyInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateManyMutationInput = {
@@ -551,6 +603,9 @@ export type FallEventUpdateManyMutationInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventUncheckedUpdateManyInput = {
@@ -572,6 +627,9 @@ export type FallEventUncheckedUpdateManyInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventListRelationFilter = {
@@ -582,6 +640,11 @@ export type FallEventListRelationFilter = {
 
 export type FallEventOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type FallEventMember_idClient_request_idCompoundUniqueInput = {
+  member_id: string
+  client_request_id: string
 }
 
 export type FallEventCountOrderByAggregateInput = {
@@ -603,6 +666,9 @@ export type FallEventCountOrderByAggregateInput = {
   resolved_by?: Prisma.SortOrder
   resolved_at?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  client_request_id?: Prisma.SortOrder
+  sos_client_request_id?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type FallEventAvgOrderByAggregateInput = {
@@ -628,6 +694,9 @@ export type FallEventMaxOrderByAggregateInput = {
   resolved_by?: Prisma.SortOrder
   resolved_at?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  client_request_id?: Prisma.SortOrder
+  sos_client_request_id?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type FallEventMinOrderByAggregateInput = {
@@ -647,6 +716,9 @@ export type FallEventMinOrderByAggregateInput = {
   resolved_by?: Prisma.SortOrder
   resolved_at?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  client_request_id?: Prisma.SortOrder
+  sos_client_request_id?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type FallEventSumOrderByAggregateInput = {
@@ -887,6 +959,9 @@ export type FallEventCreateWithoutCameraInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
   FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
@@ -911,6 +986,9 @@ export type FallEventUncheckedCreateWithoutCameraInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventCreateOrConnectWithoutCameraInput = {
@@ -961,6 +1039,9 @@ export type FallEventScalarWhereInput = {
   resolved_by?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   resolved_at?: Prisma.DateTimeNullableFilter<"FallEvent"> | Date | string | null
   note?: Prisma.StringNullableFilter<"FallEvent"> | string | null
+  client_request_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  sos_client_request_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  updated_at?: Prisma.DateTimeFilter<"FallEvent"> | Date | string
 }
 
 export type FallEventCreateWithoutDeviceInput = {
@@ -977,6 +1058,9 @@ export type FallEventCreateWithoutDeviceInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
   FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
@@ -1001,6 +1085,9 @@ export type FallEventUncheckedCreateWithoutDeviceInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventCreateOrConnectWithoutDeviceInput = {
@@ -1043,6 +1130,9 @@ export type FallEventCreateWithoutFamilyInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
@@ -1067,6 +1157,9 @@ export type FallEventUncheckedCreateWithoutFamilyInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventCreateOrConnectWithoutFamilyInput = {
@@ -1109,6 +1202,9 @@ export type FallEventCreateWithoutFamilyMemberInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
@@ -1133,6 +1229,9 @@ export type FallEventUncheckedCreateWithoutFamilyMemberInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventCreateOrConnectWithoutFamilyMemberInput = {
@@ -1175,6 +1274,9 @@ export type FallEventCreateWithoutProfileInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
@@ -1199,6 +1301,9 @@ export type FallEventUncheckedCreateWithoutProfileInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventCreateOrConnectWithoutProfileInput = {
@@ -1245,6 +1350,9 @@ export type FallEventCreateManyCameraInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateWithoutCameraInput = {
@@ -1261,6 +1369,9 @@ export type FallEventUpdateWithoutCameraInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
   FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
@@ -1285,6 +1396,9 @@ export type FallEventUncheckedUpdateWithoutCameraInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventUncheckedUpdateManyWithoutCameraInput = {
@@ -1305,6 +1419,9 @@ export type FallEventUncheckedUpdateManyWithoutCameraInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventCreateManyDeviceInput = {
@@ -1325,6 +1442,9 @@ export type FallEventCreateManyDeviceInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateWithoutDeviceInput = {
@@ -1341,6 +1461,9 @@ export type FallEventUpdateWithoutDeviceInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
   FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
@@ -1365,6 +1488,9 @@ export type FallEventUncheckedUpdateWithoutDeviceInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
@@ -1385,6 +1511,9 @@ export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventCreateManyFamilyInput = {
@@ -1405,6 +1534,9 @@ export type FallEventCreateManyFamilyInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateWithoutFamilyInput = {
@@ -1421,6 +1553,9 @@ export type FallEventUpdateWithoutFamilyInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
@@ -1445,6 +1580,9 @@ export type FallEventUncheckedUpdateWithoutFamilyInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventUncheckedUpdateManyWithoutFamilyInput = {
@@ -1465,6 +1603,9 @@ export type FallEventUncheckedUpdateManyWithoutFamilyInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventCreateManyFamilyMemberInput = {
@@ -1485,6 +1626,9 @@ export type FallEventCreateManyFamilyMemberInput = {
   resolved_by?: string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateWithoutFamilyMemberInput = {
@@ -1501,6 +1645,9 @@ export type FallEventUpdateWithoutFamilyMemberInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
@@ -1525,6 +1672,9 @@ export type FallEventUncheckedUpdateWithoutFamilyMemberInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventUncheckedUpdateManyWithoutFamilyMemberInput = {
@@ -1545,6 +1695,9 @@ export type FallEventUncheckedUpdateManyWithoutFamilyMemberInput = {
   resolved_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventCreateManyProfileInput = {
@@ -1565,6 +1718,9 @@ export type FallEventCreateManyProfileInput = {
   detected_at?: Date | string | null
   resolved_at?: Date | string | null
   note?: string | null
+  client_request_id?: string | null
+  sos_client_request_id?: string | null
+  updated_at?: Date | string
 }
 
 export type FallEventUpdateWithoutProfileInput = {
@@ -1581,6 +1737,9 @@ export type FallEventUpdateWithoutProfileInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
@@ -1605,6 +1764,9 @@ export type FallEventUncheckedUpdateWithoutProfileInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FallEventUncheckedUpdateManyWithoutProfileInput = {
@@ -1625,6 +1787,9 @@ export type FallEventUncheckedUpdateManyWithoutProfileInput = {
   detected_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolved_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sos_client_request_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -1648,6 +1813,9 @@ export type FallEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   resolved_by?: boolean
   resolved_at?: boolean
   note?: boolean
+  client_request_id?: boolean
+  sos_client_request_id?: boolean
+  updated_at?: boolean
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -1674,6 +1842,9 @@ export type FallEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   resolved_by?: boolean
   resolved_at?: boolean
   note?: boolean
+  client_request_id?: boolean
+  sos_client_request_id?: boolean
+  updated_at?: boolean
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -1700,6 +1871,9 @@ export type FallEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   resolved_by?: boolean
   resolved_at?: boolean
   note?: boolean
+  client_request_id?: boolean
+  sos_client_request_id?: boolean
+  updated_at?: boolean
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -1726,9 +1900,12 @@ export type FallEventSelectScalar = {
   resolved_by?: boolean
   resolved_at?: boolean
   note?: boolean
+  client_request_id?: boolean
+  sos_client_request_id?: boolean
+  updated_at?: boolean
 }
 
-export type FallEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "member_id" | "source_type" | "device_id" | "camera_id" | "confidence_score" | "status" | "latitude" | "longitude" | "image_url" | "video_url" | "sensor_data" | "ai_result" | "detected_at" | "resolved_by" | "resolved_at" | "note", ExtArgs["result"]["fallEvent"]>
+export type FallEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "member_id" | "source_type" | "device_id" | "camera_id" | "confidence_score" | "status" | "latitude" | "longitude" | "image_url" | "video_url" | "sensor_data" | "ai_result" | "detected_at" | "resolved_by" | "resolved_at" | "note" | "client_request_id" | "sos_client_request_id" | "updated_at", ExtArgs["result"]["fallEvent"]>
 export type FallEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
@@ -1779,6 +1956,9 @@ export type $FallEventPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     resolved_by: string | null
     resolved_at: Date | null
     note: string | null
+    client_request_id: string | null
+    sos_client_request_id: string | null
+    updated_at: Date
   }, ExtArgs["result"]["fallEvent"]>
   composites: {}
 }
@@ -2225,6 +2405,9 @@ export interface FallEventFieldRefs {
   readonly resolved_by: Prisma.FieldRef<"FallEvent", 'String'>
   readonly resolved_at: Prisma.FieldRef<"FallEvent", 'DateTime'>
   readonly note: Prisma.FieldRef<"FallEvent", 'String'>
+  readonly client_request_id: Prisma.FieldRef<"FallEvent", 'String'>
+  readonly sos_client_request_id: Prisma.FieldRef<"FallEvent", 'String'>
+  readonly updated_at: Prisma.FieldRef<"FallEvent", 'DateTime'>
 }
     
 

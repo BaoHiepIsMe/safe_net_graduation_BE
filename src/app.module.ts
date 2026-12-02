@@ -26,6 +26,7 @@ import { LocationsModule } from './modules/locations/locations.module';
 import { GeofencesModule } from './modules/geofences/geofences.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SosModule } from './modules/sos/sos.module';
+import { FallEventsModule } from './modules/fall-events/fall-events.module';
 import { RemindersModule } from './modules/reminders/reminders.module';
 import { CamerasModule } from './modules/cameras/cameras.module';
 import { PhoneManagementModule } from './modules/phone-management/phone-management.module';
@@ -64,6 +65,7 @@ import { DailyStatusModule } from './modules/daily-status/daily-status.module';
     NotificationsModule,
     SosModule,
     RemindersModule,
+    FallEventsModule,
     CamerasModule,
     PhoneManagementModule,
     ChatModule,

@@ -1244,6 +1244,7 @@ export class FamiliesService {
   }
 
   private mapCallerMembershipSummary(membership: {
+    id: string;
     userId: string;
     familyLabel: string;
     canManageCare?: boolean;
@@ -1255,6 +1256,8 @@ export class FamiliesService {
   }) {
     const isHired = Boolean(membership.isHired);
     return {
+      // The caller's own member id, for routes such as phone usage upload.
+      memberId: membership.id,
       familyLabel: membership.familyLabel,
       isOwner: membership.family.ownerUserId === membership.userId,
       canManageCare: Boolean(membership.canManageCare),

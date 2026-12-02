@@ -1,4 +1,5 @@
 import { ErrorCode } from '../../common/constants/error-codes';
+import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { CamerasRepository } from './cameras.repository';
 import { CamerasService } from './cameras.service';
 
@@ -42,12 +43,36 @@ describe('CamerasService', () => {
         outcome: 'updated',
         camera: row({ status: 'inactive' }),
       }),
+      memberUserIds: jest.fn().mockResolvedValue([USER, 'member-2']),
     };
+    const realtime = { emitToUser: jest.fn() };
     return {
       repository,
-      service: new CamerasService(repository as unknown as CamerasRepository),
+      realtime,
+      service: new CamerasService(
+        repository as unknown as CamerasRepository,
+        realtime as unknown as RealtimeGateway,
+      ),
     };
   };
+
+  it('tells every family member after a camera changes, with ids only', async () => {
+    const { realtime, service } = setup();
+    await service.deactivate(USER, FAMILY, CAMERA);
+    expect(realtime.emitToUser.mock.calls).toEqual([
+      [USER, 'camera.updated', { familyId: FAMILY, cameraId: CAMERA }],
+      ['member-2', 'camera.updated', { familyId: FAMILY, cameraId: CAMERA }],
+    ]);
+  });
+
+  it('a failed delivery does not fail the committed change', async () => {
+    const { repository, realtime, service } = setup();
+    repository.memberUserIds.mockRejectedValue(new Error('db down'));
+    await expect(
+      service.update(USER, FAMILY, CAMERA, { name: 'Gate' }),
+    ).resolves.toMatchObject({ id: CAMERA });
+    expect(realtime.emitToUser).not.toHaveBeenCalled();
+  });
 
   it('returns safe metadata and only a connection-presence flag after create', async () => {
     const { service } = setup();
