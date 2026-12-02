@@ -1,3 +1,15 @@
+/**
+ * Why the callee's ringing UI must be dismissed. `accepted` means the call was
+ * answered (possibly on another device) and must NOT be treated as a hang-up.
+ */
+export const CALL_ENDED_REASONS = [
+  'accepted',
+  'cancelled',
+  'rejected',
+  'missed',
+] as const;
+export type CallEndedReason = (typeof CALL_ENDED_REASONS)[number];
+
 export const NOTIFICATION_CREATED_EVENT = 'notification.created';
 export const NOTIFICATION_DEFAULT_LIMIT = 20;
 export const NOTIFICATION_MAX_LIMIT = 100;

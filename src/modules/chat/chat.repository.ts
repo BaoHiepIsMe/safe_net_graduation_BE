@@ -706,14 +706,22 @@ export class ChatRepository {
       where: { id: messageId },
       data: { deletedAt: new Date() },
     });
-    const recipientUserIds = await this.messageRecipientUserIds(
-      msg.conversationId,
-      access.conversation.familyId,
-    );
+    const [recipientUserIds, otherLiveReferences] = await Promise.all([
+      this.messageRecipientUserIds(
+        msg.conversationId,
+        access.conversation.familyId,
+      ),
+      msg.mediaUrl
+        ? this.prisma.message.count({
+            where: { mediaUrl: msg.mediaUrl, deletedAt: null },
+          })
+        : Promise.resolve(0),
+    ]);
     return {
       outcome: 'deleted' as const,
       conversationId: msg.conversationId,
-      mediaPath: msg.mediaUrl,
+      // Keep the Storage object while another live message still points at it.
+      mediaPath: otherLiveReferences === 0 ? msg.mediaUrl : null,
       recipientUserIds,
     };
   }

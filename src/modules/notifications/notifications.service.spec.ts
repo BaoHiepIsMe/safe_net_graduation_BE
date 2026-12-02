@@ -416,12 +416,12 @@ describe('NotificationsService', () => {
         retryable: false,
       });
 
-    await service.notifyCallEnded(USER_ID, callId);
+    await service.notifyCallEnded(USER_ID, callId, 'accepted');
 
     expect(firebase.sendDataMessage).toHaveBeenCalledTimes(2);
     expect(firebase.sendDataMessage).toHaveBeenCalledWith({
       token: 'good-token',
-      data: { type: 'call_ended', callId },
+      data: { type: 'call_ended', callId, reason: 'accepted' },
       androidPriority: 'high',
       ttlMs: 30_000,
     });
