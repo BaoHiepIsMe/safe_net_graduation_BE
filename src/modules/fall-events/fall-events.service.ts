@@ -1,0 +1,234 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
+import { ErrorCode } from '../../common/constants/error-codes';
+import {
+  BusinessRuleError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../common/errors/app.error';
+import { isEffectiveCareRecipient } from '../../common/utils/age.util';
+import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { isWithinHiredScope } from '../families/care-scope.util';
+import { FamilyAccessService } from '../families/family-access.service';
+import {
+  FallListQueryDto,
+  ReportFallDto,
+  ReviewFallDto,
+} from './dto/fall-event.dto';
+import {
+  FALL_EVENT_REPORTED_EVENT,
+  FALL_EVENT_UPDATED_EVENT,
+} from './fall-events.constants';
+import { FallEventRow, FallEventsRepository } from './fall-events.repository';
+
+const cursorSchema = z
+  .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
+  .transform(([detectedAt, id]) => ({ detectedAt: new Date(detectedAt), id }));
+
+@Injectable()
+export class FallEventsService {
+  private readonly logger = new Logger(FallEventsService.name);
+
+  constructor(
+    private readonly repository: FallEventsRepository,
+    private readonly familyAccess: FamilyAccessService,
+    private readonly realtime: RealtimeGateway,
+  ) {}
+
+  /** The phone reports a fall once its countdown ended. */
+  async report(userId: string, dto: ReportFallDto) {
+    const { created, reused } = await this.repository.report(userId, dto);
+    const rows = [...created, ...reused];
+    const mapped = await this.mapAll(rows);
+    for (const row of created) {
+      await this.broadcast(FALL_EVENT_REPORTED_EVENT, row, mapped.get(row.id));
+    }
+    return { data: rows.map((row) => mapped.get(row.id)) };
+  }
+
+  async list(userId: string, familyId: string, query: FallListQueryDto) {
+    const visible = await this.visibleMemberIds(userId, familyId);
+    if (query.memberId && !visible.includes(query.memberId)) {
+      throw new ForbiddenError(
+        'Bạn không xem được lịch sử té ngã của thành viên này',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
+    const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
+    const rows = await this.repository.list(
+      familyId,
+      query.memberId ? [query.memberId] : visible,
+      query,
+      cursor,
+    );
+    const hasMore = rows.length > query.limit;
+    const page = hasMore ? rows.slice(0, query.limit) : rows;
+    const last = page.at(-1);
+    const mapped = await this.mapAll(page);
+    return {
+      data: page.map((row) => mapped.get(row.id)),
+      pagination: {
+        limit: query.limit,
+        nextCursor:
+          hasMore && last && last.detected_at
+            ? this.encodeCursor(last.detected_at, last.id)
+            : null,
+        hasMore,
+      },
+    };
+  }
+
+  async detail(userId: string, familyId: string, fallEventId: string) {
+    const row = await this.visibleRow(userId, familyId, fallEventId);
+    return (await this.mapAll([row])).get(row.id);
+  }
+
+  /** A care manager marks the fall handled or a false alarm. */
+  async review(
+    userId: string,
+    familyId: string,
+    fallEventId: string,
+    dto: ReviewFallDto,
+  ) {
+    const row = await this.visibleRow(userId, familyId, fallEventId);
+    if (!(await this.familyAccess.canManage(userId, row.member_id, familyId))) {
+      throw new ForbiddenError(
+        'Chỉ người chăm sóc mới xử lý được cảnh báo té ngã',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
+    if (!(await this.repository.review(row.id, userId, dto, new Date()))) {
+      throw new BusinessRuleError(
+        ErrorCode.FALL_EVENT_ALREADY_RESOLVED,
+        'Cảnh báo té ngã này đã được xử lý',
+      );
+    }
+    const updated = await this.repository.findInFamily(familyId, row.id);
+    if (!updated) this.notFound();
+    const mapped = (await this.mapAll([updated])).get(updated.id);
+    await this.broadcast(FALL_EVENT_UPDATED_EVENT, updated, mapped);
+    return mapped;
+  }
+
+  /**
+   * Members whose falls [userId] sees in [familyId]: themself, and the care
+   * recipients they manage (a hired caregiver only within their scope).
+   */
+  private async visibleMemberIds(userId: string, familyId: string) {
+    const me = await this.familyAccess.requireAcceptedMember(userId, familyId);
+    if (!me.canManageCare) return [me.id];
+    const members = await this.repository.familyMembers(familyId);
+    return members
+      .filter(
+        (m) =>
+          m.id === me.id ||
+          (m.userId !== userId &&
+            isEffectiveCareRecipient(m) &&
+            isWithinHiredScope(me, m.id)),
+      )
+      .map((m) => m.id);
+  }
+
+  private async visibleRow(
+    userId: string,
+    familyId: string,
+    fallEventId: string,
+  ) {
+    const visible = await this.visibleMemberIds(userId, familyId);
+    const row = await this.repository.findInFamily(familyId, fallEventId);
+    if (!row || !visible.includes(row.member_id)) this.notFound();
+    return row;
+  }
+
+  private async mapAll(rows: FallEventRow[]) {
+    const sosIds = await this.repository.sosEventIds(
+      rows
+        .filter((r) => r.sos_client_request_id)
+        .map((r) => ({
+          userId: r.FamilyMember.userId,
+          clientRequestId: r.sos_client_request_id!,
+        })),
+    );
+    return new Map(
+      rows.map((row) => [
+        row.id,
+        {
+          id: row.id,
+          familyId: row.family_id,
+          member: {
+            memberId: row.FamilyMember.id,
+            userId: row.FamilyMember.userId,
+            displayName:
+              row.FamilyMember.displayName ??
+              row.FamilyMember.profile.fullName ??
+              null,
+            avatarUrl: row.FamilyMember.profile.avatarUrl,
+          },
+          sourceType: row.source_type,
+          deviceId: row.device_id,
+          confidence: row.confidence_score,
+          status: row.status,
+          location:
+            row.latitude !== null && row.longitude !== null
+              ? {
+                  latitude: Number(row.latitude),
+                  longitude: Number(row.longitude),
+                }
+              : null,
+          detectedAt: row.detected_at,
+          resolvedAt: row.resolved_at,
+          resolvedBy: row.Profile
+            ? { id: row.Profile.id, fullName: row.Profile.fullName }
+            : null,
+          note: row.note,
+          sosEventId: row.sos_client_request_id
+            ? (sosIds.get(row.sos_client_request_id) ?? null)
+            : null,
+        },
+      ]),
+    );
+  }
+
+  /** Committed first; a delivery failure never undoes the record. */
+  private async broadcast(event: string, row: FallEventRow, payload: unknown) {
+    try {
+      const managers = await this.familyAccess.listManagersFor(row.member_id);
+      const recipients = new Set([
+        row.FamilyMember.userId,
+        ...managers.map((m) => m.userId),
+      ]);
+      for (const userId of recipients) {
+        this.realtime.emitToUser(userId, event, payload);
+      }
+    } catch {
+      this.logger.warn('Fall event realtime delivery failed');
+    }
+  }
+
+  private encodeCursor(date: Date, id: string) {
+    return Buffer.from(`${date.toISOString()}|${id}`, 'utf8').toString(
+      'base64url',
+    );
+  }
+
+  private decodeCursor(value: string) {
+    const parsed = cursorSchema.safeParse(
+      Buffer.from(value, 'base64url').toString('utf8').split('|'),
+    );
+    if (!parsed.success) {
+      throw new ValidationError(
+        [{ path: ['cursor'], message: 'Invalid fall event cursor' }],
+        'Invalid cursor',
+      );
+    }
+    return parsed.data;
+  }
+
+  private notFound(): never {
+    throw new NotFoundError(
+      'Không tìm thấy cảnh báo té ngã',
+      ErrorCode.FALL_EVENT_NOT_FOUND,
+    );
+  }
+}

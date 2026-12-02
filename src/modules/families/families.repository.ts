@@ -198,6 +198,7 @@ export class FamiliesRepository {
       this.prisma.familyMember.findMany({
         where,
         select: {
+          id: true,
           userId: true,
           familyLabel: true,
           canManageCare: true,

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
@@ -13,6 +13,8 @@ import {
   CreateCameraDto,
   UpdateCameraDto,
 } from './dto/camera.dto';
+import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { CAMERA_UPDATED_EVENT } from './cameras.constants';
 import { CamerasRepository } from './cameras.repository';
 
 const cursorSchema = z
@@ -21,11 +23,17 @@ const cursorSchema = z
 
 @Injectable()
 export class CamerasService {
-  constructor(private readonly repository: CamerasRepository) {}
+  private readonly logger = new Logger(CamerasService.name);
+
+  constructor(
+    private readonly repository: CamerasRepository,
+    private readonly realtime: RealtimeGateway,
+  ) {}
 
   async create(userId: string, familyId: string, dto: CreateCameraDto) {
     const result = await this.repository.create(userId, familyId, dto);
     if (result.outcome === 'forbidden') this.denied();
+    await this.broadcast(familyId, result.camera.id);
     return this.mapCamera(result.camera);
   }
 
@@ -76,6 +84,7 @@ export class CamerasService {
     );
     if (result.outcome === 'forbidden') this.denied();
     if (result.outcome === 'not_found') this.notFound();
+    await this.broadcast(familyId, cameraId);
     return this.mapCamera(result.camera);
   }
 
@@ -83,6 +92,22 @@ export class CamerasService {
     const result = await this.repository.deactivate(userId, familyId, cameraId);
     if (result.outcome === 'forbidden') this.denied();
     if (result.outcome === 'not_found') this.notFound();
+    await this.broadcast(familyId, cameraId);
+  }
+
+  /** After the write committed; a delivery failure never undoes it. */
+  private async broadcast(familyId: string, cameraId: string) {
+    try {
+      const userIds = await this.repository.memberUserIds(familyId);
+      for (const userId of userIds) {
+        this.realtime.emitToUser(userId, CAMERA_UPDATED_EVENT, {
+          familyId,
+          cameraId,
+        });
+      }
+    } catch {
+      this.logger.warn('Camera realtime delivery failed');
+    }
   }
 
   private isCameraAdmin(

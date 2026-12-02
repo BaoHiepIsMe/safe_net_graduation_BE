@@ -268,7 +268,10 @@ export const FallEventScalarFieldEnum = {
   detected_at: 'detected_at',
   resolved_by: 'resolved_by',
   resolved_at: 'resolved_at',
-  note: 'note'
+  note: 'note',
+  client_request_id: 'client_request_id',
+  sos_client_request_id: 'sos_client_request_id',
+  updated_at: 'updated_at'
 } as const
 
 export type FallEventScalarFieldEnum = (typeof FallEventScalarFieldEnum)[keyof typeof FallEventScalarFieldEnum]

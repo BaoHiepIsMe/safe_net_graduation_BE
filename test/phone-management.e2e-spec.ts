@@ -337,13 +337,13 @@ class InMemoryPhoneRepository {
 describe('Phase 11 Phone Management (e2e)', () => {
   let app: INestApplication<App>;
   let repository: InMemoryPhoneRepository;
-  const firebase = { sendPushNotification: jest.fn() };
+  const firebase = { sendDataMessage: jest.fn() };
   const realtime = { emitToUser: jest.fn() };
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
   beforeAll(async () => {
     repository = new InMemoryPhoneRepository();
-    firebase.sendPushNotification.mockResolvedValue({ status: 'success' });
+    firebase.sendDataMessage.mockResolvedValue({ status: 'success' });
     const fixture = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(SupabaseService)
       .useValue({
@@ -516,7 +516,7 @@ describe('Phase 11 Phone Management (e2e)', () => {
   });
 
   it('G: FCM failure leaves the committed command pending and pollable', async () => {
-    firebase.sendPushNotification.mockResolvedValueOnce({ status: 'failure' });
+    firebase.sendDataMessage.mockResolvedValueOnce({ status: 'failure' });
     const created = await request(app.getHttpServer())
       .post(
         `/api/v1/families/${FAMILY}/members/${MEMBER}/devices/${DEVICE}/phone-commands`,
