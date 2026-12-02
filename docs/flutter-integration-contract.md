@@ -265,12 +265,67 @@ schemas for these stable groups:
 - `/reminders`
 - `/families/{familyId}/cameras`
 - `/phone-management`, family phone-management, and device command endpoints
-- `/families/{familyId}/conversations` and `/conversations`
+- `/families/{familyId}/conversations`, `/conversations`, and `/messages`
 - `/conversations/{conversationId}/calls` and `/calls`
+- `/families/{familyId}/presence`
 - `/daily-status` and family-member daily-status history
 
 Never send actor/owner IDs, status timestamps, recipients, notification source,
 or other server-owned fields unless Swagger explicitly defines them.
+
+### Chat messages, media, replies, reactions, and unsend
+
+Message DTO (REST and `message.created`): `id`, `conversationId`, `type`
+(`text|image|audio|call`), `content`, `isDeleted`, `deletedAt`, `sender`,
+`createdAt`, `reactions` (`[{ userId, emoji }]`), and when present `replyTo`
+(`{ id, type, content, isDeleted, senderId, senderName }`), `media`
+(`{ url, path, durationMs }`, `url` is a 1-hour signed download URL, `null` if
+signing failed), and `call` (`{ callId, callType, status, durationSeconds }`).
+An unsent message keeps its row with `isDeleted: true`, `content: ""`, and no
+`media`/`call`; a reply to it shows `replyTo.isDeleted: true`.
+
+Sending an image or audio message is two steps:
+
+1. `POST /conversations/{conversationId}/attachments` with
+   `{ kind: "image"|"audio", contentType, size }` (max 10 MB; image: jpeg, png,
+   webp; audio: mp4/m4a, aac, mpeg, ogg) returns `{ mediaPath, uploadUrl,
+   token }`. Upload the file to the private `chat-media` bucket with the
+   Supabase signed-upload API (`uploadToSignedUrl(mediaPath, token, file)`).
+2. `POST /conversations/{conversationId}/messages` with `{ clientMessageId,
+   type, mediaPath, durationMs?, content?, replyToMessageId? }`. `mediaPath`
+   must be exactly the value step 1 returned **to the same user** for the same
+   conversation (`{conversationId}/{userId}/{file}`) with an extension that
+   matches `type`; any other path is `400 VALIDATION_ERROR`. Do not reuse
+   another message's `media.path`. Audio `durationMs` is at most 120000.
+
+Text messages send `{ clientMessageId, content, replyToMessageId? }`.
+`replyToMessageId` must be a message of the same conversation
+(`404 MESSAGE_NOT_FOUND` otherwise).
+
+- `PUT /messages/{messageId}/reaction` `{ emoji }` sets or replaces the caller's
+  single reaction. Allowed emoji: ❤️ 😆 😮 😢 😡 👍. Reacting to an unsent
+  message is `422`.
+- `DELETE /messages/{messageId}/reaction` removes it (`204`).
+- `DELETE /messages/{messageId}` unsends the caller's own message (`403
+  MESSAGE_ACCESS_DENIED` for others). The server deletes the uploaded file only
+  when it belongs to the sender and no other live message references it.
+
+### Presence
+
+`GET /families/{familyId}/presence` returns `data: [{ userId, online,
+lastSeenAt }]` for accepted members (any accepted member may read it).
+`online` stays `true` for 30 seconds after the last socket disconnects so brief
+reconnects do not flicker; after that grace period `lastSeenAt` is persisted
+and peers receive `presence.changed`. Presence is tracked in a single API
+process.
+
+### Call ICE servers
+
+`GET /calls/ice-servers` returns `{ iceServers: [{ urls, username?,
+credential? }], ttlSeconds: 3600 }`. TURN entries appear only when the operator
+configures `TURN_URLS`/`TURN_USERNAME`/`TURN_CREDENTIAL`; otherwise the list
+falls back to the public STUN server `stun:stun.l.google.com:19302`. Refetch
+after `ttlSeconds`.
 
 ## Idempotency keys
 
@@ -303,13 +358,26 @@ Server events:
 | `sos.created`, `sos.resolved`, `sos.cancelled` | Authorized incident DTO |
 | `phone_command.created` | Wake-up metadata (`commandId`, `commandType`, `deviceId`) for the exact target device |
 | `phone_command.updated` | The target device's ACK result (`commandId`, `memberId`, `deviceId`, `commandType`, `status`, `resultCode`, `acknowledgedAt`), sent only to the manager who created the command |
-| `message.created` | Persisted text message DTO |
+| `message.created` | Persisted message DTO (text, image, audio, or call-history message); also echoed to the sender's other devices |
+| `message.seen` | `{ conversationId, userId, lastReadMessageId }` when a member's read cursor advances |
+| `message.delivered` | `{ conversationId, userId, messageId }` when a member's delivery cursor advances |
+| `message.typing` | `{ conversationId, userId }` relayed to the other members |
+| `message.reaction` | `{ messageId, conversationId, userId, emoji }`; `emoji: null` means removed |
+| `message.deleted` | `{ messageId, conversationId }` after an unsend |
+| `presence.changed` | `{ userId, online, lastSeenAt }` sent to the user's family peers |
 | `call.created`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
 | `call.signal` | Ephemeral bounded WebRTC offer/answer/ICE relay |
 
-`call.signal` is the only client-to-server domain event. Follow
-[`call-signaling.md`](call-signaling.md). Reauthenticate/reconnect after token
-refresh. REST/DB state remains authoritative after disconnects or missed events.
+Client-to-server events (each returns an ack `{ success, data | error }`):
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `call.signal` | See [`call-signaling.md`](call-signaling.md) | |
+| `message.typing` | `{ conversationId }` | Members only; at most 5 per second per socket and conversation (`MESSAGE_TYPING_NOT_ALLOWED` beyond that, `MESSAGE_TYPING_INVALID` for a bad payload). Not persisted. |
+| `message.delivered` | `{ conversationId, messageId }` | Advances the caller's monotonic delivery cursor; an older message is an `updated: false` no-op. |
+
+Reauthenticate/reconnect after token refresh. REST/DB state remains
+authoritative after disconnects or missed events.
 
 ## FCM
 
@@ -320,6 +388,25 @@ domain record ID; fetch authorized REST detail before rendering sensitive data.
 No FCM payload contains precise SOS coordinates, credentials, tokens,
 installation IDs, SDP, or ICE. A push does not prove a phone command completed
 or a Call was accepted.
+
+- `message` pushes are push-only: they never appear in `GET /notifications`,
+  its unread count, or `notification.created`. The title is the sender (plus
+  the group title for named groups) and the body previews up to 100 characters
+  of text, `📷 Ảnh`, `🎤 Tin nhắn thoại`, or a missed-call line. Data carries
+  `notificationId`, `type`, and `conversationId` so a tap opens the
+  conversation.
+- `call_incoming` is a data-only high-priority push (also hidden from the
+  notification center) with `{ type: "call_incoming", callId, callType,
+  callerName, conversationId, expiresAt }` and an FCM TTL that ends at
+  `expiresAt`. Ring locally only until `expiresAt`.
+- `call_ended` is a data-only push `{ type: "call_ended", callId, reason }` sent
+  to every active device of the callee. `reason` is `accepted`, `cancelled`,
+  `rejected`, or `missed`. Always dismiss the ringing UI for `callId`, but only
+  treat `cancelled`/`rejected`/`missed` as the call being over: `accepted`
+  means it was answered (possibly on this same device), so the device that
+  answered must keep the call running.
+- iOS: these are background pushes (`apns-priority: 5`), not PushKit VoIP
+  pushes, so a terminated iOS app is not guaranteed to ring.
 
 ## State machines and time semantics
 
@@ -433,7 +520,8 @@ exist: the detector attaches its own one-shot fix to the fall event.
 ## Explicitly unavailable or unverified
 
 Phone fall AI and camera fall AI are deferred. Automatic fall-to-SOS, camera
-streaming/playback, TURN, server media relay, recording, and screen sharing are
-not implemented. Actual peer-to-peer voice/video and Android/iOS phone-policy
+streaming/playback, a hosted TURN server (the backend only hands out
+operator-configured ICE servers), server media relay, recording, and screen
+sharing are not implemented. Actual peer-to-peer voice/video and Android/iOS phone-policy
 enforcement require Flutter/device integration and are not verified by this
 backend.

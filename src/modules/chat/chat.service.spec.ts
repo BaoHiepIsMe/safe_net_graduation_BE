@@ -80,7 +80,7 @@ describe('ChatService', () => {
       unsendMessage: jest.fn().mockResolvedValue({
         outcome: 'deleted',
         conversationId: CONVERSATION,
-        mediaPath: `${CONVERSATION}/img.jpg`,
+        mediaPath: `${CONVERSATION}/${USER}/img.jpg`,
         recipientUserIds: [USER, OTHER],
       }),
       unreadCount: jest.fn().mockResolvedValue(2),
@@ -414,7 +414,9 @@ describe('ChatService', () => {
       contentType: 'image/jpeg',
       size: 1024,
     });
-    expect(res.mediaPath).toMatch(new RegExp(`^${CONVERSATION}/.+\\.jpg$`));
+    expect(res.mediaPath).toMatch(
+      new RegExp(`^${CONVERSATION}/${USER}/[0-9a-f-]+\\.jpg$`),
+    );
     expect(res.uploadUrl).toBe('https://upload.signed/url');
     expect(storageFrom.createSignedUploadUrl).toHaveBeenCalledWith(
       res.mediaPath,
@@ -475,6 +477,57 @@ describe('ChatService', () => {
     });
   });
 
+  it.each([
+    ['another member upload', `${CONVERSATION}/${OTHER}/img.jpg`, 'image'],
+    ['legacy path without user segment', `${CONVERSATION}/img.jpg`, 'image'],
+    ['nested path', `${CONVERSATION}/${USER}/a/img.jpg`, 'image'],
+    ['extension not matching type', `${CONVERSATION}/${USER}/a.m4a`, 'image'],
+    ['missing file name', `${CONVERSATION}/${USER}/`, 'audio'],
+  ] as const)(
+    'rejects a mediaPath that is not the sender own upload: %s',
+    async (_label, mediaPath, type) => {
+      const { repository, service } = setup();
+      await expect(
+        service.send(USER, CONVERSATION, {
+          clientMessageId: CLIENT,
+          type,
+          mediaPath,
+        }),
+      ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_ERROR });
+      expect(repository.sendMessage).not.toHaveBeenCalled();
+    },
+  );
+
+  it('accepts the sender own uploaded mediaPath', async () => {
+    const { repository, service } = setup();
+    await service.send(USER, CONVERSATION, {
+      clientMessageId: CLIENT,
+      type: 'audio',
+      mediaPath: `${CONVERSATION}/${USER}/voice.m4a`,
+      durationMs: 1000,
+    });
+    expect(repository.sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['another member object', `${CONVERSATION}/${OTHER}/img.jpg`],
+    ['legacy object', `${CONVERSATION}/img.jpg`],
+    ['object still referenced', null],
+  ])(
+    'unsend never removes a Storage object it does not own: %s',
+    async (_label, mediaPath) => {
+      const { repository, storageFrom, service } = setup();
+      repository.unsendMessage.mockResolvedValueOnce({
+        outcome: 'deleted',
+        conversationId: CONVERSATION,
+        mediaPath,
+        recipientUserIds: [USER],
+      });
+      await service.unsendMessage(USER, MESSAGE);
+      expect(storageFrom.remove).not.toHaveBeenCalled();
+    },
+  );
+
   it('sets and removes reactions and broadcasts message.reaction', async () => {
     const { realtime, service } = setup();
     await service.setReaction(USER, MESSAGE, '❤️');
@@ -507,7 +560,7 @@ describe('ChatService', () => {
     const { repository, realtime, storageFrom, service } = setup();
     await service.unsendMessage(USER, MESSAGE);
     expect(storageFrom.remove).toHaveBeenCalledWith([
-      `${CONVERSATION}/img.jpg`,
+      `${CONVERSATION}/${USER}/img.jpg`,
     ]);
     expect(realtime.emitToUser).toHaveBeenCalledWith(OTHER, 'message.deleted', {
       messageId: MESSAGE,

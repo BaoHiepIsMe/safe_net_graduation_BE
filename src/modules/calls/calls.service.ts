@@ -12,6 +12,7 @@ import {
 } from '../../common/errors/app.error';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { MESSAGE_CREATED_EVENT } from '../chat/chat.constants';
+import type { CallEndedReason } from '../notifications/notifications.constants';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   CALL_ACCEPTED_EVENT,
@@ -30,6 +31,18 @@ import type { CallHistoryQueryDto, CreateCallDto } from './dto/call.dto';
 const cursorSchema = z
   .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
   .transform(([createdAt, id]) => ({ createdAt: new Date(createdAt), id }));
+
+/**
+ * Transitions that end the callee's ringing state. `end` is excluded: the call
+ * was already answered, so realtime `call.ended` covers it.
+ */
+const CALL_ENDED_REASON_BY_ACTION: Partial<
+  Record<CallAction, CallEndedReason>
+> = {
+  accept: 'accepted',
+  cancel: 'cancelled',
+  reject: 'rejected',
+};
 
 @Injectable()
 export class CallsService {
@@ -117,16 +130,22 @@ export class CallsService {
     }
     if (result.outcome === 'expired') {
       await this.emitCurrent(result.call.id, CALL_MISSED_EVENT);
-      await this.safeNotifyCallEnded(result.call.calleeUserId, result.call.id);
+      await this.safeNotifyCallEnded(
+        result.call.calleeUserId,
+        result.call.id,
+        'missed',
+      );
       await this.emitCallMessage(result.call.id, result.callMessage, true);
       throw new ConflictError('The Call has expired', ErrorCode.CALL_EXPIRED);
     }
     if (result.outcome === 'updated') {
       await this.emitCurrent(result.call.id, this.eventFor(action));
-      if (action === 'cancel' || action === 'accept' || action === 'reject') {
+      const reason = CALL_ENDED_REASON_BY_ACTION[action];
+      if (reason) {
         await this.safeNotifyCallEnded(
           result.call.calleeUserId,
           result.call.id,
+          reason,
         );
       }
       if (result.callMessage) {
@@ -196,16 +215,24 @@ export class CallsService {
   async emitMissed(callId: string, callMessage?: any) {
     const resolved = await this.emitCurrent(callId, CALL_MISSED_EVENT);
     if (resolved) {
-      await this.safeNotifyCallEnded(resolved.call.calleeUserId, callId);
+      await this.safeNotifyCallEnded(
+        resolved.call.calleeUserId,
+        callId,
+        'missed',
+      );
     }
     if (callMessage) {
       await this.emitCallMessage(callId, callMessage, true);
     }
   }
 
-  private async safeNotifyCallEnded(calleeUserId: string, callId: string) {
+  private async safeNotifyCallEnded(
+    calleeUserId: string,
+    callId: string,
+    reason: CallEndedReason,
+  ) {
     try {
-      await this.notifications.notifyCallEnded?.(calleeUserId, callId);
+      await this.notifications.notifyCallEnded?.(calleeUserId, callId, reason);
     } catch {
       this.logger.warn('call_ended data push delivery failed');
     }

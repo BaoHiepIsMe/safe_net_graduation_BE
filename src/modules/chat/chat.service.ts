@@ -163,7 +163,7 @@ export class ChatService {
         'Unsupported attachment content type',
       );
     }
-    const mediaPath = `${conversationId}/${randomUUID()}.${ext}`;
+    const mediaPath = `${this.ownMediaPrefix(conversationId, userId)}${randomUUID()}.${ext}`;
     if (!this.supabase) {
       throw new ServiceUnavailableError('Chat media storage is not configured');
     }
@@ -184,23 +184,20 @@ export class ChatService {
 
   async send(userId: string, conversationId: string, dto: SendMessageDto) {
     const type = dto.type ?? 'text';
-    if (type !== 'text') {
-      const expectedPrefix = `${conversationId}/`;
-      if (
-        !dto.mediaPath ||
-        !dto.mediaPath.startsWith(expectedPrefix) ||
-        dto.mediaPath.includes('..')
-      ) {
-        throw new ValidationError(
-          [
-            {
-              path: ['mediaPath'],
-              message: 'mediaPath must belong to this conversation',
-            },
-          ],
-          'Invalid mediaPath',
-        );
-      }
+    if (
+      type !== 'text' &&
+      !this.isOwnMediaPath(dto.mediaPath, type, conversationId, userId)
+    ) {
+      throw new ValidationError(
+        [
+          {
+            path: ['mediaPath'],
+            message:
+              'mediaPath must be an attachment this user uploaded to this conversation',
+          },
+        ],
+        'Invalid mediaPath',
+      );
     }
     const fingerprint = createHash('sha256')
       .update(
@@ -426,7 +423,15 @@ export class ChatService {
       );
     }
     if (result.outcome === 'deleted') {
-      if (result.mediaPath && this.supabase) {
+      // Only the uploader's own, no-longer-referenced object is removed; legacy
+      // paths without a user segment are never deleted from here.
+      if (
+        result.mediaPath &&
+        this.supabase &&
+        result.mediaPath.startsWith(
+          this.ownMediaPrefix(result.conversationId, userId),
+        )
+      ) {
         void this.supabase
           .getAdminAuthClient()
           .storage.from(CHAT_MEDIA_BUCKET)
@@ -447,6 +452,35 @@ export class ChatService {
       }
     }
     return { messageId, conversationId: result.conversationId, deleted: true };
+  }
+
+  /** Attachments live under `{conversationId}/{uploaderUserId}/`. */
+  private ownMediaPrefix(conversationId: string, userId: string) {
+    return `${conversationId}/${userId}/`;
+  }
+
+  /**
+   * A media message may only reference a single-segment object under the
+   * sender's own prefix, with an extension matching the message type, so a
+   * member cannot re-send (and later unsend/delete) someone else's upload.
+   */
+  private isOwnMediaPath(
+    mediaPath: string | undefined,
+    type: 'image' | 'audio',
+    conversationId: string,
+    userId: string,
+  ) {
+    const prefix = this.ownMediaPrefix(conversationId, userId);
+    if (!mediaPath?.startsWith(prefix)) return false;
+    const fileName = mediaPath.slice(prefix.length);
+    if (!fileName || fileName.includes('/') || fileName.includes('..')) {
+      return false;
+    }
+    const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+    const allowed = Object.values(
+      type === 'image' ? CHAT_ALLOWED_IMAGE_MIME : CHAT_ALLOWED_AUDIO_MIME,
+    );
+    return allowed.includes(ext);
   }
 
   private async signMediaUrls(
