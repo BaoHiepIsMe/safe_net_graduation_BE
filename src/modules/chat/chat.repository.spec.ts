@@ -46,6 +46,52 @@ describe('ChatRepository authorization and concurrency controls', () => {
     });
   });
 
+  it('syncs only messages after a visible anchor, oldest first', async () => {
+    const joinedAt = new Date('2026-01-01T00:00:00.000Z');
+    const anchorAt = new Date('2026-02-01T00:00:00.000Z');
+    const prisma: any = {
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({ id: 'm', joinedAt }),
+      },
+      message: {
+        findFirst: jest
+          .fn()
+          .mockResolvedValueOnce({ id: CLIENT, createdAt: anchorAt })
+          .mockResolvedValueOnce(null),
+        findMany: jest.fn().mockResolvedValue([]),
+      },
+    };
+    const repository = new ChatRepository(prisma as PrismaService);
+    await expect(
+      repository.historyAfter(A, CONVERSATION, CLIENT, 30),
+    ).resolves.toEqual({ outcome: 'listed', messages: [] });
+    expect(prisma.message.findFirst).toHaveBeenCalledWith({
+      where: {
+        id: CLIENT,
+        conversationId: CONVERSATION,
+        createdAt: { gte: joinedAt },
+      },
+      select: { id: true, createdAt: true },
+    });
+    expect(prisma.message.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          conversationId: CONVERSATION,
+          createdAt: { gte: joinedAt },
+          OR: [
+            { createdAt: { gt: anchorAt } },
+            { createdAt: anchorAt, id: { gt: CLIENT } },
+          ],
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: 31,
+      }),
+    );
+    await expect(
+      repository.historyAfter(A, CONVERSATION, CLIENT, 30),
+    ).resolves.toEqual({ outcome: 'anchor_not_found' });
+  });
+
   it('rechecks current accepted active-family access on history reads', async () => {
     const prisma: any = {
       conversationMember: { findFirst: jest.fn().mockResolvedValue(null) },

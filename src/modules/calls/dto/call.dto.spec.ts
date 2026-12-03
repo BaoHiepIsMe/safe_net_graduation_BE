@@ -59,12 +59,28 @@ describe('Phase 13 Call DTO validation', () => {
     ).toBe(true);
   });
 
+  it('accepts a camera on/off media state', () => {
+    expect(
+      callSignalSchema.safeParse({
+        callId: ID,
+        signalType: 'media_state',
+        payload: { video: false },
+      }).success,
+    ).toBe(true);
+  });
+
   it.each([
     {
       callId: ID,
       signalType: 'offer',
       payload: { type: 'offer', sdp: 'v=0' },
       targetUserId: ID,
+    },
+    { callId: ID, signalType: 'media_state', payload: { video: 'off' } },
+    {
+      callId: ID,
+      signalType: 'media_state',
+      payload: { video: true, audio: true },
     },
     {
       callId: ID,

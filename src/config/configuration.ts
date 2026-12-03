@@ -43,6 +43,7 @@ export default () => ({
       .filter(Boolean),
     turnUsername: process.env.TURN_USERNAME || '',
     turnCredential: process.env.TURN_CREDENTIAL || '',
+    turnSecret: process.env.TURN_SECRET || '',
   },
   signalLoss: {
     enabled: (process.env.SIGNAL_LOSS_ALERTS_ENABLED || 'true') !== 'false',

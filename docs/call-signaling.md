@@ -39,6 +39,19 @@ of these strict payloads:
 }
 ```
 
+```json
+{
+  "callId": "UUID",
+  "signalType": "media_state",
+  "payload": { "video": false }
+}
+```
+
+`media_state` tells the peer whether the sender's camera is sending (turned off
+by the user, or paused while the app is in the background), so it can show the
+avatar instead of a frozen frame. It is accepted only once the Call is
+`accepted`.
+
 The backend derives the opposite participant. `targetUserId` is never accepted.
 Offers require the current caller, answers require the current callee after the
 durable Call has been accepted, and ICE requires a current participant while the

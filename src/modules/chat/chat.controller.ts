@@ -27,6 +27,7 @@ import { ChatService } from './chat.service';
 import {
   addGroupMemberSchema,
   chatListQuerySchema,
+  messageHistoryQuerySchema,
   conversationMemberParamSchema,
   conversationParamSchema,
   createAttachmentSchema,
@@ -41,6 +42,7 @@ import {
 import type {
   AddGroupMemberDto,
   ChatListQueryDto,
+  MessageHistoryQueryDto,
   ConversationMemberParam,
   ConversationParam,
   CreateAttachmentDto,
@@ -254,6 +256,13 @@ export class ConversationsController {
   @ApiParam({ name: 'conversationId', format: 'uuid' })
   @ApiQuery({ name: 'limit', required: false, minimum: 1, maximum: 100 })
   @ApiQuery({ name: 'cursor', required: false })
+  @ApiQuery({
+    name: 'after',
+    required: false,
+    format: 'uuid',
+    description:
+      'Only messages newer than this one (sync after reconnect). Not with cursor.',
+  })
   @ApiStandardErrors(400, 401, 404, 429, 500)
   @ApiResponse({
     status: 200,
@@ -263,7 +272,8 @@ export class ConversationsController {
   history(
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
-    @Query(new ZodValidationPipe(chatListQuerySchema)) q: ChatListQueryDto,
+    @Query(new ZodValidationPipe(messageHistoryQuerySchema))
+    q: MessageHistoryQueryDto,
   ) {
     return this.service.history(user.id, p.conversationId, q);
   }

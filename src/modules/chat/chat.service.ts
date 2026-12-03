@@ -27,6 +27,7 @@ import {
 import { ChatRepository } from './chat.repository';
 import type {
   ChatListQueryDto,
+  MessageHistoryQueryDto,
   CreateAttachmentDto,
   CreateGroupDto,
   SendMessageDto,
@@ -259,8 +260,16 @@ export class ChatService {
   async history(
     userId: string,
     conversationId: string,
-    query: ChatListQueryDto,
+    query: MessageHistoryQueryDto,
   ) {
+    if (query.after) {
+      return this.historyAfter(
+        userId,
+        conversationId,
+        query.after,
+        query.limit,
+      );
+    }
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
     const result = await this.repository.history(
       userId,
@@ -283,6 +292,37 @@ export class ChatService {
         nextCursor:
           hasMore && last ? this.encodeCursor(last.createdAt, last.id) : null,
       },
+    };
+  }
+
+  /**
+   * Same page shape as [history] (newest first). `hasMore` means even newer
+   * messages exist: the client should reload the latest page instead.
+   */
+  private async historyAfter(
+    userId: string,
+    conversationId: string,
+    afterId: string,
+    limit: number,
+  ) {
+    const result = await this.repository.historyAfter(
+      userId,
+      conversationId,
+      afterId,
+      limit,
+    );
+    if (result.outcome === 'forbidden') this.notFound();
+    if (result.outcome === 'anchor_not_found') {
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    }
+    const hasMore = result.messages.length > limit;
+    const page = (
+      hasMore ? result.messages.slice(0, limit) : result.messages
+    ).reverse();
+    const signedUrls = await this.signMediaUrls(page);
+    return {
+      data: page.map((message) => this.mapMessage(message, signedUrls)),
+      pagination: { limit, hasMore, nextCursor: null },
     };
   }
 

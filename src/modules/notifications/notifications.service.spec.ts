@@ -182,7 +182,15 @@ describe('NotificationsService', () => {
       token: 'private-token',
       title: row.title,
       body: row.message,
-      data: { notificationId: NOTIFICATION_ID, type: 'geofence_enter' },
+      data: {
+        notificationId: NOTIFICATION_ID,
+        type: 'geofence_enter',
+        id: NOTIFICATION_ID,
+      },
+      channelId: 'emergency',
+      urgent: true,
+      dataOnlyOnAndroid: false,
+      threadId: undefined,
     });
     expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(DELIVERY_ID, {
       status: 'sent',
@@ -197,6 +205,7 @@ describe('NotificationsService', () => {
       { notification: messageRow, recipientUserId: USER_ID },
     ]);
     const conversationId = crypto.randomUUID();
+    const messageId = crypto.randomUUID();
     const d = delivery();
     repository.listPendingDeliveries.mockResolvedValue([
       {
@@ -204,7 +213,7 @@ describe('NotificationsService', () => {
         notification: {
           ...d.notification,
           notification_type: 'message',
-          metadata: { conversationId, messageId: crypto.randomUUID() },
+          metadata: { conversationId, messageId },
         },
       },
     ]);
@@ -217,7 +226,13 @@ describe('NotificationsService', () => {
           notificationId: NOTIFICATION_ID,
           type: 'message',
           conversationId,
+          messageId,
+          id: conversationId,
         },
+        channelId: 'messages',
+        urgent: false,
+        dataOnlyOnAndroid: true,
+        threadId: conversationId,
       }),
     );
   });
@@ -385,6 +400,7 @@ describe('NotificationsService', () => {
       token: 'private-token',
       data: {
         type: 'call_incoming',
+        channel_id: 'calls',
         callId,
         callType: 'video',
         callerName: 'Mẹ',

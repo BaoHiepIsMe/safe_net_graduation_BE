@@ -536,6 +536,40 @@ export class ChatRepository {
     return { outcome: 'listed' as const, messages };
   }
 
+  /** Oldest first: the messages after [afterId] that the user may see. */
+  async historyAfter(
+    userId: string,
+    conversationId: string,
+    afterId: string,
+    limit: number,
+  ) {
+    const access = await this.getAccess(userId, conversationId);
+    if (!access) return { outcome: 'forbidden' as const };
+    const anchor = await this.prisma.message.findFirst({
+      where: {
+        id: afterId,
+        conversationId,
+        createdAt: { gte: access.joinedAt },
+      },
+      select: { id: true, createdAt: true },
+    });
+    if (!anchor) return { outcome: 'anchor_not_found' as const };
+    const messages = await this.prisma.message.findMany({
+      where: {
+        conversationId,
+        createdAt: { gte: access.joinedAt },
+        OR: [
+          { createdAt: { gt: anchor.createdAt } },
+          { createdAt: anchor.createdAt, id: { gt: anchor.id } },
+        ],
+      },
+      select: messageSelect,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: limit + 1,
+    });
+    return { outcome: 'listed' as const, messages };
+  }
+
   markRead(userId: string, conversationId: string, messageId: string) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw(

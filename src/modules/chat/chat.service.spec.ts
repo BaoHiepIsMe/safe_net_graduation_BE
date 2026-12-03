@@ -58,6 +58,9 @@ describe('ChatService', () => {
       }),
       resolveConversationRecipients: jest.fn().mockResolvedValue([OTHER]),
       history: jest.fn().mockResolvedValue({ outcome: 'listed', messages: [] }),
+      historyAfter: jest
+        .fn()
+        .mockResolvedValue({ outcome: 'listed', messages: [] }),
       markRead: jest.fn().mockResolvedValue({
         outcome: 'updated',
         access: { lastReadMessageId: MESSAGE, lastReadAt: now },
@@ -243,6 +246,61 @@ describe('ChatService', () => {
     const result = await service.history(USER, CONVERSATION, { limit: 1 });
     expect(result.pagination).toMatchObject({ hasMore: true, limit: 1 });
     expect(result.pagination.nextCursor).toEqual(expect.any(String));
+  });
+
+  it('returns only messages after the given one, newest first', async () => {
+    const { repository, service } = setup();
+    const older = { ...message, id: CLIENT };
+    repository.historyAfter.mockResolvedValue({
+      outcome: 'listed',
+      messages: [older, message],
+    });
+    const result = await service.history(USER, CONVERSATION, {
+      limit: 30,
+      after: MESSAGE,
+    });
+    expect(repository.historyAfter).toHaveBeenCalledWith(
+      USER,
+      CONVERSATION,
+      MESSAGE,
+      30,
+    );
+    expect(repository.history).not.toHaveBeenCalled();
+    expect(result.data.map((m: { id: string }) => m.id)).toEqual([
+      message.id,
+      CLIENT,
+    ]);
+    expect(result.pagination).toEqual({
+      limit: 30,
+      hasMore: false,
+      nextCursor: null,
+    });
+  });
+
+  it('says when more messages missed than one page', async () => {
+    const { repository, service } = setup();
+    repository.historyAfter.mockResolvedValue({
+      outcome: 'listed',
+      messages: [message, { ...message, id: CLIENT }],
+    });
+    const result = await service.history(USER, CONVERSATION, {
+      limit: 1,
+      after: MESSAGE,
+    });
+    expect(result.data).toHaveLength(1);
+    expect(result.pagination.hasMore).toBe(true);
+  });
+
+  it('rejects an unknown sync anchor and a foreign conversation', async () => {
+    const { repository, service } = setup();
+    repository.historyAfter.mockResolvedValue({ outcome: 'anchor_not_found' });
+    await expect(
+      service.history(USER, CONVERSATION, { limit: 30, after: MESSAGE }),
+    ).rejects.toMatchObject({ code: ErrorCode.MESSAGE_NOT_FOUND });
+    repository.historyAfter.mockResolvedValue({ outcome: 'forbidden' });
+    await expect(
+      service.history(USER, CONVERSATION, { limit: 30, after: MESSAGE }),
+    ).rejects.toMatchObject({ code: ErrorCode.CONVERSATION_NOT_FOUND });
   });
 
   it('returns not found for stale/foreign history membership', async () => {

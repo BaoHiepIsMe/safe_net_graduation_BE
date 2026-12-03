@@ -207,6 +207,24 @@ describe('CallsRepository concurrency and authorization', () => {
     await expect(
       repository.authorizeSignal(A, CALL, 'answer'),
     ).resolves.toMatchObject({ targetUserId: B });
+    await expect(
+      repository.authorizeSignal(A, CALL, 'media_state'),
+    ).resolves.toMatchObject({ targetUserId: B });
+  });
+
+  it('relays camera state only once the call is accepted', async () => {
+    const prisma: any = {
+      callLog: {
+        findFirst: jest.fn().mockResolvedValue(baseCall({ status: 'ringing' })),
+      },
+      conversation: {
+        findFirst: jest.fn().mockResolvedValue({ id: CONVERSATION }),
+      },
+    };
+    const repository = new CallsRepository(prisma as PrismaService);
+    await expect(
+      repository.authorizeSignal(A, CALL, 'media_state'),
+    ).resolves.toBeNull();
   });
 
   it('keeps history authorization bound to durable caller/callee provenance', async () => {

@@ -50,6 +50,7 @@ export const envSchema = z
     TURN_URLS: optionalNonEmptyString,
     TURN_USERNAME: optionalNonEmptyString,
     TURN_CREDENTIAL: optionalNonEmptyString,
+    TURN_SECRET: optionalNonEmptyString,
     DAILY_STATUS_DEFAULT_TIMEZONE: z
       .string()
       .trim()

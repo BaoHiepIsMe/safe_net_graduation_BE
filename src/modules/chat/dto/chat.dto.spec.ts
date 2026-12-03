@@ -4,6 +4,7 @@ import {
   createDirectSchema,
   createGroupSchema,
   markReadSchema,
+  messageHistoryQuerySchema,
   reactionSchema,
   sendMessageSchema,
 } from './chat.dto';
@@ -60,6 +61,16 @@ describe('Phase 12 chat DTO validation', () => {
     expect(chatListQuerySchema.parse({})).toEqual({ limit: 30 });
     expect(chatListQuerySchema.safeParse({ limit: 101 }).success).toBe(false);
     expect(chatListQuerySchema.safeParse({ senderId: ID }).success).toBe(false);
+    expect(messageHistoryQuerySchema.parse({ after: ID })).toEqual({
+      limit: 30,
+      after: ID,
+    });
+    expect(
+      messageHistoryQuerySchema.safeParse({ after: ID, cursor: 'abc' }).success,
+    ).toBe(false);
+    expect(messageHistoryQuerySchema.safeParse({ after: 'x' }).success).toBe(
+      false,
+    );
   });
 
   it('validates attachment size <= 10MB and media message payloads', () => {

@@ -95,8 +95,8 @@ export class CallsController {
   })
   @ApiResponse({ status: 200, schema: iceServersSchema })
   @ApiStandardErrors(401, 429, 500)
-  iceServers() {
-    return this.service.getIceServers();
+  iceServers(@CurrentUser() user: AuthUser) {
+    return this.service.getIceServers(user.id);
   }
 
   @Get(':callId')
