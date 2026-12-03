@@ -7,7 +7,11 @@ import type {
   CreateGroupDto,
   SendMessageDto,
 } from './dto/chat.dto';
-import { CHAT_TRANSACTION_RETRY_LIMIT } from './chat.constants';
+import {
+  CHAT_TRANSACTION_RETRY_LIMIT,
+  NOTIFICATION_SOURCE_MESSAGE,
+  UNSENT_MESSAGE_PLACEHOLDER,
+} from './chat.constants';
 
 const messageSelect = {
   id: true,
@@ -368,8 +372,14 @@ export class ChatRepository {
     if (!access) return { outcome: 'forbidden' as const };
     if (existing) return this.reuseOutcome(existing, fingerprint);
     if (dto.replyToMessageId) {
+      // Only a live message the sender can see (sent after they joined).
       const target = await this.prisma.message.findFirst({
-        where: { id: dto.replyToMessageId, conversationId },
+        where: {
+          id: dto.replyToMessageId,
+          conversationId,
+          createdAt: { gte: access.joinedAt },
+          deletedAt: null,
+        },
         select: { id: true },
       });
       if (!target) return { outcome: 'invalid_reply' as const };
@@ -536,6 +546,40 @@ export class ChatRepository {
     return { outcome: 'listed' as const, messages };
   }
 
+  /** Oldest first: the messages after [afterId] that the user may see. */
+  async historyAfter(
+    userId: string,
+    conversationId: string,
+    afterId: string,
+    limit: number,
+  ) {
+    const access = await this.getAccess(userId, conversationId);
+    if (!access) return { outcome: 'forbidden' as const };
+    const anchor = await this.prisma.message.findFirst({
+      where: {
+        id: afterId,
+        conversationId,
+        createdAt: { gte: access.joinedAt },
+      },
+      select: { id: true, createdAt: true },
+    });
+    if (!anchor) return { outcome: 'anchor_not_found' as const };
+    const messages = await this.prisma.message.findMany({
+      where: {
+        conversationId,
+        createdAt: { gte: access.joinedAt },
+        OR: [
+          { createdAt: { gt: anchor.createdAt } },
+          { createdAt: anchor.createdAt, id: { gt: anchor.id } },
+        ],
+      },
+      select: messageSelect,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: limit + 1,
+    });
+    return { outcome: 'listed' as const, messages };
+  }
+
   markRead(userId: string, conversationId: string, messageId: string) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw(
@@ -637,11 +681,20 @@ export class ChatRepository {
   async setReaction(userId: string, messageId: string, emoji: string) {
     const msg = await this.prisma.message.findUnique({
       where: { id: messageId },
-      select: { id: true, conversationId: true, deletedAt: true },
+      select: {
+        id: true,
+        conversationId: true,
+        deletedAt: true,
+        createdAt: true,
+      },
     });
     if (!msg) return { outcome: 'not_found' as const };
     const access = await this.getAccess(userId, msg.conversationId);
     if (!access) return { outcome: 'forbidden' as const };
+    // A message from before the user joined is hidden from them.
+    if (msg.createdAt < access.joinedAt) {
+      return { outcome: 'not_found' as const };
+    }
     if (msg.deletedAt) return { outcome: 'deleted' as const };
     await this.prisma.messageReaction.upsert({
       where: { messageId_userId: { messageId, userId } },
@@ -702,10 +755,22 @@ export class ChatRepository {
         conversationId: msg.conversationId,
       };
     }
-    await this.prisma.message.update({
-      where: { id: messageId },
-      data: { deletedAt: new Date() },
-    });
+    // The text is erased, not only hidden, here and in the push record.
+    // media_url must stay (DB check); the Storage object is removed below.
+    await this.prisma.$transaction([
+      this.prisma.message.update({
+        where: { id: messageId },
+        data: { deletedAt: new Date(), content: UNSENT_MESSAGE_PLACEHOLDER },
+      }),
+      this.prisma.notification.updateMany({
+        where: {
+          notification_type: 'message',
+          related_table: NOTIFICATION_SOURCE_MESSAGE,
+          related_id: messageId,
+        },
+        data: { message: UNSENT_MESSAGE_PLACEHOLDER },
+      }),
+    ]);
     const [recipientUserIds, otherLiveReferences] = await Promise.all([
       this.messageRecipientUserIds(
         msg.conversationId,
@@ -831,6 +896,8 @@ export class ChatRepository {
         conversationId: access.conversation.id,
         senderUserId: { not: userId },
         createdAt: { gte: access.joinedAt },
+        // An unsent message no longer waits to be read.
+        deletedAt: null,
         AND: [
           {
             OR: [{ type: { not: 'call' } }, { callLog: { status: 'missed' } }],
@@ -869,6 +936,7 @@ export class ChatRepository {
         )})
         AND m.sender_id <> ${userId}::uuid
         AND m.created_at >= cm.joined_at
+        AND m.deleted_at IS NULL
         AND (m.message_type <> 'call' OR cl.status = 'missed')
         AND (
           cm.last_read_message_id IS NULL

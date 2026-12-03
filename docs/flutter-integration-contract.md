@@ -282,7 +282,25 @@ Message DTO (REST and `message.created`): `id`, `conversationId`, `type`
 (`{ url, path, durationMs }`, `url` is a 1-hour signed download URL, `null` if
 signing failed), and `call` (`{ callId, callType, status, durationSeconds }`).
 An unsent message keeps its row with `isDeleted: true`, `content: ""`, and no
-`media`/`call`; a reply to it shows `replyTo.isDeleted: true`.
+`media`/`call`; a reply to it shows `replyTo.isDeleted: true`. Its text is
+erased on the server too (also from the stored push record), and it no longer
+counts as unread.
+
+`GET /conversations/{conversationId}/messages?limit&cursor` pages back from
+the newest message (newest first). After a reconnect, use
+`?after={lastMessageIdYouHave}&limit` instead (not together with `cursor`):
+it returns only the newer messages, in the same newest-first page shape with
+`nextCursor: null`. `hasMore: true` means even more are missing: reload the
+latest page. An `after` id that is not a visible message of the conversation
+is `404 MESSAGE_NOT_FOUND`.
+
+`?after=` returns only messages created after the anchor. It does not report
+changes to messages you already have: an unsend (`message.deleted`) or a
+reaction change made while the socket was disconnected is not in it. So after
+a reconnect, also reload the latest page (`?limit` without `cursor`/`after`)
+and replace the cached copies of those messages, so a message unsent while
+offline loses its text and its reactions are current. Messages older than
+that page keep their cached state until they are loaded again.
 
 Sending an image or audio message is two steps:
 
@@ -299,12 +317,13 @@ Sending an image or audio message is two steps:
    another message's `media.path`. Audio `durationMs` is at most 120000.
 
 Text messages send `{ clientMessageId, content, replyToMessageId? }`.
-`replyToMessageId` must be a message of the same conversation
-(`404 MESSAGE_NOT_FOUND` otherwise).
+`replyToMessageId` must be a live (not unsent) message of the same
+conversation sent after the caller joined it (`404 MESSAGE_NOT_FOUND`
+otherwise).
 
 - `PUT /messages/{messageId}/reaction` `{ emoji }` sets or replaces the caller's
   single reaction. Allowed emoji: ❤️ 😆 😮 😢 😡 👍. Reacting to an unsent
-  message is `422`.
+  message is `422`; to a message from before the caller joined, `404`.
 - `DELETE /messages/{messageId}/reaction` removes it (`204`).
 - `DELETE /messages/{messageId}` unsends the caller's own message (`403
   MESSAGE_ACCESS_DENIED` for others). The server deletes the uploaded file only
@@ -323,9 +342,11 @@ process.
 
 `GET /calls/ice-servers` returns `{ iceServers: [{ urls, username?,
 credential? }], ttlSeconds: 3600 }`. TURN entries appear only when the operator
-configures `TURN_URLS`/`TURN_USERNAME`/`TURN_CREDENTIAL`; otherwise the list
-falls back to the public STUN server `stun:stun.l.google.com:19302`. Refetch
-after `ttlSeconds`.
+configures `TURN_URLS` plus either `TURN_SECRET` (preferred: short-lived
+per-user credentials, coturn `use-auth-secret`, valid about 5 hours so a
+running call survives) or the fixed `TURN_USERNAME`/`TURN_CREDENTIAL`;
+otherwise the list falls back to the public STUN server
+`stun:stun.l.google.com:19302`. Refetch after `ttlSeconds`.
 
 ## Idempotency keys
 
@@ -366,8 +387,9 @@ Server events:
 | `message.reaction` | `{ messageId, conversationId, userId, emoji }`; `emoji: null` means removed |
 | `message.deleted` | `{ messageId, conversationId }` after an unsend |
 | `presence.changed` | `{ userId, online, lastSeenAt }` sent to the user's family peers |
+| `fall.reported`, `fall.updated` | Fall DTO to the person and their care managers (see [Fall events](#fall-events)) |
 | `call.created`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
-| `call.signal` | Ephemeral bounded WebRTC offer/answer/ICE relay |
+| `call.signal` | Ephemeral bounded WebRTC offer/answer/ICE/`media_state` relay |
 
 Client-to-server events (each returns an ack `{ success, data | error }`):
 
@@ -383,9 +405,33 @@ authoritative after disconnects or missed events.
 ## FCM
 
 FCM is a wake-up transport, not delivery truth. Supported notification types
-are `geofence_enter`, `geofence_exit`, `sos_alert`, `reminder`, `message`, and
-`call_incoming`. Data contains safe identifiers such as `notificationId` and a
+are `geofence_enter`, `geofence_exit`, `sos_alert`, `fall_detected`,
+`location_signal_lost`, `reminder`, `message`, `call_incoming`, and the family
+membership types. Data contains safe identifiers such as `notificationId` and a
 domain record ID; fetch authorized REST detail before rendering sensitive data.
+
+Every visible push carries, in `data`:
+
+- `notificationId`, `type`;
+- `channel_id`: the Android channel the app must create — `emergency`
+  (`sos_alert`, `fall_detected`, `geofence_enter`, `geofence_exit`,
+  `location_signal_lost`), `calls` (`call_incoming`), `messages` (`message`),
+  `reminders` (everything else). A push without a known channel goes to
+  `reminders`;
+- the ids present in its metadata among `memberId`, `sosEventId`,
+  `fallEventId`, `geofenceId`, `reminderId`, `reminderLogId`,
+  `conversationId`, `messageId`, `callId`;
+- `id`: the main one to open on tap — `sosEventId` (SOS), `fallEventId`
+  (fall), `memberId` (lost signal), `geofenceId` (zones), `reminderId`,
+  `conversationId` (message), `callId` (call); otherwise the
+  `notificationId`.
+
+Emergency pushes and due reminders are sent with Android high priority and
+iOS `interruption-level: time-sensitive`. On Android, `message` pushes are
+**data-only**: `title` and `body` are inside `data` and the app must draw the
+notification itself (background handler); iOS still receives a normal alert,
+grouped per conversation (`thread-id`). Coordinates and free text never leave
+the stored notification.
 No FCM payload contains precise SOS coordinates, credentials, tokens,
 installation IDs, SDP, or ICE. A push does not prove a phone command completed
 or a Call was accepted.
@@ -406,8 +452,9 @@ or a Call was accepted.
   treat `cancelled`/`rejected`/`missed` as the call being over: `accepted`
   means it was answered (possibly on this same device), so the device that
   answered must keep the call running.
-- iOS: these are background pushes (`apns-priority: 5`), not PushKit VoIP
-  pushes, so a terminated iOS app is not guaranteed to ring.
+- iOS: `call_incoming` and `call_ended` are background pushes
+  (`apns-priority: 5`), not PushKit VoIP pushes, so a terminated iOS app is
+  not guaranteed to ring.
 
 ## State machines and time semantics
 
@@ -527,6 +574,8 @@ reports the fall:
   `latitude`/`longitude` (together) and, for `sos_sent`, the SOS's
   `sosClientRequestId`. One row is stored per family the reporter belongs
   to; re-sending the same `clientRequestId` returns the stored rows.
+  `detectedAt` may be at most 5 minutes ahead of the server clock and at most
+  7 days old (`400 VALIDATION_ERROR` otherwise).
   The phone sends the report only once its SOS reached the server or was
   given up: `sos_sent` means the server has the SOS (or one was already
   open); `sos_failed` (refused, or unsent for an hour) is stored as status
@@ -542,6 +591,12 @@ reports the fall:
   (`422 FALL_EVENT_ALREADY_RESOLVED` afterwards).
 - Socket: `fall.reported` and `fall.updated` (the fall DTO) go to the person
   and their care managers.
+- A care recipient's `sos_failed` fall (stored `detected`: nobody was told by
+  an SOS) also creates a `fall_detected` notification for each care manager:
+  it is listed in `GET /notifications` (metadata `fallEventId`, `memberId`,
+  `occurredAt`), emitted as `notification.created`, and pushed on the
+  `emergency` channel with `data.id = fallEventId`. `sos_sent` falls are
+  announced by their SOS and `confirmed_ok` falls only by the socket event.
 
 ### Phone time (managed children)
 

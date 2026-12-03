@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
@@ -252,7 +253,7 @@ describe('CallsService', () => {
   describe('getIceServers', () => {
     it('returns public STUN only when TURN env is not configured', () => {
       const { service } = setup();
-      expect(service.getIceServers()).toEqual({
+      expect(service.getIceServers(A)).toEqual({
         iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
         ttlSeconds: 3600,
       });
@@ -272,7 +273,7 @@ describe('CallsService', () => {
         if (key === 'calls.turnCredential') return 'demo-pass';
         return undefined;
       });
-      expect(service.getIceServers()).toEqual({
+      expect(service.getIceServers(A)).toEqual({
         iceServers: [
           { urls: 'stun:stun.example.test:80' },
           {
@@ -290,6 +291,31 @@ describe('CallsService', () => {
       });
     });
 
+    it('issues temporary per-user TURN credentials from TURN_SECRET', () => {
+      const { config, service } = setup();
+      config.get.mockImplementation((key: string) => {
+        if (key === 'calls.turnUrls') return ['turn:turn.example.test:3478'];
+        if (key === 'calls.turnSecret') return 'shared-secret';
+        if (key === 'calls.turnUsername') return 'static-user';
+        if (key === 'calls.turnCredential') return 'static-pass';
+        return undefined;
+      });
+      const nowMs = Date.UTC(2026, 11, 3, 0, 0, 0);
+      const result = service.getIceServers(A, nowMs);
+      const expiresAt = nowMs / 1000 + 3600 + 4 * 3600;
+      const username = `${expiresAt}:${A}`;
+      expect(result.iceServers[1]).toEqual({
+        urls: 'turn:turn.example.test:3478',
+        username,
+        credential: createHmac('sha1', 'shared-secret')
+          .update(username)
+          .digest('base64'),
+      });
+      expect(JSON.stringify(result)).not.toContain('static-pass');
+      expect(JSON.stringify(result)).not.toContain('shared-secret');
+      expect(result.ttlSeconds).toBe(3600);
+    });
+
     it('prepends default STUN when TURN_URLS only contains TURN entries', () => {
       const { config, service } = setup();
       config.get.mockImplementation((key: string) => {
@@ -298,7 +324,7 @@ describe('CallsService', () => {
         if (key === 'calls.turnCredential') return 'demo-pass';
         return undefined;
       });
-      expect(service.getIceServers().iceServers).toEqual([
+      expect(service.getIceServers(A).iceServers).toEqual([
         { urls: 'stun:stun.l.google.com:19302' },
         {
           urls: 'turn:turn.example.test:80',

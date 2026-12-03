@@ -4,6 +4,8 @@ import { initializeApp, cert, getApps, type App } from 'firebase-admin/app';
 import {
   getMessaging,
   type AndroidConfig,
+  type ApnsConfig,
+  type Aps,
   type Message,
   type MulticastMessage,
 } from 'firebase-admin/messaging';
@@ -13,6 +15,17 @@ export interface PushNotificationPayload {
   title: string;
   body: string;
   data?: Record<string, string>;
+  /** Android channel the app created for this kind of notification. */
+  channelId?: string;
+  /** High priority on Android, `apns-priority: 10` and time-sensitive on iOS. */
+  urgent?: boolean;
+  /**
+   * Android gets data only (title and body inside `data`) and the app draws
+   * the notification; iOS still gets a visible alert.
+   */
+  dataOnlyOnAndroid?: boolean;
+  /** iOS groups alerts with the same thread id. */
+  threadId?: string;
 }
 
 /** A silent message the app handles itself, even in the background. */
@@ -96,16 +109,7 @@ export class FirebaseService implements OnModuleInit {
     }
 
     try {
-      const message: Message = {
-        token: payload.token,
-        notification: {
-          title: payload.title,
-          body: payload.body,
-        },
-        data: payload.data,
-      };
-
-      await getMessaging(this.firebaseApp).send(message);
+      await getMessaging(this.firebaseApp).send(buildPushMessage(payload));
       return { status: 'success' };
     } catch (error) {
       this.logger.error('FCM single-message delivery failed');
@@ -187,6 +191,44 @@ export class FirebaseService implements OnModuleInit {
       };
     }
   }
+}
+
+/**
+ * A visible push. Android draws data-only ones itself, so their title and
+ * body travel in `data`; iOS always gets an alert.
+ */
+export function buildPushMessage(payload: PushNotificationPayload): Message {
+  const dataOnly = payload.dataOnlyOnAndroid === true;
+  const data: Record<string, string> = {
+    ...(payload.data ?? {}),
+    ...(payload.channelId ? { channel_id: payload.channelId } : {}),
+    ...(dataOnly ? { title: payload.title, body: payload.body } : {}),
+  };
+  const android: AndroidConfig = {
+    // A data-only push must wake a closed app to be shown at all.
+    priority: payload.urgent || dataOnly ? 'high' : 'normal',
+  };
+  if (!dataOnly && payload.channelId) {
+    android.notification = { channelId: payload.channelId };
+  }
+  const aps: Aps = { sound: 'default' };
+  if (dataOnly) aps.alert = { title: payload.title, body: payload.body };
+  if (payload.threadId) aps.threadId = payload.threadId;
+  if (payload.urgent) aps['interruption-level'] = 'time-sensitive';
+  const apns: ApnsConfig = {
+    // Every alert is delivered at once; urgent ones also break through Focus.
+    headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
+    payload: { aps },
+  };
+  return {
+    token: payload.token,
+    ...(dataOnly
+      ? {}
+      : { notification: { title: payload.title, body: payload.body } }),
+    data,
+    android,
+    apns,
+  };
 }
 
 export function classifyFcmError(error: unknown): {

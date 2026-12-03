@@ -11,6 +11,7 @@ import { isEffectiveCareRecipient } from '../../common/utils/age.util';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { isWithinHiredScope } from '../families/care-scope.util';
 import { FamilyAccessService } from '../families/family-access.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   FallListQueryDto,
   ReportFallDto,
@@ -19,6 +20,7 @@ import {
 import {
   FALL_EVENT_REPORTED_EVENT,
   FALL_EVENT_UPDATED_EVENT,
+  FALL_OUTCOME_STATUS,
 } from './fall-events.constants';
 import { FallEventRow, FallEventsRepository } from './fall-events.repository';
 
@@ -34,6 +36,7 @@ export class FallEventsService {
     private readonly repository: FallEventsRepository,
     private readonly familyAccess: FamilyAccessService,
     private readonly realtime: RealtimeGateway,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** The phone reports a fall once its countdown ended. */
@@ -44,7 +47,27 @@ export class FallEventsService {
     for (const row of created) {
       await this.broadcast(FALL_EVENT_REPORTED_EVENT, row, mapped.get(row.id));
     }
+    // Reused rows too: a phone retry fills in alerts a failed first attempt
+    // missed (creation is idempotent per manager and fall).
+    for (const row of rows) {
+      await this.notifyUnanswered(row);
+    }
     return { data: rows.map((row) => mapped.get(row.id)) };
+  }
+
+  /**
+   * A fall with no SOS behind it would otherwise reach only open apps, so
+   * the care managers also get a stored notification and an urgent push.
+   * A fall that sent an SOS is already announced by that SOS; one a manager
+   * already handled is skipped by the repository.
+   */
+  private async notifyUnanswered(row: FallEventRow) {
+    if (row.status !== FALL_OUTCOME_STATUS.sos_failed) return;
+    try {
+      await this.notifications.processFallEvent(row.id);
+    } catch {
+      this.logger.warn('Fall notification delivery failed after commit');
+    }
   }
 
   async list(userId: string, familyId: string, query: FallListQueryDto) {

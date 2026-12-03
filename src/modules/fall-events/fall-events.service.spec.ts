@@ -1,6 +1,7 @@
 import { ErrorCode } from '../../common/constants/error-codes';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { FamilyAccessService } from '../families/family-access.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { fallListQuerySchema, reportFallSchema } from './dto/fall-event.dto';
 import {
   FALL_OPEN_STATUSES,
@@ -18,6 +19,7 @@ const ADULT = '66666666-6666-4666-8666-666666666666';
 const FALL = '77777777-7777-4777-8777-777777777777';
 const REQUEST = '88888888-8888-4888-8888-888888888888';
 const SOS_REQUEST = '99999999-9999-4999-8999-999999999999';
+const RECENT = new Date(Date.now() - 60_000).toISOString();
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   id: FALL,
@@ -88,17 +90,85 @@ describe('FallEventsService', () => {
       listManagersFor: jest.fn().mockResolvedValue([{ userId: USER }]),
     };
     const realtime = { emitToUser: jest.fn() };
+    const notifications = { processFallEvent: jest.fn().mockResolvedValue([]) };
     return {
       repository,
       access,
       realtime,
+      notifications,
       service: new FallEventsService(
         repository as unknown as FallEventsRepository,
         access as unknown as FamilyAccessService,
         realtime as unknown as RealtimeGateway,
+        notifications as unknown as NotificationsService,
       ),
     };
   };
+
+  it('a fall without an SOS also notifies the care managers by push', async () => {
+    const { repository, notifications, service } = setup();
+    repository.report.mockResolvedValue({
+      created: [row({ status: 'detected', sos_client_request_id: null })],
+      reused: [],
+    });
+    await service.report(CHILD_USER, {
+      clientRequestId: REQUEST,
+      detectedAt: '2026-11-25T01:00:00Z',
+      outcome: 'sos_failed',
+    });
+    expect(notifications.processFallEvent).toHaveBeenCalledWith(FALL);
+  });
+
+  it('a fall that sent an SOS or was confirmed ok is not pushed again', async () => {
+    const { repository, notifications, service } = setup();
+    await service.report(CHILD_USER, {
+      clientRequestId: REQUEST,
+      detectedAt: '2026-11-25T01:00:00Z',
+      outcome: 'sos_sent',
+      sosClientRequestId: SOS_REQUEST,
+    });
+    repository.report.mockResolvedValue({
+      created: [row({ status: 'confirmed_ok', sos_client_request_id: null })],
+      reused: [],
+    });
+    await service.report(CHILD_USER, {
+      clientRequestId: REQUEST,
+      detectedAt: '2026-11-25T01:00:00Z',
+      outcome: 'confirmed_ok',
+    });
+    expect(notifications.processFallEvent).not.toHaveBeenCalled();
+  });
+
+  it('a retried sos_failed report fills in missed alerts, without a rebroadcast', async () => {
+    const { repository, realtime, notifications, service } = setup();
+    repository.report.mockResolvedValue({
+      created: [],
+      reused: [row({ status: 'detected', sos_client_request_id: null })],
+    });
+    await service.report(CHILD_USER, {
+      clientRequestId: REQUEST,
+      detectedAt: '2026-11-25T01:00:00Z',
+      outcome: 'sos_failed',
+    });
+    expect(notifications.processFallEvent).toHaveBeenCalledWith(FALL);
+    expect(realtime.emitToUser).not.toHaveBeenCalled();
+  });
+
+  it('a failed fall push does not fail the committed report', async () => {
+    const { repository, notifications, service } = setup();
+    repository.report.mockResolvedValue({
+      created: [row({ status: 'detected', sos_client_request_id: null })],
+      reused: [],
+    });
+    notifications.processFallEvent.mockRejectedValue(new Error('down'));
+    await expect(
+      service.report(CHILD_USER, {
+        clientRequestId: REQUEST,
+        detectedAt: '2026-11-25T01:00:00Z',
+        outcome: 'sos_failed',
+      }),
+    ).resolves.toMatchObject({ data: [expect.objectContaining({ id: FALL })] });
+  });
 
   it('stores a report, links its SOS and tells the person and managers', async () => {
     const { realtime, service } = setup();
@@ -206,7 +276,7 @@ describe('FallEventsService', () => {
 describe('reportFallSchema', () => {
   const base = {
     clientRequestId: REQUEST,
-    detectedAt: '2026-11-25T01:00:00Z',
+    detectedAt: RECENT,
     outcome: 'confirmed_ok',
   };
 
@@ -242,6 +312,18 @@ describe('reportFallSchema', () => {
       reportFallSchema.safeParse({ ...base, memberId: REQUEST }).success,
     ).toBe(false);
   });
+
+  it('rejects a detectedAt in the future or older than 7 days', () => {
+    const at = (offsetMs: number) =>
+      reportFallSchema.safeParse({
+        ...base,
+        detectedAt: new Date(Date.now() + offsetMs).toISOString(),
+      }).success;
+    expect(at(60_000)).toBe(true);
+    expect(at(10 * 60_000)).toBe(false);
+    expect(at(-6 * 24 * 3600_000)).toBe(true);
+    expect(at(-8 * 24 * 3600_000)).toBe(false);
+  });
 });
 
 describe('sos_failed and the open filter', () => {
@@ -249,14 +331,14 @@ describe('sos_failed and the open filter', () => {
     expect(
       reportFallSchema.safeParse({
         clientRequestId: REQUEST,
-        detectedAt: '2026-11-25T01:00:00Z',
+        detectedAt: RECENT,
         outcome: 'sos_failed',
       }).success,
     ).toBe(true);
     expect(
       reportFallSchema.safeParse({
         clientRequestId: REQUEST,
-        detectedAt: '2026-11-25T01:00:00Z',
+        detectedAt: RECENT,
         outcome: 'sos_failed',
         sosClientRequestId: SOS_REQUEST,
       }).success,

@@ -75,6 +75,16 @@ export const callSignalSchema = z.discriminatedUnion('signalType', [
       payload: icePayloadSchema,
     })
     .strict(),
+  // Whether the sender's camera is sending (turned off, or paused while
+  // the app is in the background), so the peer shows an avatar instead of
+  // a frozen frame.
+  z
+    .object({
+      callId: uuid,
+      signalType: z.literal('media_state'),
+      payload: z.object({ video: z.boolean() }).strict(),
+    })
+    .strict(),
 ]);
 
 export type ConversationCallParam = z.infer<typeof conversationCallParamSchema>;

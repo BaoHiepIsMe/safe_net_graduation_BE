@@ -44,7 +44,7 @@ export class NotificationsController {
   @ApiQuery({
     name: 'type',
     required: false,
-    enum: ['geofence_enter', 'geofence_exit', 'sos_alert'],
+    enum: ['geofence_enter', 'geofence_exit', 'sos_alert', 'fall_detected'],
   })
   @ApiResponse({ status: 200, schema: notificationListSuccessSchema })
   @ApiStandardErrors(400, 401, 404, 429, 500)

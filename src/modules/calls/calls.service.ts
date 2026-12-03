@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
@@ -21,6 +21,7 @@ import {
   CALL_DEFAULT_STUN_URL,
   CALL_ENDED_EVENT,
   CALL_ICE_SERVERS_TTL_SECONDS,
+  CALL_TURN_CREDENTIAL_GRACE_SECONDS,
   CALL_MISSED_EVENT,
   CALL_REJECTED_EVENT,
   CallAction,
@@ -181,10 +182,25 @@ export class CallsService {
     return this.mapCall(call);
   }
 
-  getIceServers() {
+  /**
+   * With TURN_SECRET the TURN credentials are temporary (coturn's TURN REST
+   * API): `username = <expiry>:<userId>`, `credential =
+   * base64(HMAC-SHA1(secret, username))`. Otherwise the fixed
+   * TURN_USERNAME / TURN_CREDENTIAL are used.
+   */
+  getIceServers(userId: string, nowMs = Date.now()) {
     const configuredUrls = this.config.get<string[]>('calls.turnUrls') ?? [];
-    const username = this.config.get<string>('calls.turnUsername') ?? '';
-    const credential = this.config.get<string>('calls.turnCredential') ?? '';
+    const secret = this.config.get<string>('calls.turnSecret') ?? '';
+    let username = this.config.get<string>('calls.turnUsername') ?? '';
+    let credential = this.config.get<string>('calls.turnCredential') ?? '';
+    if (secret) {
+      const expiresAt =
+        Math.floor(nowMs / 1000) +
+        CALL_ICE_SERVERS_TTL_SECONDS +
+        CALL_TURN_CREDENTIAL_GRACE_SECONDS;
+      username = `${expiresAt}:${userId}`;
+      credential = createHmac('sha1', secret).update(username).digest('base64');
+    }
 
     const iceServers: Array<{
       urls: string;

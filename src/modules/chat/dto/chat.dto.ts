@@ -115,6 +115,19 @@ export const messageDeliveredSchema = z
 
 export const chatListQuerySchema = z.object({ limit, cursor }).strict();
 
+/**
+ * `cursor` pages back to older messages; `after` returns the messages newer
+ * than a message the client already has, so a reconnecting client only
+ * fetches what it missed.
+ */
+export const messageHistoryQuerySchema = z
+  .object({ limit, cursor, after: uuid.optional() })
+  .strict()
+  .refine((q) => !(q.cursor && q.after), {
+    message: 'Use either cursor or after',
+    path: ['after'],
+  });
+
 export type FamilyParam = z.infer<typeof familyParamSchema>;
 export type ConversationParam = z.infer<typeof conversationParamSchema>;
 export type ConversationMemberParam = z.infer<
@@ -131,6 +144,7 @@ export type MarkReadDto = z.infer<typeof markReadSchema>;
 export type MessageTypingDto = z.infer<typeof messageTypingSchema>;
 export type MessageDeliveredDto = z.infer<typeof messageDeliveredSchema>;
 export type ChatListQueryDto = z.infer<typeof chatListQuerySchema>;
+export type MessageHistoryQueryDto = z.infer<typeof messageHistoryQuerySchema>;
 
 export interface ChatCursor {
   createdAt: Date;

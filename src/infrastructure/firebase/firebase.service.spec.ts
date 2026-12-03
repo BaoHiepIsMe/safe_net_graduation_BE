@@ -1,7 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { classifyFcmError, FirebaseService } from './firebase.service';
+import {
+  buildPushMessage,
+  classifyFcmError,
+  FirebaseService,
+} from './firebase.service';
 
 jest.mock('firebase-admin/app', () => ({
   getApps: jest.fn(() => []),
@@ -122,6 +126,72 @@ describe('FCM error classification', () => {
       errorCategory: 'permanent',
       retryable: false,
       invalidToken: false,
+    });
+  });
+});
+
+describe('buildPushMessage', () => {
+  const base = { token: 't', title: 'Tiêu đề', body: 'Nội dung' };
+
+  it('sends emergencies with high priority, their channel and time-sensitive APNs', () => {
+    expect(
+      buildPushMessage({
+        ...base,
+        data: { type: 'sos_alert', id: 's' },
+        channelId: 'emergency',
+        urgent: true,
+      }),
+    ).toEqual({
+      token: 't',
+      notification: { title: 'Tiêu đề', body: 'Nội dung' },
+      data: { type: 'sos_alert', id: 's', channel_id: 'emergency' },
+      android: { priority: 'high', notification: { channelId: 'emergency' } },
+      apns: {
+        headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
+        payload: {
+          aps: { sound: 'default', 'interruption-level': 'time-sensitive' },
+        },
+      },
+    });
+  });
+
+  it('sends chat data-only to Android with the text in data and an iOS alert in its thread', () => {
+    const message = buildPushMessage({
+      ...base,
+      data: { type: 'message', conversationId: 'c' },
+      channelId: 'messages',
+      dataOnlyOnAndroid: true,
+      threadId: 'c',
+    });
+    expect(message).not.toHaveProperty('notification');
+    expect(message).toEqual({
+      token: 't',
+      data: {
+        type: 'message',
+        conversationId: 'c',
+        channel_id: 'messages',
+        title: 'Tiêu đề',
+        body: 'Nội dung',
+      },
+      android: { priority: 'high' },
+      apns: {
+        headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
+        payload: {
+          aps: {
+            sound: 'default',
+            alert: { title: 'Tiêu đề', body: 'Nội dung' },
+            threadId: 'c',
+          },
+        },
+      },
+    });
+  });
+
+  it('keeps ordinary pushes at normal Android priority', () => {
+    const message = buildPushMessage({ ...base, channelId: 'reminders' });
+    expect(message.android).toEqual({
+      priority: 'normal',
+      notification: { channelId: 'reminders' },
     });
   });
 });

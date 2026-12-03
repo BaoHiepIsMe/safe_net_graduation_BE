@@ -1,6 +1,11 @@
 export const FALL_EVENT_DEFAULT_LIMIT = 20;
 export const FALL_EVENT_MAX_LIMIT = 100;
 
+/** Phone clock skew a report's `detectedAt` may run ahead by. */
+export const FALL_DETECTED_FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
+/** An offline phone may report late, but not a fall older than this. */
+export const FALL_DETECTED_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 /** Pushed to the person and their care managers when a fall is reported. */
 export const FALL_EVENT_REPORTED_EVENT = 'fall.reported';
 /** Pushed when a manager marks a fall handled or a false alarm. */

@@ -14,6 +14,7 @@ import {
   NOTIFICATION_DELIVERY_MAX_ATTEMPTS,
 } from './notifications.constants';
 import { NotificationsRepository } from './notifications.repository';
+import { pushIdsOf, pushStyleOf } from './push-style';
 
 const cursorSchema = z
   .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
@@ -49,6 +50,14 @@ export class NotificationsService {
     const created = await this.repository.createFromSosEvent(eventId);
     this.emitCreated(created);
     afterNotificationCommit?.();
+    await this.deliverCreated(created);
+    return created;
+  }
+
+  /** A fall nobody was told about (no SOS reached the server). */
+  async processFallEvent(fallEventId: string) {
+    const created = await this.repository.createFromFallEvent(fallEventId);
+    this.emitCreated(created);
     await this.deliverCreated(created);
     return created;
   }
@@ -206,16 +215,7 @@ export class NotificationsService {
         const result =
           delivery.notification.notification_type === 'call_incoming'
             ? await this.sendIncomingCallDataPush(token, delivery.notification)
-            : await this.firebase.sendPushNotification({
-                token,
-                title: delivery.notification.title,
-                body: delivery.notification.message,
-                data: {
-                  notificationId: delivery.notification.id,
-                  type: delivery.notification.notification_type,
-                  ...conversationIdOf(delivery.notification.metadata),
-                },
-              });
+            : await this.sendVisiblePush(token, delivery.notification);
         attempts++;
         if (result.status === 'success') {
           await this.safeRecord(delivery.id, 'sent');
@@ -246,6 +246,32 @@ export class NotificationsService {
     }
   }
 
+  private sendVisiblePush(
+    token: string,
+    notification: {
+      id: string;
+      notification_type: string;
+      title: string;
+      message: string;
+      metadata: unknown;
+    },
+  ) {
+    const type = notification.notification_type;
+    const style = pushStyleOf(type);
+    const ids = pushIdsOf(type, notification.id, notification.metadata);
+    return this.firebase.sendPushNotification({
+      token,
+      title: notification.title,
+      body: notification.message,
+      data: { notificationId: notification.id, type, ...ids },
+      channelId: style.channelId,
+      urgent: style.urgent,
+      dataOnlyOnAndroid: style.dataOnlyOnAndroid,
+      // Chat alerts stack per conversation on iOS.
+      threadId: ids.conversationId,
+    });
+  }
+
   private sendIncomingCallDataPush(
     token: string,
     notification: { metadata: unknown },
@@ -263,6 +289,7 @@ export class NotificationsService {
       token,
       data: {
         type: 'call_incoming',
+        channel_id: pushStyleOf('call_incoming').channelId,
         callId: typeof meta.callId === 'string' ? meta.callId : '',
         callType: typeof meta.callType === 'string' ? meta.callType : 'voice',
         callerName:
@@ -355,6 +382,9 @@ export class NotificationsService {
       ...(typeof metadata.priority === 'string'
         ? { priority: metadata.priority }
         : {}),
+      ...(typeof metadata.fallEventId === 'string'
+        ? { fallEventId: metadata.fallEventId }
+        : {}),
     };
   }
 
@@ -386,13 +416,4 @@ export class NotificationsService {
       ErrorCode.NOTIFICATION_NOT_FOUND,
     );
   }
-}
-
-/** Lets a tapped chat push open the conversation directly. */
-function conversationIdOf(metadata: unknown): { conversationId?: string } {
-  const id =
-    metadata && typeof metadata === 'object'
-      ? (metadata as Record<string, unknown>).conversationId
-      : undefined;
-  return typeof id === 'string' ? { conversationId: id } : {};
 }

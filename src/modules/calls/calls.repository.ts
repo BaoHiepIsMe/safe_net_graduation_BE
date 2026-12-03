@@ -331,6 +331,7 @@ export class CallsRepository {
     if (call.status === 'ringing') {
       if (signalType === 'offer' && call.callerUserId !== userId) return null;
       if (signalType === 'answer') return null;
+      if (signalType === 'media_state') return null;
     }
     return {
       call,

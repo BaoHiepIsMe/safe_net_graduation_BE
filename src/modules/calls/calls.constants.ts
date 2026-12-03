@@ -20,6 +20,12 @@ export const CALL_NOTIFICATION_TYPE = 'call_incoming';
 export const CALL_NOTIFICATION_SOURCE = 'call_log';
 export const CALL_DEFAULT_STUN_URL = 'stun:stun.l.google.com:19302';
 export const CALL_ICE_SERVERS_TTL_SECONDS = 3600;
+/**
+ * A TURN credential stays valid this long after the client stops reusing it
+ * ([CALL_ICE_SERVERS_TTL_SECONDS]), so a call that started with it is not
+ * cut when its allocation is refreshed.
+ */
+export const CALL_TURN_CREDENTIAL_GRACE_SECONDS = 4 * 3600;
 
 export type CallType = 'voice' | 'video';
 export type CallStatus =
