@@ -233,6 +233,56 @@ describe('ChatRepository authorization and concurrency controls', () => {
     });
   });
 
+  it('hides messages from before joining from replies and reactions', async () => {
+    const joinedAt = new Date('2030-01-01T00:00:00Z');
+    const prisma: any = {
+      conversationMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'cm-1',
+          joinedAt,
+          conversation: { id: CONVERSATION, familyId: FAMILY },
+        }),
+      },
+      message: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: CLIENT,
+          conversationId: CONVERSATION,
+          deletedAt: null,
+          createdAt: new Date('2029-12-31T00:00:00Z'),
+        }),
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn(),
+      },
+      messageReaction: { upsert: jest.fn() },
+    };
+    const repository = new ChatRepository(prisma as PrismaService);
+
+    await expect(repository.setReaction(A, CLIENT, '👍')).resolves.toEqual({
+      outcome: 'not_found',
+    });
+    expect(prisma.messageReaction.upsert).not.toHaveBeenCalled();
+
+    prisma.message.findUnique.mockResolvedValue(null);
+    await expect(
+      repository.sendMessage(
+        A,
+        CONVERSATION,
+        { clientMessageId: CLIENT, content: 'hi', replyToMessageId: MEMBER },
+        'fp',
+      ),
+    ).resolves.toEqual({ outcome: 'invalid_reply' });
+    expect(prisma.message.findFirst).toHaveBeenCalledWith({
+      where: {
+        id: MEMBER,
+        conversationId: CONVERSATION,
+        createdAt: { gte: joinedAt },
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+    expect(prisma.message.create).not.toHaveBeenCalled();
+  });
+
   it('counts unread messages excluding non-missed call messages', async () => {
     const prisma: any = {
       conversationMember: {
@@ -250,6 +300,7 @@ describe('ChatRepository authorization and concurrency controls', () => {
     await expect(repository.unreadCount(A, CONVERSATION)).resolves.toBe(1);
     expect(prisma.message.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
+        deletedAt: null,
         AND: expect.arrayContaining([
           {
             OR: [{ type: { not: 'call' } }, { callLog: { status: 'missed' } }],
@@ -314,6 +365,7 @@ describe('ChatRepository authorization and concurrency controls', () => {
         update: jest.fn().mockResolvedValue({}),
         count: jest.fn().mockResolvedValue(0),
       },
+      notification: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
       conversationMember: {
         findFirst: jest.fn().mockResolvedValue({
           id: 'cm-1',
@@ -321,12 +373,30 @@ describe('ChatRepository authorization and concurrency controls', () => {
         }),
         findMany: jest.fn().mockResolvedValue([{ userId: A }]),
       },
+      $transaction: jest.fn((ops: unknown[]) => Promise.all(ops)),
     };
     const repository = new ChatRepository(prisma as PrismaService);
 
     await expect(repository.unsendMessage(A, CLIENT)).resolves.toMatchObject({
       outcome: 'deleted',
       mediaPath,
+    });
+    // The text is erased in the message and its push record, atomically.
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(prisma.message.update).toHaveBeenCalledWith({
+      where: { id: CLIENT },
+      data: {
+        deletedAt: expect.any(Date),
+        content: 'Tin nhắn đã được thu hồi',
+      },
+    });
+    expect(prisma.notification.updateMany).toHaveBeenCalledWith({
+      where: {
+        notification_type: 'message',
+        related_table: 'message',
+        related_id: CLIENT,
+      },
+      data: { message: 'Tin nhắn đã được thu hồi' },
     });
     expect(prisma.message.count).toHaveBeenCalledWith({
       where: { mediaUrl: mediaPath, deletedAt: null },

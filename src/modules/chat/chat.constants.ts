@@ -20,6 +20,8 @@ export const CHAT_ALLOWED_REACTION_EMOJIS = [
 export const MESSAGE_TYPING_MAX_PER_WINDOW = 5;
 export const MESSAGE_TYPING_WINDOW_MS = 1000;
 export const NOTIFICATION_SOURCE_MESSAGE = 'message';
+/** Replaces an unsent message's text in the DB (content stays non-empty). */
+export const UNSENT_MESSAGE_PLACEHOLDER = 'Tin nhắn đã được thu hồi';
 export const CHAT_MEDIA_BUCKET = 'chat-media';
 export const CHAT_MEDIA_MAX_BYTES = 10 * 1024 * 1024;
 export const CHAT_MEDIA_DOWNLOAD_TTL_SECONDS = 3600;

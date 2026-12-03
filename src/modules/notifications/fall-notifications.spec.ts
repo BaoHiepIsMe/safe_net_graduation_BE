@@ -1,0 +1,165 @@
+import { Prisma } from '../../generated/prisma/client';
+import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { NOTIFICATION_TRANSACTION_RETRY_LIMIT } from './notifications.constants';
+import { NotificationsRepository } from './notifications.repository';
+
+const FALL_ID = '11111111-1111-4111-8111-111111111111';
+const FAMILY_ID = '22222222-2222-4222-8222-222222222222';
+const MEMBER_ID = '33333333-3333-4333-8333-333333333333';
+const ELDER_ID = '44444444-4444-4444-8444-444444444444';
+const MANAGER_ID = '55555555-5555-4555-8555-555555555555';
+const DEVICE_ID = '66666666-6666-4666-8666-666666666666';
+
+describe('NotificationsRepository.createFromFallEvent', () => {
+  function setup(overrides: { event?: unknown; existing?: unknown } = {}) {
+    const event =
+      'event' in overrides
+        ? overrides.event
+        : {
+            id: FALL_ID,
+            family_id: FAMILY_ID,
+            member_id: MEMBER_ID,
+            detected_at: new Date('2026-12-03T01:00:00.000Z'),
+            FamilyMember: {
+              userId: ELDER_ID,
+              displayName: 'Bà Lan',
+              profile: { fullName: null },
+            },
+          };
+    const tx = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      fallEvent: { findFirst: jest.fn().mockResolvedValue(event) },
+      familyMember: {
+        findMany: jest
+          .fn()
+          // Care managers, then the recipients with their devices.
+          .mockResolvedValueOnce([
+            {
+              userId: MANAGER_ID,
+              isHired: false,
+              careScopes: [],
+              family: { ownerUserId: MANAGER_ID },
+            },
+          ])
+          .mockResolvedValueOnce([
+            {
+              userId: MANAGER_ID,
+              profile: {
+                UserSetting: { pushNotificationsEnabled: true },
+                Device: [{ id: DEVICE_ID }],
+              },
+            },
+          ]),
+      },
+      notification: {
+        findUnique: jest.fn().mockResolvedValue(overrides.existing ?? null),
+        create: jest.fn().mockResolvedValue({ id: 'n-1' }),
+      },
+      notificationDelivery: {
+        createMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+    };
+    const prisma = {
+      $transaction: jest.fn(
+        (
+          work: (client: unknown) => unknown,
+          _options?: unknown,
+        ): Promise<unknown> => Promise.resolve(work(tx)),
+      ),
+    };
+    return {
+      prisma,
+      tx,
+      repository: new NotificationsRepository(
+        prisma as unknown as PrismaService,
+      ),
+    };
+  }
+
+  it('alerts the care managers of an open fall and queues their push', async () => {
+    const { tx, repository } = setup();
+    await expect(repository.createFromFallEvent(FALL_ID)).resolves.toEqual([
+      { notification: { id: 'n-1' }, recipientUserId: MANAGER_ID },
+    ]);
+    expect(tx.fallEvent.findFirst.mock.calls[0][0].where).toMatchObject({
+      id: FALL_ID,
+      status: 'detected',
+      Family: { status: 'active' },
+      FamilyMember: { status: 'accepted' },
+    });
+    expect(tx.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          recipient_user_id: MANAGER_ID,
+          notification_type: 'fall_detected',
+          related_table: 'fall_event',
+          related_id: FALL_ID,
+          metadata: {
+            fallEventId: FALL_ID,
+            memberId: MEMBER_ID,
+            occurredAt: '2026-12-03T01:00:00.000Z',
+          },
+        }),
+      }),
+    );
+    expect(tx.notificationDelivery.createMany).toHaveBeenCalledWith({
+      data: [{ notificationId: 'n-1', deviceId: DEVICE_ID }],
+      skipDuplicates: true,
+    });
+  });
+
+  it('does nothing for a fall that is handled, not open or not a care recipient', async () => {
+    const { tx, repository } = setup({ event: null });
+    await expect(repository.createFromFallEvent(FALL_ID)).resolves.toEqual([]);
+    expect(tx.notification.create).not.toHaveBeenCalled();
+  });
+
+  it('never notifies the same manager twice for one fall', async () => {
+    const { tx, repository } = setup({ existing: { id: 'old' } });
+    await expect(repository.createFromFallEvent(FALL_ID)).resolves.toEqual([]);
+    expect(tx.notification.create).not.toHaveBeenCalled();
+  });
+
+  describe('serialization conflicts', () => {
+    const conflict = () =>
+      new Prisma.PrismaClientKnownRequestError('serialization failure', {
+        code: 'P2034',
+        clientVersion: 'test',
+      });
+
+    it('retries a serialization failure instead of losing the alert', async () => {
+      const { prisma, tx, repository } = setup();
+      prisma.$transaction.mockRejectedValueOnce(conflict());
+      await expect(repository.createFromFallEvent(FALL_ID)).resolves.toEqual([
+        { notification: { id: 'n-1' }, recipientUserId: MANAGER_ID },
+      ]);
+      expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+      expect(prisma.$transaction.mock.calls[1][1]).toEqual({
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      });
+      expect(tx.notification.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives up after the retry limit', async () => {
+      const { prisma, repository } = setup();
+      for (let i = 0; i < NOTIFICATION_TRANSACTION_RETRY_LIMIT; i++) {
+        prisma.$transaction.mockRejectedValueOnce(conflict());
+      }
+      await expect(repository.createFromFallEvent(FALL_ID)).rejects.toThrow(
+        'serialization failure',
+      );
+      expect(prisma.$transaction).toHaveBeenCalledTimes(
+        NOTIFICATION_TRANSACTION_RETRY_LIMIT,
+      );
+    });
+
+    it('does not retry other errors', async () => {
+      const { prisma, repository } = setup();
+      prisma.$transaction.mockRejectedValueOnce(new Error('db down'));
+      await expect(repository.createFromFallEvent(FALL_ID)).rejects.toThrow(
+        'db down',
+      );
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+  });
+});

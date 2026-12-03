@@ -54,6 +54,14 @@ export class NotificationsService {
     return created;
   }
 
+  /** A fall nobody was told about (no SOS reached the server). */
+  async processFallEvent(fallEventId: string) {
+    const created = await this.repository.createFromFallEvent(fallEventId);
+    this.emitCreated(created);
+    await this.deliverCreated(created);
+    return created;
+  }
+
   async processReminderLog(logId: string) {
     const created = await this.repository.createFromReminderLog(logId);
     this.emitCreated(created);
@@ -373,6 +381,9 @@ export class NotificationsService {
         : {}),
       ...(typeof metadata.priority === 'string'
         ? { priority: metadata.priority }
+        : {}),
+      ...(typeof metadata.fallEventId === 'string'
+        ? { fallEventId: metadata.fallEventId }
         : {}),
     };
   }

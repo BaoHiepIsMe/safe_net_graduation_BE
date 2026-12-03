@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  FALL_DETECTED_FUTURE_TOLERANCE_MS,
+  FALL_DETECTED_MAX_AGE_MS,
   FALL_EVENT_DEFAULT_LIMIT,
   FALL_EVENT_MAX_LIMIT,
   FALL_REPORT_OUTCOMES,
@@ -27,6 +29,18 @@ export const reportFallSchema = z
         code: 'custom',
         path: ['longitude'],
         message: 'latitude and longitude go together',
+      });
+    }
+    const detectedAt = Date.parse(value.detectedAt);
+    const now = Date.now();
+    if (
+      detectedAt > now + FALL_DETECTED_FUTURE_TOLERANCE_MS ||
+      detectedAt < now - FALL_DETECTED_MAX_AGE_MS
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['detectedAt'],
+        message: 'detectedAt must be within the last 7 days, not the future',
       });
     }
     if (value.outcome !== 'sos_sent' && value.sosClientRequestId) {

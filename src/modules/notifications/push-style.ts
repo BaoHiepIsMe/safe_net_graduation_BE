@@ -41,12 +41,18 @@ export function pushStyleOf(type: string): PushStyle {
   if (type === 'message') {
     return { channelId: 'messages', urgent: false, dataOnlyOnAndroid: true };
   }
+  // A due reminder (e.g. medicine) must not wait for Android Doze.
+  if (type === 'reminder') {
+    return { channelId: 'reminders', urgent: true, dataOnlyOnAndroid: false };
+  }
   return { channelId: 'reminders', urgent: false, dataOnlyOnAndroid: false };
 }
 
 /** Metadata keys that point at the thing a tapped push should open. */
 const ENTITY_ID_KEYS = [
+  'memberId',
   'sosEventId',
+  'fallEventId',
   'geofenceId',
   'reminderId',
   'reminderLogId',
@@ -54,6 +60,18 @@ const ENTITY_ID_KEYS = [
   'messageId',
   'callId',
 ] as const;
+
+/** The metadata key of the thing each type's push opens. */
+const MAIN_ID_KEY: Partial<Record<string, (typeof ENTITY_ID_KEYS)[number]>> = {
+  sos_alert: 'sosEventId',
+  fall_detected: 'fallEventId',
+  location_signal_lost: 'memberId',
+  geofence_enter: 'geofenceId',
+  geofence_exit: 'geofenceId',
+  reminder: 'reminderId',
+  message: 'conversationId',
+  call_incoming: 'callId',
+};
 
 /**
  * Ids copied from the notification metadata into the push data. `id` is the
@@ -74,17 +92,7 @@ export function pushIdsOf(
     const value = meta[key];
     if (typeof value === 'string' && value.length > 0) ids[key] = value;
   }
-  const main =
-    type === 'sos_alert'
-      ? ids.sosEventId
-      : type === 'geofence_enter' || type === 'geofence_exit'
-        ? ids.geofenceId
-        : type === 'reminder'
-          ? ids.reminderId
-          : type === 'message'
-            ? ids.conversationId
-            : type === 'call_incoming'
-              ? ids.callId
-              : undefined;
+  const mainKey = MAIN_ID_KEY[type];
+  const main = mainKey ? ids[mainKey] : undefined;
   return { ...ids, id: main ?? notificationId };
 }

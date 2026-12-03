@@ -94,6 +94,17 @@ describe('NotificationsRepository message integration', () => {
     ).toHaveLength(2);
   });
 
+  it('never pushes a message that was already unsent', async () => {
+    const { repository, tx } = setup();
+    tx.message.findFirst.mockResolvedValue(null);
+    await expect(repository.createFromMessage(MESSAGE)).resolves.toEqual([]);
+    expect(tx.message.findFirst.mock.calls[0][0].where).toMatchObject({
+      id: MESSAGE,
+      deletedAt: null,
+    });
+    expect(tx.notification.create).not.toHaveBeenCalled();
+  });
+
   it('does not duplicate notification state when the same message is processed again', async () => {
     const { repository, tx } = setup({ existing: true });
     await expect(repository.createFromMessage(MESSAGE)).resolves.toEqual([]);
