@@ -159,6 +159,12 @@ Ngoài phạm vi (không test): iOS, Google Play, camera (stream và AI té ngã
 ## 15. Cài đặt và bảo mật
 
 - [ ] **15.1** Khoá sinh trắc học: bật → mở app phải xác thực; màn đếm ngược té ngã và báo động SOS **không** đòi vân tay.
+- [ ] **15.1a** Bật khoá: app bắt **tạo mã PIN 6 số trước** (nhập 2 lần), rồi mới hỏi vân tay. `123456`, `111111` bị từ chối ("quá dễ đoán"); nhập lại sai → "Mã PIN không khớp". Bấm quay lại ở màn tạo PIN → công tắc vẫn tắt.
+- [ ] **15.1b** Mở app: huỷ hoặc quét sai vân tay → hiện bàn phím PIN; nhập đúng → vào app. Có nút "Dùng sinh trắc học" để thử lại vân tay.
+- [ ] **15.1c** Xoá hết vân tay trong Cài đặt máy → mở app: hiện ngay bàn phím PIN, không hỏi vân tay.
+- [ ] **15.1d** Nhập sai PIN 5 lần → "Thử lại sau 30 giây"; tắt hẳn app rồi mở lại vẫn phải chờ. Sai tiếp → chờ 1 phút, 2 phút… (tối đa 15 phút).
+- [ ] **15.1e** Cài đặt → Sinh trắc học → "Đổi mã PIN": phải nhập PIN cũ đúng mới đặt PIN mới.
+- [ ] **15.1f** Quên PIN: ở màn khoá bấm "Đăng xuất" → đăng nhập lại bằng mật khẩu → khoá đang tắt trên máy này; bật lại phải tạo PIN mới.
 - [ ] **15.2** Giao diện sáng/tối/theo hệ thống.
 - [ ] **15.3** Ngôn ngữ Việt/Anh: đổi → chữ trên các màn chính đổi theo.
 - [ ] **15.4** Trung tâm trợ giúp, giới thiệu app mở được.
