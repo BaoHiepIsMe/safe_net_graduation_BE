@@ -26,6 +26,12 @@ export interface PushNotificationPayload {
   dataOnlyOnAndroid?: boolean;
   /** iOS groups alerts with the same thread id. */
   threadId?: string;
+  /**
+   * Same key, same notification: Android `tag` and `collapseKey`, APNs
+   * `apns-collapse-id` (at most 64 bytes). A repeat replaces the earlier
+   * one instead of stacking.
+   */
+  collapseKey?: string;
 }
 
 /** A silent message the app handles itself, even in the background. */
@@ -208,8 +214,12 @@ export function buildPushMessage(payload: PushNotificationPayload): Message {
     // A data-only push must wake a closed app to be shown at all.
     priority: payload.urgent || dataOnly ? 'high' : 'normal',
   };
-  if (!dataOnly && payload.channelId) {
-    android.notification = { channelId: payload.channelId };
+  if (payload.collapseKey) android.collapseKey = payload.collapseKey;
+  if (!dataOnly && (payload.channelId || payload.collapseKey)) {
+    android.notification = {
+      ...(payload.channelId ? { channelId: payload.channelId } : {}),
+      ...(payload.collapseKey ? { tag: payload.collapseKey } : {}),
+    };
   }
   const aps: Aps = { sound: 'default' };
   if (dataOnly) aps.alert = { title: payload.title, body: payload.body };
@@ -217,7 +227,13 @@ export function buildPushMessage(payload: PushNotificationPayload): Message {
   if (payload.urgent) aps['interruption-level'] = 'time-sensitive';
   const apns: ApnsConfig = {
     // Every alert is delivered at once; urgent ones also break through Focus.
-    headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
+    headers: {
+      'apns-push-type': 'alert',
+      'apns-priority': '10',
+      ...(payload.collapseKey
+        ? { 'apns-collapse-id': payload.collapseKey.slice(0, 64) }
+        : {}),
+    },
     payload: { aps },
   };
   return {

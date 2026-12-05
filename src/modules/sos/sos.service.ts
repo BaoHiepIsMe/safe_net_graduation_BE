@@ -17,13 +17,16 @@ import {
   SosHistoryQueryDto,
   TriggerSosDto,
   UpdateSosContactDto,
+  UpdateSosLocationDto,
 } from './dto/sos.dto';
 import {
   SOS_CANCELLED_EVENT,
   SOS_CREATED_EVENT,
+  SOS_LOCATION_UPDATED_EVENT,
   SOS_RESOLVED_EVENT,
   SosStatus,
 } from './sos.constants';
+import { bestSosLocation, mapSosEvent } from './sos.mapper';
 import { SosRepository } from './sos.repository';
 
 const cursorSchema = z
@@ -99,9 +102,23 @@ export class SosService {
       throw new NotFoundError('Device not found', ErrorCode.DEVICE_NOT_FOUND);
     }
 
-    const emitCreated = () => {
-      if (result.outcome !== 'created') return;
-      this.emitSosCreated(result.event);
+    // A new incident tells every recipient. A retry tells only those whose
+    // notification it had to create (an earlier attempt failed after the
+    // incident committed), so nobody is alerted twice.
+    const emitCreated = (
+      created: ReadonlyArray<{ recipientUserId: string }>,
+    ) => {
+      if (result.outcome === 'created') {
+        this.emitSosCreated(
+          result.event,
+          result.event.recipients.map((item) => item.recipientUserId),
+        );
+      } else if (created.length > 0) {
+        this.emitSosCreated(
+          result.event,
+          created.map((item) => item.recipientUserId),
+        );
+      }
     };
     try {
       await this.notifications.processSosEvent(result.event.id, emitCreated);
@@ -134,6 +151,34 @@ export class SosService {
     return this.mapEvent(event, userId);
   }
 
+  async updateLocation(
+    userId: string,
+    eventId: string,
+    dto: UpdateSosLocationDto,
+  ) {
+    const result = await this.repository.updateLocation(userId, eventId, dto);
+    if (result.outcome === 'not_found') this.eventNotFound();
+    if (result.outcome === 'invalid_state') {
+      throw new BusinessRuleError(
+        ErrorCode.SOS_INVALID_STATE,
+        `Cannot update the location of a ${result.currentStatus} SOS incident`,
+      );
+    }
+    if (result.outcome === 'updated') {
+      await this.emitToAuthorizedRecipients(
+        result.event,
+        SOS_LOCATION_UPDATED_EVENT,
+        {
+          id: result.event.id,
+          status: result.event.status,
+          locationAvailable: true,
+          recordedAt: result.event.latestRecordedAt,
+        },
+      );
+    }
+    return this.mapEvent(result.event, userId);
+  }
+
   resolve(userId: string, eventId: string) {
     return this.transition(userId, eventId, 'resolved');
   }
@@ -152,8 +197,8 @@ export class SosService {
       );
     }
     if (result.outcome === 'updated') {
-      this.emitToRecipients(
-        result.event.recipients.map((item) => item.recipientUserId),
+      await this.emitToAuthorizedRecipients(
+        result.event,
         target === 'resolved' ? SOS_RESOLVED_EVENT : SOS_CANCELLED_EVENT,
         {
           id: result.event.id,
@@ -182,40 +227,46 @@ export class SosService {
     });
   }
 
-  private emitSosCreated(event: any) {
+  /**
+   * Realtime for an existing incident: the actor (other devices) plus the
+   * recipients who still share an active family with them, resolved fresh.
+   */
+  private async emitToAuthorizedRecipients(
+    event: { id: string; actorUserId: string },
+    name: string,
+    payload: Record<string, unknown>,
+  ) {
+    let recipientUserIds: string[];
+    try {
+      recipientUserIds = await this.repository.listAuthorizedRecipientIds(
+        event.id,
+        event.actorUserId,
+      );
+    } catch {
+      this.logger.warn('SOS realtime recipient lookup failed');
+      return;
+    }
     this.emitToRecipients(
-      event.recipients.map((item: any) => item.recipientUserId),
-      SOS_CREATED_EVENT,
-      {
-        id: event.id,
-        status: event.status,
-        actor: event.actor,
-        locationAvailable: event.latitude !== null && event.longitude !== null,
-        triggeredAt: event.triggeredAt,
-      },
+      [event.actorUserId, ...recipientUserIds],
+      name,
+      payload,
     );
   }
 
+  private emitSosCreated(event: any, recipientUserIds: string[]) {
+    const location = bestSosLocation(event);
+    this.emitToRecipients(recipientUserIds, SOS_CREATED_EVENT, {
+      id: event.id,
+      status: event.status,
+      actor: event.actor,
+      locationAvailable: location !== null,
+      triggeredAt: event.triggeredAt,
+      pressedAt: event.pressedAt ?? null,
+    });
+  }
+
   private mapEvent(row: any, viewerUserId: string) {
-    const locationAvailable = row.latitude !== null && row.longitude !== null;
-    return {
-      id: row.id,
-      clientRequestId:
-        row.actorUserId === viewerUserId ? row.clientRequestId : null,
-      status: row.status,
-      actor: row.actor,
-      message: row.note,
-      location: {
-        available: locationAvailable,
-        latitude: locationAvailable ? Number(row.latitude) : null,
-        longitude: locationAvailable ? Number(row.longitude) : null,
-        accuracy: locationAvailable ? row.locationAccuracy : null,
-        recordedAt: locationAvailable ? row.locationRecordedAt : null,
-      },
-      triggeredAt: row.triggeredAt,
-      resolvedAt: row.resolvedAt,
-      cancelledAt: row.cancelledAt,
-    };
+    return mapSosEvent(row, viewerUserId);
   }
 
   private fingerprint(dto: TriggerSosDto) {

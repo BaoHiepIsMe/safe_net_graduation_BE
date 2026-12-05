@@ -121,7 +121,15 @@ describe('Foundation and Phase 1 security (e2e)', () => {
             quietHoursEnd: null,
           }),
         },
-        familyMember: { findFirst: jest.fn().mockResolvedValue(null) },
+        familyMember: {
+          findFirst: jest.fn().mockResolvedValue(null),
+          // Not in a family: a birthday change applies at once.
+          findMany: jest.fn().mockResolvedValue([]),
+        },
+        profileChangeRequest: {
+          findFirst: jest.fn().mockResolvedValue(null),
+          updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+        },
         conversationMember: { findFirst: jest.fn().mockResolvedValue(null) },
       })
       .compile();

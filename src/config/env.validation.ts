@@ -35,6 +35,7 @@ export const envSchema = z
     FIREBASE_CLIENT_EMAIL: optionalNonEmptyString,
     FIREBASE_PRIVATE_KEY: optionalNonEmptyString,
     SIGNAL_LOSS_ALERTS_ENABLED: z.enum(['true', 'false']).default('true'),
+    SWAGGER_ENABLED: z.enum(['true', 'false']).optional(),
     THROTTLE_TTL: z.coerce.number().int().positive().default(60000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
     MAX_BODY_SIZE: z
@@ -51,6 +52,12 @@ export const envSchema = z
     TURN_USERNAME: optionalNonEmptyString,
     TURN_CREDENTIAL: optionalNonEmptyString,
     TURN_SECRET: optionalNonEmptyString,
+    GEMINI_API_KEY: optionalNonEmptyString,
+    GEMINI_MODEL: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9.-]{1,64}$/)
+      .default('gemini-2.5-flash'),
     DAILY_STATUS_DEFAULT_TIMEZONE: z
       .string()
       .trim()

@@ -1,10 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
-import { Logger } from '@nestjs/common';
+import { INestApplication, Logger } from '@nestjs/common';
 import { json, urlencoded } from 'express';
 
 import { AppModule } from './app.module';
+import {
+  applySecurityHeaders,
+  shouldServeSwagger,
+} from './bootstrap/http-security';
 import { createCorsOptions } from './config/cors.config';
 import { ConfiguredSocketIoAdapter } from './infrastructure/realtime/configured-socket-io.adapter';
 
@@ -23,6 +27,8 @@ async function bootstrap() {
   // Ensure Prisma and scheduler lifecycle hooks run on SIGTERM/SIGINT.
   app.enableShutdownHooks();
 
+  applySecurityHeaders(app);
+
   // Body parser limits
   app.use(json({ limit: maxBodySize }));
   app.use(urlencoded({ limit: maxBodySize, extended: true }));
@@ -37,7 +43,24 @@ async function bootstrap() {
   // Global prefix
   app.setGlobalPrefix(apiPrefix);
 
-  // Swagger Documentation Setup
+  const serveSwagger = shouldServeSwagger(
+    configService.get<string>('nodeEnv'),
+    configService.get<string>('swaggerEnabled'),
+  );
+  if (serveSwagger) setUpSwagger(app);
+
+  await app.listen(port);
+  logger.log(
+    `SafeNet backend server is running on: http://localhost:${port}/${apiPrefix}`,
+  );
+  if (serveSwagger) {
+    logger.log(
+      `Swagger documentation available at: http://localhost:${port}/api/docs`,
+    );
+  }
+}
+
+function setUpSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
     .setTitle('SafeNet Backend API')
     .setDescription(
@@ -73,14 +96,6 @@ async function bootstrap() {
       persistAuthorization: true,
     },
   });
-
-  await app.listen(port);
-  logger.log(
-    `SafeNet backend server is running on: http://localhost:${port}/${apiPrefix}`,
-  );
-  logger.log(
-    `Swagger documentation available at: http://localhost:${port}/api/docs`,
-  );
 }
 
 void bootstrap();

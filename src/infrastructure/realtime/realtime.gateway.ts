@@ -36,6 +36,9 @@ import { ChatRepository } from '../../modules/chat/chat.repository';
 export const PRESENCE_CHANGED_EVENT = 'presence.changed';
 export const PRESENCE_OFFLINE_GRACE_MS = 30_000;
 
+/** Sent to `user:{id}` when that user is no longer in a family. */
+export const FAMILY_MEMBERSHIP_REVOKED_EVENT = 'family.membership_revoked';
+
 @WebSocketGateway()
 export class RealtimeGateway
   implements OnGatewayConnection, OnGatewayDisconnect, OnModuleDestroy
@@ -376,6 +379,38 @@ export class RealtimeGateway
         updated: result.outcome === 'updated',
       },
     };
+  }
+
+  /**
+   * After [userId] left or was removed from [familyId] (committed): their
+   * sockets leave `family:{familyId}` and every `member:`/`chat:` room the
+   * fresh DB check no longer allows, then the user is told.
+   */
+  async revokeFamilyRooms(userId: string, familyId: string): Promise<void> {
+    if (!this.server) return;
+    const familyRoom = `family:${familyId}`;
+    const sockets = await this.server.in(`user:${userId}`).fetchSockets();
+    const checked = new Map<string, boolean>();
+    for (const socket of sockets) {
+      for (const room of socket.rooms) {
+        if (room === familyRoom) {
+          socket.leave(room);
+          continue;
+        }
+        if (!room.startsWith('member:') && !room.startsWith('chat:')) {
+          continue;
+        }
+        let allowed = checked.get(room);
+        if (allowed === undefined) {
+          allowed = Boolean(
+            await this.roomAuthorization.authorize(userId, room),
+          );
+          checked.set(room, allowed);
+        }
+        if (!allowed) socket.leave(room);
+      }
+    }
+    this.emitToUser(userId, FAMILY_MEMBERSHIP_REVOKED_EVENT, { familyId });
   }
 
   // Broadcasters for domain services

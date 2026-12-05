@@ -65,7 +65,7 @@ runtimeDescribe('Geofence assignment runtime regression', () => {
           data: {
             familyId: created.id,
             userId: profileA.id,
-            role: 'manager',
+            canManageCare: true,
             familyLabel: 'other',
             status: 'accepted',
             acceptedAt: new Date(),
@@ -75,7 +75,6 @@ runtimeDescribe('Geofence assignment runtime regression', () => {
           data: {
             familyId: created.id,
             userId: profileB.id,
-            role: 'adult',
             familyLabel: 'other',
             status: 'accepted',
             acceptedAt: new Date(),

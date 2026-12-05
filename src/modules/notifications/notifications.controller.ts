@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -25,6 +34,7 @@ import { NotificationsService } from './notifications.service';
 import {
   emptyMutationBodySchema,
   notificationListSuccessSchema,
+  notificationReceivedSuccessSchema,
   notificationSuccessSchema,
   readAllSuccessSchema,
   unreadCountSuccessSchema,
@@ -44,7 +54,19 @@ export class NotificationsController {
   @ApiQuery({
     name: 'type',
     required: false,
-    enum: ['geofence_enter', 'geofence_exit', 'sos_alert', 'fall_detected'],
+    isArray: true,
+    style: 'form',
+    explode: false,
+    enum: [
+      'geofence_enter',
+      'geofence_exit',
+      'sos_alert',
+      'fall_detected',
+      'care_recipient_left',
+    ],
+    description:
+      'One type, or several comma-separated (sos_alert,fall_detected): ' +
+      'notifications of any of them.',
   })
   @ApiResponse({ status: 200, schema: notificationListSuccessSchema })
   @ApiStandardErrors(400, 401, 404, 429, 500)
@@ -87,6 +109,25 @@ export class NotificationsController {
     params: NotificationParam,
   ) {
     return this.service.getOne(user.id, params.notificationId);
+  }
+
+  @Post(':notificationId/received')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Record when the phone received an owned notification (first report wins)',
+  })
+  @ApiParam({ name: 'notificationId', format: 'uuid' })
+  @ApiBody({ schema: emptyMutationBodySchema })
+  @ApiResponse({ status: 200, schema: notificationReceivedSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  markReceived(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(notificationParamSchema))
+    params: NotificationParam,
+    @Body(new ZodValidationPipe(emptyNotificationMutationSchema)) _body: object,
+  ) {
+    return this.service.markReceived(user.id, params.notificationId);
   }
 
   @Patch(':notificationId/read')

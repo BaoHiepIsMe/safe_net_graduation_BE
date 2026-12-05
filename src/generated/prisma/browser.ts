@@ -178,6 +178,24 @@ export type SosEvent = Prisma.SosEventModel
  */
 export type SosRecipient = Prisma.SosRecipientModel
 /**
+ * Model SosDispatch
+ * What the victim's phone did over its own SIM for an SOS: one row per
+ * SMS or call attempt (event, channel, kind, phone, round).
+ */
+export type SosDispatch = Prisma.SosDispatchModel
+/**
+ * Model ProfileChangeRequest
+ * The daily morning prepaid SIM balance read on the user's phone.
+ * A date-of-birth change that would move a family member across the
+ * 18-year line; it waits for one of their care managers.
+ */
+export type ProfileChangeRequest = Prisma.ProfileChangeRequestModel
+/**
+ * Model SimBalanceCheck
+ * 
+ */
+export type SimBalanceCheck = Prisma.SimBalanceCheckModel
+/**
  * Model UserSetting
  * 
  */

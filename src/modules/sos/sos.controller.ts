@@ -25,39 +25,63 @@ import { ApiStandardErrors } from '../../common/swagger/api-docs';
 import {
   createSosContactSchema,
   emptySosTransitionSchema,
+  reportSosDispatchesSchema,
   sosContactListQuerySchema,
   sosContactParamSchema,
   sosEventParamSchema,
   sosHistoryQuerySchema,
   triggerSosSchema,
   updateSosContactSchema,
+  updateSosLocationSchema,
 } from './dto/sos.dto';
 import type {
   CreateSosContactDto,
+  ReportSosDispatchesDto,
   SosContactListQueryDto,
   SosContactParam,
   SosEventParam,
   SosHistoryQueryDto,
   TriggerSosDto,
   UpdateSosContactDto,
+  UpdateSosLocationDto,
 } from './dto/sos.dto';
+import { SosAlertsService } from './sos-alerts.service';
 import { SosService } from './sos.service';
 import {
   createSosContactBodySchema,
   emptySosBodySchema,
+  reportSosDispatchesBodySchema,
+  sosAlertTargetsSuccessSchema,
+  sosDispatchListSuccessSchema,
+  sosDispatchReportSuccessSchema,
   sosContactListSuccessSchema,
   sosContactSuccessSchema,
   sosEventSuccessSchema,
   sosHistorySuccessSchema,
   triggerSosBodySchema,
   updateSosContactBodySchema,
+  updateSosLocationBodySchema,
 } from './sos.swagger';
 
 @ApiBearerAuth('JWT-auth')
 @ApiTags('SOS / Emergency')
 @Controller('sos')
 export class SosController {
-  constructor(private readonly service: SosService) {}
+  constructor(
+    private readonly service: SosService,
+    private readonly alerts: SosAlertsService,
+  ) {}
+
+  @Get('alert-targets')
+  @ApiOperation({
+    summary:
+      'Ordered SMS/call targets for the authenticated user (cache for offline SOS)',
+  })
+  @ApiResponse({ status: 200, schema: sosAlertTargetsSuccessSchema })
+  @ApiStandardErrors(401, 429, 500)
+  alertTargets(@CurrentUser() user: AuthUser) {
+    return this.alerts.alertTargets(user.id);
+  }
 
   @Get('contacts')
   @ApiOperation({ summary: 'List the authenticated user emergency contacts' })
@@ -160,6 +184,73 @@ export class SosController {
     @Param(new ZodValidationPipe(sosEventParamSchema)) params: SosEventParam,
   ) {
     return this.service.detail(user.id, params.sosEventId);
+  }
+
+  @Post(':sosEventId/location')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Send a newer location for an owned active SOS',
+  })
+  @ApiParam({ name: 'sosEventId', format: 'uuid' })
+  @ApiBody({ schema: updateSosLocationBodySchema })
+  @ApiResponse({ status: 200, schema: sosEventSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 422, 429, 500)
+  updateLocation(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(sosEventParamSchema)) params: SosEventParam,
+    @Body(new ZodValidationPipe(updateSosLocationSchema))
+    dto: UpdateSosLocationDto,
+  ) {
+    return this.service.updateLocation(user.id, params.sosEventId, dto);
+  }
+
+  @Post(':sosEventId/dispatches')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Report SMS/call attempts made from the actor phone SIM',
+  })
+  @ApiParam({ name: 'sosEventId', format: 'uuid' })
+  @ApiBody({ schema: reportSosDispatchesBodySchema })
+  @ApiResponse({ status: 200, schema: sosDispatchReportSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  reportDispatches(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(sosEventParamSchema)) params: SosEventParam,
+    @Body(new ZodValidationPipe(reportSosDispatchesSchema))
+    dto: ReportSosDispatchesDto,
+  ) {
+    return this.alerts.reportDispatches(user.id, params.sosEventId, dto);
+  }
+
+  @Get(':sosEventId/dispatches')
+  @ApiOperation({
+    summary: 'SMS/call attempts of an actor- or recipient-authorized SOS',
+  })
+  @ApiParam({ name: 'sosEventId', format: 'uuid' })
+  @ApiResponse({ status: 200, schema: sosDispatchListSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  listDispatches(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(sosEventParamSchema)) params: SosEventParam,
+  ) {
+    return this.alerts.listDispatches(user.id, params.sosEventId);
+  }
+
+  @Post(':sosEventId/acknowledge')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'A recipient says "Đã nhận, đang xử lý" (set once while active)',
+  })
+  @ApiParam({ name: 'sosEventId', format: 'uuid' })
+  @ApiBody({ schema: emptySosBodySchema })
+  @ApiResponse({ status: 200, schema: sosEventSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 422, 429, 500)
+  acknowledge(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(sosEventParamSchema)) params: SosEventParam,
+    @Body(new ZodValidationPipe(emptySosTransitionSchema)) _body: object,
+  ) {
+    return this.alerts.acknowledge(user.id, params.sosEventId);
   }
 
   @Patch(':sosEventId/resolve')

@@ -429,6 +429,9 @@ export const ModelName = {
   SosContact: 'SosContact',
   SosEvent: 'SosEvent',
   SosRecipient: 'SosRecipient',
+  SosDispatch: 'SosDispatch',
+  ProfileChangeRequest: 'ProfileChangeRequest',
+  SimBalanceCheck: 'SimBalanceCheck',
   UserSetting: 'UserSetting',
   LocationShareViewer: 'LocationShareViewer'
 } as const
@@ -446,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "userSetting" | "locationShareViewer"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2818,6 +2821,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SosDispatch: {
+      payload: Prisma.$SosDispatchPayload<ExtArgs>
+      fields: Prisma.SosDispatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SosDispatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SosDispatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>
+        }
+        findFirst: {
+          args: Prisma.SosDispatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SosDispatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>
+        }
+        findMany: {
+          args: Prisma.SosDispatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>[]
+        }
+        create: {
+          args: Prisma.SosDispatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>
+        }
+        createMany: {
+          args: Prisma.SosDispatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SosDispatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>[]
+        }
+        delete: {
+          args: Prisma.SosDispatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>
+        }
+        update: {
+          args: Prisma.SosDispatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.SosDispatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SosDispatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SosDispatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.SosDispatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SosDispatchPayload>
+        }
+        aggregate: {
+          args: Prisma.SosDispatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSosDispatch>
+        }
+        groupBy: {
+          args: Prisma.SosDispatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SosDispatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SosDispatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SosDispatchCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProfileChangeRequest: {
+      payload: Prisma.$ProfileChangeRequestPayload<ExtArgs>
+      fields: Prisma.ProfileChangeRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfileChangeRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfileChangeRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfileChangeRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfileChangeRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>
+        }
+        findMany: {
+          args: Prisma.ProfileChangeRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>[]
+        }
+        create: {
+          args: Prisma.ProfileChangeRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>
+        }
+        createMany: {
+          args: Prisma.ProfileChangeRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfileChangeRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfileChangeRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>
+        }
+        update: {
+          args: Prisma.ProfileChangeRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfileChangeRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfileChangeRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfileChangeRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfileChangeRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileChangeRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfileChangeRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfileChangeRequest>
+        }
+        groupBy: {
+          args: Prisma.ProfileChangeRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileChangeRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfileChangeRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileChangeRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    SimBalanceCheck: {
+      payload: Prisma.$SimBalanceCheckPayload<ExtArgs>
+      fields: Prisma.SimBalanceCheckFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SimBalanceCheckFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SimBalanceCheckFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>
+        }
+        findFirst: {
+          args: Prisma.SimBalanceCheckFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SimBalanceCheckFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>
+        }
+        findMany: {
+          args: Prisma.SimBalanceCheckFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>[]
+        }
+        create: {
+          args: Prisma.SimBalanceCheckCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>
+        }
+        createMany: {
+          args: Prisma.SimBalanceCheckCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SimBalanceCheckCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>[]
+        }
+        delete: {
+          args: Prisma.SimBalanceCheckDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>
+        }
+        update: {
+          args: Prisma.SimBalanceCheckUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>
+        }
+        deleteMany: {
+          args: Prisma.SimBalanceCheckDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SimBalanceCheckUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SimBalanceCheckUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>[]
+        }
+        upsert: {
+          args: Prisma.SimBalanceCheckUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SimBalanceCheckPayload>
+        }
+        aggregate: {
+          args: Prisma.SimBalanceCheckAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSimBalanceCheck>
+        }
+        groupBy: {
+          args: Prisma.SimBalanceCheckGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SimBalanceCheckGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SimBalanceCheckCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SimBalanceCheckCountAggregateOutputType> | number
+        }
+      }
+    }
     UserSetting: {
       payload: Prisma.$UserSettingPayload<ExtArgs>
       fields: Prisma.UserSettingFieldRefs
@@ -3173,6 +3398,7 @@ export const FallEventScalarFieldEnum = {
   note: 'note',
   client_request_id: 'client_request_id',
   sos_client_request_id: 'sos_client_request_id',
+  false_alarm_reported_at: 'false_alarm_reported_at',
   updated_at: 'updated_at'
 } as const
 
@@ -3199,7 +3425,6 @@ export const FamilyMemberScalarFieldEnum = {
   familyId: 'familyId',
   userId: 'userId',
   invitedByUserId: 'invitedByUserId',
-  role: 'role',
   familyLabel: 'familyLabel',
   displayName: 'displayName',
   status: 'status',
@@ -3349,6 +3574,7 @@ export const NotificationScalarFieldEnum = {
   metadata: 'metadata',
   is_read: 'is_read',
   read_at: 'read_at',
+  received_at: 'received_at',
   created_at: 'created_at'
 } as const
 
@@ -3364,6 +3590,7 @@ export const NotificationDeliveryScalarFieldEnum = {
   lastAttemptAt: 'lastAttemptAt',
   sentAt: 'sentAt',
   errorCategory: 'errorCategory',
+  nextAttemptAt: 'nextAttemptAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3434,7 +3661,6 @@ export const ProfileScalarFieldEnum = {
   avatarUrl: 'avatarUrl',
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
-  role: 'role',
   uiMode: 'uiMode',
   accountStatus: 'accountStatus',
   lastSeenAt: 'lastSeenAt',
@@ -3527,6 +3753,11 @@ export const SosEventScalarFieldEnum = {
   handledBy: 'handledBy',
   handledAt: 'handledAt',
   note: 'note',
+  pressedAt: 'pressedAt',
+  latestLatitude: 'latestLatitude',
+  latestLongitude: 'latestLongitude',
+  latestAccuracy: 'latestAccuracy',
+  latestRecordedAt: 'latestRecordedAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -3542,6 +3773,59 @@ export const SosRecipientScalarFieldEnum = {
 } as const
 
 export type SosRecipientScalarFieldEnum = (typeof SosRecipientScalarFieldEnum)[keyof typeof SosRecipientScalarFieldEnum]
+
+
+export const SosDispatchScalarFieldEnum = {
+  id: 'id',
+  sosEventId: 'sosEventId',
+  channel: 'channel',
+  kind: 'kind',
+  round: 'round',
+  phone: 'phone',
+  targetUserId: 'targetUserId',
+  sosContactId: 'sosContactId',
+  simSlot: 'simSlot',
+  status: 'status',
+  errorCategory: 'errorCategory',
+  attemptedAt: 'attemptedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SosDispatchScalarFieldEnum = (typeof SosDispatchScalarFieldEnum)[keyof typeof SosDispatchScalarFieldEnum]
+
+
+export const ProfileChangeRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  field: 'field',
+  requestedDateOfBirth: 'requestedDateOfBirth',
+  previousDateOfBirth: 'previousDateOfBirth',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  decidedBy: 'decidedBy',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfileChangeRequestScalarFieldEnum = (typeof ProfileChangeRequestScalarFieldEnum)[keyof typeof ProfileChangeRequestScalarFieldEnum]
+
+
+export const SimBalanceCheckScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  checkedOn: 'checkedOn',
+  status: 'status',
+  balanceVnd: 'balanceVnd',
+  source: 'source',
+  ussdShape: 'ussdShape',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SimBalanceCheckScalarFieldEnum = (typeof SimBalanceCheckScalarFieldEnum)[keyof typeof SimBalanceCheckScalarFieldEnum]
 
 
 export const UserSettingScalarFieldEnum = {
@@ -3902,6 +4186,9 @@ export type GlobalOmitConfig = {
   sosContact?: Prisma.SosContactOmit
   sosEvent?: Prisma.SosEventOmit
   sosRecipient?: Prisma.SosRecipientOmit
+  sosDispatch?: Prisma.SosDispatchOmit
+  profileChangeRequest?: Prisma.ProfileChangeRequestOmit
+  simBalanceCheck?: Prisma.SimBalanceCheckOmit
   userSetting?: Prisma.UserSettingOmit
   locationShareViewer?: Prisma.LocationShareViewerOmit
 }

@@ -8,6 +8,7 @@ import {
   SosHistoryQueryDto,
   TriggerSosDto,
   UpdateSosContactDto,
+  UpdateSosLocationDto,
 } from './dto/sos.dto';
 import { SOS_TRANSACTION_RETRY_LIMIT, SosStatus } from './sos.constants';
 
@@ -22,7 +23,7 @@ const safeContactSelect = {
   linkedUser: { select: { id: true, fullName: true, avatarUrl: true } },
 } as const;
 
-const safeSosSelect = {
+export const safeSosSelect = {
   id: true,
   actorUserId: true,
   clientRequestId: true,
@@ -32,12 +33,55 @@ const safeSosSelect = {
   locationAccuracy: true,
   locationRecordedAt: true,
   note: true,
+  pressedAt: true,
+  latestLatitude: true,
+  latestLongitude: true,
+  latestAccuracy: true,
+  latestRecordedAt: true,
   triggeredAt: true,
   resolvedAt: true,
   cancelledAt: true,
+  handledAt: true,
   actor: { select: { id: true, fullName: true, avatarUrl: true } },
+  handler: { select: { id: true, fullName: true, avatarUrl: true } },
   recipients: { select: { recipientUserId: true } },
 } as const;
+
+/**
+ * A recipient keeps access to an incident only while they still share an
+ * active family with the actor as accepted members. Removal, leaving or
+ * archiving revokes it.
+ */
+export function sharesActiveFamilyWith(userId: string) {
+  return {
+    family_members_family_members_user_idToprofiles: {
+      some: {
+        status: 'accepted',
+        family: {
+          status: 'active',
+          members: { some: { userId, status: 'accepted' } },
+        },
+      },
+    },
+  } satisfies Prisma.ProfileWhereInput;
+}
+
+/** Retries a serializable SOS transaction that lost a write conflict. */
+export async function withSosTransactionRetry<T>(
+  work: () => Promise<T>,
+): Promise<T> {
+  for (let attempt = 1; attempt <= SOS_TRANSACTION_RETRY_LIMIT; attempt++) {
+    try {
+      return await work();
+    } catch (error) {
+      const retryable =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2034';
+      if (!retryable || attempt === SOS_TRANSACTION_RETRY_LIMIT) throw error;
+    }
+  }
+  throw new Error('Unreachable SOS transaction retry state');
+}
 
 @Injectable()
 export class SosRepository {
@@ -292,6 +336,12 @@ export class SosRepository {
                     locationRecordedAt: current?.recordedAt,
                   }),
               note: dto.message,
+              // A phone clock running ahead never puts the press after the
+              // server received it.
+              pressedAt:
+                dto.pressedAt && dto.pressedAt.getTime() > Date.now()
+                  ? new Date()
+                  : dto.pressedAt,
               recipients: {
                 create: [...recipients].map(([recipientUserId, source]) => ({
                   recipientUserId,
@@ -338,11 +388,78 @@ export class SosRepository {
         id: eventId,
         OR: [
           { actorUserId: userId },
-          { recipients: { some: { recipientUserId: userId } } },
+          {
+            recipients: { some: { recipientUserId: userId } },
+            // A recipient keeps access (and so the location) only while
+            // they still share an active family with the actor.
+            actor: sharesActiveFamilyWith(userId),
+          },
         ],
       },
       select: safeSosSelect,
     });
+  }
+
+  /**
+   * Recipients (other than the actor) who may still see the incident,
+   * resolved fresh so a removed member gets no further realtime events.
+   */
+  async listAuthorizedRecipientIds(eventId: string, actorUserId: string) {
+    const rows = await this.prisma.sosRecipient.findMany({
+      where: {
+        sosEventId: eventId,
+        recipientUserId: { not: actorUserId },
+        recipient: sharesActiveFamilyWith(actorUserId),
+      },
+      select: { recipientUserId: true },
+    });
+    return rows.map((row) => row.recipientUserId);
+  }
+
+  /**
+   * The actor refines the location of an active incident. The trigger
+   * snapshot stays immutable; only a newer fix replaces `latest_*`.
+   */
+  updateLocation(
+    actorUserId: string,
+    eventId: string,
+    location: UpdateSosLocationDto,
+  ) {
+    return this.withTransactionRetry(() =>
+      this.prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.sosEvent.findFirst({
+            where: { id: eventId, actorUserId },
+            select: safeSosSelect,
+          });
+          if (!existing) return { outcome: 'not_found' as const };
+          if (existing.status !== 'active') {
+            return {
+              outcome: 'invalid_state' as const,
+              currentStatus: existing.status,
+            };
+          }
+          const current =
+            existing.latestRecordedAt ?? existing.locationRecordedAt;
+          if (current && location.recordedAt <= current) {
+            return { outcome: 'stale' as const, event: existing };
+          }
+          const event = await tx.sosEvent.update({
+            where: { id: eventId },
+            data: {
+              latestLatitude: location.latitude,
+              latestLongitude: location.longitude,
+              latestAccuracy: location.accuracy ?? null,
+              latestRecordedAt: location.recordedAt,
+              updatedAt: new Date(),
+            },
+            select: safeSosSelect,
+          });
+          return { outcome: 'updated' as const, event };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      ),
+    );
   }
 
   transition(actorUserId: string, eventId: string, target: SosStatus) {
@@ -402,17 +519,7 @@ export class SosRepository {
     return membership?.id ?? null;
   }
 
-  private async withTransactionRetry<T>(work: () => Promise<T>): Promise<T> {
-    for (let attempt = 1; attempt <= SOS_TRANSACTION_RETRY_LIMIT; attempt++) {
-      try {
-        return await work();
-      } catch (error) {
-        const retryable =
-          error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2034';
-        if (!retryable || attempt === SOS_TRANSACTION_RETRY_LIMIT) throw error;
-      }
-    }
-    throw new Error('Unreachable SOS transaction retry state');
+  private withTransactionRetry<T>(work: () => Promise<T>): Promise<T> {
+    return withSosTransactionRetry(work);
   }
 }

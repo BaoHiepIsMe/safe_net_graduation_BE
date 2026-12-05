@@ -44,7 +44,9 @@ class InMemoryNotificationsRepository {
     if (query.read === 'read') result = result.filter((row) => row.is_read);
     if (query.read === 'unread') result = result.filter((row) => !row.is_read);
     if (query.type)
-      result = result.filter((row) => row.notification_type === query.type);
+      result = result.filter((row) =>
+        query.type.includes(row.notification_type),
+      );
     if (cursor) {
       result = result.filter(
         (row) =>
@@ -192,6 +194,28 @@ describe('Phase 6 Notifications (e2e)', () => {
       .set(auth('token-a'))
       .expect(200);
     expect(count.body.data.count).toBe(2);
+  });
+
+  it('filters by one type or several comma-separated ones', async () => {
+    const one = await request(app.getHttpServer())
+      .get('/api/v1/notifications?type=geofence_exit')
+      .set(auth('token-a'))
+      .expect(200);
+    expect(one.body.data.map((n: { id: string }) => n.id)).toEqual([
+      NOTIFICATION_B,
+    ]);
+    const several = await request(app.getHttpServer())
+      .get('/api/v1/notifications?type=geofence_enter,geofence_exit')
+      .set(auth('token-a'))
+      .expect(200);
+    expect(several.body.data.map((n: { id: string }) => n.id)).toEqual([
+      NOTIFICATION_A,
+      NOTIFICATION_B,
+    ]);
+    await request(app.getHttpServer())
+      .get('/api/v1/notifications?type=sos_alert,camera_motion')
+      .set(auth('token-a'))
+      .expect(400);
   });
 
   it('blocks cross-user reads and read mutations with stable not-found responses', async () => {

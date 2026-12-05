@@ -1,6 +1,7 @@
 export default () => ({
   port: parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
+  swaggerEnabled: process.env.SWAGGER_ENABLED,
   appName: process.env.APP_NAME || 'SafeNet-Backend',
   apiPrefix: process.env.API_PREFIX || 'api/v1',
   database: {
@@ -44,6 +45,10 @@ export default () => ({
     turnUsername: process.env.TURN_USERNAME || '',
     turnCredential: process.env.TURN_CREDENTIAL || '',
     turnSecret: process.env.TURN_SECRET || '',
+  },
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY || '',
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
   },
   signalLoss: {
     enabled: (process.env.SIGNAL_LOSS_ALERTS_ENABLED || 'true') !== 'false',

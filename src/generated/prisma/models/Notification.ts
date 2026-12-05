@@ -36,6 +36,7 @@ export type NotificationMinAggregateOutputType = {
   related_id: string | null
   is_read: boolean | null
   read_at: Date | null
+  received_at: Date | null
   created_at: Date | null
 }
 
@@ -51,6 +52,7 @@ export type NotificationMaxAggregateOutputType = {
   related_id: string | null
   is_read: boolean | null
   read_at: Date | null
+  received_at: Date | null
   created_at: Date | null
 }
 
@@ -67,6 +69,7 @@ export type NotificationCountAggregateOutputType = {
   metadata: number
   is_read: number
   read_at: number
+  received_at: number
   created_at: number
   _all: number
 }
@@ -84,6 +87,7 @@ export type NotificationMinAggregateInputType = {
   related_id?: true
   is_read?: true
   read_at?: true
+  received_at?: true
   created_at?: true
 }
 
@@ -99,6 +103,7 @@ export type NotificationMaxAggregateInputType = {
   related_id?: true
   is_read?: true
   read_at?: true
+  received_at?: true
   created_at?: true
 }
 
@@ -115,6 +120,7 @@ export type NotificationCountAggregateInputType = {
   metadata?: true
   is_read?: true
   read_at?: true
+  received_at?: true
   created_at?: true
   _all?: true
 }
@@ -204,6 +210,7 @@ export type NotificationGroupByOutputType = {
   metadata: runtime.JsonValue
   is_read: boolean
   read_at: Date | null
+  received_at: Date | null
   created_at: Date
   _count: NotificationCountAggregateOutputType | null
   _min: NotificationMinAggregateOutputType | null
@@ -241,6 +248,7 @@ export type NotificationWhereInput = {
   metadata?: Prisma.JsonFilter<"Notification">
   is_read?: Prisma.BoolFilter<"Notification"> | boolean
   read_at?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  received_at?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Notification"> | Date | string
   Family?: Prisma.XOR<Prisma.FamilyNullableScalarRelationFilter, Prisma.FamilyWhereInput> | null
   profiles_notifications_recipient_user_idToprofiles?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -261,6 +269,7 @@ export type NotificationOrderByWithRelationInput = {
   metadata?: Prisma.SortOrder
   is_read?: Prisma.SortOrder
   read_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  received_at?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   Family?: Prisma.FamilyOrderByWithRelationInput
   profiles_notifications_recipient_user_idToprofiles?: Prisma.ProfileOrderByWithRelationInput
@@ -285,6 +294,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   metadata?: Prisma.JsonFilter<"Notification">
   is_read?: Prisma.BoolFilter<"Notification"> | boolean
   read_at?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  received_at?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Notification"> | Date | string
   Family?: Prisma.XOR<Prisma.FamilyNullableScalarRelationFilter, Prisma.FamilyWhereInput> | null
   profiles_notifications_recipient_user_idToprofiles?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -305,6 +315,7 @@ export type NotificationOrderByWithAggregationInput = {
   metadata?: Prisma.SortOrder
   is_read?: Prisma.SortOrder
   read_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  received_at?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.NotificationCountOrderByAggregateInput
   _max?: Prisma.NotificationMaxOrderByAggregateInput
@@ -327,6 +338,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
   metadata?: Prisma.JsonWithAggregatesFilter<"Notification">
   is_read?: Prisma.BoolWithAggregatesFilter<"Notification"> | boolean
   read_at?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
+  received_at?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
 }
 
@@ -340,6 +352,7 @@ export type NotificationCreateInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   Family?: Prisma.FamilyCreateNestedOneWithoutNotificationInput
   profiles_notifications_recipient_user_idToprofiles: Prisma.ProfileCreateNestedOneWithoutNotifications_notifications_recipient_user_idToprofilesInput
@@ -360,6 +373,7 @@ export type NotificationUncheckedCreateInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutNotificationInput
 }
@@ -374,6 +388,7 @@ export type NotificationUpdateInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Family?: Prisma.FamilyUpdateOneWithoutNotificationNestedInput
   profiles_notifications_recipient_user_idToprofiles?: Prisma.ProfileUpdateOneRequiredWithoutNotifications_notifications_recipient_user_idToprofilesNestedInput
@@ -394,6 +409,7 @@ export type NotificationUncheckedUpdateInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
 }
@@ -411,6 +427,7 @@ export type NotificationCreateManyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
 }
 
@@ -424,6 +441,7 @@ export type NotificationUpdateManyMutationInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -440,6 +458,7 @@ export type NotificationUncheckedUpdateManyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -472,6 +491,7 @@ export type NotificationCountOrderByAggregateInput = {
   metadata?: Prisma.SortOrder
   is_read?: Prisma.SortOrder
   read_at?: Prisma.SortOrder
+  received_at?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -487,6 +507,7 @@ export type NotificationMaxOrderByAggregateInput = {
   related_id?: Prisma.SortOrder
   is_read?: Prisma.SortOrder
   read_at?: Prisma.SortOrder
+  received_at?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -502,6 +523,7 @@ export type NotificationMinOrderByAggregateInput = {
   related_id?: Prisma.SortOrder
   is_read?: Prisma.SortOrder
   read_at?: Prisma.SortOrder
+  received_at?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -660,6 +682,7 @@ export type NotificationCreateWithoutFamilyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   profiles_notifications_recipient_user_idToprofiles: Prisma.ProfileCreateNestedOneWithoutNotifications_notifications_recipient_user_idToprofilesInput
   profiles_notifications_sender_user_idToprofiles?: Prisma.ProfileCreateNestedOneWithoutNotifications_notifications_sender_user_idToprofilesInput
@@ -678,6 +701,7 @@ export type NotificationUncheckedCreateWithoutFamilyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutNotificationInput
 }
@@ -724,6 +748,7 @@ export type NotificationScalarWhereInput = {
   metadata?: Prisma.JsonFilter<"Notification">
   is_read?: Prisma.BoolFilter<"Notification"> | boolean
   read_at?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  received_at?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Notification"> | Date | string
 }
 
@@ -737,6 +762,7 @@ export type NotificationCreateWithoutDeliveriesInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   Family?: Prisma.FamilyCreateNestedOneWithoutNotificationInput
   profiles_notifications_recipient_user_idToprofiles: Prisma.ProfileCreateNestedOneWithoutNotifications_notifications_recipient_user_idToprofilesInput
@@ -756,6 +782,7 @@ export type NotificationUncheckedCreateWithoutDeliveriesInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
 }
 
@@ -785,6 +812,7 @@ export type NotificationUpdateWithoutDeliveriesInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Family?: Prisma.FamilyUpdateOneWithoutNotificationNestedInput
   profiles_notifications_recipient_user_idToprofiles?: Prisma.ProfileUpdateOneRequiredWithoutNotifications_notifications_recipient_user_idToprofilesNestedInput
@@ -804,6 +832,7 @@ export type NotificationUncheckedUpdateWithoutDeliveriesInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -817,6 +846,7 @@ export type NotificationCreateWithoutProfiles_notifications_recipient_user_idTop
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   Family?: Prisma.FamilyCreateNestedOneWithoutNotificationInput
   profiles_notifications_sender_user_idToprofiles?: Prisma.ProfileCreateNestedOneWithoutNotifications_notifications_sender_user_idToprofilesInput
@@ -835,6 +865,7 @@ export type NotificationUncheckedCreateWithoutProfiles_notifications_recipient_u
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutNotificationInput
 }
@@ -859,6 +890,7 @@ export type NotificationCreateWithoutProfiles_notifications_sender_user_idToprof
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   Family?: Prisma.FamilyCreateNestedOneWithoutNotificationInput
   profiles_notifications_recipient_user_idToprofiles: Prisma.ProfileCreateNestedOneWithoutNotifications_notifications_recipient_user_idToprofilesInput
@@ -877,6 +909,7 @@ export type NotificationUncheckedCreateWithoutProfiles_notifications_sender_user
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutNotificationInput
 }
@@ -935,6 +968,7 @@ export type NotificationCreateManyFamilyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
 }
 
@@ -948,6 +982,7 @@ export type NotificationUpdateWithoutFamilyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profiles_notifications_recipient_user_idToprofiles?: Prisma.ProfileUpdateOneRequiredWithoutNotifications_notifications_recipient_user_idToprofilesNestedInput
   profiles_notifications_sender_user_idToprofiles?: Prisma.ProfileUpdateOneWithoutNotifications_notifications_sender_user_idToprofilesNestedInput
@@ -966,6 +1001,7 @@ export type NotificationUncheckedUpdateWithoutFamilyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
 }
@@ -982,6 +1018,7 @@ export type NotificationUncheckedUpdateManyWithoutFamilyInput = {
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -997,6 +1034,7 @@ export type NotificationCreateManyProfiles_notifications_recipient_user_idToprof
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
 }
 
@@ -1012,6 +1050,7 @@ export type NotificationCreateManyProfiles_notifications_sender_user_idToprofile
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: boolean
   read_at?: Date | string | null
+  received_at?: Date | string | null
   created_at?: Date | string
 }
 
@@ -1025,6 +1064,7 @@ export type NotificationUpdateWithoutProfiles_notifications_recipient_user_idTop
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Family?: Prisma.FamilyUpdateOneWithoutNotificationNestedInput
   profiles_notifications_sender_user_idToprofiles?: Prisma.ProfileUpdateOneWithoutNotifications_notifications_sender_user_idToprofilesNestedInput
@@ -1043,6 +1083,7 @@ export type NotificationUncheckedUpdateWithoutProfiles_notifications_recipient_u
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
 }
@@ -1059,6 +1100,7 @@ export type NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipie
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1072,6 +1114,7 @@ export type NotificationUpdateWithoutProfiles_notifications_sender_user_idToprof
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Family?: Prisma.FamilyUpdateOneWithoutNotificationNestedInput
   profiles_notifications_recipient_user_idToprofiles?: Prisma.ProfileUpdateOneRequiredWithoutNotifications_notifications_recipient_user_idToprofilesNestedInput
@@ -1090,6 +1133,7 @@ export type NotificationUncheckedUpdateWithoutProfiles_notifications_sender_user
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
 }
@@ -1106,6 +1150,7 @@ export type NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   is_read?: Prisma.BoolFieldUpdateOperationsInput | boolean
   read_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  received_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1153,6 +1198,7 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   metadata?: boolean
   is_read?: boolean
   read_at?: boolean
+  received_at?: boolean
   created_at?: boolean
   Family?: boolean | Prisma.Notification$FamilyArgs<ExtArgs>
   profiles_notifications_recipient_user_idToprofiles?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1174,6 +1220,7 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   metadata?: boolean
   is_read?: boolean
   read_at?: boolean
+  received_at?: boolean
   created_at?: boolean
   Family?: boolean | Prisma.Notification$FamilyArgs<ExtArgs>
   profiles_notifications_recipient_user_idToprofiles?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1193,6 +1240,7 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   metadata?: boolean
   is_read?: boolean
   read_at?: boolean
+  received_at?: boolean
   created_at?: boolean
   Family?: boolean | Prisma.Notification$FamilyArgs<ExtArgs>
   profiles_notifications_recipient_user_idToprofiles?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1212,10 +1260,11 @@ export type NotificationSelectScalar = {
   metadata?: boolean
   is_read?: boolean
   read_at?: boolean
+  received_at?: boolean
   created_at?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "recipient_user_id" | "sender_user_id" | "notification_type" | "title" | "message" | "related_table" | "related_id" | "metadata" | "is_read" | "read_at" | "created_at", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "recipient_user_id" | "sender_user_id" | "notification_type" | "title" | "message" | "related_table" | "related_id" | "metadata" | "is_read" | "read_at" | "received_at" | "created_at", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Family?: boolean | Prisma.Notification$FamilyArgs<ExtArgs>
   profiles_notifications_recipient_user_idToprofiles?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1255,6 +1304,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     metadata: runtime.JsonValue
     is_read: boolean
     read_at: Date | null
+    received_at: Date | null
     created_at: Date
   }, ExtArgs["result"]["notification"]>
   composites: {}
@@ -1695,6 +1745,7 @@ export interface NotificationFieldRefs {
   readonly metadata: Prisma.FieldRef<"Notification", 'Json'>
   readonly is_read: Prisma.FieldRef<"Notification", 'Boolean'>
   readonly read_at: Prisma.FieldRef<"Notification", 'DateTime'>
+  readonly received_at: Prisma.FieldRef<"Notification", 'DateTime'>
   readonly created_at: Prisma.FieldRef<"Notification", 'DateTime'>
 }
     

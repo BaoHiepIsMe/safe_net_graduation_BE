@@ -383,7 +383,7 @@ class InMemoryNotificationService {
     const data = this.notifications.filter(
       (item) =>
         item.recipientUserId === userId &&
-        (!query.type || item.type === query.type),
+        (!query.type || query.type.includes(item.type)),
     );
     return Promise.resolve({
       data: data.map(({ recipientUserId: _recipient, ...safe }) => safe),

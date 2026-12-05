@@ -19,6 +19,11 @@ export const reportFallSchema = z
     outcome: z.enum(FALL_REPORT_OUTCOMES),
     /** The SOS the phone sent for this fall, when [outcome] is `sos_sent`. */
     sosClientRequestId: uuid.optional(),
+    /**
+     * The person said this "Tôi ổn" fall was a false alarm. Only with
+     * `confirmed_ok`; re-sending a stored report with it records the answer.
+     */
+    falseAlarm: z.literal(true).optional(),
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
   })
@@ -41,6 +46,13 @@ export const reportFallSchema = z
         code: 'custom',
         path: ['detectedAt'],
         message: 'detectedAt must be within the last 7 days, not the future',
+      });
+    }
+    if (value.falseAlarm && value.outcome !== 'confirmed_ok') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['falseAlarm'],
+        message: 'Only a fall the person confirmed OK can be a false alarm',
       });
     }
     if (value.outcome !== 'sos_sent' && value.sosClientRequestId) {

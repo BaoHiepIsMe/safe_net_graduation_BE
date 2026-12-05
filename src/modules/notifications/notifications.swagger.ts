@@ -31,6 +31,13 @@ export const notificationDataSchema = {
         'family_role_changed',
         'care_recipient_left',
         'fall_detected',
+        'sos_sms_failed',
+        'sim_balance_low',
+        'member_turning_18',
+        'member_turned_18',
+        'dob_change_requested',
+        'dob_change_decided',
+        'dob_changed',
       ],
     },
     title: { type: 'string', maxLength: 150 },
@@ -65,6 +72,27 @@ export const notificationDataSchema = {
           type: 'string',
           format: 'uuid',
           description: 'Only on fall_detected.',
+        },
+        pressedAt: {
+          type: 'string',
+          format: 'date-time',
+          nullable: true,
+          description:
+            'Only on sos_alert sent with pressedAt: when SOS was pressed (phone clock).',
+        },
+        dispatchId: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Only on sos_sms_failed.',
+        },
+        balanceVnd: {
+          type: 'integer',
+          description: 'Only on sim_balance_low with status low.',
+        },
+        balanceStatus: {
+          type: 'string',
+          enum: ['low', 'failed'],
+          description: 'Only on sim_balance_low.',
         },
       },
     },
@@ -107,3 +135,16 @@ export const emptyMutationBodySchema = {
   additionalProperties: false,
   maxProperties: 0,
 };
+
+export const notificationReceivedSuccessSchema = successSchema({
+  type: 'object',
+  required: ['id', 'receivedAt'],
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    receivedAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'Lần đầu máy người nhận báo đã nhận; gọi lại không đổi.',
+    },
+  },
+});

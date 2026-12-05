@@ -27,6 +27,7 @@ export const safeFallEventSelect = {
   resolved_at: true,
   note: true,
   sos_client_request_id: true,
+  false_alarm_reported_at: true,
   FamilyMember: {
     select: {
       id: true,
@@ -69,6 +70,9 @@ export class FallEventsRepository {
         : null;
       const created: FallEventRow[] = [];
       const reused: FallEventRow[] = [];
+      /** Reused rows that just got the false-alarm answer. */
+      const marked: FallEventRow[] = [];
+      const now = new Date();
       for (const m of memberships) {
         const existing = await tx.fallEvent.findUnique({
           where: {
@@ -80,7 +84,24 @@ export class FallEventsRepository {
           select: safeFallEventSelect,
         });
         if (existing) {
-          reused.push(existing);
+          const mark =
+            dto.falseAlarm === true &&
+            existing.false_alarm_reported_at === null &&
+            existing.sos_client_request_id === null &&
+            !(FALL_OPEN_STATUSES as readonly string[]).includes(
+              existing.status ?? '',
+            );
+          if (!mark) {
+            reused.push(existing);
+            continue;
+          }
+          const updated = await tx.fallEvent.update({
+            where: { id: existing.id },
+            data: { false_alarm_reported_at: now, updated_at: now },
+            select: safeFallEventSelect,
+          });
+          reused.push(updated);
+          marked.push(updated);
           continue;
         }
         created.push(
@@ -97,12 +118,13 @@ export class FallEventsRepository {
               detected_at: new Date(dto.detectedAt),
               client_request_id: dto.clientRequestId,
               sos_client_request_id: dto.sosClientRequestId ?? null,
+              false_alarm_reported_at: dto.falseAlarm ? now : null,
             },
             select: safeFallEventSelect,
           }),
         );
       }
-      return { created, reused };
+      return { created, reused, marked };
     });
   }
 

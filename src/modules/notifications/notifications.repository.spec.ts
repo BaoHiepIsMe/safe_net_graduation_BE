@@ -529,4 +529,21 @@ describe('NotificationsRepository notification center', () => {
       hidden,
     );
   });
+
+  it('lists notifications of any of the requested types', async () => {
+    const prisma: any = {
+      notification: { findMany: jest.fn().mockResolvedValue([]) },
+    };
+    const repository = new NotificationsRepository(prisma);
+    await repository.listOwned('u1', {
+      limit: 20,
+      read: 'all',
+      type: ['sos_alert', 'fall_detected'],
+    });
+    expect(prisma.notification.findMany.mock.calls[0][0].where).toMatchObject({
+      AND: expect.arrayContaining([
+        { notification_type: { in: ['sos_alert', 'fall_detected'] } },
+      ]),
+    });
+  });
 });

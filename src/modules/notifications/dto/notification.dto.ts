@@ -23,7 +23,14 @@ export const notificationListQuerySchema = z
       .max(256)
       .optional(),
     read: z.enum(['all', 'read', 'unread']).default('all'),
-    type: z.enum(NOTIFICATION_TYPES).optional(),
+    // One type or several, comma-separated (`sos_alert,fall_detected`):
+    // the notification center's "urgent" tab spans more than one type.
+    type: z
+      .string()
+      .max(500)
+      .transform((value) => [...new Set(value.split(','))])
+      .pipe(z.array(z.enum(NOTIFICATION_TYPES)).min(1))
+      .optional(),
   })
   .strict();
 

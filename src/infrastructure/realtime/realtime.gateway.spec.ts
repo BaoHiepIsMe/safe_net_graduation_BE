@@ -414,4 +414,38 @@ describe('RealtimeGateway', () => {
       expect((gateway as any).authenticatedUsers.has(client.id)).toBe(false);
     });
   });
+
+  it('takes a removed member out of the family rooms it no longer may read', async () => {
+    const emit = jest.fn();
+    const to = jest.fn().mockReturnValue({ emit });
+    const leave = jest.fn();
+    const socket = {
+      rooms: new Set([
+        'socket-1',
+        `user:${USER_ID}`,
+        `family:${FAMILY_ID}`,
+        `family:${OTHER_ID}`,
+        `member:${OTHER_ID}`,
+        `chat:${CONV_ID}`,
+      ]),
+      leave,
+    };
+    const fetchSockets = jest.fn().mockResolvedValue([socket]);
+    const inRoom = jest.fn().mockReturnValue({ fetchSockets });
+    (gateway as any).server = { to, in: inRoom };
+    roomAuthorization.authorize.mockImplementation((_user, room: string) =>
+      Promise.resolve(room === `chat:${CONV_ID}` ? { name: room } : null),
+    );
+
+    await gateway.revokeFamilyRooms(USER_ID, FAMILY_ID);
+
+    expect(inRoom).toHaveBeenCalledWith(`user:${USER_ID}`);
+    expect(leave.mock.calls.map((c) => c[0]).sort()).toEqual(
+      [`family:${FAMILY_ID}`, `member:${OTHER_ID}`].sort(),
+    );
+    expect(to).toHaveBeenCalledWith(`user:${USER_ID}`);
+    expect(emit).toHaveBeenCalledWith('family.membership_revoked', {
+      familyId: FAMILY_ID,
+    });
+  });
 });

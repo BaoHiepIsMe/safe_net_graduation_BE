@@ -244,6 +244,34 @@ describe('SosRepository critical persistence', () => {
     expect(tx.sosEvent.create).not.toHaveBeenCalled();
   });
 
+  it('revokes SOS detail (and its location) once the recipient no longer shares an active family with the actor', async () => {
+    const { prisma, repository } = setup();
+    prisma.sosEvent.findFirst.mockResolvedValue(null);
+    await repository.findAuthorized(RECIPIENT, EVENT);
+    const { where } = prisma.sosEvent.findFirst.mock.calls[0][0];
+    expect(where.id).toBe(EVENT);
+    // The actor always keeps their own incident.
+    expect(where.OR[0]).toEqual({ actorUserId: RECIPIENT });
+    // A stored recipient row alone is not enough: the relationship is
+    // re-checked against current membership on every read.
+    expect(where.OR[1]).toEqual({
+      recipients: { some: { recipientUserId: RECIPIENT } },
+      actor: {
+        family_members_family_members_user_idToprofiles: {
+          some: {
+            status: 'accepted',
+            family: {
+              status: 'active',
+              members: {
+                some: { userId: RECIPIENT, status: 'accepted' },
+              },
+            },
+          },
+        },
+      },
+    });
+  });
+
   it('scopes contact mutation and deletion by the authenticated owner', async () => {
     const { tx, prisma, repository } = setup();
     tx.sosContact.create.mockResolvedValue({ id: crypto.randomUUID() });

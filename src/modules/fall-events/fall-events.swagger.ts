@@ -27,6 +27,12 @@ export const reportFallBodySchema: any = {
       format: 'uuid',
       description: 'The clientRequestId of the SOS sent for this fall.',
     },
+    falseAlarm: {
+      type: 'boolean',
+      enum: [true],
+      description:
+        'Only with confirmed_ok: the person said it was a false alarm. Re-send the stored report (same clientRequestId) with it to record the answer; it is kept once and never cleared.',
+    },
     latitude: { type: 'number', minimum: -90, maximum: 90 },
     longitude: { type: 'number', minimum: -180, maximum: 180 },
   },
@@ -57,6 +63,7 @@ export const fallEventDataSchema: any = {
     'resolvedAt',
     'resolvedBy',
     'note',
+    'falseAlarm',
     'sosEventId',
   ],
   properties: {
@@ -100,6 +107,10 @@ export const fallEventDataSchema: any = {
       },
     },
     note: nullableString,
+    falseAlarm: {
+      type: 'boolean',
+      description: 'The person said this "Tôi ổn" fall was a false alarm.',
+    },
     sosEventId: { type: 'string', format: 'uuid', nullable: true },
   },
 };

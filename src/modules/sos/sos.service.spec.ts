@@ -47,22 +47,36 @@ describe('SosService', () => {
       listHistory: jest.fn().mockResolvedValue([]),
       findAuthorized: jest.fn().mockResolvedValue(event()),
       transition: jest.fn(),
+      updateLocation: jest.fn(),
+      listAuthorizedRecipientIds: jest.fn().mockResolvedValue([RECIPIENT]),
     };
+    let createdNotifications: Array<{ recipientUserId: string }> = [];
     const notifications = {
       processSosEvent: jest
         .fn()
         .mockImplementation(
-          (_eventId: string, afterNotificationCommit?: () => void) => {
-            afterNotificationCommit?.();
-            return Promise.resolve([]);
+          (
+            _eventId: string,
+            afterNotificationCommit?: (
+              created: Array<{ recipientUserId: string }>,
+            ) => void,
+          ) => {
+            afterNotificationCommit?.(createdNotifications);
+            return Promise.resolve(createdNotifications);
           },
         ),
+    };
+    const setCreatedNotifications = (
+      rows: Array<{ recipientUserId: string }>,
+    ) => {
+      createdNotifications = rows;
     };
     const realtime = { emitToUser: jest.fn() };
     return {
       repository,
       notifications,
       realtime,
+      setCreatedNotifications,
       service: new SosService(
         repository as unknown as SosRepository,
         notifications as unknown as NotificationsService,
@@ -123,6 +137,137 @@ describe('SosService', () => {
       expect.any(Function),
     );
     expect(realtime.emitToUser).not.toHaveBeenCalled();
+  });
+
+  it('emits sos.created on a retry only to recipients it had to notify', async () => {
+    const { repository, realtime, setCreatedNotifications, service } = setup();
+    repository.trigger.mockResolvedValue({ outcome: 'reused', event: event() });
+    setCreatedNotifications([{ recipientUserId: RECIPIENT }]);
+    await service.trigger(ACTOR, { clientRequestId: REQUEST });
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      RECIPIENT,
+      'sos.created',
+      expect.objectContaining({ id: EVENT }),
+    );
+  });
+
+  it('exposes pressedAt and the acknowledgement on the incident', async () => {
+    const { repository, realtime, service } = setup();
+    const pressedAt = new Date('2026-08-30T23:50:00.000Z');
+    const handler = { id: RECIPIENT, fullName: 'Recipient', avatarUrl: null };
+    repository.trigger.mockResolvedValue({
+      outcome: 'created',
+      event: event({ pressedAt, handler, handledAt: at }),
+    });
+    const result = await service.trigger(ACTOR, {
+      clientRequestId: REQUEST,
+      pressedAt,
+    });
+    expect(result).toMatchObject({
+      pressedAt,
+      handledBy: handler,
+      handledAt: at,
+    });
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      RECIPIENT,
+      'sos.created',
+      expect.objectContaining({ pressedAt }),
+    );
+  });
+
+  it('prefers the refined location over the trigger snapshot', async () => {
+    const { repository, service } = setup();
+    const later = new Date('2026-08-31T00:01:00.000Z');
+    repository.findAuthorized.mockResolvedValue(
+      event({
+        latestLatitude: 21.03,
+        latestLongitude: 105.85,
+        latestAccuracy: 8,
+        latestRecordedAt: later,
+      }),
+    );
+    await expect(service.detail(RECIPIENT, EVENT)).resolves.toMatchObject({
+      location: {
+        available: true,
+        latitude: 21.03,
+        longitude: 105.85,
+        accuracy: 8,
+        recordedAt: later,
+      },
+    });
+  });
+
+  it('refines an active SOS location and tells only recipients who keep access', async () => {
+    const { repository, realtime, service } = setup();
+    const later = new Date('2026-08-31T00:01:00.000Z');
+    repository.updateLocation.mockResolvedValue({
+      outcome: 'updated',
+      event: event({
+        latestLatitude: 21.03,
+        latestLongitude: 105.85,
+        latestAccuracy: 8,
+        latestRecordedAt: later,
+      }),
+    });
+    const location = { latitude: 21.03, longitude: 105.85, recordedAt: later };
+    const result = await service.updateLocation(ACTOR, EVENT, location);
+    expect(repository.updateLocation).toHaveBeenCalledWith(
+      ACTOR,
+      EVENT,
+      location,
+    );
+    expect(repository.listAuthorizedRecipientIds).toHaveBeenCalledWith(
+      EVENT,
+      ACTOR,
+    );
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      RECIPIENT,
+      'sos.location_updated',
+      expect.objectContaining({ id: EVENT, recordedAt: later }),
+    );
+    expect(realtime.emitToUser.mock.calls[0][2]).not.toHaveProperty('latitude');
+    expect(result.location).toMatchObject({ latitude: 21.03 });
+  });
+
+  it('keeps an older location quiet and rejects a closed incident', async () => {
+    const { repository, realtime, service } = setup();
+    const location = { latitude: 21.03, longitude: 105.85, recordedAt: at };
+    repository.updateLocation.mockResolvedValue({
+      outcome: 'stale',
+      event: event(),
+    });
+    await expect(
+      service.updateLocation(ACTOR, EVENT, location),
+    ).resolves.toMatchObject({ id: EVENT });
+    expect(realtime.emitToUser).not.toHaveBeenCalled();
+    repository.updateLocation.mockResolvedValue({
+      outcome: 'invalid_state',
+      currentStatus: 'resolved',
+    });
+    await expect(
+      service.updateLocation(ACTOR, EVENT, location),
+    ).rejects.toMatchObject({ code: ErrorCode.SOS_INVALID_STATE });
+    repository.updateLocation.mockResolvedValue({ outcome: 'not_found' });
+    await expect(
+      service.updateLocation(RECIPIENT, EVENT, location),
+    ).rejects.toMatchObject({ code: ErrorCode.SOS_EVENT_NOT_FOUND });
+  });
+
+  it('does not send transition events to a recipient who lost access', async () => {
+    const { repository, realtime, service } = setup();
+    repository.listAuthorizedRecipientIds.mockResolvedValue([]);
+    repository.transition.mockResolvedValue({
+      outcome: 'updated',
+      event: event({ status: 'cancelled', cancelledAt: at }),
+    });
+    await service.cancel(ACTOR, EVENT);
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      ACTOR,
+      'sos.cancelled',
+      expect.objectContaining({ status: 'cancelled' }),
+    );
   });
 
   it.each([
