@@ -205,6 +205,7 @@ model Device {
   PhoneUsageLog        PhoneUsageLog[]
   NotificationDelivery NotificationDelivery[]
   SosEvent             SosEvent[]
+  SimBalanceCheck      SimBalanceCheck[]
 
   @@index([userId], map: "idx_devices_user")
   @@map("devices")
@@ -232,6 +233,8 @@ model FallEvent {
   note                  String?
   client_request_id     String?      @db.Uuid
   sos_client_request_id String?      @db.Uuid
+  /// When the person said a "Tôi ổn" fall was a false alarm.
+  false_alarm_reported_at DateTime?  @db.Timestamptz(6)
   updated_at            DateTime     @default(now()) @db.Timestamptz(6)
   Camera                Camera?      @relation(fields: [camera_id], references: [id], onUpdate: NoAction)
   Device                Device?      @relation(fields: [device_id], references: [id], onUpdate: NoAction)
@@ -283,7 +286,6 @@ model FamilyMember {
   familyId                  String                  @map("family_id") @db.Uuid
   userId                    String                  @map("user_id") @db.Uuid
   invitedByUserId           String?                 @map("invited_by_user_id") @db.Uuid
-  role                      String?                 @db.VarChar(30)
   familyLabel               String                  @map("family_label") @db.VarChar(50)
   displayName               String?                 @map("display_name") @db.VarChar(100)
   status                    String                  @default("pending") @db.VarChar(30)
@@ -515,6 +517,7 @@ model Notification {
   metadata                                           Json                   @default("{}")
   is_read                                            Boolean                @default(false)
   read_at                                            DateTime?              @db.Timestamptz(6)
+  received_at                                        DateTime?              @db.Timestamptz(6)
   created_at                                         DateTime               @default(now()) @db.Timestamptz(6)
   Family                                             Family?                @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   profiles_notifications_recipient_user_idToprofiles Profile                @relation("notifications_recipient_user_idToprofiles", fields: [recipient_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -537,6 +540,7 @@ model NotificationDelivery {
   lastAttemptAt  DateTime?    @map("last_attempt_at") @db.Timestamptz(6)
   sentAt         DateTime?    @map("sent_at") @db.Timestamptz(6)
   errorCategory  String?      @map("error_category") @db.VarChar(40)
+  nextAttemptAt  DateTime?    @default(dbgenerated("(now() + '00:02:00'::interval)")) @map("next_attempt_at") @db.Timestamptz(6)
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
   notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -545,6 +549,7 @@ model NotificationDelivery {
   @@unique([notificationId, deviceId])
   @@index([status, createdAt], map: "idx_notification_deliveries_status_created")
   @@index([deviceId], map: "idx_notification_deliveries_device")
+  @@index([status, nextAttemptAt], map: "idx_notification_deliveries_due")
   @@map("notification_deliveries")
   @@schema("public")
 }
@@ -629,7 +634,6 @@ model Profile {
   avatarUrl                                                     String?                 @map("avatar_url")
   dateOfBirth                                                   DateTime?               @map("date_of_birth") @db.Date
   gender                                                        String?                 @db.VarChar(20)
-  role                                                          String?                 @db.VarChar(20)
   uiMode                                                        String                  @default("adult") @map("ui_mode") @db.VarChar(20)
   accountStatus                                                 String?                 @default("active") @map("account_status") @db.VarChar(20)
   lastSeenAt                                                    DateTime?               @map("last_seen_at") @db.Timestamptz(6)
@@ -663,6 +667,10 @@ model Profile {
   sosContactsLinked                                             SosContact[]            @relation("sos_contacts_linked_user")
   sosEventsTriggered                                            SosEvent[]              @relation("sos_events_actor")
   sosEventsHandled                                              SosEvent[]              @relation("sos_events_handled_by")
+  sosDispatchesReceived                                         SosDispatch[]           @relation("sos_dispatches_target_user")
+  simBalanceChecks                                              SimBalanceCheck[]
+  profileChangeRequests                                         ProfileChangeRequest[]  @relation("profile_change_requests_user")
+  profileChangeRequestsDecided                                  ProfileChangeRequest[]  @relation("profile_change_requests_decided_by")
   SosRecipient                                                  SosRecipient[]
   UserSetting                                                   UserSetting?
   sharedLocationViewers                                         LocationShareViewer[]   @relation("location_share_owner")
@@ -751,6 +759,7 @@ model SosContact {
   owner         Profile       @relation("sos_contacts_owner", fields: [ownerUserId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   linkedUser    Profile?      @relation("sos_contacts_linked_user", fields: [contactUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   member        FamilyMember? @relation(fields: [memberId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  dispatches    SosDispatch[]
 
   @@unique([ownerUserId, phone], map: "sos_contacts_owner_phone_key")
   @@index([ownerUserId, priority, id], map: "idx_sos_contacts_owner_priority")
@@ -779,6 +788,11 @@ model SosEvent {
   handledBy          String?        @map("handled_by") @db.Uuid
   handledAt          DateTime?      @map("handled_at") @db.Timestamptz(6)
   note               String?
+  pressedAt          DateTime?      @map("pressed_at") @db.Timestamptz(6)
+  latestLatitude     Decimal?       @map("latest_latitude") @db.Decimal(10, 7)
+  latestLongitude    Decimal?       @map("latest_longitude") @db.Decimal(10, 7)
+  latestAccuracy     Float?         @map("latest_accuracy")
+  latestRecordedAt   DateTime?      @map("latest_recorded_at") @db.Timestamptz(6)
   updatedAt          DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
   actor              Profile        @relation("sos_events_actor", fields: [actorUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   handler            Profile?       @relation("sos_events_handled_by", fields: [handledBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -787,6 +801,7 @@ model SosEvent {
   sourceDevice       Device?        @relation(fields: [sourceDeviceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   sourceLocation     Location?      @relation(fields: [sourceLocationId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   recipients         SosRecipient[]
+  dispatches         SosDispatch[]
 
   @@unique([actorUserId, clientRequestId], map: "sos_events_actor_request_key")
   @@index([actorUserId, triggeredAt(sort: Desc), id(sort: Desc)], map: "idx_sos_events_actor_time_id")
@@ -807,6 +822,75 @@ model SosRecipient {
   @@unique([sosEventId, recipientUserId])
   @@index([recipientUserId, sosEventId], map: "idx_sos_recipients_user_event")
   @@map("sos_recipients")
+  @@schema("public")
+}
+
+/// What the victim's phone did over its own SIM for an SOS: one row per
+/// SMS or call attempt (event, channel, kind, phone, round).
+model SosDispatch {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sosEventId    String      @map("sos_event_id") @db.Uuid
+  channel       String      @db.VarChar(10)
+  kind          String      @default("alert") @db.VarChar(20)
+  round         Int         @default(1) @db.SmallInt
+  phone         String      @db.VarChar(20)
+  targetUserId  String?     @map("target_user_id") @db.Uuid
+  sosContactId  String?     @map("sos_contact_id") @db.Uuid
+  simSlot       Int?        @map("sim_slot") @db.SmallInt
+  status        String      @db.VarChar(20)
+  errorCategory String?     @map("error_category") @db.VarChar(40)
+  attemptedAt   DateTime    @map("attempted_at") @db.Timestamptz(6)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  sosEvent      SosEvent    @relation(fields: [sosEventId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  targetUser    Profile?    @relation("sos_dispatches_target_user", fields: [targetUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  sosContact    SosContact? @relation(fields: [sosContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([sosEventId, channel, kind, phone, round], map: "sos_dispatches_attempt_key")
+  @@index([sosEventId, attemptedAt], map: "idx_sos_dispatches_event")
+  @@map("sos_dispatches")
+  @@schema("public")
+}
+
+/// The daily morning prepaid SIM balance read on the user's phone.
+/// A date-of-birth change that would move a family member across the
+/// 18-year line; it waits for one of their care managers.
+model ProfileChangeRequest {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId               String    @map("user_id") @db.Uuid
+  field                String    @default("date_of_birth") @db.VarChar(30)
+  requestedDateOfBirth DateTime? @map("requested_date_of_birth") @db.Date
+  previousDateOfBirth  DateTime? @map("previous_date_of_birth") @db.Date
+  status               String    @default("pending") @db.VarChar(20)
+  expiresAt            DateTime  @map("expires_at") @db.Timestamptz(6)
+  decidedBy            String?   @map("decided_by") @db.Uuid
+  decidedAt            DateTime? @map("decided_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user                 Profile   @relation("profile_change_requests_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  decider              Profile?  @relation("profile_change_requests_decided_by", fields: [decidedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([userId, status], map: "idx_profile_change_requests_user_status")
+  @@map("profile_change_requests")
+  @@schema("public")
+}
+
+model SimBalanceCheck {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  deviceId   String?  @map("device_id") @db.Uuid
+  checkedOn  DateTime @map("checked_on") @db.Date
+  status     String   @db.VarChar(20)
+  balanceVnd Int?     @map("balance_vnd")
+  source     String?  @db.VarChar(10)
+  ussdShape  String?  @map("ussd_shape") @db.VarChar(160)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user       Profile  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  device     Device?  @relation(fields: [deviceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([userId, checkedOn], map: "sim_balance_checks_user_day_key")
+  @@map("sim_balance_checks")
   @@schema("public")
 }
 

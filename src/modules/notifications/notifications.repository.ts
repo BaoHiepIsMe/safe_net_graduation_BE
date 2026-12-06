@@ -17,22 +17,31 @@ import {
   NOTIFICATION_SOURCE_LOCATION_SIGNAL,
   NOTIFICATION_SOURCE_REMINDER_LOG,
   NOTIFICATION_SOURCE_MESSAGE,
+  NOTIFICATION_SOURCE_SIM_BALANCE_CHECK,
+  NOTIFICATION_SOURCE_SOS_DISPATCH,
   NOTIFICATION_SOURCE_SOS_EVENT,
   NOTIFICATION_TRANSACTION_RETRY_LIMIT,
   NotificationType,
 } from './notifications.constants';
+import { sosAlertMessage } from './sos-alert-message';
+import {
+  claimDueDeliveries,
+  RetryNotification,
+  staleReason,
+} from './delivery-retry';
 
-export const safeNotificationSelect = {
-  id: true,
-  family_id: true,
-  notification_type: true,
-  title: true,
-  message: true,
-  metadata: true,
-  is_read: true,
-  read_at: true,
-  created_at: true,
-} as const;
+import { safeNotificationSelect } from './notification-select';
+import {
+  createMemberTurningAdultNotifications,
+  createProfileTurnedAdultNotification,
+  listAgeMilestoneCandidates,
+} from './age-milestone-notifications';
+import {
+  createDobChangeDecidedNotifications,
+  createDobChangeRequestedNotifications,
+} from './dob-change-notifications';
+
+export { safeNotificationSelect };
 
 /**
  * Chat messages and incoming calls only produce a push (FCM); in the app they
@@ -41,6 +50,42 @@ export const safeNotificationSelect = {
 const HIDE_NON_CENTER_TYPES: Prisma.NotificationWhereInput = {
   notification_type: { notIn: ['message', 'call_incoming'] },
 };
+
+const pendingDeliverySelect = {
+  id: true,
+  attemptCount: true,
+  device: { select: { id: true, fcmToken: true, isActive: true } },
+  notification: {
+    select: {
+      id: true,
+      title: true,
+      message: true,
+      notification_type: true,
+      metadata: true,
+      profiles_notifications_recipient_user_idToprofiles: {
+        select: {
+          UserSetting: {
+            select: { pushNotificationsEnabled: true },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.NotificationDeliverySelect;
+
+const retryDeliverySelect = {
+  ...pendingDeliverySelect,
+  notification: {
+    select: {
+      ...pendingDeliverySelect.notification.select,
+      related_table: true,
+      related_id: true,
+      is_read: true,
+      received_at: true,
+      created_at: true,
+    },
+  },
+} satisfies Prisma.NotificationDeliverySelect;
 
 @Injectable()
 export class NotificationsRepository {
@@ -521,6 +566,7 @@ export class NotificationsRepository {
           id: true,
           actorUserId: true,
           triggeredAt: true,
+          pressedAt: true,
           actor: { select: { fullName: true } },
           recipients: {
             select: {
@@ -563,12 +609,17 @@ export class NotificationsRepository {
             sender_user_id: event.actorUserId,
             notification_type: 'sos_alert',
             title: 'SOS khẩn cấp',
-            message: `${displayName} cần trợ giúp.`,
+            message: sosAlertMessage(
+              displayName,
+              event.pressedAt,
+              event.triggeredAt,
+            ),
             related_table: NOTIFICATION_SOURCE_SOS_EVENT,
             related_id: event.id,
             metadata: {
               sosEventId: event.id,
               occurredAt: event.triggeredAt.toISOString(),
+              pressedAt: event.pressedAt?.toISOString() ?? null,
             },
           },
           select: safeNotificationSelect,
@@ -591,6 +642,268 @@ export class NotificationsRepository {
       }
       return created;
     });
+  }
+
+  /**
+   * The victim's phone could not text a SafeNet user (no credit, no signal):
+   * tell that user over push instead, while the SOS is still active and they
+   * still share an active family with the victim. One per failed attempt.
+   */
+  async createFromSosDispatchFailures(dispatchIds: string[]) {
+    if (dispatchIds.length === 0) return [];
+    return this.serializable(async (tx) => {
+      const dispatches = await tx.sosDispatch.findMany({
+        where: {
+          id: { in: dispatchIds },
+          channel: 'sms',
+          status: 'failed',
+          targetUserId: { not: null },
+          sosEvent: { status: 'active' },
+        },
+        select: {
+          id: true,
+          targetUserId: true,
+          sosEvent: {
+            select: {
+              id: true,
+              actorUserId: true,
+              actor: { select: { fullName: true } },
+            },
+          },
+          targetUser: {
+            select: {
+              UserSetting: { select: { pushNotificationsEnabled: true } },
+              Device: {
+                where: { isActive: true, fcmToken: { not: null } },
+                select: { id: true },
+              },
+              family_members_family_members_user_idToprofiles: {
+                where: { status: 'accepted', family: { status: 'active' } },
+                select: { familyId: true },
+              },
+            },
+          },
+        },
+      });
+      const created = [];
+      for (const dispatch of dispatches) {
+        const target = dispatch.targetUser;
+        const recipientUserId = dispatch.targetUserId;
+        if (!target || !recipientUserId) continue;
+        const event = dispatch.sosEvent;
+        if (recipientUserId === event.actorUserId) continue;
+        const sharedFamily = await tx.familyMember.findFirst({
+          where: {
+            userId: event.actorUserId,
+            status: 'accepted',
+            family: { status: 'active' },
+            familyId: {
+              in: target.family_members_family_members_user_idToprofiles.map(
+                (item) => item.familyId,
+              ),
+            },
+          },
+          select: { familyId: true },
+        });
+        if (!sharedFamily) continue;
+        const existing = await tx.notification.findUnique({
+          where: {
+            recipient_user_id_related_table_related_id: {
+              recipient_user_id: recipientUserId,
+              related_table: NOTIFICATION_SOURCE_SOS_DISPATCH,
+              related_id: dispatch.id,
+            },
+          },
+          select: { id: true },
+        });
+        if (existing) continue;
+        const displayName = event.actor.fullName ?? 'Một thành viên gia đình';
+        const notification = await tx.notification.create({
+          data: {
+            family_id: sharedFamily.familyId,
+            recipient_user_id: recipientUserId,
+            sender_user_id: event.actorUserId,
+            notification_type: 'sos_sms_failed',
+            title: 'SMS khẩn cấp không gửi được',
+            message: `SMS báo SOS từ máy ${displayName} không gửi được tới bạn. Hãy mở SafeNet xem vị trí và đến ngay.`,
+            related_table: NOTIFICATION_SOURCE_SOS_DISPATCH,
+            related_id: dispatch.id,
+            metadata: { sosEventId: event.id, dispatchId: dispatch.id },
+          },
+          select: safeNotificationSelect,
+        });
+        const pushEnabled =
+          target.UserSetting?.pushNotificationsEnabled !== false;
+        if (pushEnabled && target.Device.length > 0) {
+          await tx.notificationDelivery.createMany({
+            data: target.Device.map((device) => ({
+              notificationId: notification.id,
+              deviceId: device.id,
+            })),
+            skipDuplicates: true,
+          });
+        }
+        created.push({ notification, recipientUserId });
+      }
+      return created;
+    });
+  }
+
+  /**
+   * The morning SIM check found a low balance, or failed two mornings in a
+   * row: tell the people who manage this user's care (in any shared active
+   * family), or the user themself when nobody does. Once per recipient and
+   * check.
+   */
+  async createFromSimBalanceCheck(checkId: string) {
+    return this.serializable(async (tx) => {
+      const check = await tx.simBalanceCheck.findUnique({
+        where: { id: checkId },
+        select: {
+          id: true,
+          userId: true,
+          status: true,
+          balanceVnd: true,
+          checkedOn: true,
+          user: { select: { fullName: true } },
+        },
+      });
+      if (!check || check.status === 'ok') return [];
+
+      const memberships = await tx.familyMember.findMany({
+        where: {
+          userId: check.userId,
+          status: 'accepted',
+          family: { status: 'active' },
+        },
+        select: { id: true, familyId: true },
+        orderBy: { id: 'asc' },
+      });
+      // recipient -> the family and member row they know this user by
+      const recipients = new Map<
+        string,
+        { familyId: string | null; memberId: string | null }
+      >();
+      for (const membership of memberships) {
+        const managerIds = await findCareManagerUserIds(
+          tx,
+          membership.familyId,
+          { memberId: membership.id, userId: check.userId },
+        );
+        for (const managerId of managerIds) {
+          if (!recipients.has(managerId)) {
+            recipients.set(managerId, {
+              familyId: membership.familyId,
+              memberId: membership.id,
+            });
+          }
+        }
+      }
+      if (recipients.size === 0) {
+        recipients.set(check.userId, { familyId: null, memberId: null });
+      }
+
+      const profiles = await tx.profile.findMany({
+        where: { id: { in: [...recipients.keys()] } },
+        select: {
+          id: true,
+          UserSetting: { select: { pushNotificationsEnabled: true } },
+          Device: {
+            where: { isActive: true, fcmToken: { not: null } },
+            select: { id: true },
+          },
+        },
+      });
+      const name = check.user.fullName ?? 'thành viên gia đình';
+      const balance = new Intl.NumberFormat('vi-VN').format(
+        check.balanceVnd ?? 0,
+      );
+      const created = [];
+      for (const profile of profiles) {
+        const self = profile.id === check.userId;
+        const whose = self ? 'của bạn' : `của ${name}`;
+        const target = recipients.get(profile.id);
+        const existing = await tx.notification.findUnique({
+          where: {
+            recipient_user_id_related_table_related_id: {
+              recipient_user_id: profile.id,
+              related_table: NOTIFICATION_SOURCE_SIM_BALANCE_CHECK,
+              related_id: check.id,
+            },
+          },
+          select: { id: true },
+        });
+        if (existing) continue;
+        const low = check.status === 'low';
+        const notification = await tx.notification.create({
+          data: {
+            family_id: target?.familyId ?? null,
+            recipient_user_id: profile.id,
+            sender_user_id: self ? null : check.userId,
+            notification_type: 'sim_balance_low',
+            title: low ? 'Số dư SIM thấp' : 'Không kiểm tra được số dư SIM',
+            message: low
+              ? `Số dư SIM ${whose} còn ${balance} đ. Hãy nạp thêm để SMS và cuộc gọi khẩn cấp vẫn gửi được.`
+              : `Không kiểm tra được số dư SIM ${whose} 2 buổi sáng liền. Hãy kiểm tra giúp.`,
+            related_table: NOTIFICATION_SOURCE_SIM_BALANCE_CHECK,
+            related_id: check.id,
+            metadata: {
+              ...(target?.memberId ? { memberId: target.memberId } : {}),
+              balanceStatus: check.status,
+              ...(low ? { balanceVnd: check.balanceVnd } : {}),
+              occurredAt: check.checkedOn.toISOString(),
+            },
+          },
+          select: safeNotificationSelect,
+        });
+        const pushEnabled =
+          profile.UserSetting?.pushNotificationsEnabled !== false;
+        if (pushEnabled && profile.Device.length > 0) {
+          await tx.notificationDelivery.createMany({
+            data: profile.Device.map((device) => ({
+              notificationId: notification.id,
+              deviceId: device.id,
+            })),
+            skipDuplicates: true,
+          });
+        }
+        created.push({ notification, recipientUserId: profile.id });
+      }
+      return created;
+    });
+  }
+
+  /** Members turning or just turned 18 who were not notified yet. */
+  listAgeMilestoneCandidates(now: Date, limit: number) {
+    return listAgeMilestoneCandidates(this.prisma, now, limit);
+  }
+
+  /** Care managers of [memberId], who turns 18 soon. */
+  createFromMemberTurningAdult(memberId: string, now: Date) {
+    return this.serializable((tx) =>
+      createMemberTurningAdultNotifications(tx, memberId, now),
+    );
+  }
+
+  /** [userId] has just turned 18. */
+  createFromProfileTurnedAdult(userId: string, now: Date) {
+    return this.serializable((tx) =>
+      createProfileTurnedAdultNotification(tx, userId, now),
+    );
+  }
+
+  /** Care managers asked to approve a date-of-birth change. */
+  createFromDobChangeRequest(requestId: string, now: Date) {
+    return this.serializable((tx) =>
+      createDobChangeRequestedNotifications(tx, requestId, now),
+    );
+  }
+
+  /** The requester hears how their date-of-birth change was decided. */
+  createFromDobChangeDecision(requestId: string) {
+    return this.serializable((tx) =>
+      createDobChangeDecidedNotifications(tx, requestId),
+    );
   }
 
   async createFromReminderLog(logId: string) {
@@ -1043,7 +1356,7 @@ export class NotificationsRepository {
         recipient_user_id: userId,
         AND: [
           HIDE_NON_CENTER_TYPES,
-          ...(query.type ? [{ notification_type: query.type }] : []),
+          ...(query.type ? [{ notification_type: { in: query.type } }] : []),
         ],
         ...(query.read === 'read'
           ? { is_read: true }
@@ -1094,6 +1407,25 @@ export class NotificationsRepository {
     });
   }
 
+  /**
+   * The recipient's phone got the push. Only the first report counts, so the
+   * stored time measures delivery, not later app opens.
+   */
+  async markReceived(userId: string, notificationId: string) {
+    await this.prisma.notification.updateMany({
+      where: {
+        id: notificationId,
+        recipient_user_id: userId,
+        received_at: null,
+      },
+      data: { received_at: new Date() },
+    });
+    return this.prisma.notification.findFirst({
+      where: { id: notificationId, recipient_user_id: userId },
+      select: { id: true, received_at: true },
+    });
+  }
+
   markRead(userId: string, notificationId: string) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.notification.findFirst({
@@ -1109,36 +1441,41 @@ export class NotificationsRepository {
     });
   }
 
+  /** The deliveries of a new notification not tried yet. */
   listPendingDeliveries(notificationId: string) {
     return this.prisma.notificationDelivery.findMany({
-      where: { notificationId, status: 'pending' },
-      select: {
-        id: true,
-        attemptCount: true,
-        device: { select: { id: true, fcmToken: true, isActive: true } },
-        notification: {
-          select: {
-            id: true,
-            title: true,
-            message: true,
-            notification_type: true,
-            metadata: true,
-            profiles_notifications_recipient_user_idToprofiles: {
-              select: {
-                UserSetting: {
-                  select: { pushNotificationsEnabled: true },
-                },
-              },
-            },
-          },
-        },
-      },
+      where: { notificationId, status: 'pending', attemptCount: 0 },
+      select: pendingDeliverySelect,
     });
   }
 
+  /** A delivery the retry sweep claimed; null once it is no longer pending. */
+  findRetryDelivery(deliveryId: string) {
+    return this.prisma.notificationDelivery.findFirst({
+      where: { id: deliveryId, status: 'pending' },
+      select: retryDeliverySelect,
+    });
+  }
+
+  claimDueDeliveries(now: Date, limit: number) {
+    return claimDueDeliveries(this.prisma, now, limit);
+  }
+
+  deliveryStaleReason(notification: RetryNotification, now: Date) {
+    return staleReason(this.prisma, notification, now);
+  }
+
+  /**
+   * Records one FCM attempt. A `pending` result waits until [nextAttemptAt]
+   * for the retry sweep.
+   */
   recordDeliveryAttempt(
     deliveryId: string,
-    result: { status: 'pending' | 'sent' | 'failed'; errorCategory?: string },
+    result: {
+      status: 'pending' | 'sent' | 'failed';
+      errorCategory?: string;
+      nextAttemptAt?: Date | null;
+    },
   ) {
     const now = new Date();
     return this.prisma.notificationDelivery.update({
@@ -1149,7 +1486,22 @@ export class NotificationsRepository {
         lastAttemptAt: now,
         sentAt: result.status === 'sent' ? now : null,
         errorCategory: result.status === 'sent' ? null : result.errorCategory,
+        nextAttemptAt:
+          result.status === 'pending' ? (result.nextAttemptAt ?? now) : null,
         updatedAt: now,
+      },
+    });
+  }
+
+  /** Gives up on a push that is no longer useful, without sending it. */
+  markDeliveryStale(deliveryId: string, reason: string) {
+    return this.prisma.notificationDelivery.updateMany({
+      where: { id: deliveryId, status: 'pending' },
+      data: {
+        status: 'failed',
+        errorCategory: `stale_${reason}`,
+        nextAttemptAt: null,
+        updatedAt: new Date(),
       },
     });
   }

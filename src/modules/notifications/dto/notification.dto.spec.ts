@@ -19,10 +19,30 @@ describe('Phase 6 notification DTO validation', () => {
     ).toMatchObject({ limit: 100, read: 'unread' });
     expect(
       notificationListQuerySchema.parse({ type: 'sos_alert' }),
-    ).toMatchObject({ type: 'sos_alert' });
+    ).toMatchObject({ type: ['sos_alert'] });
     expect(
       notificationListQuerySchema.parse({ type: 'reminder' }),
-    ).toMatchObject({ type: 'reminder' });
+    ).toMatchObject({ type: ['reminder'] });
+  });
+
+  it('accepts several comma-separated types, each known, once', () => {
+    expect(
+      notificationListQuerySchema.parse({
+        type: 'sos_alert,fall_detected,care_recipient_left,sos_alert',
+      }),
+    ).toMatchObject({
+      type: ['sos_alert', 'fall_detected', 'care_recipient_left'],
+    });
+    expect(() =>
+      notificationListQuerySchema.parse({ type: 'sos_alert,camera_motion' }),
+    ).toThrow();
+    expect(() => notificationListQuerySchema.parse({ type: '' })).toThrow();
+    expect(() =>
+      notificationListQuerySchema.parse({ type: 'sos_alert,' }),
+    ).toThrow();
+    expect(() =>
+      notificationListQuerySchema.parse({ type: ['sos_alert'] }),
+    ).toThrow();
   });
 
   it('rejects unknown filters, invalid cursors, limits and ids', () => {

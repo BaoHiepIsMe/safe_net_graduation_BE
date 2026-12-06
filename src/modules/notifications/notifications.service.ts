@@ -11,9 +11,9 @@ import {
 import {
   type CallEndedReason,
   NOTIFICATION_CREATED_EVENT,
-  NOTIFICATION_DELIVERY_MAX_ATTEMPTS,
 } from './notifications.constants';
 import { NotificationsRepository } from './notifications.repository';
+import { nextAttemptAt } from './delivery-retry';
 import { pushIdsOf, pushStyleOf } from './push-style';
 
 const cursorSchema = z
@@ -46,10 +46,83 @@ export class NotificationsService {
     return created;
   }
 
-  async processSosEvent(eventId: string, afterNotificationCommit?: () => void) {
+  async processSosEvent(
+    eventId: string,
+    afterNotificationCommit?: (
+      created: ReadonlyArray<{ recipientUserId: string }>,
+    ) => void,
+  ) {
     const created = await this.repository.createFromSosEvent(eventId);
     this.emitCreated(created);
-    afterNotificationCommit?.();
+    afterNotificationCommit?.(created);
+    await this.deliverCreated(created);
+    return created;
+  }
+
+  /** SOS SMS that the victim's phone could not send to a SafeNet user. */
+  async processSosDispatchFailures(dispatchIds: string[]) {
+    const created =
+      await this.repository.createFromSosDispatchFailures(dispatchIds);
+    this.emitCreated(created);
+    await this.deliverCreated(created);
+    return created;
+  }
+
+  /** A low or unreadable SIM balance, for the user's care managers. */
+  async processSimBalanceCheck(checkId: string) {
+    const created = await this.repository.createFromSimBalanceCheck(checkId);
+    this.emitCreated(created);
+    await this.deliverCreated(created);
+    return created;
+  }
+
+  /**
+   * Due 18th-birthday notices: care managers 30 days ahead, the member on
+   * the day. One failure never stops the others.
+   */
+  async processAgeMilestones(now = new Date(), limit = 100) {
+    const candidates = await this.repository.listAgeMilestoneCandidates(
+      now,
+      limit,
+    );
+    const jobs = [
+      ...candidates.turningMemberIds.map(
+        (id) => () => this.repository.createFromMemberTurningAdult(id, now),
+      ),
+      ...candidates.turnedUserIds.map(
+        (id) => () => this.repository.createFromProfileTurnedAdult(id, now),
+      ),
+    ];
+    let sent = 0;
+    for (const job of jobs) {
+      try {
+        const created = await job();
+        this.emitCreated(created);
+        await this.deliverCreated(created);
+        sent += created.length;
+      } catch {
+        this.logger.warn('Age milestone notification failed');
+      }
+    }
+    return sent;
+  }
+
+  /** A date-of-birth change waiting for the requester's care managers. */
+  async processDobChangeRequest(requestId: string, now = new Date()) {
+    const created = await this.repository.createFromDobChangeRequest(
+      requestId,
+      now,
+    );
+    this.emitCreated(created);
+    await this.deliverCreated(created);
+    return created;
+  }
+
+  /** The decision on a date-of-birth change, for the requester. */
+  async processDobChangeDecision(requestId: string) {
+    const created =
+      await this.repository.createFromDobChangeDecision(requestId);
+    this.emitCreated(created);
     await this.deliverCreated(created);
     return created;
   }
@@ -183,6 +256,12 @@ export class NotificationsService {
     return { updatedCount: result.count };
   }
 
+  async markReceived(userId: string, notificationId: string) {
+    const row = await this.repository.markReceived(userId, notificationId);
+    if (!row) this.notFound();
+    return { id: row.id, receivedAt: row.received_at };
+  }
+
   async markRead(userId: string, notificationId: string) {
     const row = await this.repository.markRead(userId, notificationId);
     if (!row) this.notFound();
@@ -197,52 +276,99 @@ export class NotificationsService {
       this.logger.warn('Notification delivery lookup failed');
       return;
     }
-    for (const delivery of deliveries) {
-      if (
-        delivery.notification.profiles_notifications_recipient_user_idToprofiles
-          .UserSetting?.pushNotificationsEnabled === false
-      ) {
-        await this.safeRecord(delivery.id, 'failed', 'preference_disabled');
-        continue;
-      }
-      const token = delivery.device.fcmToken;
-      if (!delivery.device.isActive || !token) {
-        await this.safeRecord(delivery.id, 'failed', 'token_unavailable');
-        continue;
-      }
-      let attempts = delivery.attemptCount;
-      while (attempts < NOTIFICATION_DELIVERY_MAX_ATTEMPTS) {
-        const result =
-          delivery.notification.notification_type === 'call_incoming'
-            ? await this.sendIncomingCallDataPush(token, delivery.notification)
-            : await this.sendVisiblePush(token, delivery.notification);
-        attempts++;
-        if (result.status === 'success') {
-          await this.safeRecord(delivery.id, 'sent');
-          break;
-        }
-        if (result.status === 'disabled') {
-          await this.safeRecord(delivery.id, 'failed', 'provider_disabled');
-          break;
-        }
-        if (result.invalidToken) {
-          await this.safeRecord(delivery.id, 'failed', 'invalid_token');
-          try {
-            await this.repository.clearInvalidToken(delivery.device.id, token);
-          } catch {
-            this.logger.warn('Invalid FCM token cleanup failed');
-          }
-          break;
-        }
-        const retry =
-          result.retryable && attempts < NOTIFICATION_DELIVERY_MAX_ATTEMPTS;
-        await this.safeRecord(
-          delivery.id,
-          retry ? 'pending' : 'failed',
-          result.errorCategory ?? 'permanent',
+    for (const delivery of deliveries) await this.attemptDelivery(delivery);
+  }
+
+  /**
+   * The retry sweep: claims due deliveries and tries each once more, unless
+   * the push is no longer useful. Returns how many were claimed.
+   */
+  async retryDueDeliveries(now = new Date(), limit = 50) {
+    const ids = await this.repository.claimDueDeliveries(now, limit);
+    for (const id of ids) {
+      try {
+        const delivery = await this.repository.findRetryDelivery(id);
+        if (!delivery) continue;
+        const stale = await this.repository.deliveryStaleReason(
+          delivery.notification,
+          now,
         );
-        if (!retry) break;
+        if (stale) {
+          await this.repository.markDeliveryStale(delivery.id, stale);
+          continue;
+        }
+        await this.attemptDelivery(delivery);
+      } catch {
+        this.logger.warn('Notification retry failed');
       }
+    }
+    return ids.length;
+  }
+
+  /**
+   * Sends one delivery, retrying at once after a first transient failure;
+   * a later failure waits for the sweep ([nextAttemptAt]).
+   */
+  private async attemptDelivery(delivery: {
+    id: string;
+    attemptCount: number;
+    device: { id: string; fcmToken: string | null; isActive: boolean };
+    notification: {
+      id: string;
+      title: string;
+      message: string;
+      notification_type: string;
+      metadata: unknown;
+      profiles_notifications_recipient_user_idToprofiles: {
+        UserSetting: { pushNotificationsEnabled: boolean | null } | null;
+      };
+    };
+  }) {
+    if (
+      delivery.notification.profiles_notifications_recipient_user_idToprofiles
+        .UserSetting?.pushNotificationsEnabled === false
+    ) {
+      await this.safeRecord(delivery.id, 'failed', 'preference_disabled');
+      return;
+    }
+    const token = delivery.device.fcmToken;
+    if (!delivery.device.isActive || !token) {
+      await this.safeRecord(delivery.id, 'failed', 'token_unavailable');
+      return;
+    }
+    let attempts = delivery.attemptCount;
+    for (;;) {
+      const result =
+        delivery.notification.notification_type === 'call_incoming'
+          ? await this.sendIncomingCallDataPush(token, delivery.notification)
+          : await this.sendVisiblePush(token, delivery.notification);
+      attempts++;
+      if (result.status === 'success') {
+        await this.safeRecord(delivery.id, 'sent');
+        return;
+      }
+      if (result.status === 'disabled') {
+        await this.safeRecord(delivery.id, 'failed', 'provider_disabled');
+        return;
+      }
+      if (result.invalidToken) {
+        await this.safeRecord(delivery.id, 'failed', 'invalid_token');
+        try {
+          await this.repository.clearInvalidToken(delivery.device.id, token);
+        } catch {
+          this.logger.warn('Invalid FCM token cleanup failed');
+        }
+        return;
+      }
+      const now = new Date();
+      const next = result.retryable ? nextAttemptAt(attempts, now) : null;
+      const category = result.errorCategory ?? 'permanent';
+      if (!next) {
+        await this.safeRecord(delivery.id, 'failed', category);
+        return;
+      }
+      await this.safeRecord(delivery.id, 'pending', category, next);
+      if (next > now) return;
     }
   }
 
@@ -269,6 +395,8 @@ export class NotificationsService {
       dataOnlyOnAndroid: style.dataOnlyOnAndroid,
       // Chat alerts stack per conversation on iOS.
       threadId: ids.conversationId,
+      // A retry that reaches the phone twice replaces, never stacks.
+      collapseKey: notification.id,
     });
   }
 
@@ -309,11 +437,13 @@ export class NotificationsService {
     id: string,
     status: 'pending' | 'sent' | 'failed',
     errorCategory?: string,
+    nextAttemptAt?: Date,
   ) {
     try {
       await this.repository.recordDeliveryAttempt(id, {
         status,
         errorCategory,
+        nextAttemptAt,
       });
     } catch {
       this.logger.warn('Notification delivery audit update failed');
@@ -384,6 +514,18 @@ export class NotificationsService {
         : {}),
       ...(typeof metadata.fallEventId === 'string'
         ? { fallEventId: metadata.fallEventId }
+        : {}),
+      ...(typeof metadata.pressedAt === 'string'
+        ? { pressedAt: metadata.pressedAt }
+        : {}),
+      ...(typeof metadata.dispatchId === 'string'
+        ? { dispatchId: metadata.dispatchId }
+        : {}),
+      ...(typeof metadata.balanceVnd === 'number'
+        ? { balanceVnd: metadata.balanceVnd }
+        : {}),
+      ...(typeof metadata.balanceStatus === 'string'
+        ? { balanceStatus: metadata.balanceStatus }
         : {}),
     };
   }

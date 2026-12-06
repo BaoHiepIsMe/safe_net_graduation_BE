@@ -133,6 +133,30 @@ describe('FCM error classification', () => {
 describe('buildPushMessage', () => {
   const base = { token: 't', title: 'Tiêu đề', body: 'Nội dung' };
 
+  it('a collapse key makes a repeat replace the earlier notification', () => {
+    const visible = buildPushMessage({
+      ...base,
+      channelId: 'emergency',
+      collapseKey: 'n1',
+    });
+    expect(visible.android).toMatchObject({
+      collapseKey: 'n1',
+      notification: { channelId: 'emergency', tag: 'n1' },
+    });
+    expect(visible.apns?.headers?.['apns-collapse-id']).toBe('n1');
+
+    // Data-only: the app draws it under an id derived from notificationId.
+    const dataOnly = buildPushMessage({
+      ...base,
+      dataOnlyOnAndroid: true,
+      collapseKey: 'n1',
+    });
+    expect(dataOnly.android?.collapseKey).toBe('n1');
+    expect(dataOnly.android?.notification).toBeUndefined();
+
+    expect(buildPushMessage(base).android?.collapseKey).toBeUndefined();
+  });
+
   it('sends emergencies with high priority, their channel and time-sensitive APNs', () => {
     expect(
       buildPushMessage({

@@ -250,6 +250,19 @@ export class FamiliesService {
         ErrorCode.FAMILY_MEMBER_NOT_FOUND,
       );
     }
+    await this.revokeRealtimeAccess(target.userId, familyId);
+  }
+
+  /** Committed removal: realtime cleanup must never fail the request. */
+  private async revokeRealtimeAccess(
+    userId: string,
+    familyId: string,
+  ): Promise<void> {
+    try {
+      await this.realtime?.revokeFamilyRooms(userId, familyId);
+    } catch {
+      this.logger.warn('Realtime room revocation failed');
+    }
   }
 
   async createInvitation(
@@ -858,6 +871,7 @@ export class FamiliesService {
         ErrorCode.FAMILY_MEMBER_NOT_FOUND,
       );
     }
+    await this.revokeRealtimeAccess(userId, familyId);
 
     if (managersToNotify.length > 0) {
       const displayName =

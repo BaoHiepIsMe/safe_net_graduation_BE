@@ -259,6 +259,7 @@ export type SosContactWhereInput = {
   owner?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   linkedUser?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   member?: Prisma.XOR<Prisma.FamilyMemberNullableScalarRelationFilter, Prisma.FamilyMemberWhereInput> | null
+  dispatches?: Prisma.SosDispatchListRelationFilter
 }
 
 export type SosContactOrderByWithRelationInput = {
@@ -275,6 +276,7 @@ export type SosContactOrderByWithRelationInput = {
   owner?: Prisma.ProfileOrderByWithRelationInput
   linkedUser?: Prisma.ProfileOrderByWithRelationInput
   member?: Prisma.FamilyMemberOrderByWithRelationInput
+  dispatches?: Prisma.SosDispatchOrderByRelationAggregateInput
 }
 
 export type SosContactWhereUniqueInput = Prisma.AtLeast<{
@@ -295,6 +297,7 @@ export type SosContactWhereUniqueInput = Prisma.AtLeast<{
   owner?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   linkedUser?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   member?: Prisma.XOR<Prisma.FamilyMemberNullableScalarRelationFilter, Prisma.FamilyMemberWhereInput> | null
+  dispatches?: Prisma.SosDispatchListRelationFilter
 }, "id" | "ownerUserId_phone">
 
 export type SosContactOrderByWithAggregationInput = {
@@ -342,6 +345,7 @@ export type SosContactCreateInput = {
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
   linkedUser?: Prisma.ProfileCreateNestedOneWithoutSosContactsLinkedInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosContactInput
+  dispatches?: Prisma.SosDispatchCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactUncheckedCreateInput = {
@@ -355,6 +359,7 @@ export type SosContactUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactUpdateInput = {
@@ -368,6 +373,7 @@ export type SosContactUpdateInput = {
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
   linkedUser?: Prisma.ProfileUpdateOneWithoutSosContactsLinkedNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosContactNestedInput
+  dispatches?: Prisma.SosDispatchUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateInput = {
@@ -381,6 +387,7 @@ export type SosContactUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactCreateManyInput = {
@@ -479,6 +486,11 @@ export type SosContactMinOrderByAggregateInput = {
 
 export type SosContactSumOrderByAggregateInput = {
   priority?: Prisma.SortOrder
+}
+
+export type SosContactNullableScalarRelationFilter = {
+  is?: Prisma.SosContactWhereInput | null
+  isNot?: Prisma.SosContactWhereInput | null
 }
 
 export type SosContactCreateNestedManyWithoutMemberInput = {
@@ -607,6 +619,22 @@ export type SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput = {
   deleteMany?: Prisma.SosContactScalarWhereInput | Prisma.SosContactScalarWhereInput[]
 }
 
+export type SosContactCreateNestedOneWithoutDispatchesInput = {
+  create?: Prisma.XOR<Prisma.SosContactCreateWithoutDispatchesInput, Prisma.SosContactUncheckedCreateWithoutDispatchesInput>
+  connectOrCreate?: Prisma.SosContactCreateOrConnectWithoutDispatchesInput
+  connect?: Prisma.SosContactWhereUniqueInput
+}
+
+export type SosContactUpdateOneWithoutDispatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.SosContactCreateWithoutDispatchesInput, Prisma.SosContactUncheckedCreateWithoutDispatchesInput>
+  connectOrCreate?: Prisma.SosContactCreateOrConnectWithoutDispatchesInput
+  upsert?: Prisma.SosContactUpsertWithoutDispatchesInput
+  disconnect?: Prisma.SosContactWhereInput | boolean
+  delete?: Prisma.SosContactWhereInput | boolean
+  connect?: Prisma.SosContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SosContactUpdateToOneWithWhereWithoutDispatchesInput, Prisma.SosContactUpdateWithoutDispatchesInput>, Prisma.SosContactUncheckedUpdateWithoutDispatchesInput>
+}
+
 export type SosContactCreateWithoutMemberInput = {
   id?: string
   contactName: string
@@ -617,6 +645,7 @@ export type SosContactCreateWithoutMemberInput = {
   updatedAt?: Date | string
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
   linkedUser?: Prisma.ProfileCreateNestedOneWithoutSosContactsLinkedInput
+  dispatches?: Prisma.SosDispatchCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactUncheckedCreateWithoutMemberInput = {
@@ -629,6 +658,7 @@ export type SosContactUncheckedCreateWithoutMemberInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactCreateOrConnectWithoutMemberInput = {
@@ -683,6 +713,7 @@ export type SosContactCreateWithoutOwnerInput = {
   updatedAt?: Date | string
   linkedUser?: Prisma.ProfileCreateNestedOneWithoutSosContactsLinkedInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosContactInput
+  dispatches?: Prisma.SosDispatchCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactUncheckedCreateWithoutOwnerInput = {
@@ -695,6 +726,7 @@ export type SosContactUncheckedCreateWithoutOwnerInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactCreateOrConnectWithoutOwnerInput = {
@@ -717,6 +749,7 @@ export type SosContactCreateWithoutLinkedUserInput = {
   updatedAt?: Date | string
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosContactInput
+  dispatches?: Prisma.SosDispatchCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactUncheckedCreateWithoutLinkedUserInput = {
@@ -729,6 +762,7 @@ export type SosContactUncheckedCreateWithoutLinkedUserInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
 }
 
 export type SosContactCreateOrConnectWithoutLinkedUserInput = {
@@ -773,6 +807,74 @@ export type SosContactUpdateManyWithWhereWithoutLinkedUserInput = {
   data: Prisma.XOR<Prisma.SosContactUpdateManyMutationInput, Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserInput>
 }
 
+export type SosContactCreateWithoutDispatchesInput = {
+  id?: string
+  contactName: string
+  phone: string
+  priority?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
+  linkedUser?: Prisma.ProfileCreateNestedOneWithoutSosContactsLinkedInput
+  member?: Prisma.FamilyMemberCreateNestedOneWithoutSosContactInput
+}
+
+export type SosContactUncheckedCreateWithoutDispatchesInput = {
+  id?: string
+  ownerUserId: string
+  memberId?: string | null
+  contactUserId?: string | null
+  contactName: string
+  phone: string
+  priority?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SosContactCreateOrConnectWithoutDispatchesInput = {
+  where: Prisma.SosContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.SosContactCreateWithoutDispatchesInput, Prisma.SosContactUncheckedCreateWithoutDispatchesInput>
+}
+
+export type SosContactUpsertWithoutDispatchesInput = {
+  update: Prisma.XOR<Prisma.SosContactUpdateWithoutDispatchesInput, Prisma.SosContactUncheckedUpdateWithoutDispatchesInput>
+  create: Prisma.XOR<Prisma.SosContactCreateWithoutDispatchesInput, Prisma.SosContactUncheckedCreateWithoutDispatchesInput>
+  where?: Prisma.SosContactWhereInput
+}
+
+export type SosContactUpdateToOneWithWhereWithoutDispatchesInput = {
+  where?: Prisma.SosContactWhereInput
+  data: Prisma.XOR<Prisma.SosContactUpdateWithoutDispatchesInput, Prisma.SosContactUncheckedUpdateWithoutDispatchesInput>
+}
+
+export type SosContactUpdateWithoutDispatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
+  linkedUser?: Prisma.ProfileUpdateOneWithoutSosContactsLinkedNestedInput
+  member?: Prisma.FamilyMemberUpdateOneWithoutSosContactNestedInput
+}
+
+export type SosContactUncheckedUpdateWithoutDispatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type SosContactCreateManyMemberInput = {
   id?: string
   ownerUserId: string
@@ -795,6 +897,7 @@ export type SosContactUpdateWithoutMemberInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
   linkedUser?: Prisma.ProfileUpdateOneWithoutSosContactsLinkedNestedInput
+  dispatches?: Prisma.SosDispatchUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateWithoutMemberInput = {
@@ -807,6 +910,7 @@ export type SosContactUncheckedUpdateWithoutMemberInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateManyWithoutMemberInput = {
@@ -855,6 +959,7 @@ export type SosContactUpdateWithoutOwnerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   linkedUser?: Prisma.ProfileUpdateOneWithoutSosContactsLinkedNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosContactNestedInput
+  dispatches?: Prisma.SosDispatchUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateWithoutOwnerInput = {
@@ -867,6 +972,7 @@ export type SosContactUncheckedUpdateWithoutOwnerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateManyWithoutOwnerInput = {
@@ -891,6 +997,7 @@ export type SosContactUpdateWithoutLinkedUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosContactNestedInput
+  dispatches?: Prisma.SosDispatchUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateWithoutLinkedUserInput = {
@@ -903,6 +1010,7 @@ export type SosContactUncheckedUpdateWithoutLinkedUserInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
 }
 
 export type SosContactUncheckedUpdateManyWithoutLinkedUserInput = {
@@ -917,6 +1025,35 @@ export type SosContactUncheckedUpdateManyWithoutLinkedUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type SosContactCountOutputType
+ */
+
+export type SosContactCountOutputType = {
+  dispatches: number
+}
+
+export type SosContactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  dispatches?: boolean | SosContactCountOutputTypeCountDispatchesArgs
+}
+
+/**
+ * SosContactCountOutputType without action
+ */
+export type SosContactCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SosContactCountOutputType
+   */
+  select?: Prisma.SosContactCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SosContactCountOutputType without action
+ */
+export type SosContactCountOutputTypeCountDispatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SosDispatchWhereInput
+}
 
 
 export type SosContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -933,6 +1070,8 @@ export type SosContactSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   linkedUser?: boolean | Prisma.SosContact$linkedUserArgs<ExtArgs>
   member?: boolean | Prisma.SosContact$memberArgs<ExtArgs>
+  dispatches?: boolean | Prisma.SosContact$dispatchesArgs<ExtArgs>
+  _count?: boolean | Prisma.SosContactCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sosContact"]>
 
 export type SosContactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -985,6 +1124,8 @@ export type SosContactInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   linkedUser?: boolean | Prisma.SosContact$linkedUserArgs<ExtArgs>
   member?: boolean | Prisma.SosContact$memberArgs<ExtArgs>
+  dispatches?: boolean | Prisma.SosContact$dispatchesArgs<ExtArgs>
+  _count?: boolean | Prisma.SosContactCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SosContactIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1003,6 +1144,7 @@ export type $SosContactPayload<ExtArgs extends runtime.Types.Extensions.Internal
     owner: Prisma.$ProfilePayload<ExtArgs>
     linkedUser: Prisma.$ProfilePayload<ExtArgs> | null
     member: Prisma.$FamilyMemberPayload<ExtArgs> | null
+    dispatches: Prisma.$SosDispatchPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1412,6 +1554,7 @@ export interface Prisma__SosContactClient<T, Null = never, ExtArgs extends runti
   owner<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   linkedUser<T extends Prisma.SosContact$linkedUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosContact$linkedUserArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   member<T extends Prisma.SosContact$memberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosContact$memberArgs<ExtArgs>>): Prisma.Prisma__FamilyMemberClient<runtime.Types.Result.GetResult<Prisma.$FamilyMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  dispatches<T extends Prisma.SosContact$dispatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosContact$dispatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosDispatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1887,6 +2030,30 @@ export type SosContact$memberArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.FamilyMemberInclude<ExtArgs> | null
   where?: Prisma.FamilyMemberWhereInput
+}
+
+/**
+ * SosContact.dispatches
+ */
+export type SosContact$dispatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SosDispatch
+   */
+  select?: Prisma.SosDispatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SosDispatch
+   */
+  omit?: Prisma.SosDispatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SosDispatchInclude<ExtArgs> | null
+  where?: Prisma.SosDispatchWhereInput
+  orderBy?: Prisma.SosDispatchOrderByWithRelationInput | Prisma.SosDispatchOrderByWithRelationInput[]
+  cursor?: Prisma.SosDispatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SosDispatchScalarFieldEnum | Prisma.SosDispatchScalarFieldEnum[]
 }
 
 /**

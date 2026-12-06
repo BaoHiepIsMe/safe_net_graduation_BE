@@ -280,6 +280,7 @@ export type DeviceWhereInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogListRelationFilter
   NotificationDelivery?: Prisma.NotificationDeliveryListRelationFilter
   SosEvent?: Prisma.SosEventListRelationFilter
+  SimBalanceCheck?: Prisma.SimBalanceCheckListRelationFilter
 }
 
 export type DeviceOrderByWithRelationInput = {
@@ -303,6 +304,7 @@ export type DeviceOrderByWithRelationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogOrderByRelationAggregateInput
   NotificationDelivery?: Prisma.NotificationDeliveryOrderByRelationAggregateInput
   SosEvent?: Prisma.SosEventOrderByRelationAggregateInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckOrderByRelationAggregateInput
 }
 
 export type DeviceWhereUniqueInput = Prisma.AtLeast<{
@@ -329,6 +331,7 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   PhoneUsageLog?: Prisma.PhoneUsageLogListRelationFilter
   NotificationDelivery?: Prisma.NotificationDeliveryListRelationFilter
   SosEvent?: Prisma.SosEventListRelationFilter
+  SimBalanceCheck?: Prisma.SimBalanceCheckListRelationFilter
 }, "id" | "installationId" | "fcmToken">
 
 export type DeviceOrderByWithAggregationInput = {
@@ -389,6 +392,7 @@ export type DeviceCreateInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateInput = {
@@ -411,6 +415,7 @@ export type DeviceUncheckedCreateInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUpdateInput = {
@@ -433,6 +438,7 @@ export type DeviceUpdateInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateInput = {
@@ -455,6 +461,7 @@ export type DeviceUncheckedUpdateInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateManyInput = {
@@ -718,6 +725,22 @@ export type DeviceUpdateOneWithoutSosEventNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutSosEventInput, Prisma.DeviceUpdateWithoutSosEventInput>, Prisma.DeviceUncheckedUpdateWithoutSosEventInput>
 }
 
+export type DeviceCreateNestedOneWithoutSimBalanceCheckInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutSimBalanceCheckInput, Prisma.DeviceUncheckedCreateWithoutSimBalanceCheckInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutSimBalanceCheckInput
+  connect?: Prisma.DeviceWhereUniqueInput
+}
+
+export type DeviceUpdateOneWithoutSimBalanceCheckNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutSimBalanceCheckInput, Prisma.DeviceUncheckedCreateWithoutSimBalanceCheckInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutSimBalanceCheckInput
+  upsert?: Prisma.DeviceUpsertWithoutSimBalanceCheckInput
+  disconnect?: Prisma.DeviceWhereInput | boolean
+  delete?: Prisma.DeviceWhereInput | boolean
+  connect?: Prisma.DeviceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutSimBalanceCheckInput, Prisma.DeviceUpdateWithoutSimBalanceCheckInput>, Prisma.DeviceUncheckedUpdateWithoutSimBalanceCheckInput>
+}
+
 export type DeviceCreateWithoutCurrentLocationInput = {
   id?: string
   deviceName?: string | null
@@ -737,6 +760,7 @@ export type DeviceCreateWithoutCurrentLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutCurrentLocationInput = {
@@ -758,6 +782,7 @@ export type DeviceUncheckedCreateWithoutCurrentLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutCurrentLocationInput = {
@@ -795,6 +820,7 @@ export type DeviceUpdateWithoutCurrentLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutCurrentLocationInput = {
@@ -816,6 +842,7 @@ export type DeviceUncheckedUpdateWithoutCurrentLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutFallEventInput = {
@@ -837,6 +864,7 @@ export type DeviceCreateWithoutFallEventInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutFallEventInput = {
@@ -858,6 +886,7 @@ export type DeviceUncheckedCreateWithoutFallEventInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutFallEventInput = {
@@ -895,6 +924,7 @@ export type DeviceUpdateWithoutFallEventInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutFallEventInput = {
@@ -916,6 +946,7 @@ export type DeviceUncheckedUpdateWithoutFallEventInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutLocationInput = {
@@ -937,6 +968,7 @@ export type DeviceCreateWithoutLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutLocationInput = {
@@ -958,6 +990,7 @@ export type DeviceUncheckedCreateWithoutLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutLocationInput = {
@@ -995,6 +1028,7 @@ export type DeviceUpdateWithoutLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutLocationInput = {
@@ -1016,6 +1050,7 @@ export type DeviceUncheckedUpdateWithoutLocationInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutNotificationDeliveryInput = {
@@ -1037,6 +1072,7 @@ export type DeviceCreateWithoutNotificationDeliveryInput = {
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutTargetDeviceInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutNotificationDeliveryInput = {
@@ -1058,6 +1094,7 @@ export type DeviceUncheckedCreateWithoutNotificationDeliveryInput = {
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutTargetDeviceInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutNotificationDeliveryInput = {
@@ -1095,6 +1132,7 @@ export type DeviceUpdateWithoutNotificationDeliveryInput = {
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutTargetDeviceNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutNotificationDeliveryInput = {
@@ -1116,6 +1154,7 @@ export type DeviceUncheckedUpdateWithoutNotificationDeliveryInput = {
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutTargetDeviceNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutPhoneCommandInput = {
@@ -1137,6 +1176,7 @@ export type DeviceCreateWithoutPhoneCommandInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutPhoneCommandInput = {
@@ -1158,6 +1198,7 @@ export type DeviceUncheckedCreateWithoutPhoneCommandInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutPhoneCommandInput = {
@@ -1195,6 +1236,7 @@ export type DeviceUpdateWithoutPhoneCommandInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutPhoneCommandInput = {
@@ -1216,6 +1258,7 @@ export type DeviceUncheckedUpdateWithoutPhoneCommandInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutPhoneUsageLogInput = {
@@ -1237,6 +1280,7 @@ export type DeviceCreateWithoutPhoneUsageLogInput = {
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutTargetDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutPhoneUsageLogInput = {
@@ -1258,6 +1302,7 @@ export type DeviceUncheckedCreateWithoutPhoneUsageLogInput = {
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutTargetDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutPhoneUsageLogInput = {
@@ -1295,6 +1340,7 @@ export type DeviceUpdateWithoutPhoneUsageLogInput = {
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutTargetDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutPhoneUsageLogInput = {
@@ -1316,6 +1362,7 @@ export type DeviceUncheckedUpdateWithoutPhoneUsageLogInput = {
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutTargetDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutOwnerInput = {
@@ -1337,6 +1384,7 @@ export type DeviceCreateWithoutOwnerInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutOwnerInput = {
@@ -1358,6 +1406,7 @@ export type DeviceUncheckedCreateWithoutOwnerInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutOwnerInput = {
@@ -1423,6 +1472,7 @@ export type DeviceCreateWithoutSosEventInput = {
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutTargetDeviceInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutSosEventInput = {
@@ -1444,6 +1494,7 @@ export type DeviceUncheckedCreateWithoutSosEventInput = {
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutTargetDeviceInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutSosEventInput = {
@@ -1481,6 +1532,7 @@ export type DeviceUpdateWithoutSosEventInput = {
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutTargetDeviceNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutSosEventInput = {
@@ -1502,6 +1554,111 @@ export type DeviceUncheckedUpdateWithoutSosEventInput = {
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutTargetDeviceNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceCreateWithoutSimBalanceCheckInput = {
+  id?: string
+  deviceName?: string | null
+  platform: string
+  operatingSystem?: string | null
+  installationId: string
+  fcmToken?: string | null
+  batteryLevel?: number | null
+  isActive?: boolean
+  lastSeenAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.ProfileCreateNestedOneWithoutDeviceInput
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutDeviceInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutDeviceInput
+  Location?: Prisma.LocationCreateNestedManyWithoutDeviceInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutTargetDeviceInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutDeviceInput
+  NotificationDelivery?: Prisma.NotificationDeliveryCreateNestedManyWithoutDeviceInput
+  SosEvent?: Prisma.SosEventCreateNestedManyWithoutSourceDeviceInput
+}
+
+export type DeviceUncheckedCreateWithoutSimBalanceCheckInput = {
+  id?: string
+  userId: string
+  deviceName?: string | null
+  platform: string
+  operatingSystem?: string | null
+  installationId: string
+  fcmToken?: string | null
+  batteryLevel?: number | null
+  isActive?: boolean
+  lastSeenAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutDeviceInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutDeviceInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutDeviceInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutTargetDeviceInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutDeviceInput
+  NotificationDelivery?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutDeviceInput
+  SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutSourceDeviceInput
+}
+
+export type DeviceCreateOrConnectWithoutSimBalanceCheckInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutSimBalanceCheckInput, Prisma.DeviceUncheckedCreateWithoutSimBalanceCheckInput>
+}
+
+export type DeviceUpsertWithoutSimBalanceCheckInput = {
+  update: Prisma.XOR<Prisma.DeviceUpdateWithoutSimBalanceCheckInput, Prisma.DeviceUncheckedUpdateWithoutSimBalanceCheckInput>
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutSimBalanceCheckInput, Prisma.DeviceUncheckedCreateWithoutSimBalanceCheckInput>
+  where?: Prisma.DeviceWhereInput
+}
+
+export type DeviceUpdateToOneWithWhereWithoutSimBalanceCheckInput = {
+  where?: Prisma.DeviceWhereInput
+  data: Prisma.XOR<Prisma.DeviceUpdateWithoutSimBalanceCheckInput, Prisma.DeviceUncheckedUpdateWithoutSimBalanceCheckInput>
+}
+
+export type DeviceUpdateWithoutSimBalanceCheckInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  deviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  operatingSystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installationId?: Prisma.StringFieldUpdateOperationsInput | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.ProfileUpdateOneRequiredWithoutDeviceNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutDeviceNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutDeviceNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutDeviceNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutTargetDeviceNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
+  NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
+  SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateWithoutSimBalanceCheckInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  deviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  operatingSystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installationId?: Prisma.StringFieldUpdateOperationsInput | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutDeviceNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutDeviceNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutDeviceNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutTargetDeviceNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
+  NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
+  SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
 }
 
 export type DeviceCreateManyOwnerInput = {
@@ -1537,6 +1694,7 @@ export type DeviceUpdateWithoutOwnerInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutOwnerInput = {
@@ -1558,6 +1716,7 @@ export type DeviceUncheckedUpdateWithoutOwnerInput = {
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutDeviceNestedInput
   NotificationDelivery?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  SimBalanceCheck?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateManyWithoutOwnerInput = {
@@ -1587,6 +1746,7 @@ export type DeviceCountOutputType = {
   PhoneUsageLog: number
   NotificationDelivery: number
   SosEvent: number
+  SimBalanceCheck: number
 }
 
 export type DeviceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1597,6 +1757,7 @@ export type DeviceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   PhoneUsageLog?: boolean | DeviceCountOutputTypeCountPhoneUsageLogArgs
   NotificationDelivery?: boolean | DeviceCountOutputTypeCountNotificationDeliveryArgs
   SosEvent?: boolean | DeviceCountOutputTypeCountSosEventArgs
+  SimBalanceCheck?: boolean | DeviceCountOutputTypeCountSimBalanceCheckArgs
 }
 
 /**
@@ -1658,6 +1819,13 @@ export type DeviceCountOutputTypeCountSosEventArgs<ExtArgs extends runtime.Types
   where?: Prisma.SosEventWhereInput
 }
 
+/**
+ * DeviceCountOutputType without action
+ */
+export type DeviceCountOutputTypeCountSimBalanceCheckArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SimBalanceCheckWhereInput
+}
+
 
 export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1680,6 +1848,7 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   PhoneUsageLog?: boolean | Prisma.Device$PhoneUsageLogArgs<ExtArgs>
   NotificationDelivery?: boolean | Prisma.Device$NotificationDeliveryArgs<ExtArgs>
   SosEvent?: boolean | Prisma.Device$SosEventArgs<ExtArgs>
+  SimBalanceCheck?: boolean | Prisma.Device$SimBalanceCheckArgs<ExtArgs>
   _count?: boolean | Prisma.DeviceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["device"]>
 
@@ -1740,6 +1909,7 @@ export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   PhoneUsageLog?: boolean | Prisma.Device$PhoneUsageLogArgs<ExtArgs>
   NotificationDelivery?: boolean | Prisma.Device$NotificationDeliveryArgs<ExtArgs>
   SosEvent?: boolean | Prisma.Device$SosEventArgs<ExtArgs>
+  SimBalanceCheck?: boolean | Prisma.Device$SimBalanceCheckArgs<ExtArgs>
   _count?: boolean | Prisma.DeviceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DeviceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1760,6 +1930,7 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     PhoneUsageLog: Prisma.$PhoneUsageLogPayload<ExtArgs>[]
     NotificationDelivery: Prisma.$NotificationDeliveryPayload<ExtArgs>[]
     SosEvent: Prisma.$SosEventPayload<ExtArgs>[]
+    SimBalanceCheck: Prisma.$SimBalanceCheckPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2176,6 +2347,7 @@ export interface Prisma__DeviceClient<T, Null = never, ExtArgs extends runtime.T
   PhoneUsageLog<T extends Prisma.Device$PhoneUsageLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$PhoneUsageLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneUsageLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   NotificationDelivery<T extends Prisma.Device$NotificationDeliveryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$NotificationDeliveryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SosEvent<T extends Prisma.Device$SosEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$SosEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  SimBalanceCheck<T extends Prisma.Device$SimBalanceCheckArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$SimBalanceCheckArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SimBalanceCheckPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2783,6 +2955,30 @@ export type Device$SosEventArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.SosEventScalarFieldEnum | Prisma.SosEventScalarFieldEnum[]
+}
+
+/**
+ * Device.SimBalanceCheck
+ */
+export type Device$SimBalanceCheckArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SimBalanceCheck
+   */
+  select?: Prisma.SimBalanceCheckSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SimBalanceCheck
+   */
+  omit?: Prisma.SimBalanceCheckOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SimBalanceCheckInclude<ExtArgs> | null
+  where?: Prisma.SimBalanceCheckWhereInput
+  orderBy?: Prisma.SimBalanceCheckOrderByWithRelationInput | Prisma.SimBalanceCheckOrderByWithRelationInput[]
+  cursor?: Prisma.SimBalanceCheckWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SimBalanceCheckScalarFieldEnum | Prisma.SimBalanceCheckScalarFieldEnum[]
 }
 
 /**

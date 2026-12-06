@@ -166,6 +166,18 @@ export const profileDataSchema = {
     },
     phoneNumber: nullableString,
     accountStatus: { type: 'string', example: 'active' },
+    pendingDateOfBirthChange: {
+      type: 'object',
+      nullable: true,
+      description:
+        'Có khi đổi ngày sinh làm người dùng vượt mốc 18 tuổi trong gia đình: ngày sinh cũ vẫn giữ đến khi người quản lý chăm sóc duyệt (hết hạn sau 7 ngày). Chỉ có ở GET/PATCH /profiles/me.',
+      required: ['id', 'dateOfBirth', 'expiresAt'],
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        dateOfBirth: { type: 'string', format: 'date', nullable: true },
+        expiresAt: { type: 'string', format: 'date-time' },
+      },
+    },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' },
   },

@@ -41,6 +41,10 @@ describe('NotificationsService', () => {
       markRead: jest
         .fn()
         .mockResolvedValue({ ...row, is_read: true, read_at: now }),
+      markReceived: jest
+        .fn()
+        .mockResolvedValue({ id: NOTIFICATION_ID, received_at: now }),
+      createFromSosDispatchFailures: jest.fn().mockResolvedValue([]),
     };
     const firebase = {
       sendPushNotification: jest.fn(),
@@ -191,6 +195,7 @@ describe('NotificationsService', () => {
       urgent: true,
       dataOnlyOnAndroid: false,
       threadId: undefined,
+      collapseKey: NOTIFICATION_ID,
     });
     expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(DELIVERY_ID, {
       status: 'sent',
@@ -257,7 +262,7 @@ describe('NotificationsService', () => {
     );
   });
 
-  it('retries transient failures only up to the bounded attempt limit', async () => {
+  it('retries a transient failure once inline, then leaves it to the sweep', async () => {
     const { repository, firebase, service } = setup();
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
@@ -272,6 +277,34 @@ describe('NotificationsService', () => {
     await service.processGeofenceEvent(crypto.randomUUID());
     expect(firebase.sendPushNotification).toHaveBeenCalledTimes(2);
     expect(repository.clearInvalidToken).not.toHaveBeenCalled();
+    const [, first] = repository.recordDeliveryAttempt.mock.calls[0];
+    const [, second] = repository.recordDeliveryAttempt.mock.calls[1];
+    expect(first.status).toBe('pending');
+    expect(second).toMatchObject({
+      status: 'pending',
+      errorCategory: 'transient',
+    });
+    const wait = second.nextAttemptAt.getTime() - Date.now();
+    expect(wait).toBeGreaterThan(25_000); // 30 s backoff
+    expect(wait).toBeLessThanOrEqual(30_000);
+  });
+
+  it('gives up after the last attempt', async () => {
+    const { repository, firebase, service } = setup();
+    repository.createFromGeofenceEvent.mockResolvedValue([
+      { notification: row, recipientUserId: USER_ID },
+    ]);
+    repository.listPendingDeliveries.mockResolvedValue([
+      { ...delivery(), attemptCount: 5 },
+    ]);
+    firebase.sendPushNotification.mockResolvedValue({
+      status: 'failure',
+      errorCategory: 'transient',
+      retryable: true,
+      invalidToken: false,
+    });
+    await service.processGeofenceEvent(crypto.randomUUID());
+    expect(firebase.sendPushNotification).toHaveBeenCalledTimes(1);
     expect(repository.recordDeliveryAttempt).toHaveBeenLastCalledWith(
       DELIVERY_ID,
       { status: 'failed', errorCategory: 'transient' },
@@ -348,6 +381,40 @@ describe('NotificationsService', () => {
     expect(repository.findOwned).not.toHaveBeenCalledWith(
       OTHER_ID,
       NOTIFICATION_ID,
+    );
+  });
+
+  it('records the first receipt of an owned notification only', async () => {
+    const { repository, service } = setup();
+    await expect(
+      service.markReceived(USER_ID, NOTIFICATION_ID),
+    ).resolves.toEqual({ id: NOTIFICATION_ID, receivedAt: now });
+    expect(repository.markReceived).toHaveBeenCalledWith(
+      USER_ID,
+      NOTIFICATION_ID,
+    );
+    repository.markReceived.mockResolvedValue(null);
+    await expect(
+      service.markReceived(OTHER_ID, NOTIFICATION_ID),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('pushes a failed SOS SMS to the member it did not reach', async () => {
+    const { repository, realtime, service } = setup();
+    repository.createFromSosDispatchFailures.mockResolvedValue([
+      {
+        notification: { ...row, notification_type: 'sos_sms_failed' },
+        recipientUserId: OTHER_ID,
+      },
+    ]);
+    await service.processSosDispatchFailures(['d-1']);
+    expect(repository.createFromSosDispatchFailures).toHaveBeenCalledWith([
+      'd-1',
+    ]);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      OTHER_ID,
+      'notification.created',
+      expect.objectContaining({ type: 'sos_sms_failed' }),
     );
   });
 

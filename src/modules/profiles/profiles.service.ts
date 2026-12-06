@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { ProfilesRepository } from './profiles.repository';
 import {
   UpdateProfileDto,
@@ -8,10 +8,14 @@ import {
 import { ForbiddenError, NotFoundError } from '../../common/errors/app.error';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { isUnder13 } from '../../common/utils/age.util';
+import { DobChangeService } from './dob-change/dob-change.service';
 
 @Injectable()
 export class ProfilesService {
-  constructor(private readonly profilesRepository: ProfilesRepository) {}
+  constructor(
+    private readonly profilesRepository: ProfilesRepository,
+    @Optional() private readonly dobChange?: DobChangeService,
+  ) {}
 
   async getProfile(userId: string) {
     const profile = await this.profilesRepository.findProfileById(userId);
@@ -22,7 +26,14 @@ export class ProfilesService {
       );
     }
 
-    return this.mapProfile(profile);
+    return this.mapProfile(profile, await this.pending(userId));
+  }
+
+  private async pending(userId: string, now = new Date()) {
+    if (!this.dobChange) return null;
+    return this.dobChange.mapPending(
+      await this.dobChange.pendingFor(userId, now),
+    );
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
@@ -34,12 +45,25 @@ export class ProfilesService {
       );
     }
 
-    const effectiveDob =
+    const now = new Date();
+    const requestedDob =
       dto.dateOfBirth !== undefined
         ? dto.dateOfBirth === null
           ? null
           : new Date(`${dto.dateOfBirth}T00:00:00.000Z`)
         : profile.dateOfBirth;
+    // Crossing the 18-year line inside a family waits for a care manager.
+    const dobPlan =
+      dto.dateOfBirth !== undefined && this.dobChange
+        ? await this.dobChange.plan(
+            userId,
+            profile.dateOfBirth,
+            requestedDob,
+            now,
+          )
+        : null;
+    const deferDob = dobPlan?.kind === 'request';
+    const effectiveDob = deferDob ? profile.dateOfBirth : requestedDob;
 
     if (
       dto.uiMode !== undefined &&
@@ -58,9 +82,10 @@ export class ProfilesService {
       );
     }
 
+    const { dateOfBirth: _dateOfBirth, ...otherFields } = dto;
     const writeDto: UpdateProfileDto = {
-      ...dto,
-      ...(dto.dateOfBirth !== undefined && isUnder13(effectiveDob)
+      ...(deferDob ? otherFields : dto),
+      ...(dto.dateOfBirth !== undefined && !deferDob && isUnder13(effectiveDob)
         ? { uiMode: 'kid' }
         : {}),
     };
@@ -69,7 +94,25 @@ export class ProfilesService {
       userId,
       writeDto,
     );
-    return this.mapProfile(updated);
+    if (this.dobChange && dobPlan) {
+      if (deferDob) {
+        await this.dobChange.submit(
+          userId,
+          profile.dateOfBirth,
+          requestedDob,
+          now,
+        );
+      } else if (dobPlan.kind === 'apply') {
+        await this.dobChange.applied(
+          userId,
+          dobPlan,
+          updated.fullName ?? 'Một thành viên',
+          requestedDob,
+          now,
+        );
+      }
+    }
+    return this.mapProfile(updated, await this.pending(userId, now));
   }
 
   async getUserSettings(userId: string) {
@@ -130,7 +173,10 @@ export class ProfilesService {
     };
   }
 
-  private mapProfile(profile: any) {
+  private mapProfile(
+    profile: any,
+    pendingDateOfBirthChange: ReturnType<DobChangeService['mapPending']> = null,
+  ) {
     return {
       id: profile.id,
       fullName: profile.fullName,
@@ -140,6 +186,8 @@ export class ProfilesService {
       uiMode: profile.uiMode ?? 'adult',
       phoneNumber: profile.phoneNumber,
       accountStatus: profile.accountStatus,
+      /** A date-of-birth change waiting for a care manager, if any. */
+      pendingDateOfBirthChange,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     };

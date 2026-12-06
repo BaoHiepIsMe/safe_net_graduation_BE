@@ -1,19 +1,27 @@
 import { pushIdsOf, pushStyleOf } from './push-style';
 
 describe('pushStyleOf', () => {
-  it.each([
-    'sos_alert',
-    'fall_detected',
-    'geofence_enter',
-    'geofence_exit',
-    'location_signal_lost',
-  ])('sends %s urgently on the emergency channel', (type) => {
-    expect(pushStyleOf(type)).toEqual({
-      channelId: 'emergency',
-      urgent: true,
-      dataOnlyOnAndroid: false,
-    });
-  });
+  it.each(['sos_alert', 'fall_detected', 'sos_sms_failed'])(
+    'lets the Android app draw %s as a full-screen alarm',
+    (type) => {
+      expect(pushStyleOf(type)).toEqual({
+        channelId: 'emergency',
+        urgent: true,
+        dataOnlyOnAndroid: true,
+      });
+    },
+  );
+
+  it.each(['geofence_enter', 'geofence_exit', 'location_signal_lost'])(
+    'sends %s urgently on the emergency channel',
+    (type) => {
+      expect(pushStyleOf(type)).toEqual({
+        channelId: 'emergency',
+        urgent: true,
+        dataOnlyOnAndroid: false,
+      });
+    },
+  );
 
   it('lets the app draw chat messages on Android', () => {
     expect(pushStyleOf('message')).toEqual({
@@ -38,16 +46,18 @@ describe('pushStyleOf', () => {
     });
   });
 
-  it.each(['family_join_request', 'care_recipient_left', 'x'])(
-    'puts %s on the reminders channel',
-    (type) => {
-      expect(pushStyleOf(type)).toEqual({
-        channelId: 'reminders',
-        urgent: false,
-        dataOnlyOnAndroid: false,
-      });
-    },
-  );
+  it.each([
+    'family_join_request',
+    'care_recipient_left',
+    'sim_balance_low',
+    'x',
+  ])('puts %s on the reminders channel', (type) => {
+    expect(pushStyleOf(type)).toEqual({
+      channelId: 'reminders',
+      urgent: false,
+      dataOnlyOnAndroid: false,
+    });
+  });
 });
 
 describe('pushIdsOf', () => {
@@ -67,6 +77,9 @@ describe('pushIdsOf', () => {
       pushIdsOf('reminder', 'n', { reminderId: 'r', reminderLogId: 'l' }),
     ).toEqual({ reminderId: 'r', reminderLogId: 'l', id: 'r' });
     expect(pushIdsOf('message', 'n', { conversationId: 'c' }).id).toBe('c');
+    expect(
+      pushIdsOf('sos_sms_failed', 'n', { sosEventId: 's', dispatchId: 'd' }).id,
+    ).toBe('s');
   });
 
   it('carries the member and uses it for lost signal; the fall for falls', () => {

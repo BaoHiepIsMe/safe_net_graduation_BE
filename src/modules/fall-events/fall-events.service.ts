@@ -41,11 +41,17 @@ export class FallEventsService {
 
   /** The phone reports a fall once its countdown ended. */
   async report(userId: string, dto: ReportFallDto) {
-    const { created, reused } = await this.repository.report(userId, dto);
+    const { created, reused, marked } = await this.repository.report(
+      userId,
+      dto,
+    );
     const rows = [...created, ...reused];
     const mapped = await this.mapAll(rows);
     for (const row of created) {
       await this.broadcast(FALL_EVENT_REPORTED_EVENT, row, mapped.get(row.id));
+    }
+    for (const row of marked) {
+      await this.broadcast(FALL_EVENT_UPDATED_EVENT, row, mapped.get(row.id));
     }
     // Reused rows too: a phone retry fills in alerts a failed first attempt
     // missed (creation is idempotent per manager and fall).
@@ -205,6 +211,7 @@ export class FallEventsService {
             ? { id: row.Profile.id, fullName: row.Profile.fullName }
             : null,
           note: row.note,
+          falseAlarm: row.false_alarm_reported_at !== null,
           sosEventId: row.sos_client_request_id
             ? (sosIds.get(row.sos_client_request_id) ?? null)
             : null,

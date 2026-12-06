@@ -1,9 +1,11 @@
 import {
   createSosContactSchema,
   emptySosTransitionSchema,
+  reportSosDispatchesSchema,
   sosHistoryQuerySchema,
   triggerSosSchema,
   updateSosContactSchema,
+  updateSosLocationSchema,
 } from './sos.dto';
 
 describe('Phase 7 SOS DTO validation', () => {
@@ -95,6 +97,100 @@ describe('Phase 7 SOS DTO validation', () => {
       }),
     ).toThrow();
     expect(() => updateSosContactSchema.parse({})).toThrow();
+  });
+
+  it('accepts a queued pressedAt but not a future or stale one', () => {
+    const base = { clientRequestId: crypto.randomUUID() };
+    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+    expect(
+      triggerSosSchema.parse({
+        ...base,
+        pressedAt: tenMinutesAgo.toISOString(),
+      }).pressedAt,
+    ).toEqual(tenMinutesAgo);
+    for (const offsetMs of [10 * 60 * 1000, -3 * 60 * 60 * 1000]) {
+      expect(() =>
+        triggerSosSchema.parse({
+          ...base,
+          pressedAt: new Date(Date.now() + offsetMs).toISOString(),
+        }),
+      ).toThrow();
+    }
+    expect(() =>
+      triggerSosSchema.parse({ ...base, pressedAt: 'yesterday' }),
+    ).toThrow();
+  });
+
+  it('validates a location update like the trigger fix', () => {
+    const recordedAt = new Date().toISOString();
+    expect(
+      updateSosLocationSchema.parse({
+        latitude: 21.03,
+        longitude: 105.85,
+        accuracy: 12,
+        recordedAt,
+      }),
+    ).toMatchObject({ latitude: 21.03, recordedAt: new Date(recordedAt) });
+    expect(() =>
+      updateSosLocationSchema.parse({
+        latitude: 91,
+        longitude: 105.85,
+        recordedAt,
+      }),
+    ).toThrow();
+    expect(() =>
+      updateSosLocationSchema.parse({
+        latitude: 21.03,
+        longitude: 105.85,
+        recordedAt,
+        status: 'resolved',
+      }),
+    ).toThrow();
+  });
+
+  it('accepts SIM dispatch reports and rejects mismatched channel/status', () => {
+    const attemptedAt = new Date().toISOString();
+    const parsed = reportSosDispatchesSchema.parse({
+      dispatches: [
+        { channel: 'sms', phone: '+84912345678', status: 'sent', attemptedAt },
+        {
+          channel: 'call',
+          phone: '+84912345678',
+          status: 'call_short',
+          round: 2,
+          simSlot: 1,
+          attemptedAt,
+        },
+      ],
+    });
+    expect(parsed.dispatches[0]).toMatchObject({ kind: 'alert', round: 1 });
+    for (const bad of [
+      { channel: 'sms', status: 'called' },
+      { channel: 'call', status: 'sent' },
+      { channel: 'call', status: 'called', kind: 'safe' },
+      { channel: 'sms', status: 'sent', round: 4 },
+      { channel: 'sms', status: 'sent', errorCategory: 'Bad Value!' },
+      { channel: 'sms', status: 'sent', targetUserId: crypto.randomUUID() },
+    ]) {
+      expect(() =>
+        reportSosDispatchesSchema.parse({
+          dispatches: [{ phone: '+84912345678', attemptedAt, ...bad }],
+        }),
+      ).toThrow();
+    }
+    expect(() => reportSosDispatchesSchema.parse({ dispatches: [] })).toThrow();
+    expect(() =>
+      reportSosDispatchesSchema.parse({
+        dispatches: [
+          {
+            channel: 'sms',
+            phone: '+84912345678',
+            status: 'sent',
+            attemptedAt: new Date(Date.now() - 25 * 3600 * 1000).toISOString(),
+          },
+        ],
+      }),
+    ).toThrow();
   });
 
   it('requires strict empty transition bodies', () => {

@@ -35,6 +35,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   resolved_at: null,
   note: null,
   sos_client_request_id: SOS_REQUEST,
+  false_alarm_reported_at: null,
   FamilyMember: {
     id: CHILD,
     userId: CHILD_USER,
@@ -48,7 +49,9 @@ const row = (overrides: Record<string, unknown> = {}) => ({
 describe('FallEventsService', () => {
   const setup = (me: Record<string, unknown> = {}) => {
     const repository = {
-      report: jest.fn().mockResolvedValue({ created: [row()], reused: [] }),
+      report: jest
+        .fn()
+        .mockResolvedValue({ created: [row()], reused: [], marked: [] }),
       familyMembers: jest.fn().mockResolvedValue([
         {
           id: ME,
@@ -110,6 +113,7 @@ describe('FallEventsService', () => {
     repository.report.mockResolvedValue({
       created: [row({ status: 'detected', sos_client_request_id: null })],
       reused: [],
+      marked: [],
     });
     await service.report(CHILD_USER, {
       clientRequestId: REQUEST,
@@ -130,6 +134,7 @@ describe('FallEventsService', () => {
     repository.report.mockResolvedValue({
       created: [row({ status: 'confirmed_ok', sos_client_request_id: null })],
       reused: [],
+      marked: [],
     });
     await service.report(CHILD_USER, {
       clientRequestId: REQUEST,
@@ -144,6 +149,7 @@ describe('FallEventsService', () => {
     repository.report.mockResolvedValue({
       created: [],
       reused: [row({ status: 'detected', sos_client_request_id: null })],
+      marked: [],
     });
     await service.report(CHILD_USER, {
       clientRequestId: REQUEST,
@@ -159,6 +165,7 @@ describe('FallEventsService', () => {
     repository.report.mockResolvedValue({
       created: [row({ status: 'detected', sos_client_request_id: null })],
       reused: [],
+      marked: [],
     });
     notifications.processFallEvent.mockRejectedValue(new Error('down'));
     await expect(
@@ -194,7 +201,11 @@ describe('FallEventsService', () => {
 
   it('a re-sent report is not broadcast again', async () => {
     const { repository, realtime, service } = setup();
-    repository.report.mockResolvedValue({ created: [], reused: [row()] });
+    repository.report.mockResolvedValue({
+      created: [],
+      reused: [row()],
+      marked: [],
+    });
     const result = await service.report(CHILD_USER, {
       clientRequestId: REQUEST,
       detectedAt: '2026-11-25T01:00:00Z',
@@ -202,6 +213,31 @@ describe('FallEventsService', () => {
     });
     expect(result.data).toHaveLength(1);
     expect(realtime.emitToUser).not.toHaveBeenCalled();
+  });
+
+  it('a false-alarm answer is shown and told to the person and managers', async () => {
+    const { repository, realtime, service } = setup();
+    const answered = row({
+      status: 'confirmed_ok',
+      sos_client_request_id: null,
+      false_alarm_reported_at: new Date(),
+    });
+    repository.report.mockResolvedValue({
+      created: [],
+      reused: [answered],
+      marked: [answered],
+    });
+    const result = await service.report(CHILD_USER, {
+      clientRequestId: REQUEST,
+      detectedAt: RECENT,
+      outcome: 'confirmed_ok',
+      falseAlarm: true,
+    });
+    expect(result.data[0]).toMatchObject({ falseAlarm: true });
+    expect(realtime.emitToUser.mock.calls.map((c) => [c[0], c[1]])).toEqual([
+      [CHILD_USER, 'fall.updated'],
+      [USER, 'fall.updated'],
+    ]);
   });
 
   it('a manager sees themself and the care recipients, not other adults', async () => {
@@ -310,6 +346,31 @@ describe('reportFallSchema', () => {
     );
     expect(
       reportFallSchema.safeParse({ ...base, memberId: REQUEST }).success,
+    ).toBe(false);
+  });
+
+  it('takes falseAlarm only as true and only with confirmed_ok', () => {
+    const base = { clientRequestId: REQUEST, detectedAt: RECENT };
+    expect(
+      reportFallSchema.safeParse({
+        ...base,
+        outcome: 'confirmed_ok',
+        falseAlarm: true,
+      }).success,
+    ).toBe(true);
+    expect(
+      reportFallSchema.safeParse({
+        ...base,
+        outcome: 'confirmed_ok',
+        falseAlarm: false,
+      }).success,
+    ).toBe(false);
+    expect(
+      reportFallSchema.safeParse({
+        ...base,
+        outcome: 'sos_failed',
+        falseAlarm: true,
+      }).success,
     ).toBe(false);
   });
 

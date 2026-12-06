@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { LOCATION_FUTURE_TOLERANCE_MS } from '../../locations/locations.constants';
-import { SOS_DEFAULT_LIMIT, SOS_MAX_LIMIT } from '../sos.constants';
+import {
+  SOS_DEFAULT_LIMIT,
+  SOS_DISPATCH_BATCH_LIMIT,
+  SOS_MAX_LIMIT,
+  SOS_PRESSED_AT_MAX_AGE_MS,
+} from '../sos.constants';
 
 const uuid = z.string().uuid();
 const finiteNumber = z.number().finite();
@@ -76,12 +81,76 @@ export const sosContactListQuerySchema = z
   })
   .strict();
 
+/**
+ * When the person pressed SOS, by the phone clock. A phone without internet
+ * queues the SOS and sends it later, so this can be well before the server
+ * receives it. Not part of the idempotency fingerprint.
+ */
+const pressedAtSchema = z.iso
+  .datetime({ offset: true })
+  .transform((value) => new Date(value))
+  .refine(
+    (value) => value.getTime() <= Date.now() + LOCATION_FUTURE_TOLERANCE_MS,
+    { message: 'pressedAt vượt quá thời gian tương lai cho phép' },
+  )
+  .refine(
+    (value) => value.getTime() >= Date.now() - SOS_PRESSED_AT_MAX_AGE_MS,
+    { message: 'pressedAt quá cũ' },
+  );
+
 export const triggerSosSchema = z
   .object({
     clientRequestId: uuid,
     deviceId: uuid.optional(),
     message: z.string().trim().min(1).max(500).optional(),
     location: emergencyLocationSchema.optional(),
+    pressedAt: pressedAtSchema.optional(),
+  })
+  .strict();
+
+/** A better fix for an active SOS, sent by the person who raised it. */
+export const updateSosLocationSchema = emergencyLocationSchema;
+
+/** Dispatch reports may arrive a day late (phone without internet). */
+const DISPATCH_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+const sosDispatchSchema = z
+  .object({
+    channel: z.enum(['sms', 'call']),
+    kind: z.enum(['alert', 'location', 'safe']).default('alert'),
+    round: z.number().int().min(1).max(3).default(1),
+    phone: z.string().trim().min(8).max(30),
+    simSlot: z.number().int().min(0).max(3).nullable().optional(),
+    status: z.enum(['sent', 'failed', 'called', 'call_short']),
+    errorCategory: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9_]{1,40}$/)
+      .nullable()
+      .optional(),
+    attemptedAt: z.iso
+      .datetime({ offset: true })
+      .transform((value) => new Date(value))
+      .refine(
+        (value) =>
+          value.getTime() <= Date.now() + LOCATION_FUTURE_TOLERANCE_MS &&
+          value.getTime() >= Date.now() - DISPATCH_MAX_AGE_MS,
+        { message: 'attemptedAt nằm ngoài khoảng cho phép' },
+      ),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.channel === 'sms'
+        ? value.status === 'sent' || value.status === 'failed'
+        : value.status !== 'sent' && value.kind === 'alert',
+    { path: ['status'], message: 'status không hợp với channel' },
+  );
+
+/** What the victim's phone did over its own SIM, reported once online. */
+export const reportSosDispatchesSchema = z
+  .object({
+    dispatches: z.array(sosDispatchSchema).min(1).max(SOS_DISPATCH_BATCH_LIMIT),
   })
   .strict();
 
@@ -110,6 +179,9 @@ export type SosContactParam = z.infer<typeof sosContactParamSchema>;
 export type SosEventParam = z.infer<typeof sosEventParamSchema>;
 export type SosContactListQueryDto = z.infer<typeof sosContactListQuerySchema>;
 export type TriggerSosDto = z.infer<typeof triggerSosSchema>;
+export type UpdateSosLocationDto = z.infer<typeof updateSosLocationSchema>;
+export type ReportSosDispatchesDto = z.infer<typeof reportSosDispatchesSchema>;
+export type SosDispatchInput = ReportSosDispatchesDto['dispatches'][number];
 export type SosHistoryQueryDto = z.infer<typeof sosHistoryQuerySchema>;
 
 export interface SosHistoryCursor {

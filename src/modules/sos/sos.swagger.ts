@@ -45,9 +45,12 @@ export const sosEventDataSchema = {
     'actor',
     'message',
     'location',
+    'pressedAt',
     'triggeredAt',
     'resolvedAt',
     'cancelledAt',
+    'handledBy',
+    'handledAt',
   ],
   properties: {
     id: { type: 'string', format: 'uuid' },
@@ -65,6 +68,9 @@ export const sosEventDataSchema = {
     message: { type: 'string', nullable: true, maxLength: 500 },
     location: {
       type: 'object',
+      description:
+        'Vị trí mới nhất người bấm gửi bổ sung (POST /sos/{id}/location), ' +
+        'không có thì là vị trí lúc bấm.',
       required: [
         'available',
         'latitude',
@@ -90,10 +96,51 @@ export const sosEventDataSchema = {
         recordedAt: nullableDate,
       },
     },
-    triggeredAt: { type: 'string', format: 'date-time' },
+    pressedAt: {
+      ...nullableDate,
+      description:
+        'Lúc bấm SOS theo đồng hồ điện thoại. Có thể sớm hơn triggeredAt nhiều ' +
+        'khi máy mất mạng rồi gửi lại.',
+    },
+    triggeredAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'Lúc server nhận SOS.',
+    },
     resolvedAt: nullableDate,
     cancelledAt: nullableDate,
+    handledBy: {
+      type: 'object',
+      nullable: true,
+      description: 'Người nhận đã bấm "Đã nhận, đang xử lý".',
+      required: ['id', 'fullName', 'avatarUrl'],
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        fullName: { type: 'string', nullable: true },
+        avatarUrl: { type: 'string', nullable: true },
+      },
+    },
+    handledAt: nullableDate,
   },
+};
+
+const emergencyLocationBodySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['latitude', 'longitude', 'recordedAt'],
+  properties: {
+    latitude: { type: 'number', minimum: -90, maximum: 90 },
+    longitude: { type: 'number', minimum: -180, maximum: 180 },
+    accuracy: { type: 'number', minimum: 0, nullable: true },
+    recordedAt: { type: 'string', format: 'date-time' },
+  },
+};
+
+export const updateSosLocationBodySchema = {
+  ...emergencyLocationBodySchema,
+  description:
+    'Vị trí tốt hơn cho SOS đang active, chỉ người bấm gửi. recordedAt phải mới ' +
+    'hơn vị trí đang có; cũ hơn thì trả SOS không đổi.',
 };
 
 export const createSosContactBodySchema = {
@@ -126,20 +173,19 @@ export const triggerSosBodySchema = {
     clientRequestId: { type: 'string', format: 'uuid' },
     deviceId: { type: 'string', format: 'uuid' },
     message: { type: 'string', minLength: 1, maxLength: 500 },
+    pressedAt: {
+      type: 'string',
+      format: 'date-time',
+      description:
+        'Lúc bấm SOS theo đồng hồ điện thoại (máy mất mạng gửi lại sau). ' +
+        'Không ở tương lai quá 5 phút, không cũ hơn 2 giờ. Không tính vào idempotency.',
+    },
     location: {
-      type: 'object',
-      additionalProperties: false,
-      required: ['latitude', 'longitude', 'recordedAt'],
+      ...emergencyLocationBodySchema,
       description:
         'Vị trí GPS lấy một lần lúc bấm SOS, gửi kể cả khi đã tắt chia sẻ vị trí. ' +
         'Chỉ lưu trên sự kiện SOS, không vào lịch sử hay Family Map. ' +
         'Không gửi thì dùng vị trí hiện tại đã theo dõi. Không tính vào idempotency.',
-      properties: {
-        latitude: { type: 'number', minimum: -90, maximum: 90 },
-        longitude: { type: 'number', minimum: -180, maximum: 180 },
-        accuracy: { type: 'number', minimum: 0, nullable: true },
-        recordedAt: { type: 'string', format: 'date-time' },
-      },
     },
   },
 };
@@ -184,6 +230,154 @@ export const sosHistorySuccessSchema = {
         nextCursor: { type: 'string', nullable: true },
         hasMore: { type: 'boolean' },
       },
+    },
+  },
+};
+
+const sosAlertTargetSchema = {
+  type: 'object',
+  required: [
+    'kind',
+    'name',
+    'phone',
+    'userId',
+    'sosContactId',
+    'priority',
+    'age',
+    'canManage',
+    'call',
+    'sms',
+  ],
+  properties: {
+    kind: { type: 'string', enum: ['sos_contact', 'family_member'] },
+    name: { type: 'string' },
+    phone: { type: 'string', example: '+84912345678' },
+    userId: nullableUuid,
+    sosContactId: nullableUuid,
+    priority: { type: 'integer', nullable: true },
+    age: {
+      type: 'integer',
+      nullable: true,
+      description: 'Tuổi đã tính sẵn; không trả ngày sinh.',
+    },
+    canManage: { type: 'boolean' },
+    call: {
+      type: 'boolean',
+      description: 'Chỉ người liên hệ SOS được gọi (2 vòng theo priority).',
+    },
+    sms: { type: 'boolean' },
+  },
+};
+
+export const sosAlertTargetsSuccessSchema = successSchema({
+  type: 'array',
+  description:
+    'Người liên hệ SOS đang bật theo priority, rồi tối đa 5 thành viên 18–60 tuổi ' +
+    'có số điện thoại (người quản lý trước). Đã bỏ số trùng và chính mình.',
+  items: sosAlertTargetSchema,
+});
+
+const sosDispatchSchema = {
+  type: 'object',
+  required: [
+    'id',
+    'channel',
+    'kind',
+    'round',
+    'phone',
+    'target',
+    'simSlot',
+    'status',
+    'errorCategory',
+    'attemptedAt',
+  ],
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    channel: { type: 'string', enum: ['sms', 'call'] },
+    kind: { type: 'string', enum: ['alert', 'location', 'safe'] },
+    round: { type: 'integer', minimum: 1, maximum: 3 },
+    phone: {
+      type: 'string',
+      description: 'Người không phải người bấm SOS chỉ thấy 3 số cuối.',
+    },
+    target: {
+      type: 'object',
+      required: ['userId', 'name', 'sosContactId'],
+      properties: {
+        userId: nullableUuid,
+        name: { type: 'string', nullable: true },
+        sosContactId: nullableUuid,
+      },
+    },
+    simSlot: { type: 'integer', minimum: 0, maximum: 3, nullable: true },
+    status: {
+      type: 'string',
+      enum: ['sent', 'failed', 'called', 'call_short'],
+    },
+    errorCategory: { type: 'string', nullable: true },
+    attemptedAt: { type: 'string', format: 'date-time' },
+  },
+};
+
+export const reportSosDispatchesBodySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['dispatches'],
+  properties: {
+    dispatches: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 50,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['channel', 'phone', 'status', 'attemptedAt'],
+        properties: {
+          channel: { type: 'string', enum: ['sms', 'call'] },
+          kind: {
+            type: 'string',
+            enum: ['alert', 'location', 'safe'],
+            default: 'alert',
+          },
+          round: { type: 'integer', minimum: 1, maximum: 3, default: 1 },
+          phone: { type: 'string', minLength: 8, maxLength: 30 },
+          simSlot: { type: 'integer', minimum: 0, maximum: 3, nullable: true },
+          status: {
+            type: 'string',
+            enum: ['sent', 'failed', 'called', 'call_short'],
+            description: 'sms: sent|failed. call: called|call_short|failed.',
+          },
+          errorCategory: {
+            type: 'string',
+            pattern: '^[a-z0-9_]{1,40}$',
+            nullable: true,
+          },
+          attemptedAt: { type: 'string', format: 'date-time' },
+        },
+      },
+    },
+  },
+  description:
+    'Idempotent theo (channel, kind, phone, round). Số không nằm trong ' +
+    'alert-targets hiện tại bị bỏ qua và đếm vào ignored.',
+};
+
+export const sosDispatchListSuccessSchema = successSchema({
+  type: 'array',
+  items: sosDispatchSchema,
+});
+
+export const sosDispatchReportSuccessSchema = {
+  type: 'object',
+  required: ['success', 'data', 'ignored'],
+  properties: {
+    success: { type: 'boolean' },
+    data: { type: 'array', items: sosDispatchSchema },
+    ignored: {
+      type: 'integer',
+      minimum: 0,
+      description:
+        'Số lần thử bị bỏ vì số điện thoại không còn trong alert-targets.',
     },
   },
 };

@@ -6,6 +6,7 @@ import {
 } from '../../common/errors/app.error';
 import { NotificationsService } from '../notifications/notifications.service';
 import { FamiliesRepository } from './families.repository';
+import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { FamiliesService } from './families.service';
 import { FamilyAccessService } from './family-access.service';
 
@@ -112,14 +113,20 @@ function setup() {
   const notifications: any = {
     notifyFamilyEvent: jest.fn().mockResolvedValue([]),
   };
+  const realtime: any = {
+    revokeFamilyRooms: jest.fn().mockResolvedValue(undefined),
+    isUserOnline: jest.fn().mockReturnValue(false),
+  };
   return {
     repository,
     access,
     notifications,
+    realtime,
     service: new FamiliesService(
       repository as FamiliesRepository,
       access as FamilyAccessService,
       notifications as NotificationsService,
+      realtime as RealtimeGateway,
     ),
   };
 }
@@ -741,6 +748,59 @@ describe('FamiliesService leave and transfer ownership', () => {
         familyId: FAMILY_ID,
         type: 'family_role_changed',
       }),
+    );
+  });
+});
+
+describe('FamiliesService realtime revocation', () => {
+  it('takes a removed member out of the family rooms', async () => {
+    const s = setup();
+    s.repository.findMember.mockResolvedValue(member);
+    s.repository.removeMemberWithManagerInvariant.mockResolvedValue({
+      outcome: 'removed',
+    });
+
+    await s.service.removeMember(OWNER_ID, FAMILY_ID, MEMBER_ID);
+
+    expect(s.realtime.revokeFamilyRooms).toHaveBeenCalledWith(
+      member.userId,
+      FAMILY_ID,
+    );
+  });
+
+  it('does not revoke when the removal was refused', async () => {
+    const s = setup();
+    s.repository.findMember.mockResolvedValue(member);
+    s.repository.removeMemberWithManagerInvariant.mockResolvedValue({
+      outcome: 'last_manager',
+    });
+
+    await expect(
+      s.service.removeMember(OWNER_ID, FAMILY_ID, MEMBER_ID),
+    ).rejects.toBeDefined();
+    expect(s.realtime.revokeFamilyRooms).not.toHaveBeenCalled();
+  });
+
+  it('a realtime failure does not fail leaving the family', async () => {
+    const s = setup();
+    s.access.requireAcceptedMember.mockResolvedValue({
+      id: MEMBER_ID,
+      userId: USER_ID,
+      isCareRecipient: false,
+      profile: { dateOfBirth: null },
+      family,
+    });
+    s.repository.removeMemberWithManagerInvariant.mockResolvedValue({
+      outcome: 'removed',
+    });
+    s.realtime.revokeFamilyRooms.mockRejectedValue(new Error('socket down'));
+
+    await expect(
+      s.service.leaveFamily(USER_ID, FAMILY_ID),
+    ).resolves.toBeUndefined();
+    expect(s.realtime.revokeFamilyRooms).toHaveBeenCalledWith(
+      USER_ID,
+      FAMILY_ID,
     );
   });
 });

@@ -503,6 +503,38 @@ describe('Phase 4 Locations (e2e)', () => {
     expect(recipients).not.toContain(USER_C);
   });
 
+  it('a manager removed from the family loses every location read path at once', async () => {
+    // A (manager of care recipient B) can see B before the revocation.
+    await request(app.getHttpServer())
+      .post(`/api/v1/devices/${DEVICE_A}/locations`)
+      .set(auth('token-a'))
+      .send({
+        latitude: 15,
+        longitude: 111,
+        recordedAt: new Date(Date.now() - 1_000).toISOString(),
+      })
+      .expect(201);
+    const memberA = repository.members.find(
+      (member) => member.id === MEMBER_A,
+    )!;
+    memberA.status = 'removed';
+    try {
+      for (const path of [
+        `/api/v1/families/${FAMILY_X}/locations/current`,
+        `/api/v1/families/${FAMILY_X}/members/${MEMBER_B}/location`,
+        `/api/v1/families/${FAMILY_X}/members/${MEMBER_B}/locations/history`,
+      ]) {
+        const response = await request(app.getHttpServer())
+          .get(path)
+          .set(auth('token-a'))
+          .expect(403);
+        expect(response.body.data).toBeUndefined();
+      }
+    } finally {
+      memberA.status = 'accepted';
+    }
+  });
+
   afterAll(async () => {
     await app.close();
   });

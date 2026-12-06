@@ -43,6 +43,7 @@ export type NotificationDeliveryMinAggregateOutputType = {
   lastAttemptAt: Date | null
   sentAt: Date | null
   errorCategory: string | null
+  nextAttemptAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type NotificationDeliveryMaxAggregateOutputType = {
   lastAttemptAt: Date | null
   sentAt: Date | null
   errorCategory: string | null
+  nextAttemptAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +71,7 @@ export type NotificationDeliveryCountAggregateOutputType = {
   lastAttemptAt: number
   sentAt: number
   errorCategory: number
+  nextAttemptAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type NotificationDeliveryMinAggregateInputType = {
   lastAttemptAt?: true
   sentAt?: true
   errorCategory?: true
+  nextAttemptAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +109,7 @@ export type NotificationDeliveryMaxAggregateInputType = {
   lastAttemptAt?: true
   sentAt?: true
   errorCategory?: true
+  nextAttemptAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type NotificationDeliveryCountAggregateInputType = {
   lastAttemptAt?: true
   sentAt?: true
   errorCategory?: true
+  nextAttemptAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +224,7 @@ export type NotificationDeliveryGroupByOutputType = {
   lastAttemptAt: Date | null
   sentAt: Date | null
   errorCategory: string | null
+  nextAttemptAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: NotificationDeliveryCountAggregateOutputType | null
@@ -254,6 +261,7 @@ export type NotificationDeliveryWhereInput = {
   lastAttemptAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   errorCategory?: Prisma.StringNullableFilter<"NotificationDelivery"> | string | null
+  nextAttemptAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"NotificationDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NotificationDelivery"> | Date | string
   notification?: Prisma.XOR<Prisma.NotificationScalarRelationFilter, Prisma.NotificationWhereInput>
@@ -269,6 +277,7 @@ export type NotificationDeliveryOrderByWithRelationInput = {
   lastAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   errorCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   notification?: Prisma.NotificationOrderByWithRelationInput
@@ -288,6 +297,7 @@ export type NotificationDeliveryWhereUniqueInput = Prisma.AtLeast<{
   lastAttemptAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   errorCategory?: Prisma.StringNullableFilter<"NotificationDelivery"> | string | null
+  nextAttemptAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"NotificationDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NotificationDelivery"> | Date | string
   notification?: Prisma.XOR<Prisma.NotificationScalarRelationFilter, Prisma.NotificationWhereInput>
@@ -303,6 +313,7 @@ export type NotificationDeliveryOrderByWithAggregationInput = {
   lastAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   errorCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.NotificationDeliveryCountOrderByAggregateInput
@@ -324,6 +335,7 @@ export type NotificationDeliveryScalarWhereWithAggregatesInput = {
   lastAttemptAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NotificationDelivery"> | Date | string | null
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NotificationDelivery"> | Date | string | null
   errorCategory?: Prisma.StringNullableWithAggregatesFilter<"NotificationDelivery"> | string | null
+  nextAttemptAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NotificationDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"NotificationDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"NotificationDelivery"> | Date | string
 }
@@ -335,6 +347,7 @@ export type NotificationDeliveryCreateInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   notification: Prisma.NotificationCreateNestedOneWithoutDeliveriesInput
@@ -350,6 +363,7 @@ export type NotificationDeliveryUncheckedCreateInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -361,6 +375,7 @@ export type NotificationDeliveryUpdateInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notification?: Prisma.NotificationUpdateOneRequiredWithoutDeliveriesNestedInput
@@ -376,6 +391,7 @@ export type NotificationDeliveryUncheckedUpdateInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -389,6 +405,7 @@ export type NotificationDeliveryCreateManyInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -400,6 +417,7 @@ export type NotificationDeliveryUpdateManyMutationInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -413,6 +431,7 @@ export type NotificationDeliveryUncheckedUpdateManyInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -441,6 +460,7 @@ export type NotificationDeliveryCountOrderByAggregateInput = {
   lastAttemptAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   errorCategory?: Prisma.SortOrder
+  nextAttemptAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -458,6 +478,7 @@ export type NotificationDeliveryMaxOrderByAggregateInput = {
   lastAttemptAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   errorCategory?: Prisma.SortOrder
+  nextAttemptAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -471,6 +492,7 @@ export type NotificationDeliveryMinOrderByAggregateInput = {
   lastAttemptAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   errorCategory?: Prisma.SortOrder
+  nextAttemptAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -570,6 +592,7 @@ export type NotificationDeliveryCreateWithoutDeviceInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   notification: Prisma.NotificationCreateNestedOneWithoutDeliveriesInput
@@ -583,6 +606,7 @@ export type NotificationDeliveryUncheckedCreateWithoutDeviceInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -625,6 +649,7 @@ export type NotificationDeliveryScalarWhereInput = {
   lastAttemptAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   errorCategory?: Prisma.StringNullableFilter<"NotificationDelivery"> | string | null
+  nextAttemptAt?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"NotificationDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NotificationDelivery"> | Date | string
 }
@@ -636,6 +661,7 @@ export type NotificationDeliveryCreateWithoutNotificationInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   device: Prisma.DeviceCreateNestedOneWithoutNotificationDeliveryInput
@@ -649,6 +675,7 @@ export type NotificationDeliveryUncheckedCreateWithoutNotificationInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -687,6 +714,7 @@ export type NotificationDeliveryCreateManyDeviceInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -698,6 +726,7 @@ export type NotificationDeliveryUpdateWithoutDeviceInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notification?: Prisma.NotificationUpdateOneRequiredWithoutDeliveriesNestedInput
@@ -711,6 +740,7 @@ export type NotificationDeliveryUncheckedUpdateWithoutDeviceInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -723,6 +753,7 @@ export type NotificationDeliveryUncheckedUpdateManyWithoutDeviceInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -735,6 +766,7 @@ export type NotificationDeliveryCreateManyNotificationInput = {
   lastAttemptAt?: Date | string | null
   sentAt?: Date | string | null
   errorCategory?: string | null
+  nextAttemptAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -746,6 +778,7 @@ export type NotificationDeliveryUpdateWithoutNotificationInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   device?: Prisma.DeviceUpdateOneRequiredWithoutNotificationDeliveryNestedInput
@@ -759,6 +792,7 @@ export type NotificationDeliveryUncheckedUpdateWithoutNotificationInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -771,6 +805,7 @@ export type NotificationDeliveryUncheckedUpdateManyWithoutNotificationInput = {
   lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   errorCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -786,6 +821,7 @@ export type NotificationDeliverySelect<ExtArgs extends runtime.Types.Extensions.
   lastAttemptAt?: boolean
   sentAt?: boolean
   errorCategory?: boolean
+  nextAttemptAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
@@ -801,6 +837,7 @@ export type NotificationDeliverySelectCreateManyAndReturn<ExtArgs extends runtim
   lastAttemptAt?: boolean
   sentAt?: boolean
   errorCategory?: boolean
+  nextAttemptAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
@@ -816,6 +853,7 @@ export type NotificationDeliverySelectUpdateManyAndReturn<ExtArgs extends runtim
   lastAttemptAt?: boolean
   sentAt?: boolean
   errorCategory?: boolean
+  nextAttemptAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
@@ -831,11 +869,12 @@ export type NotificationDeliverySelectScalar = {
   lastAttemptAt?: boolean
   sentAt?: boolean
   errorCategory?: boolean
+  nextAttemptAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type NotificationDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "notificationId" | "deviceId" | "status" | "attemptCount" | "lastAttemptAt" | "sentAt" | "errorCategory" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationDelivery"]>
+export type NotificationDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "notificationId" | "deviceId" | "status" | "attemptCount" | "lastAttemptAt" | "sentAt" | "errorCategory" | "nextAttemptAt" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationDelivery"]>
 export type NotificationDeliveryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
   device?: boolean | Prisma.DeviceDefaultArgs<ExtArgs>
@@ -864,6 +903,7 @@ export type $NotificationDeliveryPayload<ExtArgs extends runtime.Types.Extension
     lastAttemptAt: Date | null
     sentAt: Date | null
     errorCategory: string | null
+    nextAttemptAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["notificationDelivery"]>
@@ -1299,6 +1339,7 @@ export interface NotificationDeliveryFieldRefs {
   readonly lastAttemptAt: Prisma.FieldRef<"NotificationDelivery", 'DateTime'>
   readonly sentAt: Prisma.FieldRef<"NotificationDelivery", 'DateTime'>
   readonly errorCategory: Prisma.FieldRef<"NotificationDelivery", 'String'>
+  readonly nextAttemptAt: Prisma.FieldRef<"NotificationDelivery", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"NotificationDelivery", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"NotificationDelivery", 'DateTime'>
 }

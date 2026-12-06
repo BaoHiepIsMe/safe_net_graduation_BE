@@ -23,15 +23,26 @@ export interface PushStyle {
 }
 
 const EMERGENCY_TYPES = new Set([
-  'sos_alert',
-  'fall_detected',
   'geofence_enter',
   'geofence_exit',
   'location_signal_lost',
 ]);
 
+/**
+ * Alarms the Android app draws itself as a full-screen, repeating alert over
+ * the lock screen (a system-drawn notification cannot do that).
+ */
+const FULL_SCREEN_ALARM_TYPES = new Set([
+  'sos_alert',
+  'fall_detected',
+  'sos_sms_failed',
+]);
+
 /** How a persisted notification of [type] is pushed. */
 export function pushStyleOf(type: string): PushStyle {
+  if (FULL_SCREEN_ALARM_TYPES.has(type)) {
+    return { channelId: 'emergency', urgent: true, dataOnlyOnAndroid: true };
+  }
   if (EMERGENCY_TYPES.has(type)) {
     return { channelId: 'emergency', urgent: true, dataOnlyOnAndroid: false };
   }
@@ -59,13 +70,18 @@ const ENTITY_ID_KEYS = [
   'conversationId',
   'messageId',
   'callId',
+  'requestId',
 ] as const;
 
 /** The metadata key of the thing each type's push opens. */
 const MAIN_ID_KEY: Partial<Record<string, (typeof ENTITY_ID_KEYS)[number]>> = {
   sos_alert: 'sosEventId',
+  sos_sms_failed: 'sosEventId',
   fall_detected: 'fallEventId',
   location_signal_lost: 'memberId',
+  sim_balance_low: 'memberId',
+  member_turning_18: 'memberId',
+  dob_change_requested: 'requestId',
   geofence_enter: 'geofenceId',
   geofence_exit: 'geofenceId',
   reminder: 'reminderId',

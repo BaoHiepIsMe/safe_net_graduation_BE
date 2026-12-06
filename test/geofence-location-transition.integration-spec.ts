@@ -63,7 +63,7 @@ runtimeDescribe('Geofence location transition PostgreSQL regression', () => {
         data: {
           familyId: createdFamily.id,
           userId: profile.id,
-          role: 'manager',
+          canManageCare: true,
           familyLabel: 'other',
           status: 'accepted',
           acceptedAt: new Date(),

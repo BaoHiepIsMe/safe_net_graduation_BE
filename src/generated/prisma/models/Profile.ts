@@ -32,7 +32,6 @@ export type ProfileMinAggregateOutputType = {
   avatarUrl: string | null
   dateOfBirth: Date | null
   gender: string | null
-  role: string | null
   uiMode: string | null
   accountStatus: string | null
   lastSeenAt: Date | null
@@ -48,7 +47,6 @@ export type ProfileMaxAggregateOutputType = {
   avatarUrl: string | null
   dateOfBirth: Date | null
   gender: string | null
-  role: string | null
   uiMode: string | null
   accountStatus: string | null
   lastSeenAt: Date | null
@@ -64,7 +62,6 @@ export type ProfileCountAggregateOutputType = {
   avatarUrl: number
   dateOfBirth: number
   gender: number
-  role: number
   uiMode: number
   accountStatus: number
   lastSeenAt: number
@@ -82,7 +79,6 @@ export type ProfileMinAggregateInputType = {
   avatarUrl?: true
   dateOfBirth?: true
   gender?: true
-  role?: true
   uiMode?: true
   accountStatus?: true
   lastSeenAt?: true
@@ -98,7 +94,6 @@ export type ProfileMaxAggregateInputType = {
   avatarUrl?: true
   dateOfBirth?: true
   gender?: true
-  role?: true
   uiMode?: true
   accountStatus?: true
   lastSeenAt?: true
@@ -114,7 +109,6 @@ export type ProfileCountAggregateInputType = {
   avatarUrl?: true
   dateOfBirth?: true
   gender?: true
-  role?: true
   uiMode?: true
   accountStatus?: true
   lastSeenAt?: true
@@ -203,7 +197,6 @@ export type ProfileGroupByOutputType = {
   avatarUrl: string | null
   dateOfBirth: Date | null
   gender: string | null
-  role: string | null
   uiMode: string
   accountStatus: string | null
   lastSeenAt: Date | null
@@ -240,7 +233,6 @@ export type ProfileWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"Profile"> | string | null
-  role?: Prisma.StringNullableFilter<"Profile"> | string | null
   uiMode?: Prisma.StringFilter<"Profile"> | string
   accountStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
@@ -274,6 +266,10 @@ export type ProfileWhereInput = {
   sosContactsLinked?: Prisma.SosContactListRelationFilter
   sosEventsTriggered?: Prisma.SosEventListRelationFilter
   sosEventsHandled?: Prisma.SosEventListRelationFilter
+  sosDispatchesReceived?: Prisma.SosDispatchListRelationFilter
+  simBalanceChecks?: Prisma.SimBalanceCheckListRelationFilter
+  profileChangeRequests?: Prisma.ProfileChangeRequestListRelationFilter
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestListRelationFilter
   SosRecipient?: Prisma.SosRecipientListRelationFilter
   UserSetting?: Prisma.XOR<Prisma.UserSettingNullableScalarRelationFilter, Prisma.UserSettingWhereInput> | null
   sharedLocationViewers?: Prisma.LocationShareViewerListRelationFilter
@@ -288,7 +284,6 @@ export type ProfileOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
-  role?: Prisma.SortOrderInput | Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -322,6 +317,10 @@ export type ProfileOrderByWithRelationInput = {
   sosContactsLinked?: Prisma.SosContactOrderByRelationAggregateInput
   sosEventsTriggered?: Prisma.SosEventOrderByRelationAggregateInput
   sosEventsHandled?: Prisma.SosEventOrderByRelationAggregateInput
+  sosDispatchesReceived?: Prisma.SosDispatchOrderByRelationAggregateInput
+  simBalanceChecks?: Prisma.SimBalanceCheckOrderByRelationAggregateInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestOrderByRelationAggregateInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestOrderByRelationAggregateInput
   SosRecipient?: Prisma.SosRecipientOrderByRelationAggregateInput
   UserSetting?: Prisma.UserSettingOrderByWithRelationInput
   sharedLocationViewers?: Prisma.LocationShareViewerOrderByRelationAggregateInput
@@ -339,7 +338,6 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"Profile"> | string | null
-  role?: Prisma.StringNullableFilter<"Profile"> | string | null
   uiMode?: Prisma.StringFilter<"Profile"> | string
   accountStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
@@ -373,6 +371,10 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   sosContactsLinked?: Prisma.SosContactListRelationFilter
   sosEventsTriggered?: Prisma.SosEventListRelationFilter
   sosEventsHandled?: Prisma.SosEventListRelationFilter
+  sosDispatchesReceived?: Prisma.SosDispatchListRelationFilter
+  simBalanceChecks?: Prisma.SimBalanceCheckListRelationFilter
+  profileChangeRequests?: Prisma.ProfileChangeRequestListRelationFilter
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestListRelationFilter
   SosRecipient?: Prisma.SosRecipientListRelationFilter
   UserSetting?: Prisma.XOR<Prisma.UserSettingNullableScalarRelationFilter, Prisma.UserSettingWhereInput> | null
   sharedLocationViewers?: Prisma.LocationShareViewerListRelationFilter
@@ -387,7 +389,6 @@ export type ProfileOrderByWithAggregationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
-  role?: Prisma.SortOrderInput | Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -409,7 +410,6 @@ export type ProfileScalarWhereWithAggregatesInput = {
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
   gender?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
-  role?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   uiMode?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   accountStatus?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
@@ -425,7 +425,6 @@ export type ProfileCreateInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -459,6 +458,10 @@ export type ProfileCreateInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -473,7 +476,6 @@ export type ProfileUncheckedCreateInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -507,6 +509,10 @@ export type ProfileUncheckedCreateInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -521,7 +527,6 @@ export type ProfileUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -555,6 +560,10 @@ export type ProfileUpdateInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -569,7 +578,6 @@ export type ProfileUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -603,6 +611,10 @@ export type ProfileUncheckedUpdateInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -617,7 +629,6 @@ export type ProfileCreateManyInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -633,7 +644,6 @@ export type ProfileUpdateManyMutationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -649,7 +659,6 @@ export type ProfileUncheckedUpdateManyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -675,7 +684,6 @@ export type ProfileCountOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
@@ -691,7 +699,6 @@ export type ProfileMaxOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
@@ -707,7 +714,6 @@ export type ProfileMinOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   uiMode?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
@@ -1135,6 +1141,66 @@ export type ProfileUpdateOneRequiredWithoutSosRecipientNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutSosRecipientInput, Prisma.ProfileUpdateWithoutSosRecipientInput>, Prisma.ProfileUncheckedUpdateWithoutSosRecipientInput>
 }
 
+export type ProfileCreateNestedOneWithoutSosDispatchesReceivedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSosDispatchesReceivedInput, Prisma.ProfileUncheckedCreateWithoutSosDispatchesReceivedInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSosDispatchesReceivedInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneWithoutSosDispatchesReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSosDispatchesReceivedInput, Prisma.ProfileUncheckedCreateWithoutSosDispatchesReceivedInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSosDispatchesReceivedInput
+  upsert?: Prisma.ProfileUpsertWithoutSosDispatchesReceivedInput
+  disconnect?: Prisma.ProfileWhereInput | boolean
+  delete?: Prisma.ProfileWhereInput | boolean
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutSosDispatchesReceivedInput, Prisma.ProfileUpdateWithoutSosDispatchesReceivedInput>, Prisma.ProfileUncheckedUpdateWithoutSosDispatchesReceivedInput>
+}
+
+export type ProfileCreateNestedOneWithoutProfileChangeRequestsInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutProfileChangeRequestsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileCreateNestedOneWithoutProfileChangeRequestsDecidedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsDecidedInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutProfileChangeRequestsDecidedInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutProfileChangeRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutProfileChangeRequestsInput
+  upsert?: Prisma.ProfileUpsertWithoutProfileChangeRequestsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutProfileChangeRequestsInput, Prisma.ProfileUpdateWithoutProfileChangeRequestsInput>, Prisma.ProfileUncheckedUpdateWithoutProfileChangeRequestsInput>
+}
+
+export type ProfileUpdateOneWithoutProfileChangeRequestsDecidedNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsDecidedInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutProfileChangeRequestsDecidedInput
+  upsert?: Prisma.ProfileUpsertWithoutProfileChangeRequestsDecidedInput
+  disconnect?: Prisma.ProfileWhereInput | boolean
+  delete?: Prisma.ProfileWhereInput | boolean
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUpdateWithoutProfileChangeRequestsDecidedInput>, Prisma.ProfileUncheckedUpdateWithoutProfileChangeRequestsDecidedInput>
+}
+
+export type ProfileCreateNestedOneWithoutSimBalanceChecksInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSimBalanceChecksInput, Prisma.ProfileUncheckedCreateWithoutSimBalanceChecksInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSimBalanceChecksInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutSimBalanceChecksNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSimBalanceChecksInput, Prisma.ProfileUncheckedCreateWithoutSimBalanceChecksInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSimBalanceChecksInput
+  upsert?: Prisma.ProfileUpsertWithoutSimBalanceChecksInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutSimBalanceChecksInput, Prisma.ProfileUpdateWithoutSimBalanceChecksInput>, Prisma.ProfileUncheckedUpdateWithoutSimBalanceChecksInput>
+}
+
 export type ProfileCreateNestedOneWithoutUserSettingInput = {
   create?: Prisma.XOR<Prisma.ProfileCreateWithoutUserSettingInput, Prisma.ProfileUncheckedCreateWithoutUserSettingInput>
   connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutUserSettingInput
@@ -1185,7 +1251,6 @@ export type ProfileCreateWithoutBiometricSettingInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1218,6 +1283,10 @@ export type ProfileCreateWithoutBiometricSettingInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -1232,7 +1301,6 @@ export type ProfileUncheckedCreateWithoutBiometricSettingInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1265,6 +1333,10 @@ export type ProfileUncheckedCreateWithoutBiometricSettingInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -1295,7 +1367,6 @@ export type ProfileUpdateWithoutBiometricSettingInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1328,6 +1399,10 @@ export type ProfileUpdateWithoutBiometricSettingInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -1342,7 +1417,6 @@ export type ProfileUncheckedUpdateWithoutBiometricSettingInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1375,6 +1449,10 @@ export type ProfileUncheckedUpdateWithoutBiometricSettingInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1389,7 +1467,6 @@ export type ProfileCreateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1422,6 +1499,10 @@ export type ProfileCreateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -1436,7 +1517,6 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_caller_idToprofiles
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1469,6 +1549,10 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_caller_idToprofiles
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -1488,7 +1572,6 @@ export type ProfileCreateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1521,6 +1604,10 @@ export type ProfileCreateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -1535,7 +1622,6 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_receiver_idToprofil
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1568,6 +1654,10 @@ export type ProfileUncheckedCreateWithoutCall_logs_call_logs_receiver_idToprofil
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -1598,7 +1688,6 @@ export type ProfileUpdateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1631,6 +1720,10 @@ export type ProfileUpdateWithoutCall_logs_call_logs_caller_idToprofilesInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -1645,7 +1738,6 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_caller_idToprofiles
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1678,6 +1770,10 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_caller_idToprofiles
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1703,7 +1799,6 @@ export type ProfileUpdateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1736,6 +1831,10 @@ export type ProfileUpdateWithoutCall_logs_call_logs_receiver_idToprofilesInput =
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -1750,7 +1849,6 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_receiver_idToprofil
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1783,6 +1881,10 @@ export type ProfileUncheckedUpdateWithoutCall_logs_call_logs_receiver_idToprofil
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1797,7 +1899,6 @@ export type ProfileCreateWithoutCallActiveParticipantInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1830,6 +1931,10 @@ export type ProfileCreateWithoutCallActiveParticipantInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -1844,7 +1949,6 @@ export type ProfileUncheckedCreateWithoutCallActiveParticipantInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -1877,6 +1981,10 @@ export type ProfileUncheckedCreateWithoutCallActiveParticipantInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -1907,7 +2015,6 @@ export type ProfileUpdateWithoutCallActiveParticipantInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1940,6 +2047,10 @@ export type ProfileUpdateWithoutCallActiveParticipantInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -1954,7 +2065,6 @@ export type ProfileUncheckedUpdateWithoutCallActiveParticipantInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1987,6 +2097,10 @@ export type ProfileUncheckedUpdateWithoutCallActiveParticipantInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2001,7 +2115,6 @@ export type ProfileCreateWithoutCameraInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2034,6 +2147,10 @@ export type ProfileCreateWithoutCameraInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -2048,7 +2165,6 @@ export type ProfileUncheckedCreateWithoutCameraInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2081,6 +2197,10 @@ export type ProfileUncheckedCreateWithoutCameraInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -2111,7 +2231,6 @@ export type ProfileUpdateWithoutCameraInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2144,6 +2263,10 @@ export type ProfileUpdateWithoutCameraInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -2158,7 +2281,6 @@ export type ProfileUncheckedUpdateWithoutCameraInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2191,6 +2313,10 @@ export type ProfileUncheckedUpdateWithoutCameraInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2205,7 +2331,6 @@ export type ProfileCreateWithoutConversationMemberInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2238,6 +2363,10 @@ export type ProfileCreateWithoutConversationMemberInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -2252,7 +2381,6 @@ export type ProfileUncheckedCreateWithoutConversationMemberInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2285,6 +2413,10 @@ export type ProfileUncheckedCreateWithoutConversationMemberInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -2315,7 +2447,6 @@ export type ProfileUpdateWithoutConversationMemberInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2348,6 +2479,10 @@ export type ProfileUpdateWithoutConversationMemberInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -2362,7 +2497,6 @@ export type ProfileUncheckedUpdateWithoutConversationMemberInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2395,6 +2529,10 @@ export type ProfileUncheckedUpdateWithoutConversationMemberInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2409,7 +2547,6 @@ export type ProfileCreateWithoutCurrentLocationInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2442,6 +2579,10 @@ export type ProfileCreateWithoutCurrentLocationInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -2456,7 +2597,6 @@ export type ProfileUncheckedCreateWithoutCurrentLocationInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2489,6 +2629,10 @@ export type ProfileUncheckedCreateWithoutCurrentLocationInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -2519,7 +2663,6 @@ export type ProfileUpdateWithoutCurrentLocationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2552,6 +2695,10 @@ export type ProfileUpdateWithoutCurrentLocationInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -2566,7 +2713,6 @@ export type ProfileUncheckedUpdateWithoutCurrentLocationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2599,6 +2745,10 @@ export type ProfileUncheckedUpdateWithoutCurrentLocationInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2613,7 +2763,6 @@ export type ProfileCreateWithoutDailyStatusReportsInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2646,6 +2795,10 @@ export type ProfileCreateWithoutDailyStatusReportsInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -2660,7 +2813,6 @@ export type ProfileUncheckedCreateWithoutDailyStatusReportsInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2693,6 +2845,10 @@ export type ProfileUncheckedCreateWithoutDailyStatusReportsInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -2723,7 +2879,6 @@ export type ProfileUpdateWithoutDailyStatusReportsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2756,6 +2911,10 @@ export type ProfileUpdateWithoutDailyStatusReportsInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -2770,7 +2929,6 @@ export type ProfileUncheckedUpdateWithoutDailyStatusReportsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2803,6 +2961,10 @@ export type ProfileUncheckedUpdateWithoutDailyStatusReportsInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2817,7 +2979,6 @@ export type ProfileCreateWithoutDeviceInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2850,6 +3011,10 @@ export type ProfileCreateWithoutDeviceInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -2864,7 +3029,6 @@ export type ProfileUncheckedCreateWithoutDeviceInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -2897,6 +3061,10 @@ export type ProfileUncheckedCreateWithoutDeviceInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -2927,7 +3095,6 @@ export type ProfileUpdateWithoutDeviceInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2960,6 +3127,10 @@ export type ProfileUpdateWithoutDeviceInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -2974,7 +3145,6 @@ export type ProfileUncheckedUpdateWithoutDeviceInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3007,6 +3177,10 @@ export type ProfileUncheckedUpdateWithoutDeviceInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3021,7 +3195,6 @@ export type ProfileCreateWithoutFallEventInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3054,6 +3227,10 @@ export type ProfileCreateWithoutFallEventInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -3068,7 +3245,6 @@ export type ProfileUncheckedCreateWithoutFallEventInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3101,6 +3277,10 @@ export type ProfileUncheckedCreateWithoutFallEventInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -3131,7 +3311,6 @@ export type ProfileUpdateWithoutFallEventInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3164,6 +3343,10 @@ export type ProfileUpdateWithoutFallEventInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -3178,7 +3361,6 @@ export type ProfileUncheckedUpdateWithoutFallEventInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3211,6 +3393,10 @@ export type ProfileUncheckedUpdateWithoutFallEventInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3225,7 +3411,6 @@ export type ProfileCreateWithoutFamilyInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3258,6 +3443,10 @@ export type ProfileCreateWithoutFamilyInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -3272,7 +3461,6 @@ export type ProfileUncheckedCreateWithoutFamilyInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3305,6 +3493,10 @@ export type ProfileUncheckedCreateWithoutFamilyInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -3335,7 +3527,6 @@ export type ProfileUpdateWithoutFamilyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3368,6 +3559,10 @@ export type ProfileUpdateWithoutFamilyInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -3382,7 +3577,6 @@ export type ProfileUncheckedUpdateWithoutFamilyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3415,6 +3609,10 @@ export type ProfileUncheckedUpdateWithoutFamilyInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3429,7 +3627,6 @@ export type ProfileCreateWithoutFamily_members_family_members_invited_by_user_id
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3462,6 +3659,10 @@ export type ProfileCreateWithoutFamily_members_family_members_invited_by_user_id
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -3476,7 +3677,6 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_invited_b
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3509,6 +3709,10 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_invited_b
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -3528,7 +3732,6 @@ export type ProfileCreateWithoutFamily_members_family_members_care_granted_byTop
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3561,6 +3764,10 @@ export type ProfileCreateWithoutFamily_members_family_members_care_granted_byTop
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -3575,7 +3782,6 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_gran
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3608,6 +3814,10 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_gran
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -3627,7 +3837,6 @@ export type ProfileCreateWithoutFamily_members_family_members_care_recipient_set
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3660,6 +3869,10 @@ export type ProfileCreateWithoutFamily_members_family_members_care_recipient_set
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -3674,7 +3887,6 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_reci
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3707,6 +3919,10 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_care_reci
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -3726,7 +3942,6 @@ export type ProfileCreateWithoutFamily_members_family_members_user_idToprofilesI
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3759,6 +3974,10 @@ export type ProfileCreateWithoutFamily_members_family_members_user_idToprofilesI
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -3773,7 +3992,6 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_user_idTo
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -3806,6 +4024,10 @@ export type ProfileUncheckedCreateWithoutFamily_members_family_members_user_idTo
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -3836,7 +4058,6 @@ export type ProfileUpdateWithoutFamily_members_family_members_invited_by_user_id
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3869,6 +4090,10 @@ export type ProfileUpdateWithoutFamily_members_family_members_invited_by_user_id
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -3883,7 +4108,6 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_invited_b
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3916,6 +4140,10 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_invited_b
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3941,7 +4169,6 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_granted_byTop
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3974,6 +4201,10 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_granted_byTop
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -3988,7 +4219,6 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_gran
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4021,6 +4251,10 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_gran
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4046,7 +4280,6 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_recipient_set
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4079,6 +4312,10 @@ export type ProfileUpdateWithoutFamily_members_family_members_care_recipient_set
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -4093,7 +4330,6 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_reci
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4126,6 +4362,10 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_care_reci
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4151,7 +4391,6 @@ export type ProfileUpdateWithoutFamily_members_family_members_user_idToprofilesI
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4184,6 +4423,10 @@ export type ProfileUpdateWithoutFamily_members_family_members_user_idToprofilesI
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -4198,7 +4441,6 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_user_idTo
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4231,6 +4473,10 @@ export type ProfileUncheckedUpdateWithoutFamily_members_family_members_user_idTo
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4245,7 +4491,6 @@ export type ProfileCreateWithoutGeofenceInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4278,6 +4523,10 @@ export type ProfileCreateWithoutGeofenceInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -4292,7 +4541,6 @@ export type ProfileUncheckedCreateWithoutGeofenceInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4325,6 +4573,10 @@ export type ProfileUncheckedCreateWithoutGeofenceInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -4355,7 +4607,6 @@ export type ProfileUpdateWithoutGeofenceInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4388,6 +4639,10 @@ export type ProfileUpdateWithoutGeofenceInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -4402,7 +4657,6 @@ export type ProfileUncheckedUpdateWithoutGeofenceInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4435,6 +4689,10 @@ export type ProfileUncheckedUpdateWithoutGeofenceInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4449,7 +4707,6 @@ export type ProfileCreateWithoutLocationInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4482,6 +4739,10 @@ export type ProfileCreateWithoutLocationInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -4496,7 +4757,6 @@ export type ProfileUncheckedCreateWithoutLocationInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4529,6 +4789,10 @@ export type ProfileUncheckedCreateWithoutLocationInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -4559,7 +4823,6 @@ export type ProfileUpdateWithoutLocationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4592,6 +4855,10 @@ export type ProfileUpdateWithoutLocationInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -4606,7 +4873,6 @@ export type ProfileUncheckedUpdateWithoutLocationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4639,6 +4905,10 @@ export type ProfileUncheckedUpdateWithoutLocationInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4653,7 +4923,6 @@ export type ProfileCreateWithoutMessageInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4686,6 +4955,10 @@ export type ProfileCreateWithoutMessageInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -4700,7 +4973,6 @@ export type ProfileUncheckedCreateWithoutMessageInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4733,6 +5005,10 @@ export type ProfileUncheckedCreateWithoutMessageInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -4763,7 +5039,6 @@ export type ProfileUpdateWithoutMessageInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4796,6 +5071,10 @@ export type ProfileUpdateWithoutMessageInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -4810,7 +5089,6 @@ export type ProfileUncheckedUpdateWithoutMessageInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4843,6 +5121,10 @@ export type ProfileUncheckedUpdateWithoutMessageInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4857,7 +5139,6 @@ export type ProfileCreateWithoutMessageReactionsInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4890,6 +5171,10 @@ export type ProfileCreateWithoutMessageReactionsInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -4904,7 +5189,6 @@ export type ProfileUncheckedCreateWithoutMessageReactionsInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -4937,6 +5221,10 @@ export type ProfileUncheckedCreateWithoutMessageReactionsInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -4967,7 +5255,6 @@ export type ProfileUpdateWithoutMessageReactionsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5000,6 +5287,10 @@ export type ProfileUpdateWithoutMessageReactionsInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -5014,7 +5305,6 @@ export type ProfileUncheckedUpdateWithoutMessageReactionsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5047,6 +5337,10 @@ export type ProfileUncheckedUpdateWithoutMessageReactionsInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5061,7 +5355,6 @@ export type ProfileCreateWithoutNotifications_notifications_recipient_user_idTop
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5094,6 +5387,10 @@ export type ProfileCreateWithoutNotifications_notifications_recipient_user_idTop
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -5108,7 +5405,6 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_recipient_u
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5141,6 +5437,10 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_recipient_u
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -5160,7 +5460,6 @@ export type ProfileCreateWithoutNotifications_notifications_sender_user_idToprof
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5193,6 +5492,10 @@ export type ProfileCreateWithoutNotifications_notifications_sender_user_idToprof
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -5207,7 +5510,6 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_sender_user
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5240,6 +5542,10 @@ export type ProfileUncheckedCreateWithoutNotifications_notifications_sender_user
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -5270,7 +5576,6 @@ export type ProfileUpdateWithoutNotifications_notifications_recipient_user_idTop
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5303,6 +5608,10 @@ export type ProfileUpdateWithoutNotifications_notifications_recipient_user_idTop
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -5317,7 +5626,6 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_recipient_u
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5350,6 +5658,10 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_recipient_u
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5375,7 +5687,6 @@ export type ProfileUpdateWithoutNotifications_notifications_sender_user_idToprof
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5408,6 +5719,10 @@ export type ProfileUpdateWithoutNotifications_notifications_sender_user_idToprof
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -5422,7 +5737,6 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_sender_user
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5455,6 +5769,10 @@ export type ProfileUncheckedUpdateWithoutNotifications_notifications_sender_user
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5469,7 +5787,6 @@ export type ProfileCreateWithoutPhoneCommandInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5502,6 +5819,10 @@ export type ProfileCreateWithoutPhoneCommandInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -5516,7 +5837,6 @@ export type ProfileUncheckedCreateWithoutPhoneCommandInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5549,6 +5869,10 @@ export type ProfileUncheckedCreateWithoutPhoneCommandInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -5579,7 +5903,6 @@ export type ProfileUpdateWithoutPhoneCommandInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5612,6 +5935,10 @@ export type ProfileUpdateWithoutPhoneCommandInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -5626,7 +5953,6 @@ export type ProfileUncheckedUpdateWithoutPhoneCommandInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5659,6 +5985,10 @@ export type ProfileUncheckedUpdateWithoutPhoneCommandInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5673,7 +6003,6 @@ export type ProfileCreateWithoutPhoneRuleInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5706,6 +6035,10 @@ export type ProfileCreateWithoutPhoneRuleInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -5720,7 +6053,6 @@ export type ProfileUncheckedCreateWithoutPhoneRuleInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5753,6 +6085,10 @@ export type ProfileUncheckedCreateWithoutPhoneRuleInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -5783,7 +6119,6 @@ export type ProfileUpdateWithoutPhoneRuleInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5816,6 +6151,10 @@ export type ProfileUpdateWithoutPhoneRuleInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -5830,7 +6169,6 @@ export type ProfileUncheckedUpdateWithoutPhoneRuleInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5863,6 +6201,10 @@ export type ProfileUncheckedUpdateWithoutPhoneRuleInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5877,7 +6219,6 @@ export type ProfileCreateWithoutRemindersCreatedInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5910,6 +6251,10 @@ export type ProfileCreateWithoutRemindersCreatedInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -5924,7 +6269,6 @@ export type ProfileUncheckedCreateWithoutRemindersCreatedInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -5957,6 +6301,10 @@ export type ProfileUncheckedCreateWithoutRemindersCreatedInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -5987,7 +6335,6 @@ export type ProfileUpdateWithoutRemindersCreatedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6020,6 +6367,10 @@ export type ProfileUpdateWithoutRemindersCreatedInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -6034,7 +6385,6 @@ export type ProfileUncheckedUpdateWithoutRemindersCreatedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6067,6 +6417,10 @@ export type ProfileUncheckedUpdateWithoutRemindersCreatedInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6081,7 +6435,6 @@ export type ProfileCreateWithoutSosContactsOwnedInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6114,6 +6467,10 @@ export type ProfileCreateWithoutSosContactsOwnedInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -6128,7 +6485,6 @@ export type ProfileUncheckedCreateWithoutSosContactsOwnedInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6161,6 +6517,10 @@ export type ProfileUncheckedCreateWithoutSosContactsOwnedInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -6180,7 +6540,6 @@ export type ProfileCreateWithoutSosContactsLinkedInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6213,6 +6572,10 @@ export type ProfileCreateWithoutSosContactsLinkedInput = {
   sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -6227,7 +6590,6 @@ export type ProfileUncheckedCreateWithoutSosContactsLinkedInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6260,6 +6622,10 @@ export type ProfileUncheckedCreateWithoutSosContactsLinkedInput = {
   sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -6290,7 +6656,6 @@ export type ProfileUpdateWithoutSosContactsOwnedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6323,6 +6688,10 @@ export type ProfileUpdateWithoutSosContactsOwnedInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -6337,7 +6706,6 @@ export type ProfileUncheckedUpdateWithoutSosContactsOwnedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6370,6 +6738,10 @@ export type ProfileUncheckedUpdateWithoutSosContactsOwnedInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6395,7 +6767,6 @@ export type ProfileUpdateWithoutSosContactsLinkedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6428,6 +6799,10 @@ export type ProfileUpdateWithoutSosContactsLinkedInput = {
   sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -6442,7 +6817,6 @@ export type ProfileUncheckedUpdateWithoutSosContactsLinkedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6475,6 +6849,10 @@ export type ProfileUncheckedUpdateWithoutSosContactsLinkedInput = {
   sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6489,7 +6867,6 @@ export type ProfileCreateWithoutSosEventsTriggeredInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6522,6 +6899,10 @@ export type ProfileCreateWithoutSosEventsTriggeredInput = {
   sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -6536,7 +6917,6 @@ export type ProfileUncheckedCreateWithoutSosEventsTriggeredInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6569,6 +6949,10 @@ export type ProfileUncheckedCreateWithoutSosEventsTriggeredInput = {
   sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -6588,7 +6972,6 @@ export type ProfileCreateWithoutSosEventsHandledInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6621,6 +7004,10 @@ export type ProfileCreateWithoutSosEventsHandledInput = {
   sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -6635,7 +7022,6 @@ export type ProfileUncheckedCreateWithoutSosEventsHandledInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6668,6 +7054,10 @@ export type ProfileUncheckedCreateWithoutSosEventsHandledInput = {
   sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -6698,7 +7088,6 @@ export type ProfileUpdateWithoutSosEventsTriggeredInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6731,6 +7120,10 @@ export type ProfileUpdateWithoutSosEventsTriggeredInput = {
   sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -6745,7 +7138,6 @@ export type ProfileUncheckedUpdateWithoutSosEventsTriggeredInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6778,6 +7170,10 @@ export type ProfileUncheckedUpdateWithoutSosEventsTriggeredInput = {
   sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6803,7 +7199,6 @@ export type ProfileUpdateWithoutSosEventsHandledInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6836,6 +7231,10 @@ export type ProfileUpdateWithoutSosEventsHandledInput = {
   sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -6850,7 +7249,6 @@ export type ProfileUncheckedUpdateWithoutSosEventsHandledInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6883,6 +7281,10 @@ export type ProfileUncheckedUpdateWithoutSosEventsHandledInput = {
   sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6897,7 +7299,6 @@ export type ProfileCreateWithoutSosRecipientInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6931,6 +7332,10 @@ export type ProfileCreateWithoutSosRecipientInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
   locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
@@ -6944,7 +7349,6 @@ export type ProfileUncheckedCreateWithoutSosRecipientInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -6978,6 +7382,10 @@ export type ProfileUncheckedCreateWithoutSosRecipientInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
@@ -7007,7 +7415,6 @@ export type ProfileUpdateWithoutSosRecipientInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7041,6 +7448,10 @@ export type ProfileUpdateWithoutSosRecipientInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
@@ -7054,7 +7465,6 @@ export type ProfileUncheckedUpdateWithoutSosRecipientInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7088,12 +7498,16 @@ export type ProfileUncheckedUpdateWithoutSosRecipientInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
 }
 
-export type ProfileCreateWithoutUserSettingInput = {
+export type ProfileCreateWithoutSosDispatchesReceivedInput = {
   id: string
   fullName?: string | null
   email?: string | null
@@ -7101,7 +7515,6 @@ export type ProfileCreateWithoutUserSettingInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -7135,12 +7548,16 @@ export type ProfileCreateWithoutUserSettingInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
   locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
 }
 
-export type ProfileUncheckedCreateWithoutUserSettingInput = {
+export type ProfileUncheckedCreateWithoutSosDispatchesReceivedInput = {
   id: string
   fullName?: string | null
   email?: string | null
@@ -7148,7 +7565,6 @@ export type ProfileUncheckedCreateWithoutUserSettingInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -7182,6 +7598,874 @@ export type ProfileUncheckedCreateWithoutUserSettingInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
+  SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileCreateOrConnectWithoutSosDispatchesReceivedInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutSosDispatchesReceivedInput, Prisma.ProfileUncheckedCreateWithoutSosDispatchesReceivedInput>
+}
+
+export type ProfileUpsertWithoutSosDispatchesReceivedInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutSosDispatchesReceivedInput, Prisma.ProfileUncheckedUpdateWithoutSosDispatchesReceivedInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutSosDispatchesReceivedInput, Prisma.ProfileUncheckedCreateWithoutSosDispatchesReceivedInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutSosDispatchesReceivedInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutSosDispatchesReceivedInput, Prisma.ProfileUncheckedUpdateWithoutSosDispatchesReceivedInput>
+}
+
+export type ProfileUpdateWithoutSosDispatchesReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
+  SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutSosDispatchesReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUncheckedUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUncheckedUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUncheckedUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUncheckedUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
+  SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileCreateWithoutProfileChangeRequestsInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
+  SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileUncheckedCreateWithoutProfileChangeRequestsInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraUncheckedCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceUncheckedCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyUncheckedCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderUncheckedCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
+  SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileCreateOrConnectWithoutProfileChangeRequestsInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsInput>
+}
+
+export type ProfileCreateWithoutProfileChangeRequestsDecidedInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileUncheckedCreateWithoutProfileChangeRequestsDecidedInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraUncheckedCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceUncheckedCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyUncheckedCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderUncheckedCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileCreateOrConnectWithoutProfileChangeRequestsDecidedInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsDecidedInput>
+}
+
+export type ProfileUpsertWithoutProfileChangeRequestsInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutProfileChangeRequestsInput, Prisma.ProfileUncheckedUpdateWithoutProfileChangeRequestsInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutProfileChangeRequestsInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutProfileChangeRequestsInput, Prisma.ProfileUncheckedUpdateWithoutProfileChangeRequestsInput>
+}
+
+export type ProfileUpdateWithoutProfileChangeRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
+  SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutProfileChangeRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUncheckedUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUncheckedUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUncheckedUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUncheckedUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
+  SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileUpsertWithoutProfileChangeRequestsDecidedInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUncheckedUpdateWithoutProfileChangeRequestsDecidedInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUncheckedCreateWithoutProfileChangeRequestsDecidedInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutProfileChangeRequestsDecidedInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutProfileChangeRequestsDecidedInput, Prisma.ProfileUncheckedUpdateWithoutProfileChangeRequestsDecidedInput>
+}
+
+export type ProfileUpdateWithoutProfileChangeRequestsDecidedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutProfileChangeRequestsDecidedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUncheckedUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUncheckedUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUncheckedUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUncheckedUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileCreateWithoutSimBalanceChecksInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
+  SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileUncheckedCreateWithoutSimBalanceChecksInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraUncheckedCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceUncheckedCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyUncheckedCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderUncheckedCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
+  SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
+  UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileCreateOrConnectWithoutSimBalanceChecksInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutSimBalanceChecksInput, Prisma.ProfileUncheckedCreateWithoutSimBalanceChecksInput>
+}
+
+export type ProfileUpsertWithoutSimBalanceChecksInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutSimBalanceChecksInput, Prisma.ProfileUncheckedUpdateWithoutSimBalanceChecksInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutSimBalanceChecksInput, Prisma.ProfileUncheckedCreateWithoutSimBalanceChecksInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutSimBalanceChecksInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutSimBalanceChecksInput, Prisma.ProfileUncheckedUpdateWithoutSimBalanceChecksInput>
+}
+
+export type ProfileUpdateWithoutSimBalanceChecksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
+  SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutSimBalanceChecksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uiMode?: Prisma.StringFieldUpdateOperationsInput | string
+  accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedUpdateOneWithoutProfileNestedInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedUpdateManyWithoutUserNestedInput
+  Camera?: Prisma.CameraUncheckedUpdateManyWithoutCreatorNestedInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedUpdateManyWithoutProfileNestedInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateOneWithoutOwnerNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutSubjectNestedInput
+  Device?: Prisma.DeviceUncheckedUpdateManyWithoutOwnerNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutProfileNestedInput
+  Family?: Prisma.FamilyUncheckedUpdateManyWithoutOwnerNestedInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutInviterNestedInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileNestedInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileNestedInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedUpdateManyWithoutProfileNestedInput
+  Geofence?: Prisma.GeofenceUncheckedUpdateManyWithoutProfileNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutOwnerNestedInput
+  Message?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutProfileNestedInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_recipient_user_idToprofilesNestedInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedUpdateManyWithoutProfiles_notifications_sender_user_idToprofilesNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutCreatorNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutCreatorNestedInput
+  remindersCreated?: Prisma.ReminderUncheckedUpdateManyWithoutCreatorNestedInput
+  sosContactsOwned?: Prisma.SosContactUncheckedUpdateManyWithoutOwnerNestedInput
+  sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
+  sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
+  SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
+  UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
+  sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
+}
+
+export type ProfileCreateWithoutUserSettingInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
+  SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
+  sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
+  locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
+}
+
+export type ProfileUncheckedCreateWithoutUserSettingInput = {
+  id: string
+  fullName?: string | null
+  email?: string | null
+  phoneNumber?: string | null
+  avatarUrl?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  uiMode?: string
+  accountStatus?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  BiometricSetting?: Prisma.BiometricSettingUncheckedCreateNestedOneWithoutProfileInput
+  call_logs_call_logs_caller_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  call_logs_call_logs_receiver_idToprofiles?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  CallActiveParticipant?: Prisma.CallActiveParticipantUncheckedCreateNestedManyWithoutUserInput
+  Camera?: Prisma.CameraUncheckedCreateNestedManyWithoutCreatorInput
+  ConversationMember?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutProfileInput
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedOneWithoutOwnerInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutSubjectInput
+  Device?: Prisma.DeviceUncheckedCreateNestedManyWithoutOwnerInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutProfileInput
+  Family?: Prisma.FamilyUncheckedCreateNestedManyWithoutOwnerInput
+  family_members_family_members_invited_by_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutInviterInput
+  family_members_family_members_care_granted_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareGrantedByProfileInput
+  family_members_family_members_care_recipient_set_byToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCareRecipientSetByProfileInput
+  family_members_family_members_user_idToprofiles?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutProfileInput
+  Geofence?: Prisma.GeofenceUncheckedCreateNestedManyWithoutProfileInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutOwnerInput
+  Message?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutProfileInput
+  notifications_notifications_recipient_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_recipient_user_idToprofilesInput
+  notifications_notifications_sender_user_idToprofiles?: Prisma.NotificationUncheckedCreateNestedManyWithoutProfiles_notifications_sender_user_idToprofilesInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutCreatorInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutCreatorInput
+  remindersCreated?: Prisma.ReminderUncheckedCreateNestedManyWithoutCreatorInput
+  sosContactsOwned?: Prisma.SosContactUncheckedCreateNestedManyWithoutOwnerInput
+  sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
+  sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
+  sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
@@ -7211,7 +8495,6 @@ export type ProfileUpdateWithoutUserSettingInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7245,6 +8528,10 @@ export type ProfileUpdateWithoutUserSettingInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
@@ -7258,7 +8545,6 @@ export type ProfileUncheckedUpdateWithoutUserSettingInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7292,6 +8578,10 @@ export type ProfileUncheckedUpdateWithoutUserSettingInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
@@ -7305,7 +8595,6 @@ export type ProfileCreateWithoutSharedLocationViewersInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -7339,6 +8628,10 @@ export type ProfileCreateWithoutSharedLocationViewersInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   locationsSharedWithMe?: Prisma.LocationShareViewerCreateNestedManyWithoutViewerInput
@@ -7352,7 +8645,6 @@ export type ProfileUncheckedCreateWithoutSharedLocationViewersInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -7386,6 +8678,10 @@ export type ProfileUncheckedCreateWithoutSharedLocationViewersInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutViewerInput
@@ -7404,7 +8700,6 @@ export type ProfileCreateWithoutLocationsSharedWithMeInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -7438,6 +8733,10 @@ export type ProfileCreateWithoutLocationsSharedWithMeInput = {
   sosContactsLinked?: Prisma.SosContactCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerCreateNestedManyWithoutOwnerInput
@@ -7451,7 +8750,6 @@ export type ProfileUncheckedCreateWithoutLocationsSharedWithMeInput = {
   avatarUrl?: string | null
   dateOfBirth?: Date | string | null
   gender?: string | null
-  role?: string | null
   uiMode?: string
   accountStatus?: string | null
   lastSeenAt?: Date | string | null
@@ -7485,6 +8783,10 @@ export type ProfileUncheckedCreateWithoutLocationsSharedWithMeInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedCreateNestedManyWithoutLinkedUserInput
   sosEventsTriggered?: Prisma.SosEventUncheckedCreateNestedManyWithoutActorInput
   sosEventsHandled?: Prisma.SosEventUncheckedCreateNestedManyWithoutHandlerInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutTargetUserInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedCreateNestedManyWithoutDeciderInput
   SosRecipient?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutRecipientInput
   UserSetting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutProfileInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedCreateNestedManyWithoutOwnerInput
@@ -7514,7 +8816,6 @@ export type ProfileUpdateWithoutSharedLocationViewersInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7548,6 +8849,10 @@ export type ProfileUpdateWithoutSharedLocationViewersInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUpdateManyWithoutViewerNestedInput
@@ -7561,7 +8866,6 @@ export type ProfileUncheckedUpdateWithoutSharedLocationViewersInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7595,6 +8899,10 @@ export type ProfileUncheckedUpdateWithoutSharedLocationViewersInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   locationsSharedWithMe?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutViewerNestedInput
@@ -7619,7 +8927,6 @@ export type ProfileUpdateWithoutLocationsSharedWithMeInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7653,6 +8960,10 @@ export type ProfileUpdateWithoutLocationsSharedWithMeInput = {
   sosContactsLinked?: Prisma.SosContactUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUpdateManyWithoutOwnerNestedInput
@@ -7666,7 +8977,6 @@ export type ProfileUncheckedUpdateWithoutLocationsSharedWithMeInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uiMode?: Prisma.StringFieldUpdateOperationsInput | string
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7700,6 +9010,10 @@ export type ProfileUncheckedUpdateWithoutLocationsSharedWithMeInput = {
   sosContactsLinked?: Prisma.SosContactUncheckedUpdateManyWithoutLinkedUserNestedInput
   sosEventsTriggered?: Prisma.SosEventUncheckedUpdateManyWithoutActorNestedInput
   sosEventsHandled?: Prisma.SosEventUncheckedUpdateManyWithoutHandlerNestedInput
+  sosDispatchesReceived?: Prisma.SosDispatchUncheckedUpdateManyWithoutTargetUserNestedInput
+  simBalanceChecks?: Prisma.SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequests?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  profileChangeRequestsDecided?: Prisma.ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput
   SosRecipient?: Prisma.SosRecipientUncheckedUpdateManyWithoutRecipientNestedInput
   UserSetting?: Prisma.UserSettingUncheckedUpdateOneWithoutProfileNestedInput
   sharedLocationViewers?: Prisma.LocationShareViewerUncheckedUpdateManyWithoutOwnerNestedInput
@@ -7737,6 +9051,10 @@ export type ProfileCountOutputType = {
   sosContactsLinked: number
   sosEventsTriggered: number
   sosEventsHandled: number
+  sosDispatchesReceived: number
+  simBalanceChecks: number
+  profileChangeRequests: number
+  profileChangeRequestsDecided: number
   SosRecipient: number
   sharedLocationViewers: number
   locationsSharedWithMe: number
@@ -7769,6 +9087,10 @@ export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   sosContactsLinked?: boolean | ProfileCountOutputTypeCountSosContactsLinkedArgs
   sosEventsTriggered?: boolean | ProfileCountOutputTypeCountSosEventsTriggeredArgs
   sosEventsHandled?: boolean | ProfileCountOutputTypeCountSosEventsHandledArgs
+  sosDispatchesReceived?: boolean | ProfileCountOutputTypeCountSosDispatchesReceivedArgs
+  simBalanceChecks?: boolean | ProfileCountOutputTypeCountSimBalanceChecksArgs
+  profileChangeRequests?: boolean | ProfileCountOutputTypeCountProfileChangeRequestsArgs
+  profileChangeRequestsDecided?: boolean | ProfileCountOutputTypeCountProfileChangeRequestsDecidedArgs
   SosRecipient?: boolean | ProfileCountOutputTypeCountSosRecipientArgs
   sharedLocationViewers?: boolean | ProfileCountOutputTypeCountSharedLocationViewersArgs
   locationsSharedWithMe?: boolean | ProfileCountOutputTypeCountLocationsSharedWithMeArgs
@@ -7969,6 +9291,34 @@ export type ProfileCountOutputTypeCountSosEventsHandledArgs<ExtArgs extends runt
 /**
  * ProfileCountOutputType without action
  */
+export type ProfileCountOutputTypeCountSosDispatchesReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SosDispatchWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountSimBalanceChecksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SimBalanceCheckWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountProfileChangeRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProfileChangeRequestWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountProfileChangeRequestsDecidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProfileChangeRequestWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
 export type ProfileCountOutputTypeCountSosRecipientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SosRecipientWhereInput
 }
@@ -7996,7 +9346,6 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   avatarUrl?: boolean
   dateOfBirth?: boolean
   gender?: boolean
-  role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
   lastSeenAt?: boolean
@@ -8030,6 +9379,10 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sosContactsLinked?: boolean | Prisma.Profile$sosContactsLinkedArgs<ExtArgs>
   sosEventsTriggered?: boolean | Prisma.Profile$sosEventsTriggeredArgs<ExtArgs>
   sosEventsHandled?: boolean | Prisma.Profile$sosEventsHandledArgs<ExtArgs>
+  sosDispatchesReceived?: boolean | Prisma.Profile$sosDispatchesReceivedArgs<ExtArgs>
+  simBalanceChecks?: boolean | Prisma.Profile$simBalanceChecksArgs<ExtArgs>
+  profileChangeRequests?: boolean | Prisma.Profile$profileChangeRequestsArgs<ExtArgs>
+  profileChangeRequestsDecided?: boolean | Prisma.Profile$profileChangeRequestsDecidedArgs<ExtArgs>
   SosRecipient?: boolean | Prisma.Profile$SosRecipientArgs<ExtArgs>
   UserSetting?: boolean | Prisma.Profile$UserSettingArgs<ExtArgs>
   sharedLocationViewers?: boolean | Prisma.Profile$sharedLocationViewersArgs<ExtArgs>
@@ -8045,7 +9398,6 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   avatarUrl?: boolean
   dateOfBirth?: boolean
   gender?: boolean
-  role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
   lastSeenAt?: boolean
@@ -8061,7 +9413,6 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   avatarUrl?: boolean
   dateOfBirth?: boolean
   gender?: boolean
-  role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
   lastSeenAt?: boolean
@@ -8077,7 +9428,6 @@ export type ProfileSelectScalar = {
   avatarUrl?: boolean
   dateOfBirth?: boolean
   gender?: boolean
-  role?: boolean
   uiMode?: boolean
   accountStatus?: boolean
   lastSeenAt?: boolean
@@ -8085,7 +9435,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "phoneNumber" | "avatarUrl" | "dateOfBirth" | "gender" | "role" | "uiMode" | "accountStatus" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "phoneNumber" | "avatarUrl" | "dateOfBirth" | "gender" | "uiMode" | "accountStatus" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   BiometricSetting?: boolean | Prisma.Profile$BiometricSettingArgs<ExtArgs>
   call_logs_call_logs_caller_idToprofiles?: boolean | Prisma.Profile$call_logs_call_logs_caller_idToprofilesArgs<ExtArgs>
@@ -8115,6 +9465,10 @@ export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   sosContactsLinked?: boolean | Prisma.Profile$sosContactsLinkedArgs<ExtArgs>
   sosEventsTriggered?: boolean | Prisma.Profile$sosEventsTriggeredArgs<ExtArgs>
   sosEventsHandled?: boolean | Prisma.Profile$sosEventsHandledArgs<ExtArgs>
+  sosDispatchesReceived?: boolean | Prisma.Profile$sosDispatchesReceivedArgs<ExtArgs>
+  simBalanceChecks?: boolean | Prisma.Profile$simBalanceChecksArgs<ExtArgs>
+  profileChangeRequests?: boolean | Prisma.Profile$profileChangeRequestsArgs<ExtArgs>
+  profileChangeRequestsDecided?: boolean | Prisma.Profile$profileChangeRequestsDecidedArgs<ExtArgs>
   SosRecipient?: boolean | Prisma.Profile$SosRecipientArgs<ExtArgs>
   UserSetting?: boolean | Prisma.Profile$UserSettingArgs<ExtArgs>
   sharedLocationViewers?: boolean | Prisma.Profile$sharedLocationViewersArgs<ExtArgs>
@@ -8155,6 +9509,10 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     sosContactsLinked: Prisma.$SosContactPayload<ExtArgs>[]
     sosEventsTriggered: Prisma.$SosEventPayload<ExtArgs>[]
     sosEventsHandled: Prisma.$SosEventPayload<ExtArgs>[]
+    sosDispatchesReceived: Prisma.$SosDispatchPayload<ExtArgs>[]
+    simBalanceChecks: Prisma.$SimBalanceCheckPayload<ExtArgs>[]
+    profileChangeRequests: Prisma.$ProfileChangeRequestPayload<ExtArgs>[]
+    profileChangeRequestsDecided: Prisma.$ProfileChangeRequestPayload<ExtArgs>[]
     SosRecipient: Prisma.$SosRecipientPayload<ExtArgs>[]
     UserSetting: Prisma.$UserSettingPayload<ExtArgs> | null
     sharedLocationViewers: Prisma.$LocationShareViewerPayload<ExtArgs>[]
@@ -8168,7 +9526,6 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     avatarUrl: string | null
     dateOfBirth: Date | null
     gender: string | null
-    role: string | null
     uiMode: string
     accountStatus: string | null
     lastSeenAt: Date | null
@@ -8596,6 +9953,10 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
   sosContactsLinked<T extends Prisma.Profile$sosContactsLinkedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$sosContactsLinkedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sosEventsTriggered<T extends Prisma.Profile$sosEventsTriggeredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$sosEventsTriggeredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sosEventsHandled<T extends Prisma.Profile$sosEventsHandledArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$sosEventsHandledArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sosDispatchesReceived<T extends Prisma.Profile$sosDispatchesReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$sosDispatchesReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosDispatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  simBalanceChecks<T extends Prisma.Profile$simBalanceChecksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$simBalanceChecksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SimBalanceCheckPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  profileChangeRequests<T extends Prisma.Profile$profileChangeRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$profileChangeRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileChangeRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  profileChangeRequestsDecided<T extends Prisma.Profile$profileChangeRequestsDecidedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$profileChangeRequestsDecidedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileChangeRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SosRecipient<T extends Prisma.Profile$SosRecipientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$SosRecipientArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   UserSetting<T extends Prisma.Profile$UserSettingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$UserSettingArgs<ExtArgs>>): Prisma.Prisma__UserSettingClient<runtime.Types.Result.GetResult<Prisma.$UserSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sharedLocationViewers<T extends Prisma.Profile$sharedLocationViewersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$sharedLocationViewersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationShareViewerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -8636,7 +9997,6 @@ export interface ProfileFieldRefs {
   readonly avatarUrl: Prisma.FieldRef<"Profile", 'String'>
   readonly dateOfBirth: Prisma.FieldRef<"Profile", 'DateTime'>
   readonly gender: Prisma.FieldRef<"Profile", 'String'>
-  readonly role: Prisma.FieldRef<"Profile", 'String'>
   readonly uiMode: Prisma.FieldRef<"Profile", 'String'>
   readonly accountStatus: Prisma.FieldRef<"Profile", 'String'>
   readonly lastSeenAt: Prisma.FieldRef<"Profile", 'DateTime'>
@@ -9694,6 +11054,102 @@ export type Profile$sosEventsHandledArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.SosEventScalarFieldEnum | Prisma.SosEventScalarFieldEnum[]
+}
+
+/**
+ * Profile.sosDispatchesReceived
+ */
+export type Profile$sosDispatchesReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SosDispatch
+   */
+  select?: Prisma.SosDispatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SosDispatch
+   */
+  omit?: Prisma.SosDispatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SosDispatchInclude<ExtArgs> | null
+  where?: Prisma.SosDispatchWhereInput
+  orderBy?: Prisma.SosDispatchOrderByWithRelationInput | Prisma.SosDispatchOrderByWithRelationInput[]
+  cursor?: Prisma.SosDispatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SosDispatchScalarFieldEnum | Prisma.SosDispatchScalarFieldEnum[]
+}
+
+/**
+ * Profile.simBalanceChecks
+ */
+export type Profile$simBalanceChecksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SimBalanceCheck
+   */
+  select?: Prisma.SimBalanceCheckSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SimBalanceCheck
+   */
+  omit?: Prisma.SimBalanceCheckOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SimBalanceCheckInclude<ExtArgs> | null
+  where?: Prisma.SimBalanceCheckWhereInput
+  orderBy?: Prisma.SimBalanceCheckOrderByWithRelationInput | Prisma.SimBalanceCheckOrderByWithRelationInput[]
+  cursor?: Prisma.SimBalanceCheckWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SimBalanceCheckScalarFieldEnum | Prisma.SimBalanceCheckScalarFieldEnum[]
+}
+
+/**
+ * Profile.profileChangeRequests
+ */
+export type Profile$profileChangeRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProfileChangeRequest
+   */
+  select?: Prisma.ProfileChangeRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProfileChangeRequest
+   */
+  omit?: Prisma.ProfileChangeRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProfileChangeRequestInclude<ExtArgs> | null
+  where?: Prisma.ProfileChangeRequestWhereInput
+  orderBy?: Prisma.ProfileChangeRequestOrderByWithRelationInput | Prisma.ProfileChangeRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ProfileChangeRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProfileChangeRequestScalarFieldEnum | Prisma.ProfileChangeRequestScalarFieldEnum[]
+}
+
+/**
+ * Profile.profileChangeRequestsDecided
+ */
+export type Profile$profileChangeRequestsDecidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProfileChangeRequest
+   */
+  select?: Prisma.ProfileChangeRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProfileChangeRequest
+   */
+  omit?: Prisma.ProfileChangeRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProfileChangeRequestInclude<ExtArgs> | null
+  where?: Prisma.ProfileChangeRequestWhereInput
+  orderBy?: Prisma.ProfileChangeRequestOrderByWithRelationInput | Prisma.ProfileChangeRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ProfileChangeRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProfileChangeRequestScalarFieldEnum | Prisma.ProfileChangeRequestScalarFieldEnum[]
 }
 
 /**

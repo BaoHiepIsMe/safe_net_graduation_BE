@@ -33,6 +33,7 @@ import { PhoneManagementModule } from './modules/phone-management/phone-manageme
 import { ChatModule } from './modules/chat/chat.module';
 import { CallsModule } from './modules/calls/calls.module';
 import { DailyStatusModule } from './modules/daily-status/daily-status.module';
+import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { DailyStatusModule } from './modules/daily-status/daily-status.module';
     ChatModule,
     CallsModule,
     DailyStatusModule,
+    SimBalanceModule,
   ],
   providers: [
     {

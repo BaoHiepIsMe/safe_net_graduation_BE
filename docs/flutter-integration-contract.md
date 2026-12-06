@@ -4,6 +4,11 @@ This document is the Phase 15 handoff contract. The generated Swagger document
 at `/api/docs` is authoritative for field-level request and response schemas.
 All REST paths below are relative to `/api/v1`.
 
+Swagger is served outside production. With `NODE_ENV=production` it is off
+unless `SWAGGER_ENABLED=true`; `SWAGGER_ENABLED=false` turns it off anywhere.
+Every response carries Helmet security headers (no Content-Security-Policy,
+which an API does not need).
+
 ## Authentication and envelopes
 
 - Use a Supabase access token as `Authorization: Bearer <token>` for every
@@ -113,6 +118,38 @@ and `uiMode` (`kid` | `adult` | `assisted`) instead of `role`.
 If the user's effective age is `< 13` (in `Asia/Ho_Chi_Minh`), `uiMode` is
 locked to `"kid"`; attempting to change `uiMode` away from `"kid"` returns
 `403 UI_MODE_CHANGE_DENIED`. From 13 on, `"kid"` is refused with the same code.
+
+#### Date-of-birth changes that cross 18
+
+A new `dateOfBirth` that moves the user between minor (< 18) and adult needs a
+family manager's approval while the user is an accepted member of a family
+that has managers other than them. Then `PATCH /profiles/me`:
+
+- saves every other field, but not `dateOfBirth`;
+- creates a pending request (a newer one replaces it) valid 7 days;
+- returns the profile with the old `dateOfBirth` and
+  `pendingDateOfBirthChange: { id, dateOfBirth, expiresAt }`
+  (`GET /profiles/me` returns it too; `null` when nothing waits);
+- sends `dob_change_requested` (`metadata: { requestId, memberId }`) to the
+  managers who can manage the user.
+
+A change that does not cross 18 applies at once and cancels a pending request.
+Without such managers the change applies at once too, and the family's other
+adults get `dob_changed`.
+
+Requests (the member and the managers who can decide; anyone else gets `404`):
+
+- `GET /profiles/dob-change-requests/{requestId}` returns `{ id, userId,
+  memberName, status, previousDateOfBirth, requestedDateOfBirth, becomesAdult,
+  expiresAt, decidedAt, decidedByName, canDecide, createdAt }`. `status` is
+  `pending | approved | rejected | cancelled | expired`; `canDecide` is true
+  only for a manager while it is pending.
+- `POST /profiles/dob-change-requests/{requestId}/approve` and `/reject`
+  (`200`, same body). Approving applies the date (and `uiMode: "kid"` under
+  13). A request already decided, cancelled or expired returns
+  `409 PROFILE_CHANGE_REQUEST_CLOSED`; an unknown one
+  `404 PROFILE_CHANGE_REQUEST_NOT_FOUND`. The member gets
+  `dob_change_decided` (`metadata: { requestId, decision }`).
 
 ### Family Care Roles, Scopes, Invitations, and Join Requests
 
@@ -228,6 +265,10 @@ Terms used below:
      (`403 FAMILY_OWNER_CANNOT_LEAVE`); under 18 cannot leave
      (`403 CHILD_CANNOT_LEAVE_FAMILY`). When a care recipient leaves, the people
      who could manage them get `care_recipient_left` (`metadata.priority: "high"`).
+   - After a removal or leave, the user's open sockets leave `family:{familyId}`
+     and every `member:` / `chat:` room they no longer pass, and the user gets
+     `family.membership_revoked` (`{ familyId }`). The app reloads its
+     families and leaves screens of that family.
 
 8. **What a hired caregiver (not Owner) sees**: current location, location
    history, safe zones and their events, daily status, reminders and phone rules
@@ -238,6 +279,12 @@ Terms used below:
    another member need `canManage(me, target)`. Phone rules also need
    `target.isMinor`. Safe-zone alerts go only to the people who canManage the
    member.
+
+10. **Turning 18**: 30 days before a member's 18th birthday (in
+   `Asia/Ho_Chi_Minh`), the managers who can manage them get
+   `member_turning_18` (`metadata: { memberId, birthday }`), once. On the
+   birthday (or within 7 days after) the member gets `member_turned_18`, once.
+   An hourly in-process job sends both.
 
 ### Registration verification
 
@@ -262,6 +309,7 @@ schemas for these stable groups:
 - `/families/{familyId}/geofences`
 - `/notifications`
 - `/sos` and `/sos/contacts`
+- `/sim-balance/checks`
 - `/reminders`
 - `/families/{familyId}/cameras`
 - `/phone-management`, family phone-management, and device command endpoints
@@ -346,7 +394,8 @@ configures `TURN_URLS` plus either `TURN_SECRET` (preferred: short-lived
 per-user credentials, coturn `use-auth-secret`, valid about 5 hours so a
 running call survives) or the fixed `TURN_USERNAME`/`TURN_CREDENTIAL`;
 otherwise the list falls back to the public STUN server
-`stun:stun.l.google.com:19302`. Refetch after `ttlSeconds`.
+`stun:stun.l.google.com:19302`. Refetch after `ttlSeconds`. Deploying coturn
+is described in [`call-signaling.md`](call-signaling.md#turn-server-coturn).
 
 ## Idempotency keys
 
@@ -376,7 +425,9 @@ Server events:
 | `location.updated` | Authorized location DTO after commit |
 | `geofence.entered`, `geofence.exited` | Safe geofence-event DTO |
 | `notification.created` | Persisted notification DTO/identifier |
-| `sos.created`, `sos.resolved`, `sos.cancelled` | Authorized incident DTO |
+| `sos.created`, `sos.resolved`, `sos.cancelled` | Authorized incident DTO. `sos.created` carries `pressedAt`; `sos.resolved`/`sos.cancelled` (`{ id, status, occurredAt }`) also go to the sender's own devices |
+| `sos.location_updated` | `{ id, status, locationAvailable, recordedAt }` to the sender and current recipients after `POST /sos/{id}/location`; re-read `GET /sos/{id}` for the coordinates |
+| `sos.acknowledged` | `{ id, status, handledBy: { id, fullName, avatarUrl }, handledAt }` to the sender and current recipients after `POST /sos/{id}/acknowledge` |
 | `camera.updated` | `{ familyId, cameraId }` to every accepted family member after a camera is added, changed or turned off; re-read the camera list |
 | `phone_command.created` | Wake-up metadata (`commandId`, `commandType`, `deviceId`) for the exact target device |
 | `phone_command.updated` | The target device's ACK result (`commandId`, `memberId`, `deviceId`, `commandType`, `status`, `resultCode`, `acknowledgedAt`), sent only to the manager who created the command |
@@ -390,6 +441,7 @@ Server events:
 | `fall.reported`, `fall.updated` | Fall DTO to the person and their care managers (see [Fall events](#fall-events)) |
 | `call.created`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
 | `call.signal` | Ephemeral bounded WebRTC offer/answer/ICE/`media_state` relay |
+| `family.membership_revoked` | `{ familyId }` to the removed or leaving user, after their sockets left that family's rooms |
 
 Client-to-server events (each returns an ack `{ success, data | error }`):
 
@@ -406,36 +458,59 @@ authoritative after disconnects or missed events.
 
 FCM is a wake-up transport, not delivery truth. Supported notification types
 are `geofence_enter`, `geofence_exit`, `sos_alert`, `fall_detected`,
-`location_signal_lost`, `reminder`, `message`, `call_incoming`, and the family
-membership types. Data contains safe identifiers such as `notificationId` and a
+`sos_sms_failed`, `sim_balance_low`, `location_signal_lost`, `reminder`,
+`message`, `call_incoming`, and the family membership types. Data contains safe identifiers such as `notificationId` and a
 domain record ID; fetch authorized REST detail before rendering sensitive data.
 
 Every visible push carries, in `data`:
 
 - `notificationId`, `type`;
 - `channel_id`: the Android channel the app must create — `emergency`
-  (`sos_alert`, `fall_detected`, `geofence_enter`, `geofence_exit`,
-  `location_signal_lost`), `calls` (`call_incoming`), `messages` (`message`),
+  (`sos_alert`, `fall_detected`, `sos_sms_failed`, `geofence_enter`,
+  `geofence_exit`, `location_signal_lost`), `calls` (`call_incoming`), `messages` (`message`),
   `reminders` (everything else). A push without a known channel goes to
   `reminders`;
 - the ids present in its metadata among `memberId`, `sosEventId`,
   `fallEventId`, `geofenceId`, `reminderId`, `reminderLogId`,
   `conversationId`, `messageId`, `callId`;
-- `id`: the main one to open on tap — `sosEventId` (SOS), `fallEventId`
-  (fall), `memberId` (lost signal), `geofenceId` (zones), `reminderId`,
+- `id`: the main one to open on tap — `sosEventId` (SOS, `sos_sms_failed`),
+  `fallEventId` (fall), `memberId` (lost signal, `sim_balance_low`), `geofenceId` (zones), `reminderId`,
   `conversationId` (message), `callId` (call); otherwise the
   `notificationId`.
 
 Emergency pushes and due reminders are sent with Android high priority and
-iOS `interruption-level: time-sensitive`. On Android, `message` pushes are
-**data-only**: `title` and `body` are inside `data` and the app must draw the
-notification itself (background handler); iOS still receives a normal alert,
+iOS `interruption-level: time-sensitive`. On Android, `message`,
+`sos_alert`, `fall_detected`, and `sos_sms_failed` pushes are **data-only**:
+`title` and `body` are inside `data` and the app must draw the notification
+itself (background handler). The app draws the three emergency types as a
+full-screen alarm (`fullScreenIntent`, alarm category, repeating sound until
+answered, 15-minute timeout) that opens the SOS/fall detail over the lock
+screen; then it calls `POST /notifications/{id}/received`. iOS still receives a normal alert,
 grouped per conversation (`thread-id`). Coordinates and free text never leave
 the stored notification.
+Delivery and retry:
+
+- The first attempt happens inline; a transient FCM failure is retried in the
+  background after 30 s, 2, 10 and 30 minutes (6 attempts at most, about 42
+  minutes in total, never past 24 hours).
+- A retry is dropped (`failed`, `stale_<reason>`) when the recipient already
+  read the notification or called `POST /notifications/{id}/received`
+  (`seen`), when it is older than 24 hours (`expired`), or when its source
+  closed (`source_closed`: the SOS is no longer active, the fall is no longer
+  open, the message was deleted, or the call stopped ringing).
+- Each push uses the notification id as its collapse key (Android
+  `collapseKey` and notification `tag`, APNs `apns-collapse-id`), so a retry
+  replaces an earlier copy instead of showing twice. Data-only pushes keep
+  their own `notificationId`/`messageId`; the app must key its local
+  notification on that id.
+
 No FCM payload contains precise SOS coordinates, credentials, tokens,
 installation IDs, SDP, or ICE. A push does not prove a phone command completed
 or a Call was accepted.
 
+- `GET /notifications?type=` takes one type or several comma-separated
+  (`type=sos_alert,fall_detected,care_recipient_left`) and returns
+  notifications of any of them; an unknown type is `400 VALIDATION_ERROR`.
 - `message` pushes are push-only: they never appear in `GET /notifications`,
   its unread count, or `notification.created`. The title is the sender (plus
   the group title for named groups) and the body previews up to 100 characters
@@ -497,7 +572,10 @@ location visibility requires global and per-family sharing, except for care
 recipients (`isCareRecipient`): they are always visible to their family, and
 their own switches cannot hide them. A
 manual SOS location snapshot is incident-scoped explicit emergency sharing and
-does not change passive sharing settings.
+does not change passive sharing settings. A recipient reads an SOS
+(`GET /sos/{id}`, including its location) only while they still share an active
+family with the actor as accepted members; after removal or leaving it returns
+`404 SOS_EVENT_NOT_FOUND`. The actor always keeps their own incidents.
 
 ### Sharing controls
 
@@ -561,6 +639,56 @@ global or per-family sharing is off.
   same `clientRequestId` and a slightly different fix reuses the original event
   and keeps its original location.
 
+### SOS delivery, late SOS, and SIM alerts
+
+See `docs/sos-multichannel-alerts-plan.md` for the design.
+
+- `POST /sos` accepts optional `pressedAt` (ISO time the user pressed SOS on
+  the phone; at most 5 minutes in the future, at most 2 hours old). It is
+  stored once, returned in the DTO, `sos.created`, and notification metadata,
+  and is not part of the idempotency fingerprint. When it is 2+ minutes before
+  `triggeredAt`, the `sos_alert` message says the SOS was pressed at `HH:mm`
+  and delivered late. Flutter keeps a manual SOS that got no answer (network)
+  on the phone and retries it with the same `clientRequestId` and `pressedAt`
+  every 30 seconds and on app open, for at most 1 hour.
+- `POST /sos/{id}/location` (sender only, `active` only) with the
+  `emergencyLocation` body stores a better fix in `latest_*`; an older
+  `recordedAt` than the stored one is ignored. `GET /sos/{id}` returns the
+  best known location.
+- `GET /sos/alert-targets`: the caller's own ordered SMS/call list — active SOS
+  contacts by `priority` (`call: true`), then at most 5 accepted family members
+  aged 18–60 (or unknown age) with a phone, care managers first. Fields:
+  `kind` (`sos_contact|family_member`), `name`, `phone` (`+84…`), `userId`,
+  `sosContactId`, `priority`, `age`, `canManage`, `call`, `sms`. Never a
+  birth date. The app caches it for use offline.
+- `POST /sos/{id}/dispatches` (sender only): `{ dispatches: [1..50] }` of
+  `{ channel: sms|call, kind: alert|location|safe, round: 1..3, phone,
+  simSlot?, status: sent|failed (sms) | called|call_short|failed (call),
+  errorCategory?, attemptedAt }`. One row per `(channel, kind, phone, round)`;
+  a newer `attemptedAt` replaces an older report. Numbers that are not current
+  alert targets are counted in `ignored`. A newly failed alert SMS to a
+  SafeNet user of an active SOS creates a `sos_sms_failed` notification for
+  that user.
+- `GET /sos/{id}/dispatches`: sender and current recipients; phones are masked
+  for everyone but the sender. Each item has `target: { userId, name,
+  sosContactId }`.
+- `POST /sos/{id}/acknowledge` (empty body; current recipients, not the
+  sender): sets `handledBy`/`handledAt` once while `active`; a second press
+  returns the incident unchanged. The sender's phone stops calling once it
+  sees `handledAt`.
+- `POST /notifications/{id}/received` (empty body): the recipient's phone got
+  the push; first time only, returns `{ id, receivedAt }`.
+- `POST /sim-balance/checks`: the phone's morning USSD balance check
+  `{ checkedOn: yyyy-MM-dd (Vietnam today ±1 day), deviceId?, ussdText? |
+  balanceVnd? }` (never both; neither = USSD failed). The server reads the
+  amount by regex, then Gemini when `GEMINI_API_KEY` is set. Returns `{ id,
+  checkedOn, status: ok|low|failed, balanceVnd, source, expiresAt,
+  thresholdVnd, alerted }`. Under 10,000 VND, or 2 failed days in a row,
+  creates `sim_balance_low` for the user's care managers (or the user).
+  Never log `ussdText`. When nothing could read it, the server keeps only its
+  shape (every digit replaced by `#`, at most 160 characters) to extend the
+  patterns; the raw text is not stored and the shape is never returned.
+
 ### Fall events
 
 The phone runs the fall model itself. After a fall it shows a 30-second
@@ -580,6 +708,11 @@ reports the fall:
   given up: `sos_sent` means the server has the SOS (or one was already
   open); `sos_failed` (refused, or unsent for an hour) is stored as status
   `detected` and still needs a check.
+  Optional `falseAlarm: true` (only with `confirmed_ok`): after "Tôi ổn" the
+  person said it was a false alarm. Re-sending a stored report with it
+  records the answer once (never cleared) and emits `fall.updated`. Every
+  fall DTO has `falseAlarm: boolean`. It is collected only to tune detection
+  later; nothing reads it as a threshold.
 - `GET /families/{familyId}/fall-events?memberId&open&cursor&limit` and
   `GET /families/{familyId}/fall-events/{id}`: a plain member sees only their
   own falls; a care manager also sees the care recipients they manage (a

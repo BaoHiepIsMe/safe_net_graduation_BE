@@ -83,6 +83,9 @@ export const ModelName = {
   SosContact: 'SosContact',
   SosEvent: 'SosEvent',
   SosRecipient: 'SosRecipient',
+  SosDispatch: 'SosDispatch',
+  ProfileChangeRequest: 'ProfileChangeRequest',
+  SimBalanceCheck: 'SimBalanceCheck',
   UserSetting: 'UserSetting',
   LocationShareViewer: 'LocationShareViewer'
 } as const
@@ -271,6 +274,7 @@ export const FallEventScalarFieldEnum = {
   note: 'note',
   client_request_id: 'client_request_id',
   sos_client_request_id: 'sos_client_request_id',
+  false_alarm_reported_at: 'false_alarm_reported_at',
   updated_at: 'updated_at'
 } as const
 
@@ -297,7 +301,6 @@ export const FamilyMemberScalarFieldEnum = {
   familyId: 'familyId',
   userId: 'userId',
   invitedByUserId: 'invitedByUserId',
-  role: 'role',
   familyLabel: 'familyLabel',
   displayName: 'displayName',
   status: 'status',
@@ -447,6 +450,7 @@ export const NotificationScalarFieldEnum = {
   metadata: 'metadata',
   is_read: 'is_read',
   read_at: 'read_at',
+  received_at: 'received_at',
   created_at: 'created_at'
 } as const
 
@@ -462,6 +466,7 @@ export const NotificationDeliveryScalarFieldEnum = {
   lastAttemptAt: 'lastAttemptAt',
   sentAt: 'sentAt',
   errorCategory: 'errorCategory',
+  nextAttemptAt: 'nextAttemptAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -532,7 +537,6 @@ export const ProfileScalarFieldEnum = {
   avatarUrl: 'avatarUrl',
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
-  role: 'role',
   uiMode: 'uiMode',
   accountStatus: 'accountStatus',
   lastSeenAt: 'lastSeenAt',
@@ -625,6 +629,11 @@ export const SosEventScalarFieldEnum = {
   handledBy: 'handledBy',
   handledAt: 'handledAt',
   note: 'note',
+  pressedAt: 'pressedAt',
+  latestLatitude: 'latestLatitude',
+  latestLongitude: 'latestLongitude',
+  latestAccuracy: 'latestAccuracy',
+  latestRecordedAt: 'latestRecordedAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -640,6 +649,59 @@ export const SosRecipientScalarFieldEnum = {
 } as const
 
 export type SosRecipientScalarFieldEnum = (typeof SosRecipientScalarFieldEnum)[keyof typeof SosRecipientScalarFieldEnum]
+
+
+export const SosDispatchScalarFieldEnum = {
+  id: 'id',
+  sosEventId: 'sosEventId',
+  channel: 'channel',
+  kind: 'kind',
+  round: 'round',
+  phone: 'phone',
+  targetUserId: 'targetUserId',
+  sosContactId: 'sosContactId',
+  simSlot: 'simSlot',
+  status: 'status',
+  errorCategory: 'errorCategory',
+  attemptedAt: 'attemptedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SosDispatchScalarFieldEnum = (typeof SosDispatchScalarFieldEnum)[keyof typeof SosDispatchScalarFieldEnum]
+
+
+export const ProfileChangeRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  field: 'field',
+  requestedDateOfBirth: 'requestedDateOfBirth',
+  previousDateOfBirth: 'previousDateOfBirth',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  decidedBy: 'decidedBy',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfileChangeRequestScalarFieldEnum = (typeof ProfileChangeRequestScalarFieldEnum)[keyof typeof ProfileChangeRequestScalarFieldEnum]
+
+
+export const SimBalanceCheckScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  checkedOn: 'checkedOn',
+  status: 'status',
+  balanceVnd: 'balanceVnd',
+  source: 'source',
+  ussdShape: 'ussdShape',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SimBalanceCheckScalarFieldEnum = (typeof SimBalanceCheckScalarFieldEnum)[keyof typeof SimBalanceCheckScalarFieldEnum]
 
 
 export const UserSettingScalarFieldEnum = {
