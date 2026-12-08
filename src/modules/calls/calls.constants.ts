@@ -9,6 +9,8 @@ export const CALL_MAX_SDP_LENGTH = 16_384;
 export const CALL_MAX_ICE_CANDIDATE_LENGTH = 2_048;
 
 export const CALL_CREATED_EVENT = 'call.created';
+/** The callee's phone received the ringing Call. */
+export const CALL_DELIVERED_EVENT = 'call.delivered';
 export const CALL_ACCEPTED_EVENT = 'call.accepted';
 export const CALL_REJECTED_EVENT = 'call.rejected';
 export const CALL_CANCELLED_EVENT = 'call.cancelled';

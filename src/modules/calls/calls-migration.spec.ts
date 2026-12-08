@@ -72,3 +72,23 @@ describe('Phase 13 Calls migration', () => {
     expect(sql).not.toMatch(/^DELETE\s+FROM/im);
   });
 });
+
+describe('Call delivered_at migration', () => {
+  const deliveredSql = fs.readFileSync(
+    path.join(
+      process.cwd(),
+      'prisma/migrations/20261209090000_call_delivered_at/migration.sql',
+    ),
+    'utf8',
+  );
+
+  it('adds a nullable delivered_at that cannot predate the Call', () => {
+    expect(deliveredSql).toContain('ADD COLUMN "delivered_at" TIMESTAMPTZ(6)');
+    expect(deliveredSql).toContain('"delivered_at" >= "started_at"');
+  });
+
+  it('keeps the provenance trigger and grants untouched', () => {
+    expect(deliveredSql).not.toContain('enforce_call_transition');
+    expect(deliveredSql).not.toMatch(/\b(GRANT|REVOKE|POLICY)\b/);
+  });
+});

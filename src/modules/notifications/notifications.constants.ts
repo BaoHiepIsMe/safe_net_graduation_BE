@@ -70,6 +70,7 @@ export const NOTIFICATION_TYPES = [
   'message',
   'call_incoming',
   'location_signal_lost',
+  'family_invitation',
   'family_join_request',
   'family_join_request_processed',
   'family_role_changed',
@@ -82,6 +83,7 @@ export const NOTIFICATION_TYPES = [
   'dob_change_requested',
   'dob_change_decided',
   'dob_changed',
+  'reminder_missed',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

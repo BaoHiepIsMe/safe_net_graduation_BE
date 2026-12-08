@@ -44,6 +44,10 @@ describe('CallsService', () => {
       }),
       listOwned: jest.fn().mockResolvedValue([]),
       findOwned: jest.fn().mockResolvedValue(callRow()),
+      markDelivered: jest.fn().mockResolvedValue({
+        outcome: 'updated',
+        call: callRow({ deliveredAt: now }),
+      }),
       resolveCurrentParticipants: jest
         .fn()
         .mockResolvedValue({ call: callRow(), userIds: [A, B] }),
@@ -240,6 +244,55 @@ describe('CallsService', () => {
       { limit: 30 },
       undefined,
     );
+  });
+
+  describe('markDelivered', () => {
+    it('tells both participants once the callee phone has the Call', async () => {
+      const { repository, realtime, service } = setup();
+      repository.resolveCurrentParticipants.mockResolvedValue({
+        call: callRow({ deliveredAt: now }),
+        userIds: [A, B],
+      });
+      await expect(service.markDelivered(B, CALL)).resolves.toMatchObject({
+        deliveredAt: now,
+        updated: true,
+      });
+      expect(repository.markDelivered).toHaveBeenCalledWith(
+        B,
+        CALL,
+        expect.any(Date),
+      );
+      for (const user of [A, B]) {
+        expect(realtime.emitToUser).toHaveBeenCalledWith(
+          user,
+          'call.delivered',
+          expect.objectContaining({ id: CALL, deliveredAt: now }),
+        );
+      }
+    });
+
+    it('does not emit again for a repeated acknowledgement', async () => {
+      const { repository, realtime, service } = setup();
+      repository.markDelivered.mockResolvedValue({
+        outcome: 'unchanged',
+        call: callRow({ deliveredAt: now }),
+      });
+      await expect(service.markDelivered(B, CALL)).resolves.toMatchObject({
+        updated: false,
+      });
+      expect(realtime.emitToUser).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['not_found', ErrorCode.CALL_NOT_FOUND],
+      ['forbidden', ErrorCode.CALL_ACCESS_DENIED],
+    ])('maps outcome %s to a stable code', async (outcome, code) => {
+      const { repository, service } = setup();
+      repository.markDelivered.mockResolvedValue({ outcome });
+      await expect(service.markDelivered(A, CALL)).rejects.toMatchObject({
+        code,
+      });
+    });
   });
 
   it('hides foreign Call detail with not-found semantics', async () => {

@@ -112,6 +112,7 @@ export enum PhoneCommandType {
   LOCK = 'lock',
   UNLOCK = 'unlock',
   RING = 'ring',
+  STOP_RING = 'stop_ring',
   WARNING = 'warning',
   WIPE = 'wipe',
   LOCATE = 'locate',

@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { isEffectiveCareRecipient } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
 import {
   HiredScopeActor,
@@ -160,12 +159,12 @@ export class RemindersRepository {
     schedule: StoredReminderSchedule,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      // Any member may remind themself; only managers remind others.
       const manager = await tx.familyMember.findFirst({
         where: {
           familyId: dto.familyId,
           userId: actorUserId,
           status: 'accepted',
-          canManageCare: true,
           family: { status: 'active' },
         },
         select: {
@@ -194,9 +193,7 @@ export class RemindersRepository {
       });
       if (
         targets.length !== dto.targetMemberIds.length ||
-        targets.some(
-          (target) => !this.canManageTarget(actorUserId, manager, target),
-        )
+        targets.some((target) => !this.canTarget(actorUserId, manager, target))
       ) {
         return { outcome: 'invalid_target' as const };
       }
@@ -281,7 +278,12 @@ export class RemindersRepository {
         );
         const existing = await tx.reminder.findUnique({
           where: { id: reminderId },
-          select: { id: true, familyId: true, isActive: true },
+          select: {
+            id: true,
+            familyId: true,
+            isActive: true,
+            creatorUserId: true,
+          },
         });
         if (!existing) return { outcome: 'not_found' as const };
         const manager = await tx.familyMember.findFirst({
@@ -289,7 +291,6 @@ export class RemindersRepository {
             familyId: existing.familyId,
             userId: actorUserId,
             status: 'accepted',
-            canManageCare: true,
             family: { status: 'active' },
           },
           select: {
@@ -302,14 +303,26 @@ export class RemindersRepository {
           },
         });
         if (!manager) return { outcome: 'not_found' as const };
-        // A hired caregiver changes a reminder only when every current
-        // recipient is in their care scope.
         const current = await tx.reminderTarget.findMany({
           where: { reminderId },
           select: { memberId: true },
         });
+        // A member who is not a manager only changes their own reminder: one
+        // they created whose every recipient is themself.
+        const ownOnly =
+          existing.creatorUserId === actorUserId &&
+          current.length > 0 &&
+          current.every(({ memberId }) => memberId === manager.id);
+        if (!manager.canManageCare && !ownOnly) {
+          return { outcome: 'not_found' as const };
+        }
+        // A hired caregiver changes a reminder only when every current
+        // recipient is in their care scope (or is themself).
         if (
-          current.some(({ memberId }) => !isWithinHiredScope(manager, memberId))
+          current.some(
+            ({ memberId }) =>
+              memberId !== manager.id && !isWithinHiredScope(manager, memberId),
+          )
         ) {
           return { outcome: 'forbidden' as const };
         }
@@ -331,7 +344,7 @@ export class RemindersRepository {
           if (
             targets.length !== dto.targetMemberIds.length ||
             targets.some(
-              (target) => !this.canManageTarget(actorUserId, manager, target),
+              (target) => !this.canTarget(actorUserId, manager, target),
             )
           ) {
             return { outcome: 'invalid_target' as const };
@@ -612,6 +625,7 @@ export class RemindersRepository {
           select: {
             creatorUserId: true,
             familyId: true,
+            title: true,
             family: { select: { ownerUserId: true } },
           },
         },
@@ -700,6 +714,24 @@ export class RemindersRepository {
   }
 
   /** Same rule as FamilyAccessService.canManage, on rows already loaded in the transaction. */
+  /** Oneself always; anyone else only as their manager. */
+  private canTarget(
+    actorUserId: string,
+    actor: HiredScopeActor & { id: string; canManageCare: boolean | null },
+    target: {
+      id: string;
+      userId: string;
+      isCareRecipient: boolean;
+      profile: { dateOfBirth: Date | null };
+    },
+  ): boolean {
+    if (target.id === actor.id) return true;
+    return (
+      Boolean(actor.canManageCare) &&
+      this.canManageTarget(actorUserId, actor, target)
+    );
+  }
+
   private canManageTarget(
     actorUserId: string,
     manager: HiredScopeActor,
@@ -711,9 +743,7 @@ export class RemindersRepository {
     },
   ): boolean {
     return (
-      target.userId !== actorUserId &&
-      isEffectiveCareRecipient(target) &&
-      isWithinHiredScope(manager, target.id)
+      target.userId !== actorUserId && isWithinHiredScope(manager, target.id)
     );
   }
 

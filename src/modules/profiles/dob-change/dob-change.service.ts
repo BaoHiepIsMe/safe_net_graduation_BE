@@ -27,8 +27,8 @@ export class DobChangeService {
   ) {}
 
   /**
-   * How a date-of-birth edit from [previous] to [next] is handled. Only a
-   * change that moves the user across the 18-year line needs a care
+   * How a date-of-birth edit from [previous] to [next] is handled. Any
+   * change by a minor, or one that makes an adult a minor, needs a care
    * manager; with none (not in a family, or the only manager) it applies
    * and the other adults are told.
    */
@@ -39,7 +39,10 @@ export class DobChangeService {
     now: Date,
   ): Promise<DobChangePlan> {
     if (iso(previous) === iso(next)) return { kind: 'none' };
-    if (isMinor(previous, now) === isMinor(next, now)) {
+    // A minor's every change waits for a care manager; an adult only when
+    // the change crosses the 18-year line.
+    const wasMinor = isMinor(previous, now);
+    if (!wasMinor && !isMinor(next, now)) {
       return { kind: 'apply', notifyAdults: false };
     }
     const reviewers = await this.repository.reviewerIds(userId);

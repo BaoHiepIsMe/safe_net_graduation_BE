@@ -131,13 +131,10 @@ export class NotificationsRepository {
           id: eventId,
           event_type: { in: ['enter', 'exit'] },
           Family: { status: 'active' },
-          // Zone alerts exist only for care recipients and go to the people
-          // who canManage them; the recipient's own sharing, visibility and
-          // exit-alert switches cannot silence them.
-          FamilyMember: {
-            status: 'accepted',
-            ...effectiveCareRecipientWhere(),
-          },
+          // Zone alerts go to the people who canManage the member; the
+          // member's own sharing, visibility and exit-alert switches cannot
+          // silence them.
+          FamilyMember: { status: 'accepted' },
           Geofence: { is_active: true },
         },
         select: {

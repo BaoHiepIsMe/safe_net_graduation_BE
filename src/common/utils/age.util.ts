@@ -124,6 +124,20 @@ export function isSenior(
   return age !== null && age >= SENIOR_MIN_AGE;
 }
 
+/** Map filter group: under 18, 60 and over, everyone else. */
+export type AgeGroup = 'child' | 'adult' | 'senior';
+export const AGE_GROUPS: readonly AgeGroup[] = ['child', 'adult', 'senior'];
+
+/** A missing date of birth counts as an adult, like [isMinor]. */
+export function ageGroupOf(
+  dateOfBirth: Date | string | null | undefined,
+  now: Date = new Date(),
+): AgeGroup {
+  if (isMinor(dateOfBirth, now)) return 'child';
+  if (isSenior(dateOfBirth, now)) return 'senior';
+  return 'adult';
+}
+
 export function isEffectiveCareRecipient(
   target: {
     isCareRecipient?: boolean | null;

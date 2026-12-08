@@ -138,4 +138,33 @@ describe('ProfilesService', () => {
     ).rejects.toThrow(ForbiddenError);
     expect(mockRepository.updateSettings).not.toHaveBeenCalled();
   });
+
+  it('prevents a child under 13 without a family from disabling location sharing', async () => {
+    mockRepository.findProfileById.mockResolvedValue({
+      id: 'usr-1',
+      dateOfBirth: new Date('2018-01-01T00:00:00.000Z'),
+      uiMode: 'kid',
+    });
+    await expect(
+      service.updateUserSettings('usr-1', { locationSharingEnabled: false }),
+    ).rejects.toThrow(ForbiddenError);
+    expect(mockRepository.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('lets an adult outside care turn location sharing off', async () => {
+    mockRepository.findProfileById.mockResolvedValue({
+      id: 'usr-1',
+      dateOfBirth: new Date('1990-01-01T00:00:00.000Z'),
+      uiMode: 'adult',
+    });
+    mockRepository.updateSettings.mockResolvedValue({
+      userId: 'usr-1',
+      locationSharingEnabled: false,
+      theme: 'light',
+    });
+    await service.updateUserSettings('usr-1', {
+      locationSharingEnabled: false,
+    });
+    expect(mockRepository.updateSettings).toHaveBeenCalled();
+  });
 });

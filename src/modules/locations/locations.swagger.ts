@@ -62,6 +62,7 @@ export const familyCurrentLocationDataSchema = {
     'canManageCare',
     'isCareRecipient',
     'isMinor',
+    'ageGroup',
     'isHired',
     'careScopeMemberIds',
     'profile',
@@ -93,6 +94,7 @@ export const familyCurrentLocationDataSchema = {
     canManageCare: { type: 'boolean' },
     isCareRecipient: { type: 'boolean' },
     isMinor: { type: 'boolean' },
+    ageGroup: { type: 'string', enum: ['child', 'adult', 'senior'] },
     isHired: { type: 'boolean' },
     careScopeMemberIds: {
       type: 'array',

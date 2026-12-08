@@ -38,9 +38,10 @@ export class GeofencesService {
   ) {}
 
   async create(userId: string, familyId: string, dto: CreateGeofenceDto) {
-    await this.familyAccess.requireCareManager(userId, familyId);
+    const actor = await this.familyAccess.requireCareManager(userId, familyId);
     await this.assertCanManageMembers(
       userId,
+      actor.id,
       familyId,
       dto.members.map((item) => item.memberId),
     );
@@ -123,6 +124,7 @@ export class GeofencesService {
     await this.assertGeofenceInScope(actor, familyId, geofenceId);
     await this.assertCanManageMembers(
       userId,
+      actor.id,
       familyId,
       dto.members.map((item) => item.memberId),
     );
@@ -206,14 +208,20 @@ export class GeofencesService {
     }
   }
 
+  /**
+   * Every assigned member must be one the actor manages, or the actor
+   * themself: a manager may watch a zone for their own phone too.
+   */
   private async assertCanManageMembers(
     userId: string,
+    actorMemberId: string,
     familyId: string,
     memberIds: string[],
   ) {
     if (memberIds.length === 0) return;
     const invalidIds: string[] = [];
     for (const memberId of memberIds) {
+      if (memberId === actorMemberId) continue;
       const allowed = await this.familyAccess.canManage(
         userId,
         memberId,

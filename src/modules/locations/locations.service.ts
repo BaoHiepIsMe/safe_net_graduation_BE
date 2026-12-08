@@ -9,7 +9,11 @@ import {
   NotFoundError,
   ValidationError,
 } from '../../common/errors/app.error';
-import { isEffectiveCareRecipient, isMinor } from '../../common/utils/age.util';
+import {
+  ageGroupOf,
+  isEffectiveCareRecipient,
+  isMinor,
+} from '../../common/utils/age.util';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { FamilyAccessService } from '../families/family-access.service';
 import { GeofenceEvaluationService } from '../geofences/geofence-evaluation.service';
@@ -135,16 +139,34 @@ export class LocationsService {
     if (!target) {
       this.throwLocationNotFound();
     }
-    // History of another member is only for someone who canManage them; the
-    // target is then a care recipient, whose sharing switches cannot hide them.
-    if (
-      target.userId !== viewerId &&
-      !(await this.familyAccess.canManage(viewerId, memberId, familyId))
-    ) {
-      throw new ForbiddenError(
-        'Không có quyền xem lịch sử vị trí của thành viên này',
-        ErrorCode.FAMILY_ACCESS_DENIED,
+    // History of another member is only for someone who canManage them. A
+    // care recipient (flag or under 18) cannot hide it; any other adult is
+    // visible only while their sharing settings show them to this viewer.
+    if (target.userId !== viewerId) {
+      const context = await this.familyAccess.evaluateCanManage(
+        viewerId,
+        memberId,
+        familyId,
       );
+      if (!context) {
+        throw new ForbiddenError(
+          'Không có quyền xem lịch sử vị trí của thành viên này',
+          ErrorCode.FAMILY_ACCESS_DENIED,
+        );
+      }
+      const visible =
+        isEffectiveCareRecipient(context.target) ||
+        (await this.locationsRepository.findFamilyMemberCurrentLocation(
+          familyId,
+          memberId,
+          viewerId,
+        )) !== null;
+      if (!visible) {
+        throw new ForbiddenError(
+          'Thành viên này đang tắt chia sẻ vị trí với bạn',
+          ErrorCode.FAMILY_ACCESS_DENIED,
+        );
+      }
     }
     const oldest =
       Date.now() - LOCATION_FAMILY_HISTORY_MAX_DAYS * 24 * 60 * 60 * 1000;
@@ -298,6 +320,7 @@ export class LocationsService {
         dateOfBirth: row.date_of_birth,
       }),
       isMinor: isMinor(row.date_of_birth),
+      ageGroup: ageGroupOf(row.date_of_birth),
       isHired: Boolean(row.is_hired),
       careScopeMemberIds: row.care_scope_member_ids ?? [],
       profile: {

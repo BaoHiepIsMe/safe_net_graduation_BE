@@ -51,7 +51,7 @@ export const phoneCommandDataSchema = {
     targetDeviceId: { type: 'string', format: 'uuid' },
     commandType: {
       type: 'string',
-      enum: ['lock', 'unlock', 'ring', 'warning'],
+      enum: ['lock', 'unlock', 'ring', 'stop_ring', 'warning'],
     },
     payload: {
       type: 'object',
@@ -160,7 +160,7 @@ export const phoneCommandBodySchema = {
     clientRequestId: { type: 'string', format: 'uuid' },
     commandType: {
       type: 'string',
-      enum: ['lock', 'unlock', 'ring', 'warning'],
+      enum: ['lock', 'unlock', 'ring', 'stop_ring', 'warning'],
     },
     message: {
       type: 'string',

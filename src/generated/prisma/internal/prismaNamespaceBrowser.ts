@@ -128,6 +128,7 @@ export const CallLogScalarFieldEnum = {
   status: 'status',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
+  deliveredAt: 'deliveredAt',
   acceptedAt: 'acceptedAt',
   terminalAt: 'terminalAt',
   durationSeconds: 'durationSeconds',

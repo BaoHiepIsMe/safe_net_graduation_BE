@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { ForbiddenError } from '../../common/errors/app.error';
-import { isEffectiveCareRecipient } from '../../common/utils/age.util';
 import { isWithinHiredScope } from './care-scope.util';
 import { ACTIVE_FAMILY_STATUS } from './families.constants';
 import { FamiliesRepository } from './families.repository';
@@ -100,9 +99,11 @@ export class FamilyAccessService {
       return null;
     }
 
+    // A care manager manages every other member of the family (safe zones,
+    // reminders, history); seeing an adult's location still follows that
+    // adult's sharing choice. A hired caregiver stays within their scope.
     if (!actor.canManageCare) return null;
     if (actor.userId === target.userId) return null;
-    if (!isEffectiveCareRecipient(target)) return null;
     if (!isWithinHiredScope(actor, target.id)) return null;
 
     return { actor, target };
@@ -142,7 +143,7 @@ export class FamilyAccessService {
 
   /**
    * Lists all accepted managers in the target member's active family who
-   * satisfy `canManage(manager, target)`. Used for geofence and missed-reminder alerts.
+   * satisfy `canManage(manager, target)`. Used for geofence and missed-reminder alerts; any member qualifies.
    */
   async listManagersFor(targetMemberId: string) {
     const target =
@@ -150,8 +151,7 @@ export class FamilyAccessService {
     if (
       !target ||
       target.status !== 'accepted' ||
-      target.family?.status !== ACTIVE_FAMILY_STATUS ||
-      !isEffectiveCareRecipient(target)
+      target.family?.status !== ACTIVE_FAMILY_STATUS
     ) {
       return [];
     }

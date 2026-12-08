@@ -32,6 +32,7 @@ model CallLog {
   status             String                  @default("ringing") @db.VarChar(30)
   createdAt          DateTime                @default(now()) @map("started_at") @db.Timestamptz(6)
   expiresAt          DateTime                @map("expires_at") @db.Timestamptz(6)
+  deliveredAt        DateTime?               @map("delivered_at") @db.Timestamptz(6)
   acceptedAt         DateTime?               @map("accepted_at") @db.Timestamptz(6)
   terminalAt         DateTime?               @map("ended_at") @db.Timestamptz(6)
   durationSeconds    Int?                    @map("duration_seconds")

@@ -43,6 +43,9 @@ function setup() {
   const access = {
     requireAcceptedMember: jest.fn().mockResolvedValue({}),
     canManage: jest.fn().mockResolvedValue(true),
+    evaluateCanManage: jest.fn().mockResolvedValue({
+      target: { isCareRecipient: true, profile: { dateOfBirth: null } },
+    }),
   };
   const realtime = { emitToUser: jest.fn() };
   const geofenceEvaluation = {
@@ -268,7 +271,7 @@ describe('LocationsService', () => {
         FAMILY_ID,
         MEMBER_ID,
       );
-      expect(access.canManage).toHaveBeenCalledWith(
+      expect(access.evaluateCanManage).toHaveBeenCalledWith(
         USER_A,
         MEMBER_ID,
         FAMILY_ID,
@@ -294,7 +297,7 @@ describe('LocationsService', () => {
         service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
       ).rejects.toBeInstanceOf(NotFoundError);
       repository.findHistoryTarget.mockResolvedValueOnce({ userId: USER_B });
-      access.canManage.mockResolvedValueOnce(false);
+      access.evaluateCanManage.mockResolvedValueOnce(null);
       await expect(
         service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
       ).rejects.toBeInstanceOf(ForbiddenError);
@@ -346,11 +349,41 @@ describe('LocationsService', () => {
       repository.findHistoryTarget.mockResolvedValue({
         userId: USER_B,
       });
-      access.canManage.mockResolvedValue(false);
+      access.evaluateCanManage.mockResolvedValue(null);
       await expect(
         service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
       ).rejects.toBeInstanceOf(ForbiddenError);
       expect(repository.listHistory).not.toHaveBeenCalled();
+    });
+
+    it('follows the sharing choice of an adult member', async () => {
+      const { service, repository, access } = setup();
+      repository.findHistoryTarget.mockResolvedValue({ userId: USER_B });
+      access.evaluateCanManage.mockResolvedValue({
+        target: {
+          isCareRecipient: false,
+          profile: { dateOfBirth: new Date('1980-01-01T00:00:00.000Z') },
+        },
+      });
+      repository.listHistory.mockResolvedValue([]);
+
+      repository.findFamilyMemberCurrentLocation.mockResolvedValueOnce(null);
+      await expect(
+        service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
+      ).rejects.toMatchObject({
+        customMessage: 'Thành viên này đang tắt chia sẻ vị trí với bạn',
+      });
+      expect(repository.listHistory).not.toHaveBeenCalled();
+
+      repository.findFamilyMemberCurrentLocation.mockResolvedValueOnce({});
+      await expect(
+        service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
+      ).resolves.toMatchObject({ data: [] });
+      expect(repository.findFamilyMemberCurrentLocation).toHaveBeenCalledWith(
+        FAMILY_ID,
+        MEMBER_ID,
+        USER_A,
+      );
     });
   });
 });

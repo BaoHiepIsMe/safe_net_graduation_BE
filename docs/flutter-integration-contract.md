@@ -119,10 +119,10 @@ If the user's effective age is `< 13` (in `Asia/Ho_Chi_Minh`), `uiMode` is
 locked to `"kid"`; attempting to change `uiMode` away from `"kid"` returns
 `403 UI_MODE_CHANGE_DENIED`. From 13 on, `"kid"` is refused with the same code.
 
-#### Date-of-birth changes that cross 18
+#### Date-of-birth changes by minors or that cross 18
 
-A new `dateOfBirth` that moves the user between minor (< 18) and adult needs a
-family manager's approval while the user is an accepted member of a family
+A new `dateOfBirth` from a minor (< 18), or one that moves an adult to minor,
+needs a family manager's approval while the user is an accepted member of a family
 that has managers other than them. Then `PATCH /profiles/me`:
 
 - saves every other field, but not `dateOfBirth`;
@@ -133,7 +133,7 @@ that has managers other than them. Then `PATCH /profiles/me`:
 - sends `dob_change_requested` (`metadata: { requestId, memberId }`) to the
   managers who can manage the user.
 
-A change that does not cross 18 applies at once and cancels a pending request.
+An adult's change that stays adult applies at once and cancels a pending request.
 Without such managers the change applies at once too, and the family's other
 adults get `dob_changed`.
 
@@ -172,6 +172,9 @@ Terms used below:
      sister | grandfather | grandmother | grandchild | caregiver | other`
    - `isOwner`, `canManageCare`, `isMinor` (age `< 18` in `Asia/Ho_Chi_Minh`),
      `isHired`, `isCareRecipient` (`isMinor || is_care_recipient`)
+   - `ageGroup`: `child` (`< 18`) | `senior` (`>= 60`) | `adult` (everyone
+     else, and a missing date of birth); for the family map filter. Members
+     list and both location reads.
    - `careScopeMemberIds`: member ids; empty unless `isHired`
    - `locationSharingEnabled`: always `true` for a care recipient
    - `role` is gone. Other members' `dateOfBirth` is never returned.
@@ -198,6 +201,9 @@ Terms used below:
    - `GET /families/invitations/pending` items carry the resolved flags plus
      `careManagers` (`id, userId, familyLabel, displayName, isHired, fullName,
      avatarUrl`) so the invitee sees who will look after them.
+   - The invitee gets a `family_invitation` notification (realtime + FCM)
+     with `metadata: { invitationId, familyId }`; the notification's
+     `familyId` is the inviting family, which the invitee is not in yet.
    - Accepting needs a date of birth (`422 PROFILE_DATE_OF_BIRTH_REQUIRED`).
 
 4. **Join by code** (preview, request, approval; both endpoints throttled 10/min):
@@ -246,7 +252,8 @@ Terms used below:
    - `careScopeMemberIds`: Family Admin, hired targets only.
    - `locationSharingEnabled`: **only yourself**. A care recipient cannot turn it
      off (`403 CARE_RECIPIENT_CANNOT_DISABLE_LOCATION_SHARING`, also on
-     `PATCH /profiles/settings`).
+     `PATCH /profiles/settings`, where anyone under 13 is refused the same way
+     even before joining a family).
    - Any change to permissions notifies the family with `family_role_changed`.
 
 6. **Transfer ownership** `POST /families/{familyId}/transfer-ownership` `{ memberId }` (Owner):
@@ -439,7 +446,7 @@ Server events:
 | `message.deleted` | `{ messageId, conversationId }` after an unsend |
 | `presence.changed` | `{ userId, online, lastSeenAt }` sent to the user's family peers |
 | `fall.reported`, `fall.updated` | Fall DTO to the person and their care managers (see [Fall events](#fall-events)) |
-| `call.created`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
+| `call.created`, `call.delivered`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
 | `call.signal` | Ephemeral bounded WebRTC offer/answer/ICE/`media_state` relay |
 | `family.membership_revoked` | `{ familyId }` to the removed or leaving user, after their sockets left that family's rooms |
 
@@ -459,7 +466,10 @@ authoritative after disconnects or missed events.
 FCM is a wake-up transport, not delivery truth. Supported notification types
 are `geofence_enter`, `geofence_exit`, `sos_alert`, `fall_detected`,
 `sos_sms_failed`, `sim_balance_low`, `location_signal_lost`, `reminder`,
-`message`, `call_incoming`, and the family membership types. Data contains safe identifiers such as `notificationId` and a
+`reminder_missed` (to the member's care managers and the reminder's creator,
+`metadata: { reminderId, reminderLogId, memberId }`), `message`,
+`call_incoming`, and the family membership types (including
+`family_invitation` to the invitee). Data contains safe identifiers such as `notificationId` and a
 domain record ID; fetch authorized REST detail before rendering sensitive data.
 
 Every visible push carries, in `data`:
@@ -536,9 +546,15 @@ or a Call was accepted.
 - SOS: `active -> resolved|cancelled`; terminal states do not reopen.
 - Calls: `ringing -> accepted|rejected|cancelled|missed`, then
   `accepted -> ended`. Ring timeout defaults to 45 seconds and is server-owned.
+  When the callee's phone receives a ringing Call (socket `call.created` or the
+  `call_incoming` push) it calls `POST /calls/{callId}/ringing`. That sets
+  `deliveredAt` once and emits `call.delivered`; until then the caller shows
+  "waiting for the network", after it "ringing". The call is idempotent and a
+  Call that no longer rings is returned unchanged.
 - Phone commands are durable requested work; only the exact active target Device
   may acknowledge terminal execution. Transport success is not completion.
-  Command types are `lock`, `unlock`, `ring`, and `warning` (with `message`).
+  Command types are `lock`, `unlock`, `ring`, `stop_ring` (silences a ring
+  still sounding) and `warning` (with `message`).
   The FCM wake-up for a command is a silent data-only, high-priority message
   `{ type: "phone_command", commandId, commandType }` without a notification
   title/body; the app's background handler polls
@@ -555,7 +571,11 @@ or a Call was accepted.
   `GET /reminders/agenda?date=YYYY-MM-DD&timezone=...` lists one local day for
   the viewer, adding not-yet-reached occurrences as `upcoming` (`logId: null`).
   Managers see the members they manage; a plain recipient sees only their own.
-  The same rule scopes `GET /reminders/{id}/logs`. A hired caregiver may edit
+  The same rule scopes `GET /reminders/{id}/logs`. Any accepted member may
+  create a reminder for themself; only a manager may add other recipients
+  (the members they manage, themself included). A member who is not a manager
+  edits or deletes only a reminder they created for themself alone
+  (`404` otherwise). A hired caregiver may edit
   or delete a reminder only when every current recipient is in their care
   scope (`403 REMINDER_ACCESS_DENIED` otherwise).
   Every change emits `reminder.log.updated` (the log DTO plus `occurredAt`) to

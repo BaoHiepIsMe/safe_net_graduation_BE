@@ -85,21 +85,16 @@ describe('NotificationsRepository geofence privacy and idempotency', () => {
     };
   }
 
-  it('only alerts for an accepted care recipient, whatever their sharing switches', async () => {
+  it('alerts for any accepted member, whatever their sharing switches', async () => {
     const { tx, repository } = setup();
     await repository.createFromGeofenceEvent(EVENT_ID);
     const where = tx.geofenceEvent.findFirst.mock.calls[0][0].where;
     expect(where).toMatchObject({
       id: EVENT_ID,
       Family: { status: 'active' },
-      FamilyMember: {
-        status: 'accepted',
-        OR: [
-          { isCareRecipient: true },
-          { profile: { dateOfBirth: { gt: expect.any(Date) } } },
-        ],
-      },
+      FamilyMember: { status: 'accepted' },
     });
+    expect(where.FamilyMember).not.toHaveProperty('OR');
     expect(where.FamilyMember).not.toHaveProperty('locationSharingEnabled');
   });
 

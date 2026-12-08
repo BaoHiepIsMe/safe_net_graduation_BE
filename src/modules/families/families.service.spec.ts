@@ -249,6 +249,56 @@ describe('FamiliesService', () => {
     });
   });
 
+  it('tells the invited user with a family_invitation notification', async () => {
+    const { service, repository, notifications } = setup();
+    repository.findProfileByInvitationTarget.mockResolvedValue({
+      id: USER_ID,
+      accountStatus: 'active',
+      dateOfBirth: ADULT_DOB,
+    });
+    repository.findMembershipForUser.mockResolvedValue(null);
+    repository.createInvitation.mockResolvedValue({
+      ...member,
+      status: 'pending',
+      acceptedAt: null,
+    });
+    await service.createInvitation(OWNER_ID, FAMILY_ID, {
+      email: 'u@example.com',
+      familyLabel: 'other',
+    });
+    expect(notifications.notifyFamilyEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        familyId: FAMILY_ID,
+        senderUserId: OWNER_ID,
+        recipientUserIds: [USER_ID],
+        type: 'family_invitation',
+        metadata: { invitationId: member.id, familyId: FAMILY_ID },
+      }),
+    );
+  });
+
+  it('keeps the invitation when the notice fails', async () => {
+    const { service, repository, notifications } = setup();
+    notifications.notifyFamilyEvent.mockRejectedValue(new Error('fcm down'));
+    repository.findProfileByInvitationTarget.mockResolvedValue({
+      id: USER_ID,
+      accountStatus: 'active',
+      dateOfBirth: ADULT_DOB,
+    });
+    repository.findMembershipForUser.mockResolvedValue(null);
+    repository.createInvitation.mockResolvedValue({
+      ...member,
+      status: 'pending',
+      acceptedAt: null,
+    });
+    await expect(
+      service.createInvitation(OWNER_ID, FAMILY_ID, {
+        email: 'u@example.com',
+        familyLabel: 'other',
+      }),
+    ).resolves.toMatchObject({ status: 'pending' });
+  });
+
   it('allows a family admin to update a family', async () => {
     const { service, repository, access } = setup();
     repository.updateFamily.mockResolvedValue({

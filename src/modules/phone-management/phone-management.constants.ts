@@ -5,6 +5,7 @@ export const PHONE_COMMAND_TYPES = [
   'lock',
   'unlock',
   'ring',
+  'stop_ring',
   'warning',
 ] as const;
 export const PHONE_COMMAND_STATUSES = [

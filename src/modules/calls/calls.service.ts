@@ -19,6 +19,7 @@ import {
   CALL_CANCELLED_EVENT,
   CALL_CREATED_EVENT,
   CALL_DEFAULT_STUN_URL,
+  CALL_DELIVERED_EVENT,
   CALL_ENDED_EVENT,
   CALL_ICE_SERVERS_TTL_SECONDS,
   CALL_TURN_CREDENTIAL_GRACE_SECONDS,
@@ -152,6 +153,32 @@ export class CallsService {
       if (result.callMessage) {
         await this.emitCallMessage(result.call.id, result.callMessage, false);
       }
+    }
+    return {
+      ...this.mapCall(result.call),
+      updated: result.outcome === 'updated',
+    };
+  }
+
+  /**
+   * The callee's phone tells the caller that the Call reached it, so the
+   * caller can switch from "waiting for the network" to "ringing".
+   */
+  async markDelivered(userId: string, callId: string) {
+    const result = await this.repository.markDelivered(
+      userId,
+      callId,
+      new Date(),
+    );
+    if (result.outcome === 'not_found') this.notFound();
+    if (result.outcome === 'forbidden') {
+      throw new ForbiddenError(
+        'Only the callee can confirm that the Call is ringing',
+        ErrorCode.CALL_ACCESS_DENIED,
+      );
+    }
+    if (result.outcome === 'updated') {
+      await this.emitCurrent(result.call.id, CALL_DELIVERED_EVENT);
     }
     return {
       ...this.mapCall(result.call),
@@ -332,6 +359,7 @@ export class CallsService {
       callee: call.callee,
       createdAt: call.createdAt,
       expiresAt: call.expiresAt,
+      deliveredAt: call.deliveredAt ?? null,
       acceptedAt: call.acceptedAt,
       terminalAt: call.terminalAt,
       signalingSessionDurationSeconds: sessionDurationSeconds,

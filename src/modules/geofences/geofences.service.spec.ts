@@ -153,6 +153,26 @@ describe('GeofencesService', () => {
     expect(repository.createWithMembers).not.toHaveBeenCalled();
   });
 
+  it('lets a manager put their own phone in a zone', async () => {
+    const { service, repository, access } = setup();
+    const OWN = '55555555-5555-4555-8555-555555555555';
+    access.requireCareManager.mockResolvedValue({ id: OWN, userId: USER });
+    access.canManage.mockResolvedValue(false);
+    repository.createWithMembers.mockResolvedValue({
+      outcome: 'created',
+      geofence: row,
+    });
+    await service.create(USER, FAMILY, {
+      name: 'Home',
+      centerLatitude: 10.7,
+      centerLongitude: 106.6,
+      radiusMeters: 100,
+      members: [{ memberId: OWN, notifyOnEnter: true, notifyOnExit: true }],
+    });
+    expect(access.canManage).not.toHaveBeenCalled();
+    expect(repository.createWithMembers).toHaveBeenCalled();
+  });
+
   it('limits a hired non-owner caregiver to geofences in their care scope', async () => {
     const { service, repository, access } = setup();
     const nurse = {
