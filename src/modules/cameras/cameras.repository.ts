@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
+  CameraConnectionDto,
   CameraCursor,
   CameraListQueryDto,
   CreateCameraDto,
@@ -15,9 +16,44 @@ export const internalCameraSelect = {
   locationLabel: true,
   connectionUrl: true,
   status: true,
+  vendor: true,
+  fallDetectionEnabled: true,
+  registerDeviceId: true,
+  connectionStatus: true,
+  pairingExpiresAt: true,
+  lastOnlineAt: true,
+  model: true,
+  monitoredMembers: {
+    select: { memberId: true },
+    orderBy: { createdAt: 'asc' },
+  },
   createdAt: true,
   updatedAt: true,
-} as const;
+} as const satisfies Prisma.CameraSelect;
+
+export type InternalCameraRow = Prisma.CameraGetPayload<{
+  select: typeof internalCameraSelect;
+}>;
+
+/** A new device id and how long it waits for the first registration. */
+export interface CameraPairing {
+  deviceId: string;
+  expiresAt: Date;
+}
+
+/** Gateway cameras the gateway should accept right now. */
+function acceptedRegistrationWhere(now: Date): Prisma.CameraWhereInput {
+  return {
+    vendor: 'dahua',
+    status: 'active',
+    registerDeviceId: { not: null },
+    family: { status: 'active' },
+    OR: [
+      { connectionStatus: { in: ['online', 'offline'] } },
+      { connectionStatus: 'pending', pairingExpiresAt: { gt: now } },
+    ],
+  };
+}
 
 @Injectable()
 export class CamerasRepository {
@@ -51,31 +87,49 @@ export class CamerasRepository {
     return rows.map((r) => r.userId);
   }
 
-  async create(userId: string, familyId: string, dto: CreateCameraDto) {
+  async create(
+    userId: string,
+    familyId: string,
+    dto: CreateCameraDto,
+    pairing?: CameraPairing,
+  ) {
     return this.prisma.$transaction(async (tx) => {
-      const access = await tx.familyMember.findFirst({
-        where: {
-          userId,
-          familyId,
-          status: 'accepted',
-          family: { status: 'active' },
-          OR: [
-            { canManageCare: true, isHired: false },
-            { family: { ownerUserId: userId } },
-          ],
-        },
-        select: { id: true },
-      });
-      if (!access) return { outcome: 'forbidden' as const };
+      if (!(await this.findCameraAdmin(tx, userId, familyId))) {
+        return { outcome: 'forbidden' as const };
+      }
+      if (
+        dto.memberIds &&
+        !(await this.allAcceptedMembers(tx, familyId, dto.memberIds))
+      ) {
+        return { outcome: 'invalid_members' as const };
+      }
+      const gateway = dto.vendor === 'dahua' && pairing;
       const camera = await tx.camera.create({
         data: {
           familyId,
           creatorUserId: userId,
           name: dto.name,
           locationLabel: dto.locationLabel,
-          connectionUrl: dto.connectionUrl,
+          connectionUrl: gateway ? null : dto.connectionUrl,
           fallDetectionEnabled: false,
           status: 'active',
+          vendor: gateway ? 'dahua' : 'generic',
+          ...(gateway
+            ? {
+                registerDeviceId: pairing.deviceId,
+                connectionStatus: 'pending',
+                pairingExpiresAt: pairing.expiresAt,
+              }
+            : {}),
+          ...(dto.memberIds
+            ? {
+                monitoredMembers: {
+                  createMany: {
+                    data: dto.memberIds.map((memberId) => ({ memberId })),
+                  },
+                },
+              }
+            : {}),
         },
         select: internalCameraSelect,
       });
@@ -119,26 +173,19 @@ export class CamerasRepository {
     dto: UpdateCameraDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw(
-        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`camera:${cameraId}`}, 0))`,
-      );
-      const access = await tx.familyMember.findFirst({
-        where: {
-          userId,
-          familyId,
-          status: 'accepted',
-          family: { status: 'active' },
-          OR: [
-            { canManageCare: true, isHired: false },
-            { family: { ownerUserId: userId } },
-          ],
-        },
-        select: { id: true },
-      });
-      if (!access) return { outcome: 'forbidden' as const };
+      await this.lockCamera(tx, cameraId);
+      if (!(await this.findCameraAdmin(tx, userId, familyId))) {
+        return { outcome: 'forbidden' as const };
+      }
       const existing = await tx.camera.findFirst({
         where: { id: cameraId, familyId },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          status: true,
+          vendor: true,
+          fallDetectionEnabled: true,
+          _count: { select: { monitoredMembers: true } },
+        },
       });
       if (!existing) return { outcome: 'not_found' as const };
       if (
@@ -152,12 +199,40 @@ export class CamerasRepository {
         });
         return { outcome: 'unchanged' as const, camera };
       }
+      if (
+        dto.memberIds &&
+        !(await this.allAcceptedMembers(tx, familyId, dto.memberIds))
+      ) {
+        return { outcome: 'invalid_members' as const };
+      }
+      const gateway = existing.vendor === 'dahua';
+      if (gateway && dto.connectionUrl) {
+        return { outcome: 'invalid_configuration' as const };
+      }
+      // Fall detection runs only on gateway cameras, for named members.
+      const memberCount = dto.memberIds
+        ? dto.memberIds.length
+        : existing._count.monitoredMembers;
+      const detecting =
+        dto.fallDetectionEnabled ?? existing.fallDetectionEnabled;
+      if (detecting && (!gateway || memberCount === 0)) {
+        return { outcome: 'invalid_configuration' as const };
+      }
+      if (dto.memberIds) {
+        await tx.cameraMonitoredMember.deleteMany({ where: { cameraId } });
+        await tx.cameraMonitoredMember.createMany({
+          data: dto.memberIds.map((memberId) => ({ cameraId, memberId })),
+        });
+      }
       const camera = await tx.camera.update({
         where: { id: cameraId },
         data: {
           name: dto.name,
           locationLabel: dto.locationLabel,
-          connectionUrl: dto.connectionUrl,
+          connectionUrl: gateway ? undefined : dto.connectionUrl,
+          ...(dto.fallDetectionEnabled === undefined
+            ? {}
+            : { fallDetectionEnabled: dto.fallDetectionEnabled }),
           ...(dto.isActive === undefined
             ? {}
             : { status: dto.isActive ? 'active' : 'inactive' }),
@@ -171,5 +246,152 @@ export class CamerasRepository {
 
   deactivate(userId: string, familyId: string, cameraId: string) {
     return this.update(userId, familyId, cameraId, { isActive: false });
+  }
+
+  /**
+   * Gives an active gateway camera a new device id to register with, e.g.
+   * after the first pairing expired or the camera was reset.
+   */
+  async restartPairing(
+    userId: string,
+    familyId: string,
+    cameraId: string,
+    pairing: CameraPairing,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockCamera(tx, cameraId);
+      if (!(await this.findCameraAdmin(tx, userId, familyId))) {
+        return { outcome: 'forbidden' as const };
+      }
+      const existing = await tx.camera.findFirst({
+        where: { id: cameraId, familyId },
+        select: { status: true, vendor: true },
+      });
+      if (!existing) return { outcome: 'not_found' as const };
+      if (existing.vendor !== 'dahua' || existing.status !== 'active') {
+        return { outcome: 'invalid_configuration' as const };
+      }
+      const camera = await tx.camera.update({
+        where: { id: cameraId },
+        data: {
+          registerDeviceId: pairing.deviceId,
+          connectionStatus: 'pending',
+          pairingExpiresAt: pairing.expiresAt,
+          updatedAt: new Date(),
+        },
+        select: internalCameraSelect,
+      });
+      return { outcome: 'updated' as const, camera };
+    });
+  }
+
+  /** Gateway cameras the gateway should accept registrations from. */
+  listRegistrations(now: Date) {
+    return this.prisma.camera.findMany({
+      where: acceptedRegistrationWhere(now),
+      select: {
+        id: true,
+        familyId: true,
+        registerDeviceId: true,
+        fallDetectionEnabled: true,
+      },
+      orderBy: { id: 'asc' },
+    });
+  }
+
+  /**
+   * The gateway says a registered camera came online or went offline.
+   * Null when the device id is unknown, the camera is off, or its pairing
+   * expired before the camera first registered.
+   */
+  async reportConnection(
+    deviceId: string,
+    dto: CameraConnectionDto,
+    now: Date,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.camera.findFirst({
+        // The device id goes last: the shared filter only requires one.
+        where: {
+          ...acceptedRegistrationWhere(now),
+          registerDeviceId: deviceId,
+        },
+        select: { id: true, connectionStatus: true },
+      });
+      if (!existing) return null;
+      await this.lockCamera(tx, existing.id);
+      const camera = await tx.camera.update({
+        where: { id: existing.id },
+        data: {
+          connectionStatus: dto.status,
+          ...(dto.status === 'online'
+            ? { lastOnlineAt: now, pairingExpiresAt: null }
+            : {}),
+          ...(dto.serialNumber ? { serialNumber: dto.serialNumber } : {}),
+          ...(dto.model ? { model: dto.model } : {}),
+          updatedAt: now,
+        },
+        select: {
+          id: true,
+          familyId: true,
+          fallDetectionEnabled: true,
+        },
+      });
+      return {
+        camera,
+        changed: existing.connectionStatus !== dto.status,
+      };
+    });
+  }
+
+  /** An active gateway camera in an active family, for the media server. */
+  findStreamable(cameraId: string) {
+    return this.prisma.camera.findFirst({
+      where: {
+        id: cameraId,
+        vendor: 'dahua',
+        status: 'active',
+        family: { status: 'active' },
+      },
+      select: { id: true, familyId: true },
+    });
+  }
+
+  private lockCamera(tx: Prisma.TransactionClient, cameraId: string) {
+    return tx.$queryRaw(
+      Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`camera:${cameraId}`}, 0))`,
+    );
+  }
+
+  /** The caller may manage the family's cameras (care manager or owner). */
+  private findCameraAdmin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    familyId: string,
+  ) {
+    return tx.familyMember.findFirst({
+      where: {
+        userId,
+        familyId,
+        status: 'accepted',
+        family: { status: 'active' },
+        OR: [
+          { canManageCare: true, isHired: false },
+          { family: { ownerUserId: userId } },
+        ],
+      },
+      select: { id: true },
+    });
+  }
+
+  private async allAcceptedMembers(
+    tx: Prisma.TransactionClient,
+    familyId: string,
+    memberIds: string[],
+  ) {
+    const count = await tx.familyMember.count({
+      where: { id: { in: memberIds }, familyId, status: 'accepted' },
+    });
+    return count === memberIds.length;
   }
 }

@@ -68,23 +68,48 @@ model CallActiveParticipant {
 }
 
 model Camera {
-  id                   String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  familyId             String      @map("family_id") @db.Uuid
-  creatorUserId        String      @map("created_by") @db.Uuid
-  name                 String      @map("camera_name") @db.VarChar(100)
-  locationLabel        String?     @map("location_name") @db.VarChar(100)
-  connectionUrl        String?     @map("stream_url")
-  fallDetectionEnabled Boolean     @default(false) @map("is_fall_detection_enabled")
-  status               String      @default("active") @db.VarChar(20)
-  lastOnlineAt         DateTime?   @map("last_online_at") @db.Timestamptz(6)
-  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt            DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
-  creator              Profile     @relation(fields: [creatorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  family               Family      @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  id                   String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId             String                  @map("family_id") @db.Uuid
+  creatorUserId        String                  @map("created_by") @db.Uuid
+  name                 String                  @map("camera_name") @db.VarChar(100)
+  locationLabel        String?                 @map("location_name") @db.VarChar(100)
+  connectionUrl        String?                 @map("stream_url")
+  fallDetectionEnabled Boolean                 @default(false) @map("is_fall_detection_enabled")
+  status               String                  @default("active") @db.VarChar(20)
+  lastOnlineAt         DateTime?               @map("last_online_at") @db.Timestamptz(6)
+  /// `generic` (manual stream address) or `dahua` (registers with the gateway).
+  vendor               String                  @default("generic") @db.VarChar(20)
+  /// Device id the camera registers with at the gateway; issued while pairing.
+  registerDeviceId     String?                 @unique(map: "cameras_register_device_id_key") @map("register_device_id") @db.VarChar(40)
+  /// Reported by the gateway; never returned to clients.
+  serialNumber         String?                 @map("serial_number") @db.VarChar(64)
+  model                String?                 @db.VarChar(64)
+  /// `pending`, `online` or `offline` for gateway cameras; null for generic.
+  connectionStatus     String?                 @map("connection_status") @db.VarChar(20)
+  pairingExpiresAt     DateTime?               @map("pairing_expires_at") @db.Timestamptz(6)
+  createdAt            DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
+  creator              Profile                 @relation(fields: [creatorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  family               Family                  @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   fallEvents           FallEvent[]
+  monitoredMembers     CameraMonitoredMember[]
 
   @@index([familyId, status], map: "idx_cameras_family_status")
   @@map("cameras")
+  @@schema("public")
+}
+
+/// The family members a camera watches (1 to 5).
+model CameraMonitoredMember {
+  cameraId  String       @map("camera_id") @db.Uuid
+  memberId  String       @map("member_id") @db.Uuid
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  camera    Camera       @relation(fields: [cameraId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  member    FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([cameraId, memberId])
+  @@index([memberId], map: "idx_camera_monitored_members_member")
+  @@map("camera_monitored_members")
   @@schema("public")
 }
 
@@ -214,36 +239,38 @@ model Device {
 }
 
 model FallEvent {
-  id                    String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  family_id             String       @db.Uuid
-  member_id             String       @db.Uuid
-  source_type           String       @db.VarChar(30)
-  device_id             String?      @db.Uuid
-  camera_id             String?      @db.Uuid
-  confidence_score      Float?
-  status                String?      @default("detected") @db.VarChar(30)
-  latitude              Decimal?     @db.Decimal(10, 7)
-  longitude             Decimal?     @db.Decimal(10, 7)
-  image_url             String?
-  video_url             String?
-  sensor_data           Json?
-  ai_result             Json?
-  detected_at           DateTime?    @default(now()) @db.Timestamptz(6)
-  resolved_by           String?      @db.Uuid
-  resolved_at           DateTime?    @db.Timestamptz(6)
-  note                  String?
-  client_request_id     String?      @db.Uuid
-  sos_client_request_id String?      @db.Uuid
+  id                      String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id               String        @db.Uuid
+  /// Null only for a camera fall nobody has said who it was yet.
+  member_id               String?       @db.Uuid
+  source_type             String        @db.VarChar(30)
+  device_id               String?       @db.Uuid
+  camera_id               String?       @db.Uuid
+  confidence_score        Float?
+  status                  String?       @default("detected") @db.VarChar(30)
+  latitude                Decimal?      @db.Decimal(10, 7)
+  longitude               Decimal?      @db.Decimal(10, 7)
+  image_url               String?
+  video_url               String?
+  sensor_data             Json?
+  ai_result               Json?
+  detected_at             DateTime?     @default(now()) @db.Timestamptz(6)
+  resolved_by             String?       @db.Uuid
+  resolved_at             DateTime?     @db.Timestamptz(6)
+  note                    String?
+  client_request_id       String?       @db.Uuid
+  sos_client_request_id   String?       @db.Uuid
   /// When the person said a "Tôi ổn" fall was a false alarm.
-  false_alarm_reported_at DateTime?  @db.Timestamptz(6)
-  updated_at            DateTime     @default(now()) @db.Timestamptz(6)
-  Camera                Camera?      @relation(fields: [camera_id], references: [id], onUpdate: NoAction)
-  Device                Device?      @relation(fields: [device_id], references: [id], onUpdate: NoAction)
-  Family                Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  FamilyMember          FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Profile               Profile?     @relation(fields: [resolved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  false_alarm_reported_at DateTime?     @db.Timestamptz(6)
+  updated_at              DateTime      @default(now()) @db.Timestamptz(6)
+  Camera                  Camera?       @relation(fields: [camera_id], references: [id], onUpdate: NoAction)
+  Device                  Device?       @relation(fields: [device_id], references: [id], onUpdate: NoAction)
+  Family                  Family        @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  FamilyMember            FamilyMember? @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Profile                 Profile?      @relation(fields: [resolved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([member_id, client_request_id], map: "fall_events_member_request_key")
+  @@unique([camera_id, client_request_id], map: "fall_events_camera_request_key")
   @@index([family_id, detected_at(sort: Desc)], map: "idx_fall_events_family_time")
   @@index([member_id, detected_at(sort: Desc)], map: "idx_fall_events_member_time")
   @@map("fall_events")
@@ -302,6 +329,7 @@ model FamilyMember {
   createdAt                 DateTime?               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                 DateTime?               @default(now()) @map("updated_at") @db.Timestamptz(6)
   CurrentLocation           CurrentLocation[]
+  cameraMonitors            CameraMonitoredMember[]
   dailyStatusReports        DailyStatusReport[]
   FallEvent                 FallEvent[]
   family                    Family                  @relation(fields: [familyId], references: [id], onDelete: Cascade, onUpdate: NoAction)

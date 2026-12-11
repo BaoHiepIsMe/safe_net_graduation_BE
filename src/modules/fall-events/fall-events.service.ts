@@ -13,6 +13,7 @@ import { isWithinHiredScope } from '../families/care-scope.util';
 import { FamilyAccessService } from '../families/family-access.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
+  CameraFallDto,
   FallListQueryDto,
   ReportFallDto,
   ReviewFallDto,
@@ -62,6 +63,30 @@ export class FallEventsService {
   }
 
   /**
+   * The camera AI saw a fall. It stays open (`detected`) and alerts the
+   * care managers of the people the camera watches. Retries with the same
+   * request id return the stored fall.
+   */
+  async reportFromCamera(cameraId: string, dto: CameraFallDto) {
+    const result = await this.repository.reportFromCamera(cameraId, dto);
+    if (result.outcome === 'not_found') {
+      throw new NotFoundError('Camera not found', ErrorCode.CAMERA_NOT_FOUND);
+    }
+    if (result.outcome === 'disabled') {
+      throw new BusinessRuleError(
+        ErrorCode.CAMERA_INVALID_CONFIGURATION,
+        'Camera chưa bật phát hiện té ngã',
+      );
+    }
+    const mapped = (await this.mapAll([result.row])).get(result.row.id);
+    if (result.outcome === 'created') {
+      await this.broadcast(FALL_EVENT_REPORTED_EVENT, result.row, mapped);
+    }
+    await this.notifyUnanswered(result.row);
+    return mapped;
+  }
+
+  /**
    * A fall with no SOS behind it would otherwise reach only open apps, so
    * the care managers also get a stored notification and an urgent push.
    * A fall that sent an SOS is already announced by that SOS; one a manager
@@ -90,6 +115,7 @@ export class FallEventsService {
       query.memberId ? [query.memberId] : visible,
       query,
       cursor,
+      !query.memberId,
     );
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
@@ -113,7 +139,10 @@ export class FallEventsService {
     return (await this.mapAll([row])).get(row.id);
   }
 
-  /** A care manager marks the fall handled or a false alarm. */
+  /**
+   * A care manager marks the fall handled or a false alarm, and for a
+   * camera fall that does not say who fell, names the member.
+   */
   async review(
     userId: string,
     familyId: string,
@@ -121,13 +150,36 @@ export class FallEventsService {
     dto: ReviewFallDto,
   ) {
     const row = await this.visibleRow(userId, familyId, fallEventId);
-    if (!(await this.familyAccess.canManage(userId, row.member_id, familyId))) {
+    const subjects = await this.subjectMemberIds(row);
+    if (!(await this.canManageAny(userId, subjects, familyId))) {
       throw new ForbiddenError(
         'Chỉ người chăm sóc mới xử lý được cảnh báo té ngã',
         ErrorCode.FAMILY_ACCESS_DENIED,
       );
     }
-    if (!(await this.repository.review(row.id, userId, dto, new Date()))) {
+    const now = new Date();
+    if (dto.memberId !== undefined) {
+      const assigned =
+        row.member_id === null &&
+        subjects.includes(dto.memberId) &&
+        (await this.familyAccess.canManage(userId, dto.memberId, familyId)) &&
+        (await this.repository.assignMember(row.id, dto.memberId, now));
+      if (!assigned) {
+        throw new BusinessRuleError(
+          ErrorCode.FALL_EVENT_INVALID_STATE,
+          'Không đổi được người bị té ngã của cảnh báo này',
+        );
+      }
+    }
+    if (
+      dto.status !== undefined &&
+      !(await this.repository.review(
+        row.id,
+        userId,
+        { status: dto.status, note: dto.note },
+        now,
+      ))
+    ) {
       throw new BusinessRuleError(
         ErrorCode.FALL_EVENT_ALREADY_RESOLVED,
         'Cảnh báo té ngã này đã được xử lý',
@@ -166,18 +218,48 @@ export class FallEventsService {
   ) {
     const visible = await this.visibleMemberIds(userId, familyId);
     const row = await this.repository.findInFamily(familyId, fallEventId);
-    if (!row || !visible.includes(row.member_id)) this.notFound();
+    if (!row) this.notFound();
+    const subjects = await this.subjectMemberIds(row);
+    if (!subjects.some((id) => visible.includes(id))) this.notFound();
     return row;
+  }
+
+  /**
+   * Who the fall may concern: its member, or for a camera fall nobody named
+   * yet, every accepted member the camera watches.
+   */
+  private async subjectMemberIds(row: FallEventRow): Promise<string[]> {
+    if (row.member_id) return [row.member_id];
+    if (!row.camera_id) return [];
+    const watched = await this.repository.monitoredMemberIds([row.camera_id]);
+    return watched.get(row.camera_id) ?? [];
+  }
+
+  private async canManageAny(
+    userId: string,
+    memberIds: string[],
+    familyId: string,
+  ) {
+    for (const memberId of memberIds) {
+      if (await this.familyAccess.canManage(userId, memberId, familyId)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private async mapAll(rows: FallEventRow[]) {
     const sosIds = await this.repository.sosEventIds(
-      rows
-        .filter((r) => r.sos_client_request_id)
-        .map((r) => ({
-          userId: r.FamilyMember.userId,
-          clientRequestId: r.sos_client_request_id!,
-        })),
+      rows.flatMap((r) =>
+        r.sos_client_request_id && r.FamilyMember
+          ? [
+              {
+                userId: r.FamilyMember.userId,
+                clientRequestId: r.sos_client_request_id,
+              },
+            ]
+          : [],
+      ),
     );
     return new Map(
       rows.map((row) => [
@@ -185,17 +267,23 @@ export class FallEventsService {
         {
           id: row.id,
           familyId: row.family_id,
-          member: {
-            memberId: row.FamilyMember.id,
-            userId: row.FamilyMember.userId,
-            displayName:
-              row.FamilyMember.displayName ??
-              row.FamilyMember.profile.fullName ??
-              null,
-            avatarUrl: row.FamilyMember.profile.avatarUrl,
-          },
+          // Null only for a camera fall nobody has said who it was yet.
+          member: row.FamilyMember
+            ? {
+                memberId: row.FamilyMember.id,
+                userId: row.FamilyMember.userId,
+                displayName:
+                  row.FamilyMember.displayName ??
+                  row.FamilyMember.profile.fullName ??
+                  null,
+                avatarUrl: row.FamilyMember.profile.avatarUrl,
+              }
+            : null,
           sourceType: row.source_type,
           deviceId: row.device_id,
+          camera: row.Camera
+            ? { id: row.Camera.id, name: row.Camera.name }
+            : null,
           confidence: row.confidence_score,
           status: row.status,
           location:
@@ -223,11 +311,12 @@ export class FallEventsService {
   /** Committed first; a delivery failure never undoes the record. */
   private async broadcast(event: string, row: FallEventRow, payload: unknown) {
     try {
-      const managers = await this.familyAccess.listManagersFor(row.member_id);
-      const recipients = new Set([
-        row.FamilyMember.userId,
-        ...managers.map((m) => m.userId),
-      ]);
+      const recipients = new Set<string>();
+      if (row.FamilyMember) recipients.add(row.FamilyMember.userId);
+      for (const memberId of await this.subjectMemberIds(row)) {
+        const managers = await this.familyAccess.listManagersFor(memberId);
+        for (const manager of managers) recipients.add(manager.userId);
+      }
       for (const userId of recipients) {
         this.realtime.emitToUser(userId, event, payload);
       }

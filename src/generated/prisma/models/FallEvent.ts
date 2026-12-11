@@ -284,7 +284,7 @@ export type FallEventGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 export type FallEventGroupByOutputType = {
   id: string
   family_id: string
-  member_id: string
+  member_id: string | null
   source_type: string
   device_id: string | null
   camera_id: string | null
@@ -332,7 +332,7 @@ export type FallEventWhereInput = {
   NOT?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
   id?: Prisma.UuidFilter<"FallEvent"> | string
   family_id?: Prisma.UuidFilter<"FallEvent"> | string
-  member_id?: Prisma.UuidFilter<"FallEvent"> | string
+  member_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   source_type?: Prisma.StringFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
@@ -355,14 +355,14 @@ export type FallEventWhereInput = {
   Camera?: Prisma.XOR<Prisma.CameraNullableScalarRelationFilter, Prisma.CameraWhereInput> | null
   Device?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
   Family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
-  FamilyMember?: Prisma.XOR<Prisma.FamilyMemberScalarRelationFilter, Prisma.FamilyMemberWhereInput>
+  FamilyMember?: Prisma.XOR<Prisma.FamilyMemberNullableScalarRelationFilter, Prisma.FamilyMemberWhereInput> | null
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
 }
 
 export type FallEventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
-  member_id?: Prisma.SortOrder
+  member_id?: Prisma.SortOrderInput | Prisma.SortOrder
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrderInput | Prisma.SortOrder
   camera_id?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -392,11 +392,12 @@ export type FallEventOrderByWithRelationInput = {
 export type FallEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   member_id_client_request_id?: Prisma.FallEventMember_idClient_request_idCompoundUniqueInput
+  camera_id_client_request_id?: Prisma.FallEventCamera_idClient_request_idCompoundUniqueInput
   AND?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
   OR?: Prisma.FallEventWhereInput[]
   NOT?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
   family_id?: Prisma.UuidFilter<"FallEvent"> | string
-  member_id?: Prisma.UuidFilter<"FallEvent"> | string
+  member_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   source_type?: Prisma.StringFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
@@ -419,14 +420,14 @@ export type FallEventWhereUniqueInput = Prisma.AtLeast<{
   Camera?: Prisma.XOR<Prisma.CameraNullableScalarRelationFilter, Prisma.CameraWhereInput> | null
   Device?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
   Family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
-  FamilyMember?: Prisma.XOR<Prisma.FamilyMemberScalarRelationFilter, Prisma.FamilyMemberWhereInput>
+  FamilyMember?: Prisma.XOR<Prisma.FamilyMemberNullableScalarRelationFilter, Prisma.FamilyMemberWhereInput> | null
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
-}, "id" | "member_id_client_request_id">
+}, "id" | "member_id_client_request_id" | "camera_id_client_request_id">
 
 export type FallEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
-  member_id?: Prisma.SortOrder
+  member_id?: Prisma.SortOrderInput | Prisma.SortOrder
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrderInput | Prisma.SortOrder
   camera_id?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -459,7 +460,7 @@ export type FallEventScalarWhereWithAggregatesInput = {
   NOT?: Prisma.FallEventScalarWhereWithAggregatesInput | Prisma.FallEventScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"FallEvent"> | string
   family_id?: Prisma.UuidWithAggregatesFilter<"FallEvent"> | string
-  member_id?: Prisma.UuidWithAggregatesFilter<"FallEvent"> | string
+  member_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
   source_type?: Prisma.StringWithAggregatesFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
@@ -502,14 +503,14 @@ export type FallEventCreateInput = {
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
-  FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
+  FamilyMember?: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
   Profile?: Prisma.ProfileCreateNestedOneWithoutFallEventInput
 }
 
 export type FallEventUncheckedCreateInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   camera_id?: string | null
@@ -552,14 +553,14 @@ export type FallEventUpdateInput = {
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
-  FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
+  FamilyMember?: Prisma.FamilyMemberUpdateOneWithoutFallEventNestedInput
   Profile?: Prisma.ProfileUpdateOneWithoutFallEventNestedInput
 }
 
 export type FallEventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -584,7 +585,7 @@ export type FallEventUncheckedUpdateInput = {
 export type FallEventCreateManyInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   camera_id?: string | null
@@ -629,7 +630,7 @@ export type FallEventUpdateManyMutationInput = {
 export type FallEventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -663,6 +664,11 @@ export type FallEventOrderByRelationAggregateInput = {
 
 export type FallEventMember_idClient_request_idCompoundUniqueInput = {
   member_id: string
+  client_request_id: string
+}
+
+export type FallEventCamera_idClient_request_idCompoundUniqueInput = {
+  camera_id: string
   client_request_id: string
 }
 
@@ -987,14 +993,14 @@ export type FallEventCreateWithoutCameraInput = {
   updated_at?: Date | string
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
-  FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
+  FamilyMember?: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
   Profile?: Prisma.ProfileCreateNestedOneWithoutFallEventInput
 }
 
 export type FallEventUncheckedCreateWithoutCameraInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   confidence_score?: number | null
@@ -1047,7 +1053,7 @@ export type FallEventScalarWhereInput = {
   NOT?: Prisma.FallEventScalarWhereInput | Prisma.FallEventScalarWhereInput[]
   id?: Prisma.UuidFilter<"FallEvent"> | string
   family_id?: Prisma.UuidFilter<"FallEvent"> | string
-  member_id?: Prisma.UuidFilter<"FallEvent"> | string
+  member_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   source_type?: Prisma.StringFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
@@ -1089,14 +1095,14 @@ export type FallEventCreateWithoutDeviceInput = {
   updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
-  FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
+  FamilyMember?: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
   Profile?: Prisma.ProfileCreateNestedOneWithoutFallEventInput
 }
 
 export type FallEventUncheckedCreateWithoutDeviceInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   camera_id?: string | null
   confidence_score?: number | null
@@ -1163,13 +1169,13 @@ export type FallEventCreateWithoutFamilyInput = {
   updated_at?: Date | string
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
-  FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
+  FamilyMember?: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
   Profile?: Prisma.ProfileCreateNestedOneWithoutFallEventInput
 }
 
 export type FallEventUncheckedCreateWithoutFamilyInput = {
   id?: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   camera_id?: string | null
@@ -1312,13 +1318,13 @@ export type FallEventCreateWithoutProfileInput = {
   Camera?: Prisma.CameraCreateNestedOneWithoutFallEventsInput
   Device?: Prisma.DeviceCreateNestedOneWithoutFallEventInput
   Family: Prisma.FamilyCreateNestedOneWithoutFallEventInput
-  FamilyMember: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
+  FamilyMember?: Prisma.FamilyMemberCreateNestedOneWithoutFallEventInput
 }
 
 export type FallEventUncheckedCreateWithoutProfileInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   camera_id?: string | null
@@ -1368,7 +1374,7 @@ export type FallEventUpdateManyWithWhereWithoutProfileInput = {
 export type FallEventCreateManyCameraInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   confidence_score?: number | null
@@ -1409,14 +1415,14 @@ export type FallEventUpdateWithoutCameraInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
-  FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
+  FamilyMember?: Prisma.FamilyMemberUpdateOneWithoutFallEventNestedInput
   Profile?: Prisma.ProfileUpdateOneWithoutFallEventNestedInput
 }
 
 export type FallEventUncheckedUpdateWithoutCameraInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1440,7 +1446,7 @@ export type FallEventUncheckedUpdateWithoutCameraInput = {
 export type FallEventUncheckedUpdateManyWithoutCameraInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1464,7 +1470,7 @@ export type FallEventUncheckedUpdateManyWithoutCameraInput = {
 export type FallEventCreateManyDeviceInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   camera_id?: string | null
   confidence_score?: number | null
@@ -1505,14 +1511,14 @@ export type FallEventUpdateWithoutDeviceInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
-  FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
+  FamilyMember?: Prisma.FamilyMemberUpdateOneWithoutFallEventNestedInput
   Profile?: Prisma.ProfileUpdateOneWithoutFallEventNestedInput
 }
 
 export type FallEventUncheckedUpdateWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1536,7 +1542,7 @@ export type FallEventUncheckedUpdateWithoutDeviceInput = {
 export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1559,7 +1565,7 @@ export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
 
 export type FallEventCreateManyFamilyInput = {
   id?: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   camera_id?: string | null
@@ -1601,13 +1607,13 @@ export type FallEventUpdateWithoutFamilyInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
-  FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
+  FamilyMember?: Prisma.FamilyMemberUpdateOneWithoutFallEventNestedInput
   Profile?: Prisma.ProfileUpdateOneWithoutFallEventNestedInput
 }
 
 export type FallEventUncheckedUpdateWithoutFamilyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1631,7 +1637,7 @@ export type FallEventUncheckedUpdateWithoutFamilyInput = {
 
 export type FallEventUncheckedUpdateManyWithoutFamilyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1752,7 +1758,7 @@ export type FallEventUncheckedUpdateManyWithoutFamilyMemberInput = {
 export type FallEventCreateManyProfileInput = {
   id?: string
   family_id: string
-  member_id: string
+  member_id?: string | null
   source_type: string
   device_id?: string | null
   camera_id?: string | null
@@ -1794,13 +1800,13 @@ export type FallEventUpdateWithoutProfileInput = {
   Camera?: Prisma.CameraUpdateOneWithoutFallEventsNestedInput
   Device?: Prisma.DeviceUpdateOneWithoutFallEventNestedInput
   Family?: Prisma.FamilyUpdateOneRequiredWithoutFallEventNestedInput
-  FamilyMember?: Prisma.FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput
+  FamilyMember?: Prisma.FamilyMemberUpdateOneWithoutFallEventNestedInput
 }
 
 export type FallEventUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1824,7 +1830,7 @@ export type FallEventUncheckedUpdateWithoutProfileInput = {
 export type FallEventUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
-  member_id?: Prisma.StringFieldUpdateOperationsInput | string
+  member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1873,7 +1879,7 @@ export type FallEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  FamilyMember?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
+  FamilyMember?: boolean | Prisma.FallEvent$FamilyMemberArgs<ExtArgs>
   Profile?: boolean | Prisma.FallEvent$ProfileArgs<ExtArgs>
 }, ExtArgs["result"]["fallEvent"]>
 
@@ -1903,7 +1909,7 @@ export type FallEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  FamilyMember?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
+  FamilyMember?: boolean | Prisma.FallEvent$FamilyMemberArgs<ExtArgs>
   Profile?: boolean | Prisma.FallEvent$ProfileArgs<ExtArgs>
 }, ExtArgs["result"]["fallEvent"]>
 
@@ -1933,7 +1939,7 @@ export type FallEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  FamilyMember?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
+  FamilyMember?: boolean | Prisma.FallEvent$FamilyMemberArgs<ExtArgs>
   Profile?: boolean | Prisma.FallEvent$ProfileArgs<ExtArgs>
 }, ExtArgs["result"]["fallEvent"]>
 
@@ -1967,21 +1973,21 @@ export type FallEventInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  FamilyMember?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
+  FamilyMember?: boolean | Prisma.FallEvent$FamilyMemberArgs<ExtArgs>
   Profile?: boolean | Prisma.FallEvent$ProfileArgs<ExtArgs>
 }
 export type FallEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  FamilyMember?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
+  FamilyMember?: boolean | Prisma.FallEvent$FamilyMemberArgs<ExtArgs>
   Profile?: boolean | Prisma.FallEvent$ProfileArgs<ExtArgs>
 }
 export type FallEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  FamilyMember?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
+  FamilyMember?: boolean | Prisma.FallEvent$FamilyMemberArgs<ExtArgs>
   Profile?: boolean | Prisma.FallEvent$ProfileArgs<ExtArgs>
 }
 
@@ -1991,13 +1997,16 @@ export type $FallEventPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     Camera: Prisma.$CameraPayload<ExtArgs> | null
     Device: Prisma.$DevicePayload<ExtArgs> | null
     Family: Prisma.$FamilyPayload<ExtArgs>
-    FamilyMember: Prisma.$FamilyMemberPayload<ExtArgs>
+    FamilyMember: Prisma.$FamilyMemberPayload<ExtArgs> | null
     Profile: Prisma.$ProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     family_id: string
-    member_id: string
+    /**
+     * Null only for a camera fall nobody has said who it was yet.
+     */
+    member_id: string | null
     source_type: string
     device_id: string | null
     camera_id: string | null
@@ -2417,7 +2426,7 @@ export interface Prisma__FallEventClient<T, Null = never, ExtArgs extends runtim
   Camera<T extends Prisma.FallEvent$CameraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FallEvent$CameraArgs<ExtArgs>>): Prisma.Prisma__CameraClient<runtime.Types.Result.GetResult<Prisma.$CameraPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Device<T extends Prisma.FallEvent$DeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FallEvent$DeviceArgs<ExtArgs>>): Prisma.Prisma__DeviceClient<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Family<T extends Prisma.FamilyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  FamilyMember<T extends Prisma.FamilyMemberDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMemberDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyMemberClient<runtime.Types.Result.GetResult<Prisma.$FamilyMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  FamilyMember<T extends Prisma.FallEvent$FamilyMemberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FallEvent$FamilyMemberArgs<ExtArgs>>): Prisma.Prisma__FamilyMemberClient<runtime.Types.Result.GetResult<Prisma.$FamilyMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Profile<T extends Prisma.FallEvent$ProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FallEvent$ProfileArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2906,6 +2915,25 @@ export type FallEvent$DeviceArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.DeviceInclude<ExtArgs> | null
   where?: Prisma.DeviceWhereInput
+}
+
+/**
+ * FallEvent.FamilyMember
+ */
+export type FallEvent$FamilyMemberArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FamilyMember
+   */
+  select?: Prisma.FamilyMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FamilyMember
+   */
+  omit?: Prisma.FamilyMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FamilyMemberInclude<ExtArgs> | null
+  where?: Prisma.FamilyMemberWhereInput
 }
 
 /**

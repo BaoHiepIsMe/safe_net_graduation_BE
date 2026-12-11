@@ -751,6 +751,28 @@ reports the fall:
   `emergency` channel with `data.id = fallEventId`. `sos_sent` falls are
   announced by their SOS and `confirmed_ok` falls only by the socket event.
 
+#### Camera falls
+
+The camera AI (a separate service, not the app) reports falls it sees on a
+gateway camera with fall detection on. Every fall DTO now has
+`camera: { id, name } | null`, and `member` may be **null**:
+
+- A camera watching one member names that member. A camera watching several
+  cannot tell who fell: `member: null` until a care manager names them.
+- `sourceType: 'camera'`, status `detected` (open), no location, no SOS.
+- Who sees it: anyone who sees at least one member the camera watches (the
+  list without `memberId` includes unnamed camera falls; with `memberId`, only
+  falls already tied to that member).
+- `PATCH /families/{familyId}/fall-events/{id}` takes `status`, `memberId` or
+  both. `memberId` names who fell: only for `member: null`, only one of the
+  members the camera watches, only once (`422 FALL_EVENT_INVALID_STATE`
+  otherwise). `note` only goes with `status`. Callers must manage at least one
+  watched member.
+- A `fall_detected` notification goes to the care managers of the member, or
+  of every watched member when unnamed. Watched members need not be care
+  recipients. Metadata adds `cameraId`; `memberId` may be null. Message:
+  "Camera {name} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay."
+
 ### Phone time (managed children)
 
 - `GET /families` returns the caller's own `memberId` in each family.
@@ -764,10 +786,53 @@ reports the fall:
   put up itself. Managers set the rule with the phone-rules routes and read
   `GET .../phone-usage` and `GET .../phone-commands` (history).
 
+### Gateway cameras (Dahua Auto Register)
+
+A `dahua` camera connects out to the SafeNet camera gateway, so it works on
+any home network without port forwarding. The app sets it up once, on the
+same Wi-Fi as the camera:
+
+1. `POST /families/{familyId}/cameras` with `vendor: 'dahua'`, `name`,
+   optional `locationLabel` and `memberIds` (1–5 accepted members of this
+   family who the camera watches; required). No `connectionUrl`.
+   `503 DEPENDENCY_UNAVAILABLE` when the gateway is not configured.
+2. The response (for camera admins only) carries
+   `pairing: { deviceId, gatewayHost, gatewayPort, expiresAt }`, valid 30
+   minutes. The app asks the user for the camera password and writes the
+   camera's own `DVRIP.RegisterServer` setting on the LAN (enable, address
+   `gatewayHost`, port `gatewayPort`, DeviceID `deviceId`). **The password
+   never goes to the SafeNet API** and must not be stored or logged.
+3. Wait for `camera.updated` and re-read: `connectivityStatus` moves from
+   `pending` to `online`. Past `expiresAt` it shows `pairing_expired`;
+   `POST /families/{familyId}/cameras/{cameraId}/pairing` issues a new
+   `deviceId` (repeat step 2).
+
+Camera DTO fields: `vendor` (`generic` | `dahua`), `connectivityStatus`
+(`unknown` for generic; `pending` | `pairing_expired` | `online` |
+`offline`), `lastOnlineAt`, `model`, `fallDetectionEnabled`,
+`monitoredMemberIds`, `pairing` (or null). Never a serial number or stream
+address.
+
+`PATCH .../cameras/{cameraId}` also takes `memberIds` (replaces the list)
+and `fallDetectionEnabled`. Fall detection turns on only for a `dahua`
+camera with at least one watched member (`422 CAMERA_INVALID_CONFIGURATION`
+otherwise). The vendor cannot change.
+
+Live view: `POST .../cameras/{cameraId}/view-token` (any adult family member
+who may read cameras) returns `{ token, expiresAt, streamUrl }`, valid 15
+minutes. Play `streamUrl` (HLS) sending `Authorization: Bearer <token>`;
+fetch a new token before it expires. The media server checks every request
+against the API again, so a member who leaves the family stops at once.
+
+`/internal/cameras/*` and `/internal/media/auth` are for the gateway, the
+AI worker and the media server only; the app never calls them.
+
 ## Explicitly unavailable or unverified
 
-Camera fall AI is deferred; the phone model runs on the device and is not
-validated by this backend. Camera streaming/playback, a hosted TURN server
+The camera gateway, media server and camera AI worker are separate services
+not shipped in this repository yet; the API side above is implemented and
+tested with mocks only. The phone fall model runs on the device and is not
+validated by this backend. A hosted TURN server
 (the backend only hands out operator-configured ICE servers), server media
 relay, recording, and screen sharing are not implemented. Actual peer-to-peer
 voice/video and Android/iOS phone-policy enforcement require Flutter/device

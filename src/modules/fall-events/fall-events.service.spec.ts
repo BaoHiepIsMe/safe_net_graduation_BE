@@ -2,7 +2,12 @@ import { ErrorCode } from '../../common/constants/error-codes';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { FamilyAccessService } from '../families/family-access.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { fallListQuerySchema, reportFallSchema } from './dto/fall-event.dto';
+import {
+  cameraFallSchema,
+  fallListQuerySchema,
+  reportFallSchema,
+  reviewFallSchema,
+} from './dto/fall-event.dto';
 import {
   FALL_OPEN_STATUSES,
   FALL_OUTCOME_STATUS,
@@ -20,6 +25,23 @@ const FALL = '77777777-7777-4777-8777-777777777777';
 const REQUEST = '88888888-8888-4888-8888-888888888888';
 const SOS_REQUEST = '99999999-9999-4999-8999-999999999999';
 const RECENT = new Date(Date.now() - 60_000).toISOString();
+const CAMERA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const CAMERA_REQUEST = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+/** A camera fall nobody has said who it was yet. */
+const cameraRow = (overrides: Record<string, unknown> = {}) =>
+  row({
+    member_id: null,
+    FamilyMember: null,
+    source_type: 'camera',
+    camera_id: CAMERA,
+    Camera: { id: CAMERA, name: 'Phòng khách' },
+    status: 'detected',
+    sos_client_request_id: null,
+    latitude: null,
+    longitude: null,
+    ...overrides,
+  });
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   id: FALL,
@@ -78,6 +100,11 @@ describe('FallEventsService', () => {
       sosEventIds: jest
         .fn()
         .mockResolvedValue(new Map([[SOS_REQUEST, 'sos-1']])),
+      reportFromCamera: jest.fn(),
+      monitoredMemberIds: jest
+        .fn()
+        .mockResolvedValue(new Map([[CAMERA, [CHILD, ADULT]]])),
+      assignMember: jest.fn().mockResolvedValue(true),
     };
     const access = {
       requireAcceptedMember: jest.fn().mockResolvedValue({
@@ -307,6 +334,129 @@ describe('FallEventsService', () => {
       service.review(USER, FAMILY, FALL, { status: 'resolved' }),
     ).rejects.toMatchObject({ code: ErrorCode.FAMILY_ACCESS_DENIED });
   });
+
+  describe('camera falls', () => {
+    const report = {
+      clientRequestId: CAMERA_REQUEST,
+      detectedAt: RECENT,
+      confidence: 0.9,
+    };
+
+    it('stores an unnamed fall, alerts the managers of everyone watched', async () => {
+      const { repository, access, realtime, notifications, service } = setup();
+      repository.reportFromCamera.mockResolvedValue({
+        outcome: 'created',
+        row: cameraRow(),
+      });
+      access.listManagersFor.mockImplementation((memberId: string) =>
+        Promise.resolve(
+          memberId === CHILD ? [{ userId: USER }] : [{ userId: 'manager-2' }],
+        ),
+      );
+      const result = await service.reportFromCamera(CAMERA, report);
+      expect(result).toMatchObject({
+        member: null,
+        sourceType: 'camera',
+        camera: { id: CAMERA, name: 'Phòng khách' },
+        status: 'detected',
+      });
+      expect(
+        realtime.emitToUser.mock.calls.map((c) => [c[0], c[1]]).sort(),
+      ).toEqual([
+        [USER, 'fall.reported'],
+        ['manager-2', 'fall.reported'],
+      ]);
+      expect(notifications.processFallEvent).toHaveBeenCalledWith(FALL);
+    });
+
+    it('a retry is not broadcast again', async () => {
+      const { repository, realtime, service } = setup();
+      repository.reportFromCamera.mockResolvedValue({
+        outcome: 'reused',
+        row: cameraRow(),
+      });
+      await service.reportFromCamera(CAMERA, report);
+      expect(realtime.emitToUser).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unknown camera or one not detecting falls', async () => {
+      const { repository, service } = setup();
+      repository.reportFromCamera.mockResolvedValue({ outcome: 'not_found' });
+      await expect(
+        service.reportFromCamera(CAMERA, report),
+      ).rejects.toMatchObject({ code: ErrorCode.CAMERA_NOT_FOUND });
+      repository.reportFromCamera.mockResolvedValue({ outcome: 'disabled' });
+      await expect(
+        service.reportFromCamera(CAMERA, report),
+      ).rejects.toMatchObject({
+        code: ErrorCode.CAMERA_INVALID_CONFIGURATION,
+      });
+    });
+
+    it('lists unnamed camera falls only without a member filter', async () => {
+      const { repository, service } = setup();
+      await service.list(USER, FAMILY, { limit: 20 });
+      expect(repository.list.mock.calls[0][4]).toBe(true);
+      await service.list(USER, FAMILY, { limit: 20, memberId: CHILD });
+      expect(repository.list.mock.calls[1][4]).toBe(false);
+    });
+
+    it('shows an unnamed fall to whoever sees one of the watched members', async () => {
+      const { repository, service } = setup({ canManageCare: false });
+      repository.findInFamily.mockResolvedValue(cameraRow());
+      await expect(service.detail(USER, FAMILY, FALL)).rejects.toMatchObject({
+        code: ErrorCode.FALL_EVENT_NOT_FOUND,
+      });
+      repository.monitoredMemberIds.mockResolvedValue(
+        new Map([[CAMERA, [ME, CHILD]]]),
+      );
+      await expect(service.detail(USER, FAMILY, FALL)).resolves.toMatchObject({
+        member: null,
+      });
+    });
+
+    it('a manager names who fell, once, among the watched members', async () => {
+      const { repository, service } = setup();
+      repository.findInFamily
+        .mockResolvedValueOnce(cameraRow())
+        .mockResolvedValueOnce(
+          cameraRow({ member_id: CHILD, FamilyMember: row().FamilyMember }),
+        );
+      const result = await service.review(USER, FAMILY, FALL, {
+        memberId: CHILD,
+      });
+      expect(repository.assignMember).toHaveBeenCalledWith(
+        FALL,
+        CHILD,
+        expect.any(Date),
+      );
+      expect(repository.review).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ member: { memberId: CHILD } });
+
+      repository.findInFamily.mockResolvedValue(cameraRow());
+      await expect(
+        service.review(USER, FAMILY, FALL, { memberId: ME }),
+      ).rejects.toMatchObject({ code: ErrorCode.FALL_EVENT_INVALID_STATE });
+
+      repository.findInFamily.mockResolvedValue(row());
+      await expect(
+        service.review(USER, FAMILY, FALL, { memberId: CHILD }),
+      ).rejects.toMatchObject({ code: ErrorCode.FALL_EVENT_INVALID_STATE });
+    });
+
+    it('only a manager of a watched member may handle an unnamed fall', async () => {
+      const { repository, access, service } = setup();
+      repository.findInFamily.mockResolvedValue(cameraRow());
+      access.canManage.mockResolvedValue(false);
+      await expect(
+        service.review(USER, FAMILY, FALL, { status: 'resolved' }),
+      ).rejects.toMatchObject({ code: ErrorCode.FAMILY_ACCESS_DENIED });
+      expect(access.canManage.mock.calls.map((c) => c[1])).toEqual([
+        CHILD,
+        ADULT,
+      ]);
+    });
+  });
 });
 
 describe('reportFallSchema', () => {
@@ -416,5 +566,43 @@ describe('sos_failed and the open filter', () => {
       limit: 20,
     });
     expect(fallListQuerySchema.safeParse({ open: 'yes' }).success).toBe(false);
+  });
+});
+
+describe('reviewFallSchema', () => {
+  it('takes a status, a member, or both', () => {
+    expect(reviewFallSchema.safeParse({ status: 'resolved' }).success).toBe(
+      true,
+    );
+    expect(reviewFallSchema.safeParse({ memberId: CHILD }).success).toBe(true);
+    expect(reviewFallSchema.safeParse({}).success).toBe(false);
+    expect(reviewFallSchema.safeParse({ note: 'x' }).success).toBe(false);
+  });
+});
+
+describe('cameraFallSchema', () => {
+  const base = {
+    clientRequestId: CAMERA_REQUEST,
+    detectedAt: RECENT,
+    confidence: 0.8,
+  };
+
+  it('accepts a report with an optional track and model', () => {
+    expect(cameraFallSchema.safeParse(base).success).toBe(true);
+    expect(
+      cameraFallSchema.safeParse({ ...base, trackId: 3, model: 'gru-v1' })
+        .success,
+    ).toBe(true);
+  });
+
+  it('rejects a missing confidence, a bad model and unknown fields', () => {
+    const { confidence: _confidence, ...noConfidence } = base;
+    expect(cameraFallSchema.safeParse(noConfidence).success).toBe(false);
+    expect(cameraFallSchema.safeParse({ ...base, model: 'a b' }).success).toBe(
+      false,
+    );
+    expect(
+      cameraFallSchema.safeParse({ ...base, memberId: CHILD }).success,
+    ).toBe(false);
   });
 });

@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { verifyCameraViewToken } from './camera-view-token';
 import { CamerasRepository } from './cameras.repository';
 import { CamerasService } from './cameras.service';
 
@@ -8,6 +10,9 @@ const FAMILY = '22222222-2222-4222-8222-222222222222';
 const CAMERA = '33333333-3333-4333-8333-333333333333';
 const secret = 'rtsps://camera.example.invalid/live';
 const now = new Date('2030-01-01T00:00:00Z');
+const MEMBER = '44444444-4444-4444-8444-444444444444';
+const SERVICE_TOKEN = 's'.repeat(40);
+const VIEW_SECRET = 'v'.repeat(40);
 const row = (overrides: Record<string, unknown> = {}) => ({
   id: CAMERA,
   familyId: FAMILY,
@@ -15,10 +20,35 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   locationLabel: 'Entrance',
   connectionUrl: secret,
   status: 'active',
+  vendor: 'generic',
+  fallDetectionEnabled: false,
+  registerDeviceId: null,
+  connectionStatus: null,
+  pairingExpiresAt: null,
+  lastOnlineAt: null,
+  model: null,
+  monitoredMembers: [] as Array<{ memberId: string }>,
   createdAt: now,
   updatedAt: now,
   ...overrides,
 });
+const gatewayRow = (overrides: Record<string, unknown> = {}) =>
+  row({
+    connectionUrl: null,
+    vendor: 'dahua',
+    registerDeviceId: 'sn-0123456789abcdef',
+    connectionStatus: 'pending',
+    pairingExpiresAt: new Date(Date.now() + 60_000),
+    monitoredMembers: [{ memberId: MEMBER }],
+    ...overrides,
+  });
+const cameraConfig: Record<string, unknown> = {
+  'cameras.gatewayHost': 'cam.example.invalid',
+  'cameras.gatewayRegisterPort': 7000,
+  'cameras.mediaBaseUrl': 'https://media.example.invalid/',
+  'cameras.serviceToken': SERVICE_TOKEN,
+  'cameras.viewTokenSecret': VIEW_SECRET,
+};
 
 describe('CamerasService', () => {
   const setup = () => {
@@ -44,14 +74,26 @@ describe('CamerasService', () => {
         camera: row({ status: 'inactive' }),
       }),
       memberUserIds: jest.fn().mockResolvedValue([USER, 'member-2']),
+      restartPairing: jest
+        .fn()
+        .mockResolvedValue({ outcome: 'updated', camera: gatewayRow() }),
+      listRegistrations: jest.fn().mockResolvedValue([]),
+      reportConnection: jest.fn().mockResolvedValue(null),
+      findStreamable: jest
+        .fn()
+        .mockResolvedValue({ id: CAMERA, familyId: FAMILY }),
     };
     const realtime = { emitToUser: jest.fn() };
+    const values = { ...cameraConfig };
+    const config = { get: jest.fn((key: string) => values[key]) };
     return {
       repository,
       realtime,
+      values,
       service: new CamerasService(
         repository as unknown as CamerasRepository,
         realtime as unknown as RealtimeGateway,
+        config as unknown as ConfigService,
       ),
     };
   };
@@ -86,8 +128,7 @@ describe('CamerasService', () => {
       connectivityStatus: 'unknown',
     });
     expect(result).not.toHaveProperty('connectionUrl');
-    expect(result).not.toHaveProperty('lastOnlineAt');
-    expect(result).not.toHaveProperty('fallDetectionEnabled');
+    expect(result).toMatchObject({ vendor: 'generic', pairing: null });
   });
 
   it('allows accepted non-hired adults (including elders) to read active safe metadata', async () => {
@@ -196,5 +237,231 @@ describe('CamerasService', () => {
     });
     expect(JSON.stringify(result)).not.toContain(secret);
     expect(result.hasConnectionConfiguration).toBe(true);
+  });
+
+  describe('gateway cameras', () => {
+    it('issues a device id and returns pairing details to the admin', async () => {
+      const { repository, service } = setup();
+      repository.create.mockImplementation(
+        (_u: string, _f: string, _dto: unknown, pairing: any) =>
+          Promise.resolve({
+            outcome: 'created',
+            camera: gatewayRow({
+              registerDeviceId: pairing.deviceId,
+              pairingExpiresAt: pairing.expiresAt,
+            }),
+          }),
+      );
+      const result = await service.create(USER, FAMILY, {
+        name: 'Living room',
+        vendor: 'dahua',
+        memberIds: [MEMBER],
+      });
+      const pairing = repository.create.mock.calls[0][3];
+      expect(pairing.deviceId).toMatch(/^sn-[0-9a-f]{16}$/);
+      expect(result).toMatchObject({
+        vendor: 'dahua',
+        connectivityStatus: 'pending',
+        monitoredMemberIds: [MEMBER],
+        hasConnectionConfiguration: true,
+        pairing: {
+          deviceId: pairing.deviceId,
+          gatewayHost: 'cam.example.invalid',
+          gatewayPort: 7000,
+        },
+      });
+      expect(result).not.toHaveProperty('serialNumber');
+    });
+
+    it('refuses to pair when no gateway is configured', async () => {
+      const { repository, service, values } = setup();
+      values['cameras.gatewayHost'] = '';
+      await expect(
+        service.create(USER, FAMILY, {
+          name: 'Living room',
+          vendor: 'dahua',
+          memberIds: [MEMBER],
+        }),
+      ).rejects.toMatchObject({ code: ErrorCode.DEPENDENCY_UNAVAILABLE });
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects members outside the family', async () => {
+      const { repository, service } = setup();
+      repository.create.mockResolvedValue({ outcome: 'invalid_members' });
+      await expect(
+        service.create(USER, FAMILY, {
+          name: 'Living room',
+          vendor: 'dahua',
+          memberIds: [MEMBER],
+        }),
+      ).rejects.toMatchObject({
+        code: ErrorCode.CAMERA_INVALID_CONFIGURATION,
+      });
+    });
+
+    it('hides pairing details from non-admins and once expired', async () => {
+      const { repository, service } = setup();
+      repository.find.mockResolvedValue(gatewayRow());
+      repository.getFamilyAccess.mockResolvedValue({
+        id: USER,
+        userId: USER,
+        canManageCare: false,
+        isHired: false,
+        profile: { dateOfBirth: new Date('1980-01-01') },
+        family: { ownerUserId: '99999999-9999-4999-8999-999999999999' },
+      });
+      await expect(service.detail(USER, FAMILY, CAMERA)).resolves.toMatchObject(
+        { connectivityStatus: 'pending', pairing: null },
+      );
+
+      repository.getFamilyAccess.mockResolvedValue({
+        id: USER,
+        userId: USER,
+        canManageCare: true,
+        isHired: false,
+        profile: { dateOfBirth: new Date('1980-01-01') },
+        family: { ownerUserId: USER },
+      });
+      repository.find.mockResolvedValue(
+        gatewayRow({ pairingExpiresAt: new Date(Date.now() - 1000) }),
+      );
+      await expect(service.detail(USER, FAMILY, CAMERA)).resolves.toMatchObject(
+        {
+          connectivityStatus: 'pairing_expired',
+          pairing: null,
+        },
+      );
+    });
+
+    it('explains why fall detection cannot be turned on', async () => {
+      const { repository, service } = setup();
+      repository.update.mockResolvedValue({
+        outcome: 'invalid_configuration',
+      });
+      await expect(
+        service.update(USER, FAMILY, CAMERA, { fallDetectionEnabled: true }),
+      ).rejects.toMatchObject({
+        code: ErrorCode.CAMERA_INVALID_CONFIGURATION,
+      });
+    });
+
+    it('signs a view token for the caller and this camera only', async () => {
+      const { repository, service } = setup();
+      repository.find.mockResolvedValue(
+        gatewayRow({ connectionStatus: 'online' }),
+      );
+      const result = await service.createViewToken(USER, FAMILY, CAMERA);
+      expect(result.streamUrl).toBe(
+        `https://media.example.invalid/${CAMERA}/index.m3u8`,
+      );
+      expect(verifyCameraViewToken(result.token, VIEW_SECRET)).toMatchObject({
+        cameraId: CAMERA,
+        familyId: FAMILY,
+        userId: USER,
+      });
+      expect(verifyCameraViewToken(result.token, 'x'.repeat(40))).toBeNull();
+    });
+
+    it('gives no view token for a generic camera', async () => {
+      const { service } = setup();
+      await expect(
+        service.createViewToken(USER, FAMILY, CAMERA),
+      ).rejects.toMatchObject({
+        code: ErrorCode.CAMERA_INVALID_CONFIGURATION,
+      });
+    });
+
+    it('tells the family when the gateway reports a new connection state', async () => {
+      const { repository, realtime, service } = setup();
+      repository.reportConnection.mockResolvedValue({
+        camera: { id: CAMERA, familyId: FAMILY, fallDetectionEnabled: true },
+        changed: true,
+      });
+      await expect(
+        service.reportConnection('sn-0123456789abcdef', { status: 'online' }),
+      ).resolves.toEqual({
+        cameraId: CAMERA,
+        streamPath: CAMERA,
+        fallDetectionEnabled: true,
+      });
+      expect(realtime.emitToUser).toHaveBeenCalledWith(USER, 'camera.updated', {
+        familyId: FAMILY,
+        cameraId: CAMERA,
+      });
+    });
+
+    it('rejects an unknown or expired device id', async () => {
+      const { service } = setup();
+      await expect(
+        service.reportConnection('sn-unknown00', { status: 'online' }),
+      ).rejects.toMatchObject({ code: ErrorCode.CAMERA_NOT_FOUND });
+    });
+  });
+
+  describe('media server authorization', () => {
+    const read = (token: string, path = CAMERA) => ({
+      user: '',
+      password: '',
+      token,
+      action: 'read',
+      path,
+      query: '',
+    });
+
+    it('lets the gateway publish with the service token only', async () => {
+      const { service } = setup();
+      const publish = (password: string) => ({
+        user: 'gateway',
+        password,
+        token: '',
+        action: 'publish',
+        path: CAMERA,
+        query: '',
+      });
+      await expect(
+        service.authorizeMedia(publish(SERVICE_TOKEN)),
+      ).resolves.toBeUndefined();
+      await expect(
+        service.authorizeMedia(publish('wrong')),
+      ).rejects.toMatchObject({ status: 401 });
+    });
+
+    it('lets a viewer read with a valid token for the same camera', async () => {
+      const { repository, service } = setup();
+      repository.find.mockResolvedValue(gatewayRow());
+      const { token } = await service.createViewToken(USER, FAMILY, CAMERA);
+      await expect(
+        service.authorizeMedia(read(token)),
+      ).resolves.toBeUndefined();
+      await expect(
+        service.authorizeMedia({ ...read(''), query: `token=${token}` }),
+      ).resolves.toBeUndefined();
+      await expect(
+        service.authorizeMedia(
+          read(token, '55555555-5555-4555-8555-555555555555'),
+        ),
+      ).rejects.toMatchObject({ status: 401 });
+    });
+
+    it('stops a viewer who has left the family', async () => {
+      const { repository, service } = setup();
+      repository.find.mockResolvedValue(gatewayRow());
+      const { token } = await service.createViewToken(USER, FAMILY, CAMERA);
+      repository.getFamilyAccess.mockResolvedValue(null);
+      await expect(service.authorizeMedia(read(token))).rejects.toMatchObject({
+        status: 401,
+      });
+    });
+
+    it('denies other actions and garbage tokens', async () => {
+      const { service } = setup();
+      await expect(
+        service.authorizeMedia({ ...read('v1.a.b'), action: 'api' }),
+      ).rejects.toMatchObject({ status: 401 });
+      await expect(
+        service.authorizeMedia(read('v1.a.b')),
+      ).rejects.toMatchObject({ status: 401 });
+    });
   });
 });

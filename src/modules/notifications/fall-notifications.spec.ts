@@ -85,7 +85,16 @@ describe('NotificationsRepository.createFromFallEvent', () => {
       id: FALL_ID,
       status: 'detected',
       Family: { status: 'active' },
-      FamilyMember: { status: 'accepted' },
+      OR: [
+        {
+          source_type: 'camera',
+          OR: [{ member_id: null }, { FamilyMember: { status: 'accepted' } }],
+        },
+        {
+          source_type: { not: 'camera' },
+          FamilyMember: { status: 'accepted' },
+        },
+      ],
     });
     expect(tx.notification.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -105,6 +114,69 @@ describe('NotificationsRepository.createFromFallEvent', () => {
     expect(tx.notificationDelivery.createMany).toHaveBeenCalledWith({
       data: [{ notificationId: 'n-1', deviceId: DEVICE_ID }],
       skipDuplicates: true,
+    });
+  });
+
+  it('alerts the managers of everyone a camera watches when it cannot tell who fell', async () => {
+    const OTHER_MANAGER = '77777777-7777-4777-8777-777777777777';
+    const { tx, repository } = setup({
+      event: {
+        id: FALL_ID,
+        family_id: FAMILY_ID,
+        member_id: null,
+        camera_id: 'cam-1',
+        source_type: 'camera',
+        detected_at: new Date('2026-12-03T01:00:00.000Z'),
+        FamilyMember: null,
+        Camera: {
+          name: 'Phòng khách',
+          monitoredMembers: [
+            { memberId: MEMBER_ID, member: { userId: ELDER_ID } },
+            { memberId: 'm-2', member: { userId: 'u-2' } },
+          ],
+        },
+      },
+    });
+    tx.familyMember.findMany = jest
+      .fn()
+      // Managers of each watched member, then the recipients.
+      .mockResolvedValueOnce([
+        {
+          userId: MANAGER_ID,
+          isHired: false,
+          careScopes: [],
+          family: { ownerUserId: MANAGER_ID },
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          userId: OTHER_MANAGER,
+          isHired: false,
+          careScopes: [],
+          family: { ownerUserId: MANAGER_ID },
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          userId: MANAGER_ID,
+          profile: { UserSetting: null, Device: [] },
+        },
+        {
+          userId: OTHER_MANAGER,
+          profile: { UserSetting: null, Device: [] },
+        },
+      ]);
+    await expect(repository.createFromFallEvent(FALL_ID)).resolves.toHaveLength(
+      2,
+    );
+    expect(tx.familyMember.findMany.mock.calls[2][0].where.userId).toEqual({
+      in: [MANAGER_ID, OTHER_MANAGER],
+    });
+    expect(tx.notification.create.mock.calls[0][0].data).toMatchObject({
+      sender_user_id: null,
+      message:
+        'Camera Phòng khách thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay.',
+      metadata: { fallEventId: FALL_ID, memberId: null, cameraId: 'cam-1' },
     });
   });
 

@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { CAMERA_DEFAULT_LIMIT, CAMERA_MAX_LIMIT } from '../cameras.constants';
+import {
+  CAMERA_DEFAULT_LIMIT,
+  CAMERA_MAX_LIMIT,
+  CAMERA_MAX_MONITORED_MEMBERS,
+  CAMERA_VENDORS,
+} from '../cameras.constants';
 
 const uuid = z.string().uuid();
 const trimmed = (max: number) => z.string().trim().min(1).max(max);
@@ -19,6 +24,15 @@ const connectionUrlSchema = z
     },
   );
 
+/** The family members the camera watches: 1 to 5, no repeats. */
+const memberIdsSchema = z
+  .array(uuid)
+  .min(1)
+  .max(CAMERA_MAX_MONITORED_MEMBERS)
+  .refine((ids) => new Set(ids).size === ids.length, {
+    message: 'memberIds must not repeat',
+  });
+
 export const familyCameraParamSchema = z.object({ familyId: uuid }).strict();
 export const cameraParamSchema = z
   .object({ familyId: uuid, cameraId: uuid })
@@ -29,8 +43,28 @@ export const createCameraSchema = z
     name: trimmed(100),
     locationLabel: trimmed(100).nullable().optional(),
     connectionUrl: connectionUrlSchema.optional(),
+    /** `dahua`: the camera registers with the SafeNet gateway. */
+    vendor: z.enum(CAMERA_VENDORS).default('generic'),
+    memberIds: memberIdsSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.vendor !== 'dahua') return;
+    if (value.connectionUrl !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['connectionUrl'],
+        message: 'A gateway camera has no connection URL',
+      });
+    }
+    if (value.memberIds === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['memberIds'],
+        message: 'A gateway camera watches 1 to 5 members',
+      });
+    }
+  });
 
 export const updateCameraSchema = z
   .object({
@@ -38,6 +72,9 @@ export const updateCameraSchema = z
     locationLabel: trimmed(100).nullable().optional(),
     connectionUrl: connectionUrlSchema.nullable().optional(),
     isActive: z.boolean().optional(),
+    /** Replaces the members the camera watches. */
+    memberIds: memberIdsSchema.optional(),
+    fallDetectionEnabled: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
@@ -61,11 +98,41 @@ export const cameraListQuerySchema = z
   })
   .strict();
 
+/** The gateway reports a camera's connection by its device id. */
+export const cameraDeviceParamSchema = z
+  .object({ deviceId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/) })
+  .strict();
+
+export const cameraConnectionSchema = z
+  .object({
+    status: z.enum(['online', 'offline']),
+    serialNumber: z.string().trim().min(1).max(64).optional(),
+    model: z.string().trim().min(1).max(64).optional(),
+  })
+  .strict();
+
+/**
+ * What the media server sends to check a request (MediaMTX HTTP auth).
+ * Unknown fields are ignored: the media server may add more.
+ */
+export const mediaAuthSchema = z.object({
+  user: z.string().max(256).optional().default(''),
+  password: z.string().max(1024).optional().default(''),
+  token: z.string().max(2048).optional().default(''),
+  action: z.string().max(32),
+  path: z.string().max(256).optional().default(''),
+  query: z.string().max(4096).optional().default(''),
+});
+
 export type FamilyCameraParam = z.infer<typeof familyCameraParamSchema>;
 export type CameraParam = z.infer<typeof cameraParamSchema>;
-export type CreateCameraDto = z.infer<typeof createCameraSchema>;
+/** Input shape: `vendor` may be left out and means `generic`. */
+export type CreateCameraDto = z.input<typeof createCameraSchema>;
 export type UpdateCameraDto = z.infer<typeof updateCameraSchema>;
 export type CameraListQueryDto = z.infer<typeof cameraListQuerySchema>;
+export type CameraDeviceParam = z.infer<typeof cameraDeviceParamSchema>;
+export type CameraConnectionDto = z.infer<typeof cameraConnectionSchema>;
+export type MediaAuthDto = z.infer<typeof mediaAuthSchema>;
 
 export interface CameraCursor {
   createdAt: Date;

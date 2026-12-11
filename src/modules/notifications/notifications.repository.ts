@@ -263,9 +263,12 @@ export class NotificationsRepository {
   }
 
   /**
-   * A phone-reported fall that is still `detected` (no SOS reached the
-   * server) alerts the care recipient's care managers. Idempotent per
-   * recipient and fall.
+   * A fall that is still `detected` alerts care managers. Phone falls (no
+   * SOS reached the server): the care recipient's managers. Camera falls:
+   * the managers of the member, or, when the camera could not tell who fell,
+   * of every accepted member it watches (camera members were chosen on
+   * purpose, so they need not be care recipients). Idempotent per recipient
+   * and fall.
    */
   async createFromFallEvent(fallEventId: string) {
     return this.serializable(async (tx) => {
@@ -277,15 +280,29 @@ export class NotificationsRepository {
           id: fallEventId,
           status: 'detected',
           Family: { status: 'active' },
-          FamilyMember: {
-            status: 'accepted',
-            ...effectiveCareRecipientWhere(),
-          },
+          OR: [
+            {
+              source_type: 'camera',
+              OR: [
+                { member_id: null },
+                { FamilyMember: { status: 'accepted' } },
+              ],
+            },
+            {
+              source_type: { not: 'camera' },
+              FamilyMember: {
+                status: 'accepted',
+                ...effectiveCareRecipientWhere(),
+              },
+            },
+          ],
         },
         select: {
           id: true,
           family_id: true,
           member_id: true,
+          camera_id: true,
+          source_type: true,
           detected_at: true,
           FamilyMember: {
             select: {
@@ -294,22 +311,47 @@ export class NotificationsRepository {
               profile: { select: { fullName: true } },
             },
           },
+          Camera: {
+            select: {
+              name: true,
+              monitoredMembers: {
+                where: { member: { status: 'accepted' } },
+                select: {
+                  memberId: true,
+                  member: { select: { userId: true } },
+                },
+              },
+            },
+          },
         },
       });
       if (!event) return [];
 
-      const managerUserIds = await findCareManagerUserIds(tx, event.family_id, {
-        memberId: event.member_id,
-        userId: event.FamilyMember.userId,
-      });
-      if (managerUserIds.length === 0) return [];
+      const targets =
+        event.member_id && event.FamilyMember
+          ? [{ memberId: event.member_id, userId: event.FamilyMember.userId }]
+          : (event.Camera?.monitoredMembers ?? []).map((m) => ({
+              memberId: m.memberId,
+              userId: m.member.userId,
+            }));
+      const managerUserIds = new Set<string>();
+      for (const target of targets) {
+        for (const id of await findCareManagerUserIds(
+          tx,
+          event.family_id,
+          target,
+        )) {
+          managerUserIds.add(id);
+        }
+      }
+      if (managerUserIds.size === 0) return [];
 
       const recipients = await tx.familyMember.findMany({
         where: {
           familyId: event.family_id,
           status: 'accepted',
           family: { status: 'active' },
-          userId: { in: managerUserIds },
+          userId: { in: [...managerUserIds] },
         },
         distinct: ['userId'],
         select: {
@@ -326,10 +368,18 @@ export class NotificationsRepository {
         },
       });
 
-      const displayName =
-        event.FamilyMember.displayName ??
-        event.FamilyMember.profile.fullName ??
-        'Thành viên gia đình';
+      const displayName = event.FamilyMember
+        ? (event.FamilyMember.displayName ??
+          event.FamilyMember.profile.fullName ??
+          'Thành viên gia đình')
+        : null;
+      const cameraName = event.Camera?.name ?? 'camera';
+      const message =
+        event.source_type !== 'camera'
+          ? `${displayName} có thể vừa bị té ngã và chưa gửi được SOS. Hãy liên lạc ngay.`
+          : displayName
+            ? `Camera ${cameraName} thấy ${displayName} có thể vừa bị té ngã. Hãy kiểm tra ngay.`
+            : `Camera ${cameraName} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay.`;
       const created = [];
       for (const recipient of recipients) {
         const existing = await tx.notification.findUnique({
@@ -347,15 +397,16 @@ export class NotificationsRepository {
           data: {
             family_id: event.family_id,
             recipient_user_id: recipient.userId,
-            sender_user_id: event.FamilyMember.userId,
+            sender_user_id: event.FamilyMember?.userId ?? null,
             notification_type: 'fall_detected',
             title: 'Phát hiện té ngã',
-            message: `${displayName} có thể vừa bị té ngã và chưa gửi được SOS. Hãy liên lạc ngay.`,
+            message,
             related_table: NOTIFICATION_SOURCE_FALL_EVENT,
             related_id: event.id,
             metadata: {
               fallEventId: event.id,
               memberId: event.member_id,
+              cameraId: event.camera_id,
               occurredAt: (event.detected_at ?? new Date()).toISOString(),
             },
           },

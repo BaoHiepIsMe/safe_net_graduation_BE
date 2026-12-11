@@ -34,6 +34,12 @@ export type CameraMinAggregateOutputType = {
   fallDetectionEnabled: boolean | null
   status: string | null
   lastOnlineAt: Date | null
+  vendor: string | null
+  registerDeviceId: string | null
+  serialNumber: string | null
+  model: string | null
+  connectionStatus: string | null
+  pairingExpiresAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +54,12 @@ export type CameraMaxAggregateOutputType = {
   fallDetectionEnabled: boolean | null
   status: string | null
   lastOnlineAt: Date | null
+  vendor: string | null
+  registerDeviceId: string | null
+  serialNumber: string | null
+  model: string | null
+  connectionStatus: string | null
+  pairingExpiresAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +74,12 @@ export type CameraCountAggregateOutputType = {
   fallDetectionEnabled: number
   status: number
   lastOnlineAt: number
+  vendor: number
+  registerDeviceId: number
+  serialNumber: number
+  model: number
+  connectionStatus: number
+  pairingExpiresAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -78,6 +96,12 @@ export type CameraMinAggregateInputType = {
   fallDetectionEnabled?: true
   status?: true
   lastOnlineAt?: true
+  vendor?: true
+  registerDeviceId?: true
+  serialNumber?: true
+  model?: true
+  connectionStatus?: true
+  pairingExpiresAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -92,6 +116,12 @@ export type CameraMaxAggregateInputType = {
   fallDetectionEnabled?: true
   status?: true
   lastOnlineAt?: true
+  vendor?: true
+  registerDeviceId?: true
+  serialNumber?: true
+  model?: true
+  connectionStatus?: true
+  pairingExpiresAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +136,12 @@ export type CameraCountAggregateInputType = {
   fallDetectionEnabled?: true
   status?: true
   lastOnlineAt?: true
+  vendor?: true
+  registerDeviceId?: true
+  serialNumber?: true
+  model?: true
+  connectionStatus?: true
+  pairingExpiresAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,6 +229,12 @@ export type CameraGroupByOutputType = {
   fallDetectionEnabled: boolean
   status: string
   lastOnlineAt: Date | null
+  vendor: string
+  registerDeviceId: string | null
+  serialNumber: string | null
+  model: string | null
+  connectionStatus: string | null
+  pairingExpiresAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: CameraCountAggregateOutputType | null
@@ -228,11 +270,18 @@ export type CameraWhereInput = {
   fallDetectionEnabled?: Prisma.BoolFilter<"Camera"> | boolean
   status?: Prisma.StringFilter<"Camera"> | string
   lastOnlineAt?: Prisma.DateTimeNullableFilter<"Camera"> | Date | string | null
+  vendor?: Prisma.StringFilter<"Camera"> | string
+  registerDeviceId?: Prisma.StringNullableFilter<"Camera"> | string | null
+  serialNumber?: Prisma.StringNullableFilter<"Camera"> | string | null
+  model?: Prisma.StringNullableFilter<"Camera"> | string | null
+  connectionStatus?: Prisma.StringNullableFilter<"Camera"> | string | null
+  pairingExpiresAt?: Prisma.DateTimeNullableFilter<"Camera"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Camera"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Camera"> | Date | string
   creator?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   fallEvents?: Prisma.FallEventListRelationFilter
+  monitoredMembers?: Prisma.CameraMonitoredMemberListRelationFilter
 }
 
 export type CameraOrderByWithRelationInput = {
@@ -245,15 +294,23 @@ export type CameraOrderByWithRelationInput = {
   fallDetectionEnabled?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastOnlineAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  vendor?: Prisma.SortOrder
+  registerDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  serialNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  model?: Prisma.SortOrderInput | Prisma.SortOrder
+  connectionStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  pairingExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   creator?: Prisma.ProfileOrderByWithRelationInput
   family?: Prisma.FamilyOrderByWithRelationInput
   fallEvents?: Prisma.FallEventOrderByRelationAggregateInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberOrderByRelationAggregateInput
 }
 
 export type CameraWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  registerDeviceId?: string
   AND?: Prisma.CameraWhereInput | Prisma.CameraWhereInput[]
   OR?: Prisma.CameraWhereInput[]
   NOT?: Prisma.CameraWhereInput | Prisma.CameraWhereInput[]
@@ -265,12 +322,18 @@ export type CameraWhereUniqueInput = Prisma.AtLeast<{
   fallDetectionEnabled?: Prisma.BoolFilter<"Camera"> | boolean
   status?: Prisma.StringFilter<"Camera"> | string
   lastOnlineAt?: Prisma.DateTimeNullableFilter<"Camera"> | Date | string | null
+  vendor?: Prisma.StringFilter<"Camera"> | string
+  serialNumber?: Prisma.StringNullableFilter<"Camera"> | string | null
+  model?: Prisma.StringNullableFilter<"Camera"> | string | null
+  connectionStatus?: Prisma.StringNullableFilter<"Camera"> | string | null
+  pairingExpiresAt?: Prisma.DateTimeNullableFilter<"Camera"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Camera"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Camera"> | Date | string
   creator?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   fallEvents?: Prisma.FallEventListRelationFilter
-}, "id">
+  monitoredMembers?: Prisma.CameraMonitoredMemberListRelationFilter
+}, "id" | "registerDeviceId">
 
 export type CameraOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -282,6 +345,12 @@ export type CameraOrderByWithAggregationInput = {
   fallDetectionEnabled?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastOnlineAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  vendor?: Prisma.SortOrder
+  registerDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  serialNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  model?: Prisma.SortOrderInput | Prisma.SortOrder
+  connectionStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  pairingExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CameraCountOrderByAggregateInput
@@ -302,6 +371,12 @@ export type CameraScalarWhereWithAggregatesInput = {
   fallDetectionEnabled?: Prisma.BoolWithAggregatesFilter<"Camera"> | boolean
   status?: Prisma.StringWithAggregatesFilter<"Camera"> | string
   lastOnlineAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Camera"> | Date | string | null
+  vendor?: Prisma.StringWithAggregatesFilter<"Camera"> | string
+  registerDeviceId?: Prisma.StringNullableWithAggregatesFilter<"Camera"> | string | null
+  serialNumber?: Prisma.StringNullableWithAggregatesFilter<"Camera"> | string | null
+  model?: Prisma.StringNullableWithAggregatesFilter<"Camera"> | string | null
+  connectionStatus?: Prisma.StringNullableWithAggregatesFilter<"Camera"> | string | null
+  pairingExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Camera"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Camera"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Camera"> | Date | string
 }
@@ -314,11 +389,18 @@ export type CameraCreateInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.ProfileCreateNestedOneWithoutCameraInput
   family: Prisma.FamilyCreateNestedOneWithoutCameraInput
   fallEvents?: Prisma.FallEventCreateNestedManyWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutCameraInput
 }
 
 export type CameraUncheckedCreateInput = {
@@ -331,9 +413,16 @@ export type CameraUncheckedCreateInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fallEvents?: Prisma.FallEventUncheckedCreateNestedManyWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutCameraInput
 }
 
 export type CameraUpdateInput = {
@@ -344,11 +433,18 @@ export type CameraUpdateInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.ProfileUpdateOneRequiredWithoutCameraNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCameraNestedInput
   fallEvents?: Prisma.FallEventUpdateManyWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraUncheckedUpdateInput = {
@@ -361,9 +457,16 @@ export type CameraUncheckedUpdateInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fallEvents?: Prisma.FallEventUncheckedUpdateManyWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraCreateManyInput = {
@@ -376,6 +479,12 @@ export type CameraCreateManyInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -388,6 +497,12 @@ export type CameraUpdateManyMutationInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -402,6 +517,12 @@ export type CameraUncheckedUpdateManyInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -416,6 +537,12 @@ export type CameraCountOrderByAggregateInput = {
   fallDetectionEnabled?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastOnlineAt?: Prisma.SortOrder
+  vendor?: Prisma.SortOrder
+  registerDeviceId?: Prisma.SortOrder
+  serialNumber?: Prisma.SortOrder
+  model?: Prisma.SortOrder
+  connectionStatus?: Prisma.SortOrder
+  pairingExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -430,6 +557,12 @@ export type CameraMaxOrderByAggregateInput = {
   fallDetectionEnabled?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastOnlineAt?: Prisma.SortOrder
+  vendor?: Prisma.SortOrder
+  registerDeviceId?: Prisma.SortOrder
+  serialNumber?: Prisma.SortOrder
+  model?: Prisma.SortOrder
+  connectionStatus?: Prisma.SortOrder
+  pairingExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -444,8 +577,19 @@ export type CameraMinOrderByAggregateInput = {
   fallDetectionEnabled?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastOnlineAt?: Prisma.SortOrder
+  vendor?: Prisma.SortOrder
+  registerDeviceId?: Prisma.SortOrder
+  serialNumber?: Prisma.SortOrder
+  model?: Prisma.SortOrder
+  connectionStatus?: Prisma.SortOrder
+  pairingExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CameraScalarRelationFilter = {
+  is?: Prisma.CameraWhereInput
+  isNot?: Prisma.CameraWhereInput
 }
 
 export type CameraNullableScalarRelationFilter = {
@@ -465,6 +609,20 @@ export type CameraOrderByRelationAggregateInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type CameraCreateNestedOneWithoutMonitoredMembersInput = {
+  create?: Prisma.XOR<Prisma.CameraCreateWithoutMonitoredMembersInput, Prisma.CameraUncheckedCreateWithoutMonitoredMembersInput>
+  connectOrCreate?: Prisma.CameraCreateOrConnectWithoutMonitoredMembersInput
+  connect?: Prisma.CameraWhereUniqueInput
+}
+
+export type CameraUpdateOneRequiredWithoutMonitoredMembersNestedInput = {
+  create?: Prisma.XOR<Prisma.CameraCreateWithoutMonitoredMembersInput, Prisma.CameraUncheckedCreateWithoutMonitoredMembersInput>
+  connectOrCreate?: Prisma.CameraCreateOrConnectWithoutMonitoredMembersInput
+  upsert?: Prisma.CameraUpsertWithoutMonitoredMembersInput
+  connect?: Prisma.CameraWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CameraUpdateToOneWithWhereWithoutMonitoredMembersInput, Prisma.CameraUpdateWithoutMonitoredMembersInput>, Prisma.CameraUncheckedUpdateWithoutMonitoredMembersInput>
 }
 
 export type CameraCreateNestedOneWithoutFallEventsInput = {
@@ -567,6 +725,106 @@ export type CameraUncheckedUpdateManyWithoutCreatorNestedInput = {
   deleteMany?: Prisma.CameraScalarWhereInput | Prisma.CameraScalarWhereInput[]
 }
 
+export type CameraCreateWithoutMonitoredMembersInput = {
+  id?: string
+  name: string
+  locationLabel?: string | null
+  connectionUrl?: string | null
+  fallDetectionEnabled?: boolean
+  status?: string
+  lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.ProfileCreateNestedOneWithoutCameraInput
+  family: Prisma.FamilyCreateNestedOneWithoutCameraInput
+  fallEvents?: Prisma.FallEventCreateNestedManyWithoutCameraInput
+}
+
+export type CameraUncheckedCreateWithoutMonitoredMembersInput = {
+  id?: string
+  familyId: string
+  creatorUserId: string
+  name: string
+  locationLabel?: string | null
+  connectionUrl?: string | null
+  fallDetectionEnabled?: boolean
+  status?: string
+  lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fallEvents?: Prisma.FallEventUncheckedCreateNestedManyWithoutCameraInput
+}
+
+export type CameraCreateOrConnectWithoutMonitoredMembersInput = {
+  where: Prisma.CameraWhereUniqueInput
+  create: Prisma.XOR<Prisma.CameraCreateWithoutMonitoredMembersInput, Prisma.CameraUncheckedCreateWithoutMonitoredMembersInput>
+}
+
+export type CameraUpsertWithoutMonitoredMembersInput = {
+  update: Prisma.XOR<Prisma.CameraUpdateWithoutMonitoredMembersInput, Prisma.CameraUncheckedUpdateWithoutMonitoredMembersInput>
+  create: Prisma.XOR<Prisma.CameraCreateWithoutMonitoredMembersInput, Prisma.CameraUncheckedCreateWithoutMonitoredMembersInput>
+  where?: Prisma.CameraWhereInput
+}
+
+export type CameraUpdateToOneWithWhereWithoutMonitoredMembersInput = {
+  where?: Prisma.CameraWhereInput
+  data: Prisma.XOR<Prisma.CameraUpdateWithoutMonitoredMembersInput, Prisma.CameraUncheckedUpdateWithoutMonitoredMembersInput>
+}
+
+export type CameraUpdateWithoutMonitoredMembersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.ProfileUpdateOneRequiredWithoutCameraNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutCameraNestedInput
+  fallEvents?: Prisma.FallEventUpdateManyWithoutCameraNestedInput
+}
+
+export type CameraUncheckedUpdateWithoutMonitoredMembersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fallEvents?: Prisma.FallEventUncheckedUpdateManyWithoutCameraNestedInput
+}
+
 export type CameraCreateWithoutFallEventsInput = {
   id?: string
   name: string
@@ -575,10 +833,17 @@ export type CameraCreateWithoutFallEventsInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.ProfileCreateNestedOneWithoutCameraInput
   family: Prisma.FamilyCreateNestedOneWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutCameraInput
 }
 
 export type CameraUncheckedCreateWithoutFallEventsInput = {
@@ -591,8 +856,15 @@ export type CameraUncheckedCreateWithoutFallEventsInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutCameraInput
 }
 
 export type CameraCreateOrConnectWithoutFallEventsInput = {
@@ -619,10 +891,17 @@ export type CameraUpdateWithoutFallEventsInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.ProfileUpdateOneRequiredWithoutCameraNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraUncheckedUpdateWithoutFallEventsInput = {
@@ -635,8 +914,15 @@ export type CameraUncheckedUpdateWithoutFallEventsInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraCreateWithoutFamilyInput = {
@@ -647,10 +933,17 @@ export type CameraCreateWithoutFamilyInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.ProfileCreateNestedOneWithoutCameraInput
   fallEvents?: Prisma.FallEventCreateNestedManyWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutCameraInput
 }
 
 export type CameraUncheckedCreateWithoutFamilyInput = {
@@ -662,9 +955,16 @@ export type CameraUncheckedCreateWithoutFamilyInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fallEvents?: Prisma.FallEventUncheckedCreateNestedManyWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutCameraInput
 }
 
 export type CameraCreateOrConnectWithoutFamilyInput = {
@@ -706,6 +1006,12 @@ export type CameraScalarWhereInput = {
   fallDetectionEnabled?: Prisma.BoolFilter<"Camera"> | boolean
   status?: Prisma.StringFilter<"Camera"> | string
   lastOnlineAt?: Prisma.DateTimeNullableFilter<"Camera"> | Date | string | null
+  vendor?: Prisma.StringFilter<"Camera"> | string
+  registerDeviceId?: Prisma.StringNullableFilter<"Camera"> | string | null
+  serialNumber?: Prisma.StringNullableFilter<"Camera"> | string | null
+  model?: Prisma.StringNullableFilter<"Camera"> | string | null
+  connectionStatus?: Prisma.StringNullableFilter<"Camera"> | string | null
+  pairingExpiresAt?: Prisma.DateTimeNullableFilter<"Camera"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Camera"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Camera"> | Date | string
 }
@@ -718,10 +1024,17 @@ export type CameraCreateWithoutCreatorInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   family: Prisma.FamilyCreateNestedOneWithoutCameraInput
   fallEvents?: Prisma.FallEventCreateNestedManyWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutCameraInput
 }
 
 export type CameraUncheckedCreateWithoutCreatorInput = {
@@ -733,9 +1046,16 @@ export type CameraUncheckedCreateWithoutCreatorInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fallEvents?: Prisma.FallEventUncheckedCreateNestedManyWithoutCameraInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutCameraInput
 }
 
 export type CameraCreateOrConnectWithoutCreatorInput = {
@@ -773,6 +1093,12 @@ export type CameraCreateManyFamilyInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -785,10 +1111,17 @@ export type CameraUpdateWithoutFamilyInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.ProfileUpdateOneRequiredWithoutCameraNestedInput
   fallEvents?: Prisma.FallEventUpdateManyWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraUncheckedUpdateWithoutFamilyInput = {
@@ -800,9 +1133,16 @@ export type CameraUncheckedUpdateWithoutFamilyInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fallEvents?: Prisma.FallEventUncheckedUpdateManyWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraUncheckedUpdateManyWithoutFamilyInput = {
@@ -814,6 +1154,12 @@ export type CameraUncheckedUpdateManyWithoutFamilyInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -827,6 +1173,12 @@ export type CameraCreateManyCreatorInput = {
   fallDetectionEnabled?: boolean
   status?: string
   lastOnlineAt?: Date | string | null
+  vendor?: string
+  registerDeviceId?: string | null
+  serialNumber?: string | null
+  model?: string | null
+  connectionStatus?: string | null
+  pairingExpiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -839,10 +1191,17 @@ export type CameraUpdateWithoutCreatorInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   family?: Prisma.FamilyUpdateOneRequiredWithoutCameraNestedInput
   fallEvents?: Prisma.FallEventUpdateManyWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraUncheckedUpdateWithoutCreatorInput = {
@@ -854,9 +1213,16 @@ export type CameraUncheckedUpdateWithoutCreatorInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fallEvents?: Prisma.FallEventUncheckedUpdateManyWithoutCameraNestedInput
+  monitoredMembers?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutCameraNestedInput
 }
 
 export type CameraUncheckedUpdateManyWithoutCreatorInput = {
@@ -868,6 +1234,12 @@ export type CameraUncheckedUpdateManyWithoutCreatorInput = {
   fallDetectionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.StringFieldUpdateOperationsInput | string
   lastOnlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  registerDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pairingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -879,10 +1251,12 @@ export type CameraUncheckedUpdateManyWithoutCreatorInput = {
 
 export type CameraCountOutputType = {
   fallEvents: number
+  monitoredMembers: number
 }
 
 export type CameraCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fallEvents?: boolean | CameraCountOutputTypeCountFallEventsArgs
+  monitoredMembers?: boolean | CameraCountOutputTypeCountMonitoredMembersArgs
 }
 
 /**
@@ -902,6 +1276,13 @@ export type CameraCountOutputTypeCountFallEventsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.FallEventWhereInput
 }
 
+/**
+ * CameraCountOutputType without action
+ */
+export type CameraCountOutputTypeCountMonitoredMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CameraMonitoredMemberWhereInput
+}
+
 
 export type CameraSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -913,11 +1294,18 @@ export type CameraSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   fallDetectionEnabled?: boolean
   status?: boolean
   lastOnlineAt?: boolean
+  vendor?: boolean
+  registerDeviceId?: boolean
+  serialNumber?: boolean
+  model?: boolean
+  connectionStatus?: boolean
+  pairingExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   creator?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   fallEvents?: boolean | Prisma.Camera$fallEventsArgs<ExtArgs>
+  monitoredMembers?: boolean | Prisma.Camera$monitoredMembersArgs<ExtArgs>
   _count?: boolean | Prisma.CameraCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["camera"]>
 
@@ -931,6 +1319,12 @@ export type CameraSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   fallDetectionEnabled?: boolean
   status?: boolean
   lastOnlineAt?: boolean
+  vendor?: boolean
+  registerDeviceId?: boolean
+  serialNumber?: boolean
+  model?: boolean
+  connectionStatus?: boolean
+  pairingExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   creator?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -947,6 +1341,12 @@ export type CameraSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   fallDetectionEnabled?: boolean
   status?: boolean
   lastOnlineAt?: boolean
+  vendor?: boolean
+  registerDeviceId?: boolean
+  serialNumber?: boolean
+  model?: boolean
+  connectionStatus?: boolean
+  pairingExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   creator?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -963,15 +1363,22 @@ export type CameraSelectScalar = {
   fallDetectionEnabled?: boolean
   status?: boolean
   lastOnlineAt?: boolean
+  vendor?: boolean
+  registerDeviceId?: boolean
+  serialNumber?: boolean
+  model?: boolean
+  connectionStatus?: boolean
+  pairingExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CameraOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "creatorUserId" | "name" | "locationLabel" | "connectionUrl" | "fallDetectionEnabled" | "status" | "lastOnlineAt" | "createdAt" | "updatedAt", ExtArgs["result"]["camera"]>
+export type CameraOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "creatorUserId" | "name" | "locationLabel" | "connectionUrl" | "fallDetectionEnabled" | "status" | "lastOnlineAt" | "vendor" | "registerDeviceId" | "serialNumber" | "model" | "connectionStatus" | "pairingExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["camera"]>
 export type CameraInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   fallEvents?: boolean | Prisma.Camera$fallEventsArgs<ExtArgs>
+  monitoredMembers?: boolean | Prisma.Camera$monitoredMembersArgs<ExtArgs>
   _count?: boolean | Prisma.CameraCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CameraIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -989,6 +1396,7 @@ export type $CameraPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     creator: Prisma.$ProfilePayload<ExtArgs>
     family: Prisma.$FamilyPayload<ExtArgs>
     fallEvents: Prisma.$FallEventPayload<ExtArgs>[]
+    monitoredMembers: Prisma.$CameraMonitoredMemberPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1000,6 +1408,24 @@ export type $CameraPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     fallDetectionEnabled: boolean
     status: string
     lastOnlineAt: Date | null
+    /**
+     * `generic` (manual stream address) or `dahua` (registers with the gateway).
+     */
+    vendor: string
+    /**
+     * Device id the camera registers with at the gateway; issued while pairing.
+     */
+    registerDeviceId: string | null
+    /**
+     * Reported by the gateway; never returned to clients.
+     */
+    serialNumber: string | null
+    model: string | null
+    /**
+     * `pending`, `online` or `offline` for gateway cameras; null for generic.
+     */
+    connectionStatus: string | null
+    pairingExpiresAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["camera"]>
@@ -1399,6 +1825,7 @@ export interface Prisma__CameraClient<T, Null = never, ExtArgs extends runtime.T
   creator<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   family<T extends Prisma.FamilyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   fallEvents<T extends Prisma.Camera$fallEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Camera$fallEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FallEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  monitoredMembers<T extends Prisma.Camera$monitoredMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Camera$monitoredMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CameraMonitoredMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1437,6 +1864,12 @@ export interface CameraFieldRefs {
   readonly fallDetectionEnabled: Prisma.FieldRef<"Camera", 'Boolean'>
   readonly status: Prisma.FieldRef<"Camera", 'String'>
   readonly lastOnlineAt: Prisma.FieldRef<"Camera", 'DateTime'>
+  readonly vendor: Prisma.FieldRef<"Camera", 'String'>
+  readonly registerDeviceId: Prisma.FieldRef<"Camera", 'String'>
+  readonly serialNumber: Prisma.FieldRef<"Camera", 'String'>
+  readonly model: Prisma.FieldRef<"Camera", 'String'>
+  readonly connectionStatus: Prisma.FieldRef<"Camera", 'String'>
+  readonly pairingExpiresAt: Prisma.FieldRef<"Camera", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Camera", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Camera", 'DateTime'>
 }
@@ -1861,6 +2294,30 @@ export type Camera$fallEventsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.FallEventScalarFieldEnum | Prisma.FallEventScalarFieldEnum[]
+}
+
+/**
+ * Camera.monitoredMembers
+ */
+export type Camera$monitoredMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CameraMonitoredMember
+   */
+  select?: Prisma.CameraMonitoredMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CameraMonitoredMember
+   */
+  omit?: Prisma.CameraMonitoredMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CameraMonitoredMemberInclude<ExtArgs> | null
+  where?: Prisma.CameraMonitoredMemberWhereInput
+  orderBy?: Prisma.CameraMonitoredMemberOrderByWithRelationInput | Prisma.CameraMonitoredMemberOrderByWithRelationInput[]
+  cursor?: Prisma.CameraMonitoredMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CameraMonitoredMemberScalarFieldEnum | Prisma.CameraMonitoredMemberScalarFieldEnum[]
 }
 
 /**

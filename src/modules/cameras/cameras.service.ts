@@ -1,25 +1,52 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
+  BusinessRuleError,
   ForbiddenError,
   NotFoundError,
+  ServiceUnavailableError,
+  UnauthorizedError,
   ValidationError,
 } from '../../common/errors/app.error';
 import { isMinor } from '../../common/utils/age.util';
+import { secretMatches } from '../../common/utils/secret-compare.util';
 import {
+  CameraConnectionDto,
   CameraCursor,
   CameraListQueryDto,
   CreateCameraDto,
+  MediaAuthDto,
   UpdateCameraDto,
 } from './dto/camera.dto';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
-import { CAMERA_UPDATED_EVENT } from './cameras.constants';
-import { CamerasRepository } from './cameras.repository';
+import {
+  signCameraViewToken,
+  verifyCameraViewToken,
+} from './camera-view-token';
+import {
+  CAMERA_GATEWAY_MEDIA_USER,
+  CAMERA_PAIRING_TTL_MS,
+  CAMERA_UPDATED_EVENT,
+  CAMERA_VIEW_TOKEN_TTL_SECONDS,
+} from './cameras.constants';
+import {
+  CameraPairing,
+  CamerasRepository,
+  InternalCameraRow,
+} from './cameras.repository';
 
 const cursorSchema = z
   .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
   .transform(([createdAt, id]) => ({ createdAt: new Date(createdAt), id }));
+
+const uuidSchema = z.string().uuid();
+
+type FamilyAccess = NonNullable<
+  Awaited<ReturnType<CamerasRepository['getFamilyAccess']>>
+>;
 
 @Injectable()
 export class CamerasService {
@@ -28,18 +55,22 @@ export class CamerasService {
   constructor(
     private readonly repository: CamerasRepository,
     private readonly realtime: RealtimeGateway,
+    private readonly config: ConfigService,
   ) {}
 
   async create(userId: string, familyId: string, dto: CreateCameraDto) {
-    const result = await this.repository.create(userId, familyId, dto);
+    const pairing = dto.vendor === 'dahua' ? this.newPairing() : undefined;
+    const result = await this.repository.create(userId, familyId, dto, pairing);
     if (result.outcome === 'forbidden') this.denied();
+    if (result.outcome === 'invalid_members') this.invalidMembers();
     await this.broadcast(familyId, result.camera.id);
-    return this.mapCamera(result.camera);
+    return this.mapCamera(result.camera, true);
   }
 
   async list(userId: string, familyId: string, query: CameraListQueryDto) {
     const access = await this.requireReadAccess(userId, familyId);
-    if (!this.isCameraAdmin(access, userId) && query.active !== 'true') {
+    const admin = this.isCameraAdmin(access, userId);
+    if (!admin && query.active !== 'true') {
       this.denied();
     }
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
@@ -48,7 +79,7 @@ export class CamerasService {
     const pageRows = hasMore ? rows.slice(0, query.limit) : rows;
     const last = pageRows.at(-1);
     return {
-      data: pageRows.map((row) => this.mapCamera(row)),
+      data: pageRows.map((row) => this.mapCamera(row, admin)),
       pagination: {
         limit: query.limit,
         nextCursor:
@@ -60,14 +91,12 @@ export class CamerasService {
 
   async detail(userId: string, familyId: string, cameraId: string) {
     const access = await this.requireReadAccess(userId, familyId);
+    const admin = this.isCameraAdmin(access, userId);
     const camera = await this.repository.find(familyId, cameraId);
-    if (
-      !camera ||
-      (!this.isCameraAdmin(access, userId) && camera.status !== 'active')
-    ) {
+    if (!camera || (!admin && camera.status !== 'active')) {
       this.notFound();
     }
-    return this.mapCamera(camera);
+    return this.mapCamera(camera, admin);
   }
 
   async update(
@@ -84,8 +113,15 @@ export class CamerasService {
     );
     if (result.outcome === 'forbidden') this.denied();
     if (result.outcome === 'not_found') this.notFound();
+    if (result.outcome === 'invalid_members') this.invalidMembers();
+    if (result.outcome === 'invalid_configuration') {
+      throw new BusinessRuleError(
+        ErrorCode.CAMERA_INVALID_CONFIGURATION,
+        'Chỉ camera kết nối qua SafeNet, có ít nhất một người được theo dõi, mới bật được phát hiện té ngã',
+      );
+    }
     await this.broadcast(familyId, cameraId);
-    return this.mapCamera(result.camera);
+    return this.mapCamera(result.camera, true);
   }
 
   async deactivate(userId: string, familyId: string, cameraId: string) {
@@ -93,6 +129,127 @@ export class CamerasService {
     if (result.outcome === 'forbidden') this.denied();
     if (result.outcome === 'not_found') this.notFound();
     await this.broadcast(familyId, cameraId);
+  }
+
+  /** A new device id for a gateway camera that has to pair again. */
+  async restartPairing(userId: string, familyId: string, cameraId: string) {
+    const result = await this.repository.restartPairing(
+      userId,
+      familyId,
+      cameraId,
+      this.newPairing(),
+    );
+    if (result.outcome === 'forbidden') this.denied();
+    if (result.outcome === 'not_found') this.notFound();
+    if (result.outcome === 'invalid_configuration') {
+      throw new BusinessRuleError(
+        ErrorCode.CAMERA_INACTIVE,
+        'Chỉ ghép nối lại được camera SafeNet đang hoạt động',
+      );
+    }
+    await this.broadcast(familyId, cameraId);
+    return this.mapCamera(result.camera, true);
+  }
+
+  /**
+   * A short-lived token that lets the caller watch one camera's stream at
+   * the media server. The stream address itself carries no secret.
+   */
+  async createViewToken(userId: string, familyId: string, cameraId: string) {
+    await this.requireReadAccess(userId, familyId);
+    const camera = await this.repository.find(familyId, cameraId);
+    if (!camera || camera.status !== 'active') this.notFound();
+    if (camera.vendor !== 'dahua') {
+      throw new BusinessRuleError(
+        ErrorCode.CAMERA_INVALID_CONFIGURATION,
+        'Camera này không xem trực tiếp qua SafeNet được',
+      );
+    }
+    const secret = this.cameraConfig('viewTokenSecret');
+    const mediaBaseUrl = this.cameraConfig('mediaBaseUrl');
+    if (!secret || !mediaBaseUrl) {
+      throw new ServiceUnavailableError('Máy chủ xem camera chưa sẵn sàng');
+    }
+    const exp = Math.floor(Date.now() / 1000) + CAMERA_VIEW_TOKEN_TTL_SECONDS;
+    return {
+      token: signCameraViewToken({ cameraId, familyId, userId, exp }, secret),
+      expiresAt: new Date(exp * 1000).toISOString(),
+      streamUrl: `${mediaBaseUrl.replace(/\/+$/, '')}/${cameraId}/index.m3u8`,
+    };
+  }
+
+  /** For the gateway: the device ids it should accept now. */
+  async listRegistrations() {
+    const rows = await this.repository.listRegistrations(new Date());
+    return rows.map((row) => ({
+      cameraId: row.id,
+      deviceId: row.registerDeviceId,
+      streamPath: row.id,
+      fallDetectionEnabled: row.fallDetectionEnabled,
+    }));
+  }
+
+  /** For the gateway: a registered camera came online or went offline. */
+  async reportConnection(deviceId: string, dto: CameraConnectionDto) {
+    const result = await this.repository.reportConnection(
+      deviceId,
+      dto,
+      new Date(),
+    );
+    if (!result) this.notFound();
+    if (result.changed) {
+      await this.broadcast(result.camera.familyId, result.camera.id);
+    }
+    return {
+      cameraId: result.camera.id,
+      streamPath: result.camera.id,
+      fallDetectionEnabled: result.camera.fallDetectionEnabled,
+    };
+  }
+
+  /**
+   * The media server asks whether a request may go on. The gateway
+   * publishes with the service token; a viewer reads with a view token
+   * whose access is checked again here, so a removed member stops at once.
+   */
+  async authorizeMedia(dto: MediaAuthDto) {
+    const path = dto.path.replace(/^\/+|\/+$/g, '');
+    if (!uuidSchema.safeParse(path).success) this.mediaDenied();
+
+    if (dto.action === 'publish') {
+      const allowed =
+        dto.user === CAMERA_GATEWAY_MEDIA_USER &&
+        secretMatches(dto.password, this.cameraConfig('serviceToken'));
+      if (!allowed || !(await this.repository.findStreamable(path))) {
+        this.mediaDenied();
+      }
+      return;
+    }
+
+    if (dto.action !== 'read') this.mediaDenied();
+    const token =
+      dto.token ||
+      new URLSearchParams(dto.query).get('token') ||
+      (dto.user === 'token' ? dto.password : '');
+    const claims = verifyCameraViewToken(
+      token,
+      this.cameraConfig('viewTokenSecret'),
+    );
+    if (!claims || claims.cameraId !== path) this.mediaDenied();
+    const camera = await this.repository.findStreamable(path);
+    const access = await this.repository.getFamilyAccess(
+      claims.userId,
+      claims.familyId,
+    );
+    if (
+      !camera ||
+      camera.familyId !== claims.familyId ||
+      !access ||
+      access.isHired ||
+      isMinor(access.profile?.dateOfBirth)
+    ) {
+      this.mediaDenied();
+    }
   }
 
   /** After the write committed; a delivery failure never undoes it. */
@@ -110,14 +267,23 @@ export class CamerasService {
     }
   }
 
-  private isCameraAdmin(
-    access: {
-      canManageCare: boolean;
-      isHired: boolean;
-      family: { ownerUserId: string };
-    },
-    userId: string,
-  ) {
+  private newPairing(): CameraPairing {
+    if (!this.cameraConfig('gatewayHost')) {
+      throw new ServiceUnavailableError('Máy chủ camera chưa được cấu hình');
+    }
+    return {
+      deviceId: `sn-${randomBytes(8).toString('hex')}`,
+      expiresAt: new Date(Date.now() + CAMERA_PAIRING_TTL_MS),
+    };
+  }
+
+  private cameraConfig(
+    key: 'gatewayHost' | 'mediaBaseUrl' | 'serviceToken' | 'viewTokenSecret',
+  ): string {
+    return this.config.get<string>(`cameras.${key}`) ?? '';
+  }
+
+  private isCameraAdmin(access: FamilyAccess, userId: string) {
     return (
       (access.canManageCare && !access.isHired) ||
       access.family.ownerUserId === userId
@@ -132,15 +298,46 @@ export class CamerasService {
     return access;
   }
 
-  private mapCamera(row: any) {
+  /**
+   * Safe metadata only: never the stream address or the serial number.
+   * The device id to pair with goes only to camera admins, while pairing.
+   */
+  private mapCamera(row: InternalCameraRow, includePairing: boolean) {
+    const gateway = row.vendor === 'dahua';
+    const pairingOpen =
+      gateway &&
+      row.connectionStatus === 'pending' &&
+      row.pairingExpiresAt !== null &&
+      row.pairingExpiresAt.getTime() > Date.now();
+    const connectivityStatus = !gateway
+      ? ('unknown' as const)
+      : row.connectionStatus === 'pending' && !pairingOpen
+        ? ('pairing_expired' as const)
+        : (row.connectionStatus as 'pending' | 'online' | 'offline');
     return {
       id: row.id,
       familyId: row.familyId,
       name: row.name,
       locationLabel: row.locationLabel,
+      vendor: row.vendor,
       isActive: row.status === 'active',
-      connectivityStatus: 'unknown' as const,
-      hasConnectionConfiguration: Boolean(row.connectionUrl),
+      connectivityStatus,
+      lastOnlineAt: row.lastOnlineAt,
+      model: row.model,
+      fallDetectionEnabled: row.fallDetectionEnabled,
+      monitoredMemberIds: row.monitoredMembers.map((m) => m.memberId),
+      hasConnectionConfiguration: gateway || Boolean(row.connectionUrl),
+      pairing:
+        includePairing && pairingOpen
+          ? {
+              deviceId: row.registerDeviceId,
+              gatewayHost: this.cameraConfig('gatewayHost'),
+              gatewayPort: this.config.get<number>(
+                'cameras.gatewayRegisterPort',
+              ),
+              expiresAt: row.pairingExpiresAt,
+            }
+          : null,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
@@ -165,6 +362,17 @@ export class CamerasService {
         'Invalid cursor',
       );
     }
+  }
+
+  private invalidMembers(): never {
+    throw new BusinessRuleError(
+      ErrorCode.CAMERA_INVALID_CONFIGURATION,
+      'Người được theo dõi phải là thành viên đã tham gia gia đình này',
+    );
+  }
+
+  private mediaDenied(): never {
+    throw new UnauthorizedError('Không được xem camera này');
   }
 
   private denied(): never {
