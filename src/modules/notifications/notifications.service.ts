@@ -527,6 +527,9 @@ export class NotificationsService {
       ...(typeof metadata.balanceStatus === 'string'
         ? { balanceStatus: metadata.balanceStatus }
         : {}),
+      ...(typeof metadata.requestId === 'string'
+        ? { requestId: metadata.requestId }
+        : {}),
     };
   }
 

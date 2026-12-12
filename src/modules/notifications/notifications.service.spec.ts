@@ -513,4 +513,20 @@ describe('NotificationsService', () => {
       'dead-token',
     );
   });
+
+  it('preserves metadata.requestId for dob_change_requested notifications', async () => {
+    const { repository, service } = setup();
+    const requestId = crypto.randomUUID();
+    const memberId = crypto.randomUUID();
+    repository.findOwned.mockResolvedValue({
+      ...row,
+      notification_type: 'dob_change_requested',
+      metadata: { requestId, memberId },
+    });
+
+    const result = await service.getOne(USER_ID, NOTIFICATION_ID);
+
+    expect(result.metadata.requestId).toBe(requestId);
+    expect(result.metadata.memberId).toBe(memberId);
+  });
 });
