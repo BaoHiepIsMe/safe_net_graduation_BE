@@ -18,6 +18,7 @@ import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway'
 import { FamilyAccessService } from '../families/family-access.service';
 import { GeofenceEvaluationService } from '../geofences/geofence-evaluation.service';
 import {
+  IngestBatchLocationDto,
   IngestLocationDto,
   LocationHistoryCursor,
   LocationHistoryQueryDto,
@@ -74,6 +75,12 @@ export class LocationsService {
         'Thiết bị đã ngừng hoạt động',
       );
     }
+    if (result.outcome === 'not_primary') {
+      throw new BusinessRuleError(
+        ErrorCode.DEVICE_NOT_PRIMARY,
+        'Thiết bị không phải thiết bị định vị chính',
+      );
+    }
 
     const location = this.mapLocation(result.history);
     if (result.currentUpdated) {
@@ -84,32 +91,101 @@ export class LocationsService {
         longitude: location.longitude,
         recordedAt: location.recordedAt,
       });
-      const payload = {
-        userId,
-        location: {
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          batteryLevel: location.batteryLevel,
-          recordedAt: location.recordedAt,
-          updatedAt: location.createdAt,
-        },
-      };
-      const recipients = new Set([userId, ...result.recipientUserIds]);
-      recipients.forEach((recipientUserId) => {
-        try {
-          this.realtimeGateway.emitToUser(
-            recipientUserId,
-            LOCATION_EVENT_NAME,
-            payload,
-          );
-        } catch {
-          this.logger.warn('Realtime location delivery failed after commit');
-        }
-      });
+      this.emitLiveLocation(userId, location, result.recipientUserIds);
     }
 
     return { ...location, currentUpdated: result.currentUpdated };
+  }
+
+  async ingestBatch(
+    userId: string,
+    deviceId: string,
+    dto: IngestBatchLocationDto,
+  ) {
+    let result;
+    try {
+      result = await this.locationsRepository.ingestBatch(userId, deviceId, dto);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2034'
+      ) {
+        throw new ConflictError(
+          'Vị trí đang được cập nhật đồng thời; vui lòng thử lại',
+          ErrorCode.INVALID_LOCATION,
+        );
+      }
+      throw error;
+    }
+
+    if (result.outcome === 'not_found') this.throwDeviceNotFound();
+    if (result.outcome === 'inactive') {
+      throw new BusinessRuleError(
+        ErrorCode.DEVICE_INACTIVE,
+        'Thiết bị đã ngừng hoạt động',
+      );
+    }
+    if (result.outcome === 'not_primary') {
+      throw new BusinessRuleError(
+        ErrorCode.DEVICE_NOT_PRIMARY,
+        'Thiết bị không phải thiết bị định vị chính',
+      );
+    }
+
+    for (const point of result.acceptedForGeofence) {
+      await this.geofenceEvaluation.evaluateCommittedLocation({
+        id: point.id,
+        userId,
+        latitude: Number(point.latitude),
+        longitude: Number(point.longitude),
+        recordedAt: point.recordedAt,
+      });
+    }
+
+    const latest = result.latestHistory
+      ? this.mapLocation(result.latestHistory)
+      : null;
+    if (result.currentUpdated && latest) {
+      this.emitLiveLocation(userId, latest, result.recipientUserIds);
+    }
+
+    return {
+      storedCount: result.storedCount,
+      currentUpdated: result.currentUpdated,
+      latest,
+    };
+  }
+
+  private emitLiveLocation(
+    userId: string,
+    location: ReturnType<LocationsService['mapLocation']>,
+    recipientUserIds: string[],
+  ) {
+    const payload = {
+      userId,
+      location: {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        accuracy: location.accuracy,
+        speed: location.speed,
+        heading: location.heading,
+        batteryLevel: location.batteryLevel,
+        recordedAt: location.recordedAt,
+        updatedAt: location.createdAt,
+      },
+    };
+    const recipients = new Set([userId, ...recipientUserIds]);
+    recipients.forEach((recipientUserId) => {
+      try {
+        this.realtimeGateway.emitToUser(
+          recipientUserId,
+          LOCATION_EVENT_NAME,
+          payload,
+        );
+      } catch {
+        this.logger.warn('Realtime location delivery failed after commit');
+      }
+    });
   }
 
   async getOwnCurrent(userId: string) {
@@ -293,6 +369,8 @@ export class LocationsService {
     latitude: Prisma.Decimal;
     longitude: Prisma.Decimal;
     accuracy: number | null;
+    speed: number | null;
+    heading: number | null;
     batteryLevel: number | null;
     recordedAt: Date;
     updatedAt: Date;
@@ -301,6 +379,8 @@ export class LocationsService {
       latitude: Number(location.latitude),
       longitude: Number(location.longitude),
       accuracy: location.accuracy,
+      speed: location.speed,
+      heading: location.heading,
       batteryLevel: location.batteryLevel,
       recordedAt: location.recordedAt,
       updatedAt: location.updatedAt,
@@ -331,6 +411,8 @@ export class LocationsService {
         latitude: Number(row.latitude),
         longitude: Number(row.longitude),
         accuracy: row.accuracy,
+        speed: row.speed,
+        heading: row.heading,
         batteryLevel: row.battery_level,
         recordedAt: row.recorded_at,
         updatedAt: row.updated_at,

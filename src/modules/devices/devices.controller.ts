@@ -126,6 +126,19 @@ export class DevicesController {
     return this.devicesService.heartbeat(user.id, params.deviceId, dto);
   }
 
+  @Post(':deviceId/claim-primary')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Đặt thiết bị này làm thiết bị định vị chính' })
+  @ApiParam({ name: 'deviceId', format: 'uuid' })
+  @ApiResponse({ status: 200, schema: deviceSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 409, 422, 429, 500)
+  claimPrimary(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(deviceIdParamSchema)) params: DeviceIdParam,
+  ) {
+    return this.devicesService.claimPrimary(user.id, params.deviceId);
+  }
+
   @Delete(':deviceId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Ngừng hoạt động thiết bị và gỡ FCM token' })

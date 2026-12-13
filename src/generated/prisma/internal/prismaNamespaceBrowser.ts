@@ -219,6 +219,8 @@ export const CurrentLocationScalarFieldEnum = {
   latitude: 'latitude',
   longitude: 'longitude',
   accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
   batteryLevel: 'batteryLevel',
   recordedAt: 'recordedAt',
   updatedAt: 'updatedAt'
@@ -262,6 +264,7 @@ export const DeviceScalarFieldEnum = {
   fcmToken: 'fcmToken',
   batteryLevel: 'batteryLevel',
   isActive: 'isActive',
+  isPrimaryTracking: 'isPrimaryTracking',
   lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

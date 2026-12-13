@@ -30,6 +30,8 @@ export type CurrentLocationAvgAggregateOutputType = {
   latitude: runtime.Decimal | null
   longitude: runtime.Decimal | null
   accuracy: number | null
+  speed: number | null
+  heading: number | null
   batteryLevel: number | null
 }
 
@@ -37,6 +39,8 @@ export type CurrentLocationSumAggregateOutputType = {
   latitude: runtime.Decimal | null
   longitude: runtime.Decimal | null
   accuracy: number | null
+  speed: number | null
+  heading: number | null
   batteryLevel: number | null
 }
 
@@ -48,6 +52,8 @@ export type CurrentLocationMinAggregateOutputType = {
   latitude: runtime.Decimal | null
   longitude: runtime.Decimal | null
   accuracy: number | null
+  speed: number | null
+  heading: number | null
   batteryLevel: number | null
   recordedAt: Date | null
   updatedAt: Date | null
@@ -61,6 +67,8 @@ export type CurrentLocationMaxAggregateOutputType = {
   latitude: runtime.Decimal | null
   longitude: runtime.Decimal | null
   accuracy: number | null
+  speed: number | null
+  heading: number | null
   batteryLevel: number | null
   recordedAt: Date | null
   updatedAt: Date | null
@@ -74,6 +82,8 @@ export type CurrentLocationCountAggregateOutputType = {
   latitude: number
   longitude: number
   accuracy: number
+  speed: number
+  heading: number
   batteryLevel: number
   recordedAt: number
   updatedAt: number
@@ -85,6 +95,8 @@ export type CurrentLocationAvgAggregateInputType = {
   latitude?: true
   longitude?: true
   accuracy?: true
+  speed?: true
+  heading?: true
   batteryLevel?: true
 }
 
@@ -92,6 +104,8 @@ export type CurrentLocationSumAggregateInputType = {
   latitude?: true
   longitude?: true
   accuracy?: true
+  speed?: true
+  heading?: true
   batteryLevel?: true
 }
 
@@ -103,6 +117,8 @@ export type CurrentLocationMinAggregateInputType = {
   latitude?: true
   longitude?: true
   accuracy?: true
+  speed?: true
+  heading?: true
   batteryLevel?: true
   recordedAt?: true
   updatedAt?: true
@@ -116,6 +132,8 @@ export type CurrentLocationMaxAggregateInputType = {
   latitude?: true
   longitude?: true
   accuracy?: true
+  speed?: true
+  heading?: true
   batteryLevel?: true
   recordedAt?: true
   updatedAt?: true
@@ -129,6 +147,8 @@ export type CurrentLocationCountAggregateInputType = {
   latitude?: true
   longitude?: true
   accuracy?: true
+  speed?: true
+  heading?: true
   batteryLevel?: true
   recordedAt?: true
   updatedAt?: true
@@ -229,6 +249,8 @@ export type CurrentLocationGroupByOutputType = {
   latitude: runtime.Decimal
   longitude: runtime.Decimal
   accuracy: number | null
+  speed: number | null
+  heading: number | null
   batteryLevel: number | null
   recordedAt: Date
   updatedAt: Date
@@ -265,6 +287,8 @@ export type CurrentLocationWhereInput = {
   latitude?: Prisma.DecimalFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
+  speed?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
+  heading?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
   batteryLevel?: Prisma.IntNullableFilter<"CurrentLocation"> | number | null
   recordedAt?: Prisma.DateTimeFilter<"CurrentLocation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CurrentLocation"> | Date | string
@@ -282,6 +306,8 @@ export type CurrentLocationOrderByWithRelationInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrderInput | Prisma.SortOrder
+  speed?: Prisma.SortOrderInput | Prisma.SortOrder
+  heading?: Prisma.SortOrderInput | Prisma.SortOrder
   batteryLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -302,6 +328,8 @@ export type CurrentLocationWhereUniqueInput = Prisma.AtLeast<{
   latitude?: Prisma.DecimalFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
+  speed?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
+  heading?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
   batteryLevel?: Prisma.IntNullableFilter<"CurrentLocation"> | number | null
   recordedAt?: Prisma.DateTimeFilter<"CurrentLocation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CurrentLocation"> | Date | string
@@ -319,6 +347,8 @@ export type CurrentLocationOrderByWithAggregationInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrderInput | Prisma.SortOrder
+  speed?: Prisma.SortOrderInput | Prisma.SortOrder
+  heading?: Prisma.SortOrderInput | Prisma.SortOrder
   batteryLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -340,6 +370,8 @@ export type CurrentLocationScalarWhereWithAggregatesInput = {
   latitude?: Prisma.DecimalWithAggregatesFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalWithAggregatesFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.FloatNullableWithAggregatesFilter<"CurrentLocation"> | number | null
+  speed?: Prisma.FloatNullableWithAggregatesFilter<"CurrentLocation"> | number | null
+  heading?: Prisma.FloatNullableWithAggregatesFilter<"CurrentLocation"> | number | null
   batteryLevel?: Prisma.IntNullableWithAggregatesFilter<"CurrentLocation"> | number | null
   recordedAt?: Prisma.DateTimeWithAggregatesFilter<"CurrentLocation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CurrentLocation"> | Date | string
@@ -349,6 +381,8 @@ export type CurrentLocationCreateInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -366,6 +400,8 @@ export type CurrentLocationUncheckedCreateInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -375,6 +411,8 @@ export type CurrentLocationUpdateInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,6 +430,8 @@ export type CurrentLocationUncheckedUpdateInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -405,6 +445,8 @@ export type CurrentLocationCreateManyInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -414,6 +456,8 @@ export type CurrentLocationUpdateManyMutationInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -427,6 +471,8 @@ export type CurrentLocationUncheckedUpdateManyInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -440,6 +486,8 @@ export type CurrentLocationCountOrderByAggregateInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrder
+  speed?: Prisma.SortOrder
+  heading?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -449,6 +497,8 @@ export type CurrentLocationAvgOrderByAggregateInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrder
+  speed?: Prisma.SortOrder
+  heading?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
 }
 
@@ -460,6 +510,8 @@ export type CurrentLocationMaxOrderByAggregateInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrder
+  speed?: Prisma.SortOrder
+  heading?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -473,6 +525,8 @@ export type CurrentLocationMinOrderByAggregateInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrder
+  speed?: Prisma.SortOrder
+  heading?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -482,6 +536,8 @@ export type CurrentLocationSumOrderByAggregateInput = {
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
   accuracy?: Prisma.SortOrder
+  speed?: Prisma.SortOrder
+  heading?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
 }
 
@@ -668,6 +724,8 @@ export type CurrentLocationCreateWithoutDeviceInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -683,6 +741,8 @@ export type CurrentLocationUncheckedCreateWithoutDeviceInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -725,6 +785,8 @@ export type CurrentLocationScalarWhereInput = {
   latitude?: Prisma.DecimalFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFilter<"CurrentLocation"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
+  speed?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
+  heading?: Prisma.FloatNullableFilter<"CurrentLocation"> | number | null
   batteryLevel?: Prisma.IntNullableFilter<"CurrentLocation"> | number | null
   recordedAt?: Prisma.DateTimeFilter<"CurrentLocation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CurrentLocation"> | Date | string
@@ -734,6 +796,8 @@ export type CurrentLocationCreateWithoutMemberInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -749,6 +813,8 @@ export type CurrentLocationUncheckedCreateWithoutMemberInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -784,6 +850,8 @@ export type CurrentLocationCreateWithoutSourceInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -799,6 +867,8 @@ export type CurrentLocationUncheckedCreateWithoutSourceInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -824,6 +894,8 @@ export type CurrentLocationUpdateWithoutSourceInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -839,6 +911,8 @@ export type CurrentLocationUncheckedUpdateWithoutSourceInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -848,6 +922,8 @@ export type CurrentLocationCreateWithoutOwnerInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -863,6 +939,8 @@ export type CurrentLocationUncheckedCreateWithoutOwnerInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -888,6 +966,8 @@ export type CurrentLocationUpdateWithoutOwnerInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -903,6 +983,8 @@ export type CurrentLocationUncheckedUpdateWithoutOwnerInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -915,6 +997,8 @@ export type CurrentLocationCreateManyDeviceInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -924,6 +1008,8 @@ export type CurrentLocationUpdateWithoutDeviceInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -939,6 +1025,8 @@ export type CurrentLocationUncheckedUpdateWithoutDeviceInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -951,6 +1039,8 @@ export type CurrentLocationUncheckedUpdateManyWithoutDeviceInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -963,6 +1053,8 @@ export type CurrentLocationCreateManyMemberInput = {
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: number | null
+  speed?: number | null
+  heading?: number | null
   batteryLevel?: number | null
   recordedAt: Date | string
   updatedAt?: Date | string
@@ -972,6 +1064,8 @@ export type CurrentLocationUpdateWithoutMemberInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -987,6 +1081,8 @@ export type CurrentLocationUncheckedUpdateWithoutMemberInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -999,6 +1095,8 @@ export type CurrentLocationUncheckedUpdateManyWithoutMemberInput = {
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  speed?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  heading?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1014,6 +1112,8 @@ export type CurrentLocationSelect<ExtArgs extends runtime.Types.Extensions.Inter
   latitude?: boolean
   longitude?: boolean
   accuracy?: boolean
+  speed?: boolean
+  heading?: boolean
   batteryLevel?: boolean
   recordedAt?: boolean
   updatedAt?: boolean
@@ -1031,6 +1131,8 @@ export type CurrentLocationSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   latitude?: boolean
   longitude?: boolean
   accuracy?: boolean
+  speed?: boolean
+  heading?: boolean
   batteryLevel?: boolean
   recordedAt?: boolean
   updatedAt?: boolean
@@ -1048,6 +1150,8 @@ export type CurrentLocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   latitude?: boolean
   longitude?: boolean
   accuracy?: boolean
+  speed?: boolean
+  heading?: boolean
   batteryLevel?: boolean
   recordedAt?: boolean
   updatedAt?: boolean
@@ -1065,12 +1169,14 @@ export type CurrentLocationSelectScalar = {
   latitude?: boolean
   longitude?: boolean
   accuracy?: boolean
+  speed?: boolean
+  heading?: boolean
   batteryLevel?: boolean
   recordedAt?: boolean
   updatedAt?: boolean
 }
 
-export type CurrentLocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "memberId" | "deviceId" | "locationId" | "latitude" | "longitude" | "accuracy" | "batteryLevel" | "recordedAt" | "updatedAt", ExtArgs["result"]["currentLocation"]>
+export type CurrentLocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "memberId" | "deviceId" | "locationId" | "latitude" | "longitude" | "accuracy" | "speed" | "heading" | "batteryLevel" | "recordedAt" | "updatedAt", ExtArgs["result"]["currentLocation"]>
 export type CurrentLocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   member?: boolean | Prisma.CurrentLocation$memberArgs<ExtArgs>
@@ -1106,6 +1212,8 @@ export type $CurrentLocationPayload<ExtArgs extends runtime.Types.Extensions.Int
     latitude: runtime.Decimal
     longitude: runtime.Decimal
     accuracy: number | null
+    speed: number | null
+    heading: number | null
     batteryLevel: number | null
     recordedAt: Date
     updatedAt: Date
@@ -1543,6 +1651,8 @@ export interface CurrentLocationFieldRefs {
   readonly latitude: Prisma.FieldRef<"CurrentLocation", 'Decimal'>
   readonly longitude: Prisma.FieldRef<"CurrentLocation", 'Decimal'>
   readonly accuracy: Prisma.FieldRef<"CurrentLocation", 'Float'>
+  readonly speed: Prisma.FieldRef<"CurrentLocation", 'Float'>
+  readonly heading: Prisma.FieldRef<"CurrentLocation", 'Float'>
   readonly batteryLevel: Prisma.FieldRef<"CurrentLocation", 'Int'>
   readonly recordedAt: Prisma.FieldRef<"CurrentLocation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CurrentLocation", 'DateTime'>

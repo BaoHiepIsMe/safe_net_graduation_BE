@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.10.1
- * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
+ * Prisma Client JS version: 7.9.1
+ * Query Engine version: e922089b7d7502aff4249d5da3420f6fa55fc6ad
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.10.1",
-  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
+  client: "7.9.1",
+  engine: "e922089b7d7502aff4249d5da3420f6fa55fc6ad"
 }
 
 /**
@@ -3417,6 +3417,8 @@ export const CurrentLocationScalarFieldEnum = {
   latitude: 'latitude',
   longitude: 'longitude',
   accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
   batteryLevel: 'batteryLevel',
   recordedAt: 'recordedAt',
   updatedAt: 'updatedAt'
@@ -3460,6 +3462,7 @@ export const DeviceScalarFieldEnum = {
   fcmToken: 'fcmToken',
   batteryLevel: 'batteryLevel',
   isActive: 'isActive',
+  isPrimaryTracking: 'isPrimaryTracking',
   lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
