@@ -17,10 +17,13 @@ describe('ReminderSchedulerService', () => {
       listPendingNotificationLogs: jest.fn().mockResolvedValue([]),
       markNotificationProcessed: jest.fn().mockResolvedValue({ count: 1 }),
       markUnconfirmedMissed: jest.fn().mockResolvedValue([]),
+      findLogsForBroadcast: jest.fn().mockResolvedValue([]),
+      managerUserIds: jest.fn().mockResolvedValue([]),
     };
     const events = { emitLogsUpdated: jest.fn().mockResolvedValue(undefined) };
     const notifications = {
       processReminderLog: jest.fn().mockResolvedValue([]),
+      notifyFamilyEvent: jest.fn().mockResolvedValue([]),
     };
     return {
       repository,
@@ -99,5 +102,61 @@ describe('ReminderSchedulerService', () => {
       expect.any(Number),
     );
     expect(events.emitLogsUpdated).toHaveBeenCalledWith([LOG], now);
+  });
+
+  it('tells the managers and the creator, not the member, about a missed reminder', async () => {
+    const { repository, notifications, service } = setup();
+    repository.markUnconfirmedMissed.mockResolvedValue([LOG]);
+    repository.findLogsForBroadcast.mockResolvedValue([
+      {
+        id: LOG,
+        reminderId: REMINDER,
+        memberId: 'member-grandma',
+        scheduledAt: new Date('2030-01-01T01:00:00Z'),
+        member: {
+          userId: 'user-grandma',
+          displayName: 'Bà',
+          profile: { fullName: 'Nguyễn Thị A' },
+        },
+        reminder: {
+          familyId: 'family-1',
+          creatorUserId: 'user-grandma',
+          title: 'Uống thuốc',
+        },
+      },
+    ]);
+    repository.managerUserIds.mockResolvedValue(['user-dad', 'user-grandma']);
+    await service.runDue(now);
+    expect(notifications.notifyFamilyEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        familyId: 'family-1',
+        recipientUserIds: ['user-dad'],
+        type: 'reminder_missed',
+        title: 'Bà đã bỏ lỡ nhắc nhở',
+        message: 'Bà chưa xác nhận "Uống thuốc" lúc 08:00.',
+        metadata: {
+          reminderId: REMINDER,
+          reminderLogId: LOG,
+          memberId: 'member-grandma',
+        },
+      }),
+    );
+  });
+
+  it('sends nothing when only the member would hear about it', async () => {
+    const { repository, notifications, service } = setup();
+    repository.markUnconfirmedMissed.mockResolvedValue([LOG]);
+    repository.findLogsForBroadcast.mockResolvedValue([
+      {
+        id: LOG,
+        reminderId: REMINDER,
+        memberId: 'm',
+        scheduledAt: now,
+        member: { userId: 'u', displayName: null, profile: null },
+        reminder: { familyId: 'f', creatorUserId: 'u', title: 'x' },
+      },
+    ]);
+    await service.runDue(now);
+    expect(notifications.notifyFamilyEvent).not.toHaveBeenCalled();
   });
 });

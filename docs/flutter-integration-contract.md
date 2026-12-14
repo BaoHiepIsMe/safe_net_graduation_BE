@@ -119,10 +119,10 @@ If the user's effective age is `< 13` (in `Asia/Ho_Chi_Minh`), `uiMode` is
 locked to `"kid"`; attempting to change `uiMode` away from `"kid"` returns
 `403 UI_MODE_CHANGE_DENIED`. From 13 on, `"kid"` is refused with the same code.
 
-#### Date-of-birth changes that cross 18
+#### Date-of-birth changes by minors or that cross 18
 
-A new `dateOfBirth` that moves the user between minor (< 18) and adult needs a
-family manager's approval while the user is an accepted member of a family
+A new `dateOfBirth` from a minor (< 18), or one that moves an adult to minor,
+needs a family manager's approval while the user is an accepted member of a family
 that has managers other than them. Then `PATCH /profiles/me`:
 
 - saves every other field, but not `dateOfBirth`;
@@ -133,7 +133,7 @@ that has managers other than them. Then `PATCH /profiles/me`:
 - sends `dob_change_requested` (`metadata: { requestId, memberId }`) to the
   managers who can manage the user.
 
-A change that does not cross 18 applies at once and cancels a pending request.
+An adult's change that stays adult applies at once and cancels a pending request.
 Without such managers the change applies at once too, and the family's other
 adults get `dob_changed`.
 
@@ -172,6 +172,9 @@ Terms used below:
      sister | grandfather | grandmother | grandchild | caregiver | other`
    - `isOwner`, `canManageCare`, `isMinor` (age `< 18` in `Asia/Ho_Chi_Minh`),
      `isHired`, `isCareRecipient` (`isMinor || is_care_recipient`)
+   - `ageGroup`: `child` (`< 18`) | `senior` (`>= 60`) | `adult` (everyone
+     else, and a missing date of birth); for the family map filter. Members
+     list and both location reads.
    - `careScopeMemberIds`: member ids; empty unless `isHired`
    - `locationSharingEnabled`: always `true` for a care recipient
    - `role` is gone. Other members' `dateOfBirth` is never returned.
@@ -198,6 +201,9 @@ Terms used below:
    - `GET /families/invitations/pending` items carry the resolved flags plus
      `careManagers` (`id, userId, familyLabel, displayName, isHired, fullName,
      avatarUrl`) so the invitee sees who will look after them.
+   - The invitee gets a `family_invitation` notification (realtime + FCM)
+     with `metadata: { invitationId, familyId }`; the notification's
+     `familyId` is the inviting family, which the invitee is not in yet.
    - Accepting needs a date of birth (`422 PROFILE_DATE_OF_BIRTH_REQUIRED`).
 
 4. **Join by code** (preview, request, approval; both endpoints throttled 10/min):
@@ -246,7 +252,8 @@ Terms used below:
    - `careScopeMemberIds`: Family Admin, hired targets only.
    - `locationSharingEnabled`: **only yourself**. A care recipient cannot turn it
      off (`403 CARE_RECIPIENT_CANNOT_DISABLE_LOCATION_SHARING`, also on
-     `PATCH /profiles/settings`).
+     `PATCH /profiles/settings`, where anyone under 13 is refused the same way
+     even before joining a family).
    - Any change to permissions notifies the family with `family_role_changed`.
 
 6. **Transfer ownership** `POST /families/{familyId}/transfer-ownership` `{ memberId }` (Owner):
@@ -439,7 +446,7 @@ Server events:
 | `message.deleted` | `{ messageId, conversationId }` after an unsend |
 | `presence.changed` | `{ userId, online, lastSeenAt }` sent to the user's family peers |
 | `fall.reported`, `fall.updated` | Fall DTO to the person and their care managers (see [Fall events](#fall-events)) |
-| `call.created`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
+| `call.created`, `call.delivered`, `call.accepted`, `call.rejected`, `call.cancelled`, `call.missed`, `call.ended` | Current Call DTO |
 | `call.signal` | Ephemeral bounded WebRTC offer/answer/ICE/`media_state` relay |
 | `family.membership_revoked` | `{ familyId }` to the removed or leaving user, after their sockets left that family's rooms |
 
@@ -459,7 +466,10 @@ authoritative after disconnects or missed events.
 FCM is a wake-up transport, not delivery truth. Supported notification types
 are `geofence_enter`, `geofence_exit`, `sos_alert`, `fall_detected`,
 `sos_sms_failed`, `sim_balance_low`, `location_signal_lost`, `reminder`,
-`message`, `call_incoming`, and the family membership types. Data contains safe identifiers such as `notificationId` and a
+`reminder_missed` (to the member's care managers and the reminder's creator,
+`metadata: { reminderId, reminderLogId, memberId }`), `message`,
+`call_incoming`, and the family membership types (including
+`family_invitation` to the invitee). Data contains safe identifiers such as `notificationId` and a
 domain record ID; fetch authorized REST detail before rendering sensitive data.
 
 Every visible push carries, in `data`:
@@ -536,9 +546,15 @@ or a Call was accepted.
 - SOS: `active -> resolved|cancelled`; terminal states do not reopen.
 - Calls: `ringing -> accepted|rejected|cancelled|missed`, then
   `accepted -> ended`. Ring timeout defaults to 45 seconds and is server-owned.
+  When the callee's phone receives a ringing Call (socket `call.created` or the
+  `call_incoming` push) it calls `POST /calls/{callId}/ringing`. That sets
+  `deliveredAt` once and emits `call.delivered`; until then the caller shows
+  "waiting for the network", after it "ringing". The call is idempotent and a
+  Call that no longer rings is returned unchanged.
 - Phone commands are durable requested work; only the exact active target Device
   may acknowledge terminal execution. Transport success is not completion.
-  Command types are `lock`, `unlock`, `ring`, and `warning` (with `message`).
+  Command types are `lock`, `unlock`, `ring`, `stop_ring` (silences a ring
+  still sounding) and `warning` (with `message`).
   The FCM wake-up for a command is a silent data-only, high-priority message
   `{ type: "phone_command", commandId, commandType }` without a notification
   title/body; the app's background handler polls
@@ -555,7 +571,11 @@ or a Call was accepted.
   `GET /reminders/agenda?date=YYYY-MM-DD&timezone=...` lists one local day for
   the viewer, adding not-yet-reached occurrences as `upcoming` (`logId: null`).
   Managers see the members they manage; a plain recipient sees only their own.
-  The same rule scopes `GET /reminders/{id}/logs`. A hired caregiver may edit
+  The same rule scopes `GET /reminders/{id}/logs`. Any accepted member may
+  create a reminder for themself; only a manager may add other recipients
+  (the members they manage, themself included). A member who is not a manager
+  edits or deletes only a reminder they created for themself alone
+  (`404` otherwise). A hired caregiver may edit
   or delete a reminder only when every current recipient is in their care
   scope (`403 REMINDER_ACCESS_DENIED` otherwise).
   Every change emits `reminder.log.updated` (the log DTO plus `occurredAt`) to
@@ -731,6 +751,28 @@ reports the fall:
   `emergency` channel with `data.id = fallEventId`. `sos_sent` falls are
   announced by their SOS and `confirmed_ok` falls only by the socket event.
 
+#### Camera falls
+
+The camera AI (a separate service, not the app) reports falls it sees on a
+gateway camera with fall detection on. Every fall DTO now has
+`camera: { id, name } | null`, and `member` may be **null**:
+
+- A camera watching one member names that member. A camera watching several
+  cannot tell who fell: `member: null` until a care manager names them.
+- `sourceType: 'camera'`, status `detected` (open), no location, no SOS.
+- Who sees it: anyone who sees at least one member the camera watches (the
+  list without `memberId` includes unnamed camera falls; with `memberId`, only
+  falls already tied to that member).
+- `PATCH /families/{familyId}/fall-events/{id}` takes `status`, `memberId` or
+  both. `memberId` names who fell: only for `member: null`, only one of the
+  members the camera watches, only once (`422 FALL_EVENT_INVALID_STATE`
+  otherwise). `note` only goes with `status`. Callers must manage at least one
+  watched member.
+- A `fall_detected` notification goes to the care managers of the member, or
+  of every watched member when unnamed. Watched members need not be care
+  recipients. Metadata adds `cameraId`; `memberId` may be null. Message:
+  "Camera {name} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay."
+
 ### Phone time (managed children)
 
 - `GET /families` returns the caller's own `memberId` in each family.
@@ -744,10 +786,53 @@ reports the fall:
   put up itself. Managers set the rule with the phone-rules routes and read
   `GET .../phone-usage` and `GET .../phone-commands` (history).
 
+### Gateway cameras (Dahua Auto Register)
+
+A `dahua` camera connects out to the SafeNet camera gateway, so it works on
+any home network without port forwarding. The app sets it up once, on the
+same Wi-Fi as the camera:
+
+1. `POST /families/{familyId}/cameras` with `vendor: 'dahua'`, `name`,
+   optional `locationLabel` and `memberIds` (1–5 accepted members of this
+   family who the camera watches; required). No `connectionUrl`.
+   `503 DEPENDENCY_UNAVAILABLE` when the gateway is not configured.
+2. The response (for camera admins only) carries
+   `pairing: { deviceId, gatewayHost, gatewayPort, expiresAt }`, valid 30
+   minutes. The app asks the user for the camera password and writes the
+   camera's own `DVRIP.RegisterServer` setting on the LAN (enable, address
+   `gatewayHost`, port `gatewayPort`, DeviceID `deviceId`). **The password
+   never goes to the SafeNet API** and must not be stored or logged.
+3. Wait for `camera.updated` and re-read: `connectivityStatus` moves from
+   `pending` to `online`. Past `expiresAt` it shows `pairing_expired`;
+   `POST /families/{familyId}/cameras/{cameraId}/pairing` issues a new
+   `deviceId` (repeat step 2).
+
+Camera DTO fields: `vendor` (`generic` | `dahua`), `connectivityStatus`
+(`unknown` for generic; `pending` | `pairing_expired` | `online` |
+`offline`), `lastOnlineAt`, `model`, `fallDetectionEnabled`,
+`monitoredMemberIds`, `pairing` (or null). Never a serial number or stream
+address.
+
+`PATCH .../cameras/{cameraId}` also takes `memberIds` (replaces the list)
+and `fallDetectionEnabled`. Fall detection turns on only for a `dahua`
+camera with at least one watched member (`422 CAMERA_INVALID_CONFIGURATION`
+otherwise). The vendor cannot change.
+
+Live view: `POST .../cameras/{cameraId}/view-token` (any adult family member
+who may read cameras) returns `{ token, expiresAt, streamUrl }`, valid 15
+minutes. Play `streamUrl` (HLS) sending `Authorization: Bearer <token>`;
+fetch a new token before it expires. The media server checks every request
+against the API again, so a member who leaves the family stops at once.
+
+`/internal/cameras/*` and `/internal/media/auth` are for the gateway, the
+AI worker and the media server only; the app never calls them.
+
 ## Explicitly unavailable or unverified
 
-Camera fall AI is deferred; the phone model runs on the device and is not
-validated by this backend. Camera streaming/playback, a hosted TURN server
+The camera gateway, media server and camera AI worker are separate services
+not shipped in this repository yet; the API side above is implemented and
+tested with mocks only. The phone fall model runs on the device and is not
+validated by this backend. A hosted TURN server
 (the backend only hands out operator-configured ICE servers), server media
 relay, recording, and screen sharing are not implemented. Actual peer-to-peer
 voice/video and Android/iOS phone-policy enforcement require Flutter/device

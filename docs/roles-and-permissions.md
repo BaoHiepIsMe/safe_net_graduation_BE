@@ -67,11 +67,17 @@ canManage(actor, target) =
       actor.status = accepted AND target.status = accepted (cùng nhóm, nhóm active)
   AND actor.can_manage_care
   AND actor.user_id ≠ target.user_id
-  AND isCareRecipient(target)
   AND inScope(actor, target)
 
 Luật điện thoại: canManage(actor, target) AND isMinor(target)
+Lịch sử vị trí:  canManage(actor, target)
+                 AND (isCareRecipient(target) OR target đang chia sẻ vị trí với actor)
 ```
+
+Quản lý quản lý được mọi thành viên khác (vùng an toàn, nhắc nhở, lịch sử).
+Người lớn không thuộc diện chăm sóc vẫn tự quyết việc chia sẻ vị trí: tắt
+chia sẻ thì không ai xem được lịch sử của họ. Người chăm sóc thuê chỉ chăm sóc
+thành viên không phải người thuê khác, trong phạm vi được giao.
 
 ## 4. Tạo nhóm, mời, nhận lời mời
 

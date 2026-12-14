@@ -90,16 +90,71 @@ export const fallListQuerySchema = z
 
 export const reviewFallSchema = z
   .object({
-    status: z.enum(FALL_REVIEW_STATUSES),
+    status: z.enum(FALL_REVIEW_STATUSES).optional(),
     note: z.string().trim().max(500).nullable().optional(),
+    /**
+     * Who fell, for a camera fall that does not say yet: one of the members
+     * the camera watches. Set once.
+     */
+    memberId: uuid.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.status === undefined && value.memberId === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['status'],
+        message: 'status or memberId is required',
+      });
+    }
+    if (value.status === undefined && value.note !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['note'],
+        message: 'A note goes with a status',
+      });
+    }
+  });
+
+/** The camera AI reports a fall it saw (internal, service token). */
+export const cameraFallParamSchema = z.object({ cameraId: uuid }).strict();
+
+export const cameraFallSchema = z
+  .object({
+    /** Same id on a retry returns the stored fall. */
+    clientRequestId: uuid,
+    detectedAt: z.iso.datetime({ offset: true }),
+    confidence: z.number().min(0).max(1),
+    /** The AI's id for the person in view; not a family member. */
+    trackId: z.number().int().min(0).max(1_000_000).optional(),
+    model: z
+      .string()
+      .regex(/^[A-Za-z0-9._-]{1,64}$/)
+      .optional(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const detectedAt = Date.parse(value.detectedAt);
+    const now = Date.now();
+    if (
+      detectedAt > now + FALL_DETECTED_FUTURE_TOLERANCE_MS ||
+      detectedAt < now - FALL_DETECTED_MAX_AGE_MS
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['detectedAt'],
+        message: 'detectedAt must be within the last 7 days, not the future',
+      });
+    }
+  });
 
 export type ReportFallDto = z.infer<typeof reportFallSchema>;
 export type FallFamilyParam = z.infer<typeof fallFamilyParamSchema>;
 export type FallEventParam = z.infer<typeof fallEventParamSchema>;
 export type FallListQueryDto = z.infer<typeof fallListQuerySchema>;
 export type ReviewFallDto = z.infer<typeof reviewFallSchema>;
+export type CameraFallParam = z.infer<typeof cameraFallParamSchema>;
+export type CameraFallDto = z.infer<typeof cameraFallSchema>;
 
 export interface FallCursor {
   detectedAt: Date;

@@ -46,6 +46,7 @@ export type CallLogMinAggregateOutputType = {
   status: string | null
   createdAt: Date | null
   expiresAt: Date | null
+  deliveredAt: Date | null
   acceptedAt: Date | null
   terminalAt: Date | null
   durationSeconds: number | null
@@ -64,6 +65,7 @@ export type CallLogMaxAggregateOutputType = {
   status: string | null
   createdAt: Date | null
   expiresAt: Date | null
+  deliveredAt: Date | null
   acceptedAt: Date | null
   terminalAt: Date | null
   durationSeconds: number | null
@@ -82,6 +84,7 @@ export type CallLogCountAggregateOutputType = {
   status: number
   createdAt: number
   expiresAt: number
+  deliveredAt: number
   acceptedAt: number
   terminalAt: number
   durationSeconds: number
@@ -110,6 +113,7 @@ export type CallLogMinAggregateInputType = {
   status?: true
   createdAt?: true
   expiresAt?: true
+  deliveredAt?: true
   acceptedAt?: true
   terminalAt?: true
   durationSeconds?: true
@@ -128,6 +132,7 @@ export type CallLogMaxAggregateInputType = {
   status?: true
   createdAt?: true
   expiresAt?: true
+  deliveredAt?: true
   acceptedAt?: true
   terminalAt?: true
   durationSeconds?: true
@@ -146,6 +151,7 @@ export type CallLogCountAggregateInputType = {
   status?: true
   createdAt?: true
   expiresAt?: true
+  deliveredAt?: true
   acceptedAt?: true
   terminalAt?: true
   durationSeconds?: true
@@ -251,6 +257,7 @@ export type CallLogGroupByOutputType = {
   status: string
   createdAt: Date
   expiresAt: Date
+  deliveredAt: Date | null
   acceptedAt: Date | null
   terminalAt: Date | null
   durationSeconds: number | null
@@ -292,6 +299,7 @@ export type CallLogWhereInput = {
   status?: Prisma.StringFilter<"CallLog"> | string
   createdAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
+  deliveredAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   durationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
@@ -316,6 +324,7 @@ export type CallLogOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   terminalAt?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -344,6 +353,7 @@ export type CallLogWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"CallLog"> | string
   createdAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
+  deliveredAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   durationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
@@ -368,6 +378,7 @@ export type CallLogOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   terminalAt?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -394,6 +405,7 @@ export type CallLogScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"CallLog"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CallLog"> | Date | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"CallLog"> | Date | string
+  deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
   durationSeconds?: Prisma.IntNullableWithAggregatesFilter<"CallLog"> | number | null
@@ -408,6 +420,7 @@ export type CallLogCreateInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -432,6 +445,7 @@ export type CallLogUncheckedCreateInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -448,6 +462,7 @@ export type CallLogUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -472,6 +487,7 @@ export type CallLogUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -492,6 +508,7 @@ export type CallLogCreateManyInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -506,6 +523,7 @@ export type CallLogUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -524,6 +542,7 @@ export type CallLogUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -547,6 +566,7 @@ export type CallLogCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   terminalAt?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -569,6 +589,7 @@ export type CallLogMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   terminalAt?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -587,6 +608,7 @@ export type CallLogMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   terminalAt?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -835,6 +857,7 @@ export type CallLogCreateWithoutActiveParticipantsInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -858,6 +881,7 @@ export type CallLogUncheckedCreateWithoutActiveParticipantsInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -889,6 +913,7 @@ export type CallLogUpdateWithoutActiveParticipantsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -912,6 +937,7 @@ export type CallLogUncheckedUpdateWithoutActiveParticipantsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -927,6 +953,7 @@ export type CallLogCreateWithoutConversationInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -949,6 +976,7 @@ export type CallLogUncheckedCreateWithoutConversationInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -998,6 +1026,7 @@ export type CallLogScalarWhereInput = {
   status?: Prisma.StringFilter<"CallLog"> | string
   createdAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"CallLog"> | Date | string
+  deliveredAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   terminalAt?: Prisma.DateTimeNullableFilter<"CallLog"> | Date | string | null
   durationSeconds?: Prisma.IntNullableFilter<"CallLog"> | number | null
@@ -1012,6 +1041,7 @@ export type CallLogCreateWithoutFamilyInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1034,6 +1064,7 @@ export type CallLogUncheckedCreateWithoutFamilyInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1076,6 +1107,7 @@ export type CallLogCreateWithoutMessageInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1099,6 +1131,7 @@ export type CallLogUncheckedCreateWithoutMessageInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1130,6 +1163,7 @@ export type CallLogUpdateWithoutMessageInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1153,6 +1187,7 @@ export type CallLogUncheckedUpdateWithoutMessageInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1168,6 +1203,7 @@ export type CallLogCreateWithoutCallerInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1190,6 +1226,7 @@ export type CallLogUncheckedCreateWithoutCallerInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1216,6 +1253,7 @@ export type CallLogCreateWithoutCalleeInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1238,6 +1276,7 @@ export type CallLogUncheckedCreateWithoutCalleeInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1299,6 +1338,7 @@ export type CallLogCreateManyConversationInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1313,6 +1353,7 @@ export type CallLogUpdateWithoutConversationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1335,6 +1376,7 @@ export type CallLogUncheckedUpdateWithoutConversationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1354,6 +1396,7 @@ export type CallLogUncheckedUpdateManyWithoutConversationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1371,6 +1414,7 @@ export type CallLogCreateManyFamilyInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1385,6 +1429,7 @@ export type CallLogUpdateWithoutFamilyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1407,6 +1452,7 @@ export type CallLogUncheckedUpdateWithoutFamilyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1426,6 +1472,7 @@ export type CallLogUncheckedUpdateManyWithoutFamilyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1443,6 +1490,7 @@ export type CallLogCreateManyCallerInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1460,6 +1508,7 @@ export type CallLogCreateManyCalleeInput = {
   status?: string
   createdAt?: Date | string
   expiresAt: Date | string
+  deliveredAt?: Date | string | null
   acceptedAt?: Date | string | null
   terminalAt?: Date | string | null
   durationSeconds?: number | null
@@ -1474,6 +1523,7 @@ export type CallLogUpdateWithoutCallerInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1496,6 +1546,7 @@ export type CallLogUncheckedUpdateWithoutCallerInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1515,6 +1566,7 @@ export type CallLogUncheckedUpdateManyWithoutCallerInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1529,6 +1581,7 @@ export type CallLogUpdateWithoutCalleeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1551,6 +1604,7 @@ export type CallLogUncheckedUpdateWithoutCalleeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1570,6 +1624,7 @@ export type CallLogUncheckedUpdateManyWithoutCalleeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   terminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1619,6 +1674,7 @@ export type CallLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   status?: boolean
   createdAt?: boolean
   expiresAt?: boolean
+  deliveredAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
   durationSeconds?: boolean
@@ -1644,6 +1700,7 @@ export type CallLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   createdAt?: boolean
   expiresAt?: boolean
+  deliveredAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
   durationSeconds?: boolean
@@ -1666,6 +1723,7 @@ export type CallLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   createdAt?: boolean
   expiresAt?: boolean
+  deliveredAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
   durationSeconds?: boolean
@@ -1688,13 +1746,14 @@ export type CallLogSelectScalar = {
   status?: boolean
   createdAt?: boolean
   expiresAt?: boolean
+  deliveredAt?: boolean
   acceptedAt?: boolean
   terminalAt?: boolean
   durationSeconds?: boolean
   updatedAt?: boolean
 }
 
-export type CallLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "conversationId" | "callerUserId" | "calleeUserId" | "clientRequestId" | "requestFingerprint" | "callType" | "status" | "createdAt" | "expiresAt" | "acceptedAt" | "terminalAt" | "durationSeconds" | "updatedAt", ExtArgs["result"]["callLog"]>
+export type CallLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "conversationId" | "callerUserId" | "calleeUserId" | "clientRequestId" | "requestFingerprint" | "callType" | "status" | "createdAt" | "expiresAt" | "deliveredAt" | "acceptedAt" | "terminalAt" | "durationSeconds" | "updatedAt", ExtArgs["result"]["callLog"]>
 export type CallLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   caller?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   callee?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1739,6 +1798,7 @@ export type $CallLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     status: string
     createdAt: Date
     expiresAt: Date
+    deliveredAt: Date | null
     acceptedAt: Date | null
     terminalAt: Date | null
     durationSeconds: number | null
@@ -2183,6 +2243,7 @@ export interface CallLogFieldRefs {
   readonly status: Prisma.FieldRef<"CallLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"CallLog", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"CallLog", 'DateTime'>
+  readonly deliveredAt: Prisma.FieldRef<"CallLog", 'DateTime'>
   readonly acceptedAt: Prisma.FieldRef<"CallLog", 'DateTime'>
   readonly terminalAt: Prisma.FieldRef<"CallLog", 'DateTime'>
   readonly durationSeconds: Prisma.FieldRef<"CallLog", 'Int'>

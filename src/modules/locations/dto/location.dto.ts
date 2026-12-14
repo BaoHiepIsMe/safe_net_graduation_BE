@@ -93,6 +93,12 @@ export const ingestLocationSchema = z.preprocess(
     ),
 );
 
+export const ingestBatchLocationSchema = z
+  .object({
+    locations: z.array(ingestLocationSchema).min(1).max(50),
+  })
+  .strict();
+
 export const locationHistoryQuerySchema = z
   .object({
     limit: z.coerce
@@ -132,6 +138,7 @@ export type FamilyMemberLocationParam = z.infer<
   typeof familyMemberLocationParamSchema
 >;
 export type IngestLocationDto = z.infer<typeof ingestLocationSchema>;
+export type IngestBatchLocationDto = z.infer<typeof ingestBatchLocationSchema>;
 export type LocationHistoryQueryDto = z.infer<
   typeof locationHistoryQuerySchema
 >;

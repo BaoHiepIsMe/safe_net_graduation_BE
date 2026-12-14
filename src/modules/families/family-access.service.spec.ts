@@ -213,7 +213,7 @@ describe('FamilyAccessService', () => {
       ).resolves.toBe(false);
     });
 
-    it('denies when target is not a care recipient (adult >= 18 with isCareRecipient = false)', async () => {
+    it('allows managing an adult who is not a care recipient (adult >= 18 with isCareRecipient = false)', async () => {
       const service = new FamilyAccessService({
         findMemberForAccess: jest.fn().mockResolvedValue(
           makeTarget({
@@ -232,7 +232,7 @@ describe('FamilyAccessService', () => {
 
       await expect(
         service.canManage(MANAGER_USER_ID, TARGET_MEMBER_ID),
-      ).resolves.toBe(false);
+      ).resolves.toBe(true);
     });
 
     it('allows when target is a minor (< 18 in Asia/Ho_Chi_Minh) even with isCareRecipient = false', async () => {
@@ -257,7 +257,7 @@ describe('FamilyAccessService', () => {
       ).resolves.toBe(true);
     });
 
-    it('treats missing dateOfBirth as not a minor (denied if isCareRecipient = false, allowed if isCareRecipient = true)', async () => {
+    it('allows a target without dateOfBirth whatever isCareRecipient says', async () => {
       const findMemberForAccess = jest
         .fn()
         .mockResolvedValueOnce(
@@ -291,7 +291,7 @@ describe('FamilyAccessService', () => {
 
       await expect(
         service.canManage(MANAGER_USER_ID, TARGET_MEMBER_ID),
-      ).resolves.toBe(false);
+      ).resolves.toBe(true);
       await expect(
         service.canManage(MANAGER_USER_ID, TARGET_MEMBER_ID),
       ).resolves.toBe(true);

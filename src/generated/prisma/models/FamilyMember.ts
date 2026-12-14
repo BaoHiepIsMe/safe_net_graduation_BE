@@ -287,6 +287,7 @@ export type FamilyMemberWhereInput = {
   createdAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   updatedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationListRelationFilter
+  cameraMonitors?: Prisma.CameraMonitoredMemberListRelationFilter
   dailyStatusReports?: Prisma.DailyStatusReportListRelationFilter
   FallEvent?: Prisma.FallEventListRelationFilter
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
@@ -329,6 +330,7 @@ export type FamilyMemberOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   CurrentLocation?: Prisma.CurrentLocationOrderByRelationAggregateInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberOrderByRelationAggregateInput
   dailyStatusReports?: Prisma.DailyStatusReportOrderByRelationAggregateInput
   FallEvent?: Prisma.FallEventOrderByRelationAggregateInput
   family?: Prisma.FamilyOrderByWithRelationInput
@@ -375,6 +377,7 @@ export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   updatedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationListRelationFilter
+  cameraMonitors?: Prisma.CameraMonitoredMemberListRelationFilter
   dailyStatusReports?: Prisma.DailyStatusReportListRelationFilter
   FallEvent?: Prisma.FallEventListRelationFilter
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
@@ -460,6 +463,7 @@ export type FamilyMemberCreateInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -502,6 +506,7 @@ export type FamilyMemberUncheckedCreateInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -534,6 +539,7 @@ export type FamilyMemberUpdateInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -576,6 +582,7 @@ export type FamilyMemberUncheckedUpdateInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -651,14 +658,14 @@ export type FamilyMemberUncheckedUpdateManyInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type FamilyMemberNullableScalarRelationFilter = {
-  is?: Prisma.FamilyMemberWhereInput | null
-  isNot?: Prisma.FamilyMemberWhereInput | null
-}
-
 export type FamilyMemberScalarRelationFilter = {
   is?: Prisma.FamilyMemberWhereInput
   isNot?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberNullableScalarRelationFilter = {
+  is?: Prisma.FamilyMemberWhereInput | null
+  isNot?: Prisma.FamilyMemberWhereInput | null
 }
 
 export type FamilyMemberListRelationFilter = {
@@ -739,6 +746,20 @@ export type FamilyMemberMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type FamilyMemberCreateNestedOneWithoutCameraMonitorsInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutCameraMonitorsInput, Prisma.FamilyMemberUncheckedCreateWithoutCameraMonitorsInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutCameraMonitorsInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutCameraMonitorsNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutCameraMonitorsInput, Prisma.FamilyMemberUncheckedCreateWithoutCameraMonitorsInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutCameraMonitorsInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutCameraMonitorsInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutCameraMonitorsInput, Prisma.FamilyMemberUpdateWithoutCameraMonitorsInput>, Prisma.FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput>
+}
+
 export type FamilyMemberCreateNestedOneWithoutCurrentLocationInput = {
   create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutCurrentLocationInput, Prisma.FamilyMemberUncheckedCreateWithoutCurrentLocationInput>
   connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutCurrentLocationInput
@@ -775,10 +796,12 @@ export type FamilyMemberCreateNestedOneWithoutFallEventInput = {
   connect?: Prisma.FamilyMemberWhereUniqueInput
 }
 
-export type FamilyMemberUpdateOneRequiredWithoutFallEventNestedInput = {
+export type FamilyMemberUpdateOneWithoutFallEventNestedInput = {
   create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutFallEventInput, Prisma.FamilyMemberUncheckedCreateWithoutFallEventInput>
   connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutFallEventInput
   upsert?: Prisma.FamilyMemberUpsertWithoutFallEventInput
+  disconnect?: Prisma.FamilyMemberWhereInput | boolean
+  delete?: Prisma.FamilyMemberWhereInput | boolean
   connect?: Prisma.FamilyMemberWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutFallEventInput, Prisma.FamilyMemberUpdateWithoutFallEventInput>, Prisma.FamilyMemberUncheckedUpdateWithoutFallEventInput>
 }
@@ -1181,6 +1204,170 @@ export type FamilyMemberUpdateOneWithoutSosEventNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutSosEventInput, Prisma.FamilyMemberUpdateWithoutSosEventInput>, Prisma.FamilyMemberUncheckedUpdateWithoutSosEventInput>
 }
 
+export type FamilyMemberCreateWithoutCameraMonitorsInput = {
+  id?: string
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  isCareRecipient?: boolean
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
+  family: Prisma.FamilyCreateNestedOneWithoutMembersInput
+  inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
+  careGrantedByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_granted_byToprofilesInput
+  careRecipientSetByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesInput
+  profile: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_user_idToprofilesInput
+  careScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutCameraMonitorsInput = {
+  id?: string
+  familyId: string
+  userId: string
+  invitedByUserId?: string | null
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  careGrantedBy?: string | null
+  isCareRecipient?: boolean
+  careRecipientSetBy?: string | null
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutCameraMonitorsInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutCameraMonitorsInput, Prisma.FamilyMemberUncheckedCreateWithoutCameraMonitorsInput>
+}
+
+export type FamilyMemberUpsertWithoutCameraMonitorsInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutCameraMonitorsInput, Prisma.FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutCameraMonitorsInput, Prisma.FamilyMemberUncheckedCreateWithoutCameraMonitorsInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutCameraMonitorsInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutCameraMonitorsInput, Prisma.FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput>
+}
+
+export type FamilyMemberUpdateWithoutCameraMonitorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
+  inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
+  careGrantedByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_granted_byToprofilesNestedInput
+  careRecipientSetByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutFamily_members_family_members_user_idToprofilesNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careGrantedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+}
+
 export type FamilyMemberCreateWithoutCurrentLocationInput = {
   id?: string
   familyLabel: string
@@ -1195,6 +1382,7 @@ export type FamilyMemberCreateWithoutCurrentLocationInput = {
   removedAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -1236,6 +1424,7 @@ export type FamilyMemberUncheckedCreateWithoutCurrentLocationInput = {
   removedAt?: Date | string | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -1283,6 +1472,7 @@ export type FamilyMemberUpdateWithoutCurrentLocationInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -1324,6 +1514,7 @@ export type FamilyMemberUncheckedUpdateWithoutCurrentLocationInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -1356,6 +1547,7 @@ export type FamilyMemberCreateWithoutDailyStatusReportsInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
   inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
@@ -1397,6 +1589,7 @@ export type FamilyMemberUncheckedCreateWithoutDailyStatusReportsInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
   targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
@@ -1444,6 +1637,7 @@ export type FamilyMemberUpdateWithoutDailyStatusReportsInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
   inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
@@ -1485,6 +1679,7 @@ export type FamilyMemberUncheckedUpdateWithoutDailyStatusReportsInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
   targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
@@ -1516,6 +1711,7 @@ export type FamilyMemberCreateWithoutFallEventInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
   inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
@@ -1557,6 +1753,7 @@ export type FamilyMemberUncheckedCreateWithoutFallEventInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
   targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
@@ -1604,6 +1801,7 @@ export type FamilyMemberUpdateWithoutFallEventInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
   inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
@@ -1645,6 +1843,7 @@ export type FamilyMemberUncheckedUpdateWithoutFallEventInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
   targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
@@ -1676,6 +1875,7 @@ export type FamilyMemberCreateWithoutFamilyInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
@@ -1716,6 +1916,7 @@ export type FamilyMemberUncheckedCreateWithoutFamilyInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -1798,6 +1999,7 @@ export type FamilyMemberCreateWithoutCareScopesInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -1839,6 +2041,7 @@ export type FamilyMemberUncheckedCreateWithoutCareScopesInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
@@ -1875,6 +2078,7 @@ export type FamilyMemberCreateWithoutTargetedByCareScopesInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -1916,6 +2120,7 @@ export type FamilyMemberUncheckedCreateWithoutTargetedByCareScopesInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -1963,6 +2168,7 @@ export type FamilyMemberUpdateWithoutCareScopesInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2004,6 +2210,7 @@ export type FamilyMemberUncheckedUpdateWithoutCareScopesInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
@@ -2046,6 +2253,7 @@ export type FamilyMemberUpdateWithoutTargetedByCareScopesInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2087,6 +2295,7 @@ export type FamilyMemberUncheckedUpdateWithoutTargetedByCareScopesInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -2118,6 +2327,7 @@ export type FamilyMemberCreateWithoutGeofenceEventInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -2159,6 +2369,7 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceEventInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -2206,6 +2417,7 @@ export type FamilyMemberUpdateWithoutGeofenceEventInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2247,6 +2459,7 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceEventInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -2278,6 +2491,7 @@ export type FamilyMemberCreateWithoutGeofenceMemberInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -2319,6 +2533,7 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceMemberInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -2366,6 +2581,7 @@ export type FamilyMemberUpdateWithoutGeofenceMemberInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2407,6 +2623,7 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceMemberInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -2438,6 +2655,7 @@ export type FamilyMemberCreateWithoutGeofenceStateInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -2479,6 +2697,7 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceStateInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -2526,6 +2745,7 @@ export type FamilyMemberUpdateWithoutGeofenceStateInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2567,6 +2787,7 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceStateInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -2598,6 +2819,7 @@ export type FamilyMemberCreateWithoutLocationInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -2639,6 +2861,7 @@ export type FamilyMemberUncheckedCreateWithoutLocationInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -2686,6 +2909,7 @@ export type FamilyMemberUpdateWithoutLocationInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2727,6 +2951,7 @@ export type FamilyMemberUncheckedUpdateWithoutLocationInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -2758,6 +2983,7 @@ export type FamilyMemberCreateWithoutPhoneCommandInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -2799,6 +3025,7 @@ export type FamilyMemberUncheckedCreateWithoutPhoneCommandInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -2846,6 +3073,7 @@ export type FamilyMemberUpdateWithoutPhoneCommandInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -2887,6 +3115,7 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneCommandInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -2918,6 +3147,7 @@ export type FamilyMemberCreateWithoutPhoneRuleInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -2959,6 +3189,7 @@ export type FamilyMemberUncheckedCreateWithoutPhoneRuleInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3006,6 +3237,7 @@ export type FamilyMemberUpdateWithoutPhoneRuleInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -3047,6 +3279,7 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneRuleInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -3078,6 +3311,7 @@ export type FamilyMemberCreateWithoutPhoneUsageLogInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3119,6 +3353,7 @@ export type FamilyMemberUncheckedCreateWithoutPhoneUsageLogInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3166,6 +3401,7 @@ export type FamilyMemberUpdateWithoutPhoneUsageLogInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -3207,6 +3443,7 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneUsageLogInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -3238,6 +3475,7 @@ export type FamilyMemberCreateWithoutInviterInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3278,6 +3516,7 @@ export type FamilyMemberUncheckedCreateWithoutInviterInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3320,6 +3559,7 @@ export type FamilyMemberCreateWithoutCareGrantedByProfileInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3360,6 +3600,7 @@ export type FamilyMemberUncheckedCreateWithoutCareGrantedByProfileInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3402,6 +3643,7 @@ export type FamilyMemberCreateWithoutCareRecipientSetByProfileInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3442,6 +3684,7 @@ export type FamilyMemberUncheckedCreateWithoutCareRecipientSetByProfileInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3484,6 +3727,7 @@ export type FamilyMemberCreateWithoutProfileInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3524,6 +3768,7 @@ export type FamilyMemberUncheckedCreateWithoutProfileInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3630,6 +3875,7 @@ export type FamilyMemberCreateWithoutReminderLogsInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3671,6 +3917,7 @@ export type FamilyMemberUncheckedCreateWithoutReminderLogsInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3718,6 +3965,7 @@ export type FamilyMemberUpdateWithoutReminderLogsInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -3759,6 +4007,7 @@ export type FamilyMemberUncheckedUpdateWithoutReminderLogsInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -3790,6 +4039,7 @@ export type FamilyMemberCreateWithoutReminderTargetsInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3831,6 +4081,7 @@ export type FamilyMemberUncheckedCreateWithoutReminderTargetsInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -3878,6 +4129,7 @@ export type FamilyMemberUpdateWithoutReminderTargetsInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -3919,6 +4171,7 @@ export type FamilyMemberUncheckedUpdateWithoutReminderTargetsInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -3950,6 +4203,7 @@ export type FamilyMemberCreateWithoutSosContactInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -3991,6 +4245,7 @@ export type FamilyMemberUncheckedCreateWithoutSosContactInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -4038,6 +4293,7 @@ export type FamilyMemberUpdateWithoutSosContactInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -4079,6 +4335,7 @@ export type FamilyMemberUncheckedUpdateWithoutSosContactInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4110,6 +4367,7 @@ export type FamilyMemberCreateWithoutSosEventInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
   family: Prisma.FamilyCreateNestedOneWithoutMembersInput
@@ -4151,6 +4409,7 @@ export type FamilyMemberUncheckedCreateWithoutSosEventInput = {
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
   FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
@@ -4198,6 +4457,7 @@ export type FamilyMemberUpdateWithoutSosEventInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -4239,6 +4499,7 @@ export type FamilyMemberUncheckedUpdateWithoutSosEventInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4290,6 +4551,7 @@ export type FamilyMemberUpdateWithoutFamilyInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
@@ -4330,6 +4592,7 @@ export type FamilyMemberUncheckedUpdateWithoutFamilyInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4462,6 +4725,7 @@ export type FamilyMemberUpdateWithoutInviterInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -4502,6 +4766,7 @@ export type FamilyMemberUncheckedUpdateWithoutInviterInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4554,6 +4819,7 @@ export type FamilyMemberUpdateWithoutCareGrantedByProfileInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -4594,6 +4860,7 @@ export type FamilyMemberUncheckedUpdateWithoutCareGrantedByProfileInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4646,6 +4913,7 @@ export type FamilyMemberUpdateWithoutCareRecipientSetByProfileInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -4686,6 +4954,7 @@ export type FamilyMemberUncheckedUpdateWithoutCareRecipientSetByProfileInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4738,6 +5007,7 @@ export type FamilyMemberUpdateWithoutProfileInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
@@ -4778,6 +5048,7 @@ export type FamilyMemberUncheckedUpdateWithoutProfileInput = {
   createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
   dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
   FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
   careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
@@ -4822,6 +5093,7 @@ export type FamilyMemberUncheckedUpdateManyWithoutProfileInput = {
 
 export type FamilyMemberCountOutputType = {
   CurrentLocation: number
+  cameraMonitors: number
   dailyStatusReports: number
   FallEvent: number
   careScopes: number
@@ -4841,6 +5113,7 @@ export type FamilyMemberCountOutputType = {
 
 export type FamilyMemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   CurrentLocation?: boolean | FamilyMemberCountOutputTypeCountCurrentLocationArgs
+  cameraMonitors?: boolean | FamilyMemberCountOutputTypeCountCameraMonitorsArgs
   dailyStatusReports?: boolean | FamilyMemberCountOutputTypeCountDailyStatusReportsArgs
   FallEvent?: boolean | FamilyMemberCountOutputTypeCountFallEventArgs
   careScopes?: boolean | FamilyMemberCountOutputTypeCountCareScopesArgs
@@ -4873,6 +5146,13 @@ export type FamilyMemberCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
  */
 export type FamilyMemberCountOutputTypeCountCurrentLocationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CurrentLocationWhereInput
+}
+
+/**
+ * FamilyMemberCountOutputType without action
+ */
+export type FamilyMemberCountOutputTypeCountCameraMonitorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CameraMonitoredMemberWhereInput
 }
 
 /**
@@ -5001,6 +5281,7 @@ export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   CurrentLocation?: boolean | Prisma.FamilyMember$CurrentLocationArgs<ExtArgs>
+  cameraMonitors?: boolean | Prisma.FamilyMember$cameraMonitorsArgs<ExtArgs>
   dailyStatusReports?: boolean | Prisma.FamilyMember$dailyStatusReportsArgs<ExtArgs>
   FallEvent?: boolean | Prisma.FamilyMember$FallEventArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -5100,6 +5381,7 @@ export type FamilyMemberSelectScalar = {
 export type FamilyMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "userId" | "invitedByUserId" | "familyLabel" | "displayName" | "status" | "canManageCare" | "careGrantedBy" | "isCareRecipient" | "careRecipientSetBy" | "isHired" | "locationSharingEnabled" | "invitedAt" | "acceptedAt" | "removedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["familyMember"]>
 export type FamilyMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   CurrentLocation?: boolean | Prisma.FamilyMember$CurrentLocationArgs<ExtArgs>
+  cameraMonitors?: boolean | Prisma.FamilyMember$cameraMonitorsArgs<ExtArgs>
   dailyStatusReports?: boolean | Prisma.FamilyMember$dailyStatusReportsArgs<ExtArgs>
   FallEvent?: boolean | Prisma.FamilyMember$FallEventArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -5141,6 +5423,7 @@ export type $FamilyMemberPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "FamilyMember"
   objects: {
     CurrentLocation: Prisma.$CurrentLocationPayload<ExtArgs>[]
+    cameraMonitors: Prisma.$CameraMonitoredMemberPayload<ExtArgs>[]
     dailyStatusReports: Prisma.$DailyStatusReportPayload<ExtArgs>[]
     FallEvent: Prisma.$FallEventPayload<ExtArgs>[]
     family: Prisma.$FamilyPayload<ExtArgs>
@@ -5576,6 +5859,7 @@ readonly fields: FamilyMemberFieldRefs;
 export interface Prisma__FamilyMemberClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   CurrentLocation<T extends Prisma.FamilyMember$CurrentLocationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$CurrentLocationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CurrentLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cameraMonitors<T extends Prisma.FamilyMember$cameraMonitorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$cameraMonitorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CameraMonitoredMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dailyStatusReports<T extends Prisma.FamilyMember$dailyStatusReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$dailyStatusReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyStatusReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   FallEvent<T extends Prisma.FamilyMember$FallEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$FallEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FallEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   family<T extends Prisma.FamilyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -6065,6 +6349,30 @@ export type FamilyMember$CurrentLocationArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.CurrentLocationScalarFieldEnum | Prisma.CurrentLocationScalarFieldEnum[]
+}
+
+/**
+ * FamilyMember.cameraMonitors
+ */
+export type FamilyMember$cameraMonitorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CameraMonitoredMember
+   */
+  select?: Prisma.CameraMonitoredMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CameraMonitoredMember
+   */
+  omit?: Prisma.CameraMonitoredMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CameraMonitoredMemberInclude<ExtArgs> | null
+  where?: Prisma.CameraMonitoredMemberWhereInput
+  orderBy?: Prisma.CameraMonitoredMemberOrderByWithRelationInput | Prisma.CameraMonitoredMemberOrderByWithRelationInput[]
+  cursor?: Prisma.CameraMonitoredMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CameraMonitoredMemberScalarFieldEnum | Prisma.CameraMonitoredMemberScalarFieldEnum[]
 }
 
 /**

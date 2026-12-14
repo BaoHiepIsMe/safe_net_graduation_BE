@@ -80,4 +80,6 @@ In-process bounded pollers (no queue): `reminders/reminder-scheduler.service.ts`
 
 ### Scope boundaries
 
-Fall-detection AI (phone sensor and camera), automatic fall-to-SOS, camera streaming, and media transport for calls are not implemented. Don't invent thresholds or claim these exist. `fall_events` must stay compatible with future phone and camera sources.
+Fall-detection AI (phone sensor and camera), automatic fall-to-SOS, camera streaming, and media transport for calls are not implemented. Don't invent thresholds or claim these exist. `fall_events` must stay compatible with phone and camera sources.
+
+The API side of gateway cameras exists: pairing (`register_device_id`), connection status, watched members (`camera_monitored_members`, max 5), view tokens, the MediaMTX auth hook and camera fall ingestion. Gateway, media server and AI worker call `/internal/*` routes guarded by `CAMERA_SERVICE_TOKEN` (`CameraServiceGuard`), not Supabase auth. Camera passwords never reach this backend. A camera fall may have `member_id = null` until a care manager names who fell.

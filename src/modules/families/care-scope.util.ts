@@ -49,7 +49,7 @@ export function effectiveCareRecipientWhere(
 /**
  * User ids of accepted care managers in [familyId] who may manage the target
  * member (not the target themselves, hired caregivers only within scope).
- * The caller must already know the target is an effective care recipient.
+ * Every member can be managed this way (see FamilyAccessService.canManage).
  */
 export async function findCareManagerUserIds(
   db: Prisma.TransactionClient,

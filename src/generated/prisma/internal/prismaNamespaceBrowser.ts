@@ -55,6 +55,7 @@ export const ModelName = {
   CallLog: 'CallLog',
   CallActiveParticipant: 'CallActiveParticipant',
   Camera: 'Camera',
+  CameraMonitoredMember: 'CameraMonitoredMember',
   ConversationMember: 'ConversationMember',
   Conversation: 'Conversation',
   CurrentLocation: 'CurrentLocation',
@@ -128,6 +129,7 @@ export const CallLogScalarFieldEnum = {
   status: 'status',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
+  deliveredAt: 'deliveredAt',
   acceptedAt: 'acceptedAt',
   terminalAt: 'terminalAt',
   durationSeconds: 'durationSeconds',
@@ -157,11 +159,26 @@ export const CameraScalarFieldEnum = {
   fallDetectionEnabled: 'fallDetectionEnabled',
   status: 'status',
   lastOnlineAt: 'lastOnlineAt',
+  vendor: 'vendor',
+  registerDeviceId: 'registerDeviceId',
+  serialNumber: 'serialNumber',
+  model: 'model',
+  connectionStatus: 'connectionStatus',
+  pairingExpiresAt: 'pairingExpiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type CameraScalarFieldEnum = (typeof CameraScalarFieldEnum)[keyof typeof CameraScalarFieldEnum]
+
+
+export const CameraMonitoredMemberScalarFieldEnum = {
+  cameraId: 'cameraId',
+  memberId: 'memberId',
+  createdAt: 'createdAt'
+} as const
+
+export type CameraMonitoredMemberScalarFieldEnum = (typeof CameraMonitoredMemberScalarFieldEnum)[keyof typeof CameraMonitoredMemberScalarFieldEnum]
 
 
 export const ConversationMemberScalarFieldEnum = {
@@ -202,6 +219,8 @@ export const CurrentLocationScalarFieldEnum = {
   latitude: 'latitude',
   longitude: 'longitude',
   accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
   batteryLevel: 'batteryLevel',
   recordedAt: 'recordedAt',
   updatedAt: 'updatedAt'
@@ -245,6 +264,7 @@ export const DeviceScalarFieldEnum = {
   fcmToken: 'fcmToken',
   batteryLevel: 'batteryLevel',
   isActive: 'isActive',
+  isPrimaryTracking: 'isPrimaryTracking',
   lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

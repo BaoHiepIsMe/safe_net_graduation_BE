@@ -34,6 +34,7 @@ const location = {
 function setup() {
   const repository = {
     ingest: jest.fn(),
+    ingestBatch: jest.fn(),
     findOwnCurrent: jest.fn(),
     listHistory: jest.fn(),
     findHistoryTarget: jest.fn(),
@@ -43,6 +44,9 @@ function setup() {
   const access = {
     requireAcceptedMember: jest.fn().mockResolvedValue({}),
     canManage: jest.fn().mockResolvedValue(true),
+    evaluateCanManage: jest.fn().mockResolvedValue({
+      target: { isCareRecipient: true, profile: { dateOfBirth: null } },
+    }),
   };
   const realtime = { emitToUser: jest.fn() };
   const geofenceEvaluation = {
@@ -87,10 +91,12 @@ describe('LocationsService', () => {
     expect(realtime.emitToUser).toHaveBeenCalledWith(
       USER_B,
       LOCATION_EVENT_NAME,
-      expect.not.objectContaining({
-        fcmToken: expect.anything(),
-        installationId: expect.anything(),
-        deviceId: expect.anything(),
+      expect.objectContaining({
+        userId: USER_A,
+        location: expect.objectContaining({
+          speed: 0,
+          heading: 90,
+        }),
       }),
     );
   });
@@ -159,6 +165,39 @@ describe('LocationsService', () => {
         recordedAt,
       }),
     ).rejects.toBeInstanceOf(BusinessRuleError);
+    repository.ingest.mockResolvedValueOnce({ outcome: 'not_primary' });
+    await expect(
+      service.ingest(USER_A, DEVICE_ID, {
+        latitude: 10.7,
+        longitude: 106.6,
+        recordedAt,
+      }),
+    ).rejects.toMatchObject({ code: 'DEVICE_NOT_PRIMARY' });
+  });
+
+  it('ingests batch, evaluates geofences chronologically, and emits once for latest', async () => {
+    const { service, repository, realtime, geofenceEvaluation } = setup();
+    repository.ingestBatch.mockResolvedValue({
+      outcome: 'stored',
+      storedCount: 2,
+      latestHistory: location,
+      acceptedForGeofence: [location, location],
+      currentUpdated: true,
+      recipientUserIds: [USER_B],
+    });
+    const result = await service.ingestBatch(USER_A, DEVICE_ID, {
+      locations: [
+        { latitude: 10.7, longitude: 106.6, recordedAt },
+        { latitude: 10.701, longitude: 106.601, recordedAt },
+      ],
+    });
+    expect(result).toMatchObject({ storedCount: 2, currentUpdated: true });
+    expect(geofenceEvaluation.evaluateCommittedLocation).toHaveBeenCalledTimes(2);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      USER_B,
+      LOCATION_EVENT_NAME,
+      expect.objectContaining({ userId: USER_A }),
+    );
   });
 
   it('returns own current location and handles the no-location case', async () => {
@@ -167,6 +206,8 @@ describe('LocationsService', () => {
       latitude: new Prisma.Decimal(10.7),
       longitude: new Prisma.Decimal(106.6),
       accuracy: null,
+      speed: 2.5,
+      heading: 180,
       batteryLevel: null,
       recordedAt,
       updatedAt: new Date(),
@@ -174,6 +215,8 @@ describe('LocationsService', () => {
     await expect(service.getOwnCurrent(USER_A)).resolves.toMatchObject({
       latitude: 10.7,
       longitude: 106.6,
+      speed: 2.5,
+      heading: 180,
     });
     repository.findOwnCurrent.mockResolvedValueOnce(null);
     await expect(service.getOwnCurrent(USER_A)).rejects.toBeInstanceOf(
@@ -268,7 +311,7 @@ describe('LocationsService', () => {
         FAMILY_ID,
         MEMBER_ID,
       );
-      expect(access.canManage).toHaveBeenCalledWith(
+      expect(access.evaluateCanManage).toHaveBeenCalledWith(
         USER_A,
         MEMBER_ID,
         FAMILY_ID,
@@ -294,7 +337,7 @@ describe('LocationsService', () => {
         service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
       ).rejects.toBeInstanceOf(NotFoundError);
       repository.findHistoryTarget.mockResolvedValueOnce({ userId: USER_B });
-      access.canManage.mockResolvedValueOnce(false);
+      access.evaluateCanManage.mockResolvedValueOnce(null);
       await expect(
         service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
       ).rejects.toBeInstanceOf(ForbiddenError);
@@ -346,11 +389,41 @@ describe('LocationsService', () => {
       repository.findHistoryTarget.mockResolvedValue({
         userId: USER_B,
       });
-      access.canManage.mockResolvedValue(false);
+      access.evaluateCanManage.mockResolvedValue(null);
       await expect(
         service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
       ).rejects.toBeInstanceOf(ForbiddenError);
       expect(repository.listHistory).not.toHaveBeenCalled();
+    });
+
+    it('follows the sharing choice of an adult member', async () => {
+      const { service, repository, access } = setup();
+      repository.findHistoryTarget.mockResolvedValue({ userId: USER_B });
+      access.evaluateCanManage.mockResolvedValue({
+        target: {
+          isCareRecipient: false,
+          profile: { dateOfBirth: new Date('1980-01-01T00:00:00.000Z') },
+        },
+      });
+      repository.listHistory.mockResolvedValue([]);
+
+      repository.findFamilyMemberCurrentLocation.mockResolvedValueOnce(null);
+      await expect(
+        service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
+      ).rejects.toMatchObject({
+        customMessage: 'Thành viên này đang tắt chia sẻ vị trí với bạn',
+      });
+      expect(repository.listHistory).not.toHaveBeenCalled();
+
+      repository.findFamilyMemberCurrentLocation.mockResolvedValueOnce({});
+      await expect(
+        service.getFamilyMemberHistory(USER_A, FAMILY_ID, MEMBER_ID, query),
+      ).resolves.toMatchObject({ data: [] });
+      expect(repository.findFamilyMemberCurrentLocation).toHaveBeenCalledWith(
+        FAMILY_ID,
+        MEMBER_ID,
+        USER_A,
+      );
     });
   });
 });

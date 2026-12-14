@@ -126,25 +126,13 @@ describe('RemindersRepository', () => {
     expect(tx.reminder.create).not.toHaveBeenCalled();
   });
 
-  it('rejects targets that the care manager cannot manage (self, non-care-recipient, or out of hired scope)', async () => {
+  it('rejects targets that the care manager cannot manage (self or out of hired scope)', async () => {
     const { tx, repository } = setup();
     tx.familyMember.findMany.mockResolvedValueOnce([
       {
         id: MEMBER,
         userId: USER,
         isCareRecipient: true,
-        profile: { dateOfBirth: new Date('1980-01-01') },
-      },
-    ]);
-    await expect(repository.create(USER, dto, schedule)).resolves.toEqual({
-      outcome: 'invalid_target',
-    });
-
-    tx.familyMember.findMany.mockResolvedValueOnce([
-      {
-        id: MEMBER,
-        userId: '99999999-9999-4999-8999-999999999999',
-        isCareRecipient: false,
         profile: { dateOfBirth: new Date('1980-01-01') },
       },
     ]);
@@ -170,6 +158,100 @@ describe('RemindersRepository', () => {
     ]);
     await expect(repository.create(USER, dto, schedule)).resolves.toEqual({
       outcome: 'invalid_target',
+    });
+  });
+
+  describe('reminding oneself', () => {
+    const plainMember = (id: string) => ({
+      id,
+      userId: USER,
+      canManageCare: false,
+      isHired: false,
+      careScopes: [],
+      family: { ownerUserId: 'owner-user' },
+    });
+    const self = {
+      id: MEMBER,
+      userId: USER,
+      isCareRecipient: false,
+      profile: { dateOfBirth: new Date('1990-01-01') },
+    };
+
+    it('any member may create a reminder for themself', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue(plainMember(MEMBER));
+      tx.familyMember.findMany.mockResolvedValue([self]);
+      await expect(
+        repository.create(USER, dto, schedule),
+      ).resolves.toMatchObject({ outcome: 'created' });
+    });
+
+    it('a manager may include themself among the recipients', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue({
+        ...plainMember(MEMBER),
+        canManageCare: true,
+      });
+      tx.familyMember.findMany.mockResolvedValue([self]);
+      await expect(
+        repository.create(USER, dto, schedule),
+      ).resolves.toMatchObject({ outcome: 'created' });
+    });
+
+    it('a member who is not a manager cannot remind someone else', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue(plainMember('own-member'));
+      await expect(repository.create(USER, dto, schedule)).resolves.toEqual({
+        outcome: 'invalid_target',
+      });
+      expect(tx.reminder.create).not.toHaveBeenCalled();
+    });
+
+    it('edits only their own reminder', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue(plainMember(MEMBER));
+      tx.reminder.findUnique.mockResolvedValue({
+        id: REMINDER,
+        familyId: FAMILY,
+        creatorUserId: USER,
+      });
+      await expect(
+        repository.update(
+          USER,
+          REMINDER,
+          { title: 'Uống nước' },
+          undefined,
+          undefined,
+        ),
+      ).resolves.toMatchObject({ outcome: 'updated' });
+
+      tx.familyMember.findFirst.mockResolvedValue(plainMember('own-member'));
+      await expect(
+        repository.update(
+          USER,
+          REMINDER,
+          { title: 'Of someone else' },
+          undefined,
+          undefined,
+        ),
+      ).resolves.toEqual({ outcome: 'not_found' });
+
+      // A manager's reminder for this member stays the manager's.
+      tx.familyMember.findFirst.mockResolvedValue(plainMember(MEMBER));
+      tx.reminder.findUnique.mockResolvedValue({
+        id: REMINDER,
+        familyId: FAMILY,
+        creatorUserId: 'manager-user',
+      });
+      await expect(
+        repository.update(
+          USER,
+          REMINDER,
+          { title: 'Changed by recipient' },
+          undefined,
+          undefined,
+        ),
+      ).resolves.toEqual({ outcome: 'not_found' });
     });
   });
 

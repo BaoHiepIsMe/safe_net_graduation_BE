@@ -38,6 +38,8 @@ export const notificationDataSchema = {
         'dob_change_requested',
         'dob_change_decided',
         'dob_changed',
+        'family_invitation',
+        'reminder_missed',
       ],
     },
     title: { type: 'string', maxLength: 150 },

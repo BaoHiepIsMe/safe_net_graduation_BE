@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.10.1
- * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
+ * Prisma Client JS version: 7.9.1
+ * Query Engine version: e922089b7d7502aff4249d5da3420f6fa55fc6ad
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.10.1",
-  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
+  client: "7.9.1",
+  engine: "e922089b7d7502aff4249d5da3420f6fa55fc6ad"
 }
 
 /**
@@ -401,6 +401,7 @@ export const ModelName = {
   CallLog: 'CallLog',
   CallActiveParticipant: 'CallActiveParticipant',
   Camera: 'Camera',
+  CameraMonitoredMember: 'CameraMonitoredMember',
   ConversationMember: 'ConversationMember',
   Conversation: 'Conversation',
   CurrentLocation: 'CurrentLocation',
@@ -449,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -746,6 +747,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CameraCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CameraCountAggregateOutputType> | number
+        }
+      }
+    }
+    CameraMonitoredMember: {
+      payload: Prisma.$CameraMonitoredMemberPayload<ExtArgs>
+      fields: Prisma.CameraMonitoredMemberFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CameraMonitoredMemberFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CameraMonitoredMemberFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>
+        }
+        findFirst: {
+          args: Prisma.CameraMonitoredMemberFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CameraMonitoredMemberFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>
+        }
+        findMany: {
+          args: Prisma.CameraMonitoredMemberFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>[]
+        }
+        create: {
+          args: Prisma.CameraMonitoredMemberCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>
+        }
+        createMany: {
+          args: Prisma.CameraMonitoredMemberCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CameraMonitoredMemberCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>[]
+        }
+        delete: {
+          args: Prisma.CameraMonitoredMemberDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>
+        }
+        update: {
+          args: Prisma.CameraMonitoredMemberUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>
+        }
+        deleteMany: {
+          args: Prisma.CameraMonitoredMemberDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CameraMonitoredMemberUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CameraMonitoredMemberUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>[]
+        }
+        upsert: {
+          args: Prisma.CameraMonitoredMemberUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraMonitoredMemberPayload>
+        }
+        aggregate: {
+          args: Prisma.CameraMonitoredMemberAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCameraMonitoredMember>
+        }
+        groupBy: {
+          args: Prisma.CameraMonitoredMemberGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CameraMonitoredMemberGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CameraMonitoredMemberCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CameraMonitoredMemberCountAggregateOutputType> | number
         }
       }
     }
@@ -3252,6 +3327,7 @@ export const CallLogScalarFieldEnum = {
   status: 'status',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
+  deliveredAt: 'deliveredAt',
   acceptedAt: 'acceptedAt',
   terminalAt: 'terminalAt',
   durationSeconds: 'durationSeconds',
@@ -3281,11 +3357,26 @@ export const CameraScalarFieldEnum = {
   fallDetectionEnabled: 'fallDetectionEnabled',
   status: 'status',
   lastOnlineAt: 'lastOnlineAt',
+  vendor: 'vendor',
+  registerDeviceId: 'registerDeviceId',
+  serialNumber: 'serialNumber',
+  model: 'model',
+  connectionStatus: 'connectionStatus',
+  pairingExpiresAt: 'pairingExpiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type CameraScalarFieldEnum = (typeof CameraScalarFieldEnum)[keyof typeof CameraScalarFieldEnum]
+
+
+export const CameraMonitoredMemberScalarFieldEnum = {
+  cameraId: 'cameraId',
+  memberId: 'memberId',
+  createdAt: 'createdAt'
+} as const
+
+export type CameraMonitoredMemberScalarFieldEnum = (typeof CameraMonitoredMemberScalarFieldEnum)[keyof typeof CameraMonitoredMemberScalarFieldEnum]
 
 
 export const ConversationMemberScalarFieldEnum = {
@@ -3326,6 +3417,8 @@ export const CurrentLocationScalarFieldEnum = {
   latitude: 'latitude',
   longitude: 'longitude',
   accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
   batteryLevel: 'batteryLevel',
   recordedAt: 'recordedAt',
   updatedAt: 'updatedAt'
@@ -3369,6 +3462,7 @@ export const DeviceScalarFieldEnum = {
   fcmToken: 'fcmToken',
   batteryLevel: 'batteryLevel',
   isActive: 'isActive',
+  isPrimaryTracking: 'isPrimaryTracking',
   lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4158,6 +4252,7 @@ export type GlobalOmitConfig = {
   callLog?: Prisma.CallLogOmit
   callActiveParticipant?: Prisma.CallActiveParticipantOmit
   camera?: Prisma.CameraOmit
+  cameraMonitoredMember?: Prisma.CameraMonitoredMemberOmit
   conversationMember?: Prisma.ConversationMemberOmit
   conversation?: Prisma.ConversationOmit
   currentLocation?: Prisma.CurrentLocationOmit

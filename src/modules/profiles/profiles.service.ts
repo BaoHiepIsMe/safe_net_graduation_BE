@@ -52,7 +52,7 @@ export class ProfilesService {
           ? null
           : new Date(`${dto.dateOfBirth}T00:00:00.000Z`)
         : profile.dateOfBirth;
-    // Crossing the 18-year line inside a family waits for a care manager.
+    // A minor's change, or one crossing 18, waits for a care manager.
     const dobPlan =
       dto.dateOfBirth !== undefined && this.dobChange
         ? await this.dobChange.plan(
@@ -129,7 +129,10 @@ export class ProfilesService {
   async updateUserSettings(userId: string, dto: UpdateUserSettingsDto) {
     if (
       dto.locationSharingEnabled === false &&
-      (await this.profilesRepository.hasActiveCareRecipientMembership(userId))
+      ((await this.profilesRepository.hasActiveCareRecipientMembership(
+        userId,
+      )) ||
+        (await this.isChild(userId)))
     ) {
       throw new ForbiddenError(
         'Người được chăm sóc không thể tự tắt chia sẻ vị trí',
@@ -138,6 +141,12 @@ export class ProfilesService {
     }
     const updated = await this.profilesRepository.updateSettings(userId, dto);
     return this.mapUserSettings(updated);
+  }
+
+  /** Under 13 (kid interface), with or without a family yet. */
+  private async isChild(userId: string): Promise<boolean> {
+    const profile = await this.profilesRepository.findProfileById(userId);
+    return profile?.uiMode === 'kid' || isUnder13(profile?.dateOfBirth ?? null);
   }
 
   async getBiometricSettings(userId: string) {

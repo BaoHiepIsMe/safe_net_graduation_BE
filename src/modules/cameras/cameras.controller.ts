@@ -40,6 +40,7 @@ import { CamerasService } from './cameras.service';
 import {
   cameraListSuccessSchema,
   cameraSuccessSchema,
+  cameraViewTokenSuccessSchema,
   createCameraBodySchema,
   updateCameraBodySchema,
 } from './cameras.swagger';
@@ -111,6 +112,44 @@ export class CamerasController {
     @Body(new ZodValidationPipe(updateCameraSchema)) dto: UpdateCameraDto,
   ) {
     return this.service.update(user.id, params.familyId, params.cameraId, dto);
+  }
+
+  @Post(':cameraId/pairing')
+  @ApiOperation({
+    summary: 'Issue a new device id for a gateway camera to register with',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiParam({ name: 'cameraId', format: 'uuid' })
+  @ApiResponse({ status: 201, schema: cameraSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500, 503)
+  restartPairing(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(cameraParamSchema)) params: CameraParam,
+  ) {
+    return this.service.restartPairing(
+      user.id,
+      params.familyId,
+      params.cameraId,
+    );
+  }
+
+  @Post(':cameraId/view-token')
+  @ApiOperation({
+    summary: 'Short-lived token to watch a gateway camera at the media server',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiParam({ name: 'cameraId', format: 'uuid' })
+  @ApiResponse({ status: 201, schema: cameraViewTokenSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500, 503)
+  createViewToken(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(cameraParamSchema)) params: CameraParam,
+  ) {
+    return this.service.createViewToken(
+      user.id,
+      params.familyId,
+      params.cameraId,
+    );
   }
 
   @Delete(':cameraId')

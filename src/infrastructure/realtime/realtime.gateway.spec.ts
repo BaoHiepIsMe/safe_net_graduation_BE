@@ -6,6 +6,7 @@ import { ErrorCode } from '../../common/constants/error-codes';
 import { ModuleRef } from '@nestjs/core';
 import { CallSignalingService } from '../../modules/calls/call-signaling.service';
 import { ChatRepository } from '../../modules/chat/chat.repository';
+import { LocationWatchService } from '../../modules/locations/location-watch.service';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const FAMILY_ID = '33333333-3333-4333-8333-333333333333';
@@ -24,6 +25,15 @@ describe('RealtimeGateway', () => {
     resolveConversationRecipients: jest.fn(),
     markDelivered: jest.fn(),
   };
+  const locationWatch = {
+    startWatch: jest.fn().mockResolvedValue({
+      allowed: true,
+      targetCount: 1,
+      expiresAt: new Date().toISOString(),
+    }),
+    stopWatch: jest.fn(),
+    handleDisconnect: jest.fn(),
+  };
   const prisma = {
     familyMember: { findMany: jest.fn().mockResolvedValue([]) },
     profile: { update: jest.fn().mockResolvedValue({}) },
@@ -32,6 +42,7 @@ describe('RealtimeGateway', () => {
     get: jest.fn((token) => {
       if (token === CallSignalingService) return signaling;
       if (token === ChatRepository) return chatRepo;
+      if (token === LocationWatchService) return locationWatch;
       if (token === PrismaService) return prisma;
       return null;
     }),
@@ -447,5 +458,43 @@ describe('RealtimeGateway', () => {
     expect(emit).toHaveBeenCalledWith('family.membership_revoked', {
       familyId: FAMILY_ID,
     });
+  });
+
+  it('starts, stops, and cleans up location live-watch leases on disconnect', async () => {
+    const client: any = {
+      id: 'socket-watch-1',
+      handshake: { auth: { token: 'verified' }, headers: {} },
+      join: jest.fn(),
+      disconnect: jest.fn(),
+    };
+    supabase.verifyToken.mockResolvedValue({ id: USER_ID });
+    await gateway.handleConnection(client);
+
+    const startRes: any = await gateway.handleLocationWatchStart(client, {
+      familyId: FAMILY_ID,
+    });
+    expect(startRes.success).toBe(true);
+    expect(locationWatch.startWatch).toHaveBeenCalledWith(
+      'socket-watch-1',
+      USER_ID,
+      FAMILY_ID,
+      expect.any(Object),
+    );
+
+    const stopRes = gateway.handleLocationWatchStop(client, {
+      familyId: FAMILY_ID,
+    });
+    expect(stopRes).toEqual({ success: true });
+    expect(locationWatch.stopWatch).toHaveBeenCalledWith(
+      'socket-watch-1',
+      FAMILY_ID,
+      expect.any(Function),
+    );
+
+    gateway.handleDisconnect(client);
+    expect(locationWatch.handleDisconnect).toHaveBeenCalledWith(
+      'socket-watch-1',
+      expect.any(Function),
+    );
   });
 });

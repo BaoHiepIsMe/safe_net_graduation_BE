@@ -16,6 +16,7 @@ export const safeDeviceSelect = {
   operatingSystem: true,
   batteryLevel: true,
   isActive: true,
+  isPrimaryTracking: true,
   lastSeenAt: true,
   createdAt: true,
   updatedAt: true,
@@ -53,6 +54,15 @@ export class DevicesRepository {
           }
 
           const now = new Date();
+          await tx.device.updateMany({
+            where: {
+              userId: actorUserId,
+              isPrimaryTracking: true,
+              ...(existing ? { id: { not: existing.id } } : {}),
+            },
+            data: { isPrimaryTracking: false, updatedAt: now },
+          });
+
           const device = existing
             ? await tx.device.update({
                 where: { id: existing.id },
@@ -68,6 +78,7 @@ export class DevicesRepository {
                       ? { fcmToken: null }
                       : {}),
                   isActive: true,
+                  isPrimaryTracking: true,
                   lastSeenAt: now,
                   updatedAt: now,
                 },
@@ -83,6 +94,7 @@ export class DevicesRepository {
                   fcmToken: dto.fcmToken,
                   batteryLevel: dto.batteryLevel,
                   isActive: true,
+                  isPrimaryTracking: true,
                   lastSeenAt: now,
                   updatedAt: now,
                 },
@@ -192,12 +204,53 @@ export class DevicesRepository {
 
         await tx.device.update({
           where: { id: deviceId },
-          data: { isActive: false, fcmToken: null, updatedAt: new Date() },
+          data: {
+            isActive: false,
+            isPrimaryTracking: false,
+            fcmToken: null,
+            updatedAt: new Date(),
+          },
           select: { id: true },
         });
         return { outcome: 'deactivated' as const };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  }
+
+  claimPrimaryOwned(userId: string, deviceId: string) {
+    return this.withTransactionRetry(() =>
+      this.prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.device.findFirst({
+            where: { id: deviceId, userId },
+            select: { id: true, isActive: true },
+          });
+          if (!existing) return { outcome: 'not_found' as const };
+          if (!existing.isActive) return { outcome: 'inactive' as const };
+
+          const now = new Date();
+          await tx.device.updateMany({
+            where: {
+              userId,
+              isPrimaryTracking: true,
+              id: { not: deviceId },
+            },
+            data: { isPrimaryTracking: false, updatedAt: now },
+          });
+          const device = await tx.device.update({
+            where: { id: deviceId },
+            data: {
+              isPrimaryTracking: true,
+              lastSeenAt: now,
+              updatedAt: now,
+            },
+            select: safeDeviceSelect,
+          });
+          return { outcome: 'claimed' as const, device };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      ),
     );
   }
 

@@ -63,7 +63,7 @@ export class RemindersService {
     const result = await this.repository.create(userId, dto, schedule);
     if (result.outcome === 'forbidden') {
       throw new ForbiddenError(
-        'Only an accepted family manager may create reminders',
+        'Only an accepted family member may create reminders',
         ErrorCode.REMINDER_ACCESS_DENIED,
       );
     }

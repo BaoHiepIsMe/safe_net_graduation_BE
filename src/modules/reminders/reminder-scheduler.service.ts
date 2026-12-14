@@ -13,6 +13,14 @@ import {
   REMINDER_SCHEDULER_INTERVAL_MS,
 } from './reminders.constants';
 import { RemindersRepository } from './reminders.repository';
+import { VIETNAM_TIME_ZONE } from '../../common/utils/age.util';
+
+const missedTime = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: VIETNAM_TIME_ZONE,
+});
 
 @Injectable()
 export class ReminderSchedulerService
@@ -78,6 +86,8 @@ export class ReminderSchedulerService
           REMINDER_DUE_BATCH_SIZE,
         );
         await this.events.emitLogsUpdated(missed, now);
+        // Committed first: the notice never undoes the missed status.
+        await this.notifyMissed(missed);
       } catch {
         this.logger.warn('Reminder missed sweep failed');
       }
@@ -85,6 +95,46 @@ export class ReminderSchedulerService
       this.logger.warn('Reminder due sweep failed');
     } finally {
       this.running = false;
+    }
+  }
+
+  /**
+   * `reminder_missed` to whoever looks after the member (care managers and
+   * the reminder's creator), never to the member who missed it.
+   */
+  private async notifyMissed(logIds: string[]) {
+    if (logIds.length === 0) return;
+    const logs = await this.repository.findLogsForBroadcast(logIds);
+    for (const log of logs) {
+      try {
+        const managers = await this.repository.managerUserIds(
+          log.reminder.familyId,
+          log.memberId,
+        );
+        const recipients = [
+          ...new Set([...managers, log.reminder.creatorUserId]),
+        ].filter((id) => id && id !== log.member.userId);
+        if (recipients.length === 0) continue;
+        const name =
+          log.member.displayName?.trim() ||
+          log.member.profile?.fullName?.trim() ||
+          'Thành viên';
+        await this.notifications.notifyFamilyEvent({
+          familyId: log.reminder.familyId,
+          senderUserId: log.member.userId,
+          recipientUserIds: recipients,
+          type: 'reminder_missed',
+          title: `${name} đã bỏ lỡ nhắc nhở`,
+          message: `${name} chưa xác nhận "${log.reminder.title}" lúc ${missedTime.format(log.scheduledAt)}.`,
+          metadata: {
+            reminderId: log.reminderId,
+            reminderLogId: log.id,
+            memberId: log.memberId,
+          },
+        });
+      } catch {
+        this.logger.warn('Missed reminder notification failed');
+      }
     }
   }
 }

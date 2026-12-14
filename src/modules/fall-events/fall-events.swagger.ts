@@ -41,10 +41,35 @@ export const reportFallBodySchema: any = {
 export const reviewFallBodySchema: any = {
   type: 'object',
   additionalProperties: false,
-  required: ['status'],
+  minProperties: 1,
+  description: 'Send `status`, `memberId`, or both.',
   properties: {
     status: { type: 'string', enum: ['resolved', 'false_alarm'] },
-    note: { type: 'string', maxLength: 500, nullable: true },
+    note: {
+      type: 'string',
+      maxLength: 500,
+      nullable: true,
+      description: 'Only together with `status`.',
+    },
+    memberId: {
+      type: 'string',
+      format: 'uuid',
+      description:
+        'Who fell, for a camera fall with `member: null`. One of the members the camera watches; set once.',
+    },
+  },
+};
+
+export const cameraFallBodySchema: any = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['clientRequestId', 'detectedAt', 'confidence'],
+  properties: {
+    clientRequestId: { type: 'string', format: 'uuid' },
+    detectedAt: { type: 'string', format: 'date-time' },
+    confidence: { type: 'number', minimum: 0, maximum: 1 },
+    trackId: { type: 'integer', minimum: 0 },
+    model: { type: 'string', maxLength: 64 },
   },
 };
 
@@ -56,6 +81,7 @@ export const fallEventDataSchema: any = {
     'member',
     'sourceType',
     'deviceId',
+    'camera',
     'confidence',
     'status',
     'location',
@@ -71,6 +97,9 @@ export const fallEventDataSchema: any = {
     familyId: { type: 'string', format: 'uuid' },
     member: {
       type: 'object',
+      nullable: true,
+      description:
+        'Null only for a camera fall when the camera watches several people and nobody has said who fell yet.',
       required: ['memberId', 'userId', 'displayName', 'avatarUrl'],
       properties: {
         memberId: { type: 'string', format: 'uuid' },
@@ -81,6 +110,15 @@ export const fallEventDataSchema: any = {
     },
     sourceType: { type: 'string', enum: ['phone', 'camera'] },
     deviceId: { type: 'string', format: 'uuid', nullable: true },
+    camera: {
+      type: 'object',
+      nullable: true,
+      required: ['id', 'name'],
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        name: { type: 'string' },
+      },
+    },
     confidence: { type: 'number', nullable: true },
     status: {
       type: 'string',

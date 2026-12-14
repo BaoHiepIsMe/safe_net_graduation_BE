@@ -227,6 +227,63 @@ describe('CallsRepository concurrency and authorization', () => {
     ).resolves.toBeNull();
   });
 
+  describe('markDelivered', () => {
+    const prismaWith = (row: unknown, count = 1) => {
+      const delivered = { ...(row as object), deliveredAt: new Date() };
+      return {
+        callLog: {
+          findFirst: jest.fn().mockResolvedValue(row),
+          updateMany: jest.fn().mockResolvedValue({ count }),
+          findUniqueOrThrow: jest.fn().mockResolvedValue(delivered),
+        },
+      };
+    };
+
+    it('sets deliveredAt once, only while the Call rings', async () => {
+      const prisma = prismaWith(baseCall());
+      const repository = new CallsRepository(prisma as any);
+      const now = new Date();
+      await expect(
+        repository.markDelivered(B, CALL, now),
+      ).resolves.toMatchObject({ outcome: 'updated' });
+      expect(prisma.callLog.updateMany).toHaveBeenCalledWith({
+        where: { id: CALL, status: 'ringing', deliveredAt: null },
+        data: { deliveredAt: now, updatedAt: now },
+      });
+    });
+
+    it('lets only the callee acknowledge', async () => {
+      const prisma = prismaWith(baseCall());
+      const repository = new CallsRepository(prisma as any);
+      await expect(
+        repository.markDelivered(A, CALL, new Date()),
+      ).resolves.toEqual({ outcome: 'forbidden' });
+      expect(prisma.callLog.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('leaves an answered or already delivered Call unchanged', async () => {
+      for (const row of [
+        baseCall({ status: 'accepted' }),
+        baseCall({ deliveredAt: new Date() }),
+      ]) {
+        const prisma = prismaWith(row);
+        const repository = new CallsRepository(prisma as any);
+        await expect(
+          repository.markDelivered(B, CALL, new Date()),
+        ).resolves.toMatchObject({ outcome: 'unchanged' });
+        expect(prisma.callLog.updateMany).not.toHaveBeenCalled();
+      }
+    });
+
+    it('hides a Call the user is not part of', async () => {
+      const prisma = prismaWith(null);
+      const repository = new CallsRepository(prisma as any);
+      await expect(
+        repository.markDelivered(B, CALL, new Date()),
+      ).resolves.toEqual({ outcome: 'not_found' });
+    });
+  });
+
   it('keeps history authorization bound to durable caller/callee provenance', async () => {
     const prisma: any = {
       callLog: { findMany: jest.fn().mockResolvedValue([]) },

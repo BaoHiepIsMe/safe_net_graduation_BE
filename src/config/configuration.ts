@@ -53,6 +53,16 @@ export default () => ({
   signalLoss: {
     enabled: (process.env.SIGNAL_LOSS_ALERTS_ENABLED || 'true') !== 'false',
   },
+  cameras: {
+    gatewayHost: process.env.CAMERA_GATEWAY_HOST || '',
+    gatewayRegisterPort: parseInt(
+      process.env.CAMERA_GATEWAY_REGISTER_PORT || '7000',
+      10,
+    ),
+    mediaBaseUrl: process.env.CAMERA_MEDIA_BASE_URL || '',
+    serviceToken: process.env.CAMERA_SERVICE_TOKEN || '',
+    viewTokenSecret: process.env.CAMERA_VIEW_TOKEN_SECRET || '',
+  },
   dailyStatus: {
     defaultTimezone: process.env.DAILY_STATUS_DEFAULT_TIMEZONE || 'UTC',
     generationGraceMinutes: parseInt(

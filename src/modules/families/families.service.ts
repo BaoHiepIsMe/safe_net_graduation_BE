@@ -8,6 +8,7 @@ import {
 } from '../../common/errors/app.error';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import {
+  ageGroupOf,
   isEffectiveCareRecipient,
   isMinor,
   isSenior,
@@ -372,6 +373,8 @@ export class FamiliesService {
             actorUserId,
             data,
           );
+      // Committed first: a failed notice must not undo the invitation.
+      await this.notifyInvitation(target.id, actorUserId, invitation);
       return this.mapInvitation(invitation, actor.family?.ownerUserId);
     } catch (error) {
       if (
@@ -1212,6 +1215,33 @@ export class FamiliesService {
     });
   }
 
+  /** Tells the invited user, so the invitation is not only on one screen. */
+  private async notifyInvitation(
+    targetUserId: string,
+    actorUserId: string,
+    invitation: {
+      id: string;
+      familyId: string;
+      family?: { familyName?: string | null } | null;
+    },
+  ) {
+    const familyName = invitation.family?.familyName?.trim();
+    await this.safeNotifyFamilyEvent({
+      familyId: invitation.familyId,
+      senderUserId: actorUserId,
+      recipientUserIds: [targetUserId],
+      type: 'family_invitation',
+      title: 'Lời mời vào gia đình',
+      message: familyName
+        ? `Bạn được mời vào gia đình ${familyName}. Mở SafeNet để chấp nhận hoặc từ chối.`
+        : 'Bạn được mời vào một gia đình. Mở SafeNet để chấp nhận hoặc từ chối.',
+      metadata: {
+        invitationId: invitation.id,
+        familyId: invitation.familyId,
+      },
+    });
+  }
+
   private async safeNotifyFamilyEvent(
     input: Parameters<NotificationsService['notifyFamilyEvent']>[0],
   ) {
@@ -1349,6 +1379,7 @@ export class FamiliesService {
       canManageCare: Boolean(member.canManageCare),
       isCareRecipient: effectiveCareRecipient,
       isMinor: minor,
+      ageGroup: ageGroupOf(member.profile?.dateOfBirth),
       isHired,
       careScopeMemberIds: isHired
         ? (member.careScopes ?? []).map((scope) => scope.targetMemberId)

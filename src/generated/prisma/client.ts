@@ -60,6 +60,11 @@ export type CallActiveParticipant = Prisma.CallActiveParticipantModel
  */
 export type Camera = Prisma.CameraModel
 /**
+ * Model CameraMonitoredMember
+ * The family members a camera watches (1 to 5).
+ */
+export type CameraMonitoredMember = Prisma.CameraMonitoredMemberModel
+/**
  * Model ConversationMember
  * 
  */

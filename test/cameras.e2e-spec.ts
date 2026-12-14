@@ -13,6 +13,18 @@ const USER_C = '33333333-3333-4333-8333-333333333333';
 const FAMILY_A = '44444444-4444-4444-8444-444444444444';
 const FAMILY_B = '55555555-5555-4555-8555-555555555555';
 
+/** Fields a generic (manual stream address) camera row carries. */
+const genericCameraFields = {
+  vendor: 'generic',
+  fallDetectionEnabled: false,
+  registerDeviceId: null,
+  connectionStatus: null,
+  pairingExpiresAt: null,
+  lastOnlineAt: null,
+  model: null,
+  monitoredMembers: [],
+};
+
 class InMemoryCamerasRepository {
   cameras: any[] = [
     {
@@ -22,6 +34,7 @@ class InMemoryCamerasRepository {
       locationLabel: null,
       connectionUrl: null,
       status: 'active',
+      ...genericCameraFields,
       createdAt: new Date(),
       updatedAt: new Date(),
     },
@@ -90,6 +103,7 @@ class InMemoryCamerasRepository {
       locationLabel: dto.locationLabel ?? null,
       connectionUrl: dto.connectionUrl ?? null,
       status: 'active',
+      ...genericCameraFields,
       createdAt: now,
       updatedAt: now,
     };
@@ -335,12 +349,41 @@ describe('Phase 10 Camera Management (e2e)', () => {
       { name: 'Bad', lastOnlineAt: new Date().toISOString() },
       { name: 'Bad', fallDetectionEnabled: true },
       { name: 'Bad', connectionUrl: 'file:///private/camera' },
+      { name: 'Bad', vendor: 'dahua', connectionUrl: secret },
+      { name: 'Bad', vendor: 'dahua' },
+      { name: 'Bad', vendor: 'hikvision' },
+      { name: 'Bad', vendor: 'dahua', memberIds: [] },
+      { name: 'Bad', memberIds: [FAMILY_A, FAMILY_A] },
     ]) {
       await request(app.getHttpServer())
         .post(`/api/v1/families/${FAMILY_A}/cameras`)
         .set(auth('manager-a'))
         .send(body)
         .expect(400);
+    }
+  });
+
+  it('keeps gateway endpoints closed without the service token setup', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/internal/cameras/registrations')
+      .set(auth('manager-a'))
+      .expect(503);
+    await request(app.getHttpServer())
+      .post(`/api/v1/internal/cameras/${FAMILY_A}/fall-events`)
+      .send({})
+      .expect(503);
+  });
+
+  it('denies media access without a valid view token', async () => {
+    for (const body of [
+      { action: 'read', path: FAMILY_A, token: 'v1.a.b' },
+      { action: 'publish', path: FAMILY_A, user: 'gateway', password: 'x' },
+      { action: 'read', path: '../etc', token: '' },
+    ]) {
+      await request(app.getHttpServer())
+        .post('/api/v1/internal/media/auth')
+        .send(body)
+        .expect(401);
     }
   });
 

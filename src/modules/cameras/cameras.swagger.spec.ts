@@ -12,21 +12,28 @@ describe('Camera Swagger contracts', () => {
     expect(cameraDataSchema.properties).not.toHaveProperty('streamUrl');
   });
 
-  it('exposes only truthful safe metadata and no credentials or AI fields', () => {
-    expect(cameraDataSchema.properties).toHaveProperty('connectivityStatus', {
-      type: 'string',
-      enum: ['unknown'],
-    });
+  it('exposes truthful safe metadata and no credentials or stream secrets', () => {
+    expect(cameraDataSchema.properties.connectivityStatus.enum).toEqual([
+      'unknown',
+      'pending',
+      'pairing_expired',
+      'online',
+      'offline',
+    ]);
     for (const field of [
       'password',
       'token',
       'credentials',
-      'lastOnlineAt',
-      'isOnline',
-      'fallDetectionEnabled',
+      'serialNumber',
+      'registerDeviceId',
       'aiResult',
     ]) {
       expect(cameraDataSchema.properties).not.toHaveProperty(field);
     }
+  });
+
+  it('never lets an update change the vendor', () => {
+    expect(createCameraBodySchema.properties).toHaveProperty('vendor');
+    expect(updateCameraBodySchema.properties).not.toHaveProperty('vendor');
   });
 });

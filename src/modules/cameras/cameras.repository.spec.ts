@@ -20,14 +20,26 @@ describe('CamerasRepository', () => {
     };
     const tx = {
       $queryRaw: jest.fn(),
-      familyMember: { findFirst: jest.fn().mockResolvedValue({ id: USER }) },
+      familyMember: {
+        findFirst: jest.fn().mockResolvedValue({ id: USER }),
+        count: jest.fn().mockResolvedValue(1),
+      },
       camera: {
         create: jest.fn().mockResolvedValue(row),
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({ id: CAMERA, status: 'active' }),
+        findFirst: jest.fn().mockResolvedValue({
+          id: CAMERA,
+          status: 'active',
+          vendor: 'generic',
+          fallDetectionEnabled: false,
+          connectionStatus: null,
+          _count: { monitoredMembers: 0 },
+        }),
         findUniqueOrThrow: jest.fn().mockResolvedValue(row),
         update: jest.fn().mockResolvedValue(row),
+      },
+      cameraMonitoredMember: {
+        deleteMany: jest.fn(),
+        createMany: jest.fn(),
       },
     };
     const prisma = {
@@ -133,5 +145,147 @@ describe('CamerasRepository', () => {
     } finally {
       global.fetch = originalFetch;
     }
+  });
+
+  describe('gateway cameras', () => {
+    const MEMBER = '44444444-4444-4444-8444-444444444444';
+    const pairing = {
+      deviceId: 'sn-0123456789abcdef',
+      expiresAt: new Date('2030-01-01T00:30:00Z'),
+    };
+
+    it('stores the device id, pending state and watched members', async () => {
+      const { tx, repository } = setup();
+      await repository.create(
+        USER,
+        FAMILY,
+        { name: 'Living room', vendor: 'dahua', memberIds: [MEMBER] },
+        pairing,
+      );
+      expect(tx.familyMember.count).toHaveBeenCalledWith({
+        where: { id: { in: [MEMBER] }, familyId: FAMILY, status: 'accepted' },
+      });
+      expect(tx.camera.create.mock.calls[0][0].data).toMatchObject({
+        vendor: 'dahua',
+        connectionUrl: null,
+        registerDeviceId: pairing.deviceId,
+        connectionStatus: 'pending',
+        pairingExpiresAt: pairing.expiresAt,
+        monitoredMembers: {
+          createMany: { data: [{ memberId: MEMBER }] },
+        },
+      });
+    });
+
+    it('refuses members that are not accepted in this family', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.count.mockResolvedValue(0);
+      await expect(
+        repository.create(
+          USER,
+          FAMILY,
+          { name: 'Living room', vendor: 'dahua', memberIds: [MEMBER] },
+          pairing,
+        ),
+      ).resolves.toEqual({ outcome: 'invalid_members' });
+      expect(tx.camera.create).not.toHaveBeenCalled();
+    });
+
+    it('turns fall detection on only for a gateway camera with members', async () => {
+      const { tx, repository } = setup();
+      await expect(
+        repository.update(USER, FAMILY, CAMERA, { fallDetectionEnabled: true }),
+      ).resolves.toEqual({ outcome: 'invalid_configuration' });
+
+      tx.camera.findFirst.mockResolvedValue({
+        id: CAMERA,
+        status: 'active',
+        vendor: 'dahua',
+        fallDetectionEnabled: false,
+        _count: { monitoredMembers: 0 },
+      });
+      await expect(
+        repository.update(USER, FAMILY, CAMERA, { fallDetectionEnabled: true }),
+      ).resolves.toEqual({ outcome: 'invalid_configuration' });
+
+      await repository.update(USER, FAMILY, CAMERA, {
+        fallDetectionEnabled: true,
+        memberIds: [MEMBER],
+      });
+      expect(tx.cameraMonitoredMember.deleteMany).toHaveBeenCalledWith({
+        where: { cameraId: CAMERA },
+      });
+      expect(tx.cameraMonitoredMember.createMany).toHaveBeenCalledWith({
+        data: [{ cameraId: CAMERA, memberId: MEMBER }],
+      });
+      expect(tx.camera.update.mock.calls[0][0].data).toMatchObject({
+        fallDetectionEnabled: true,
+      });
+    });
+
+    it('never lets a gateway camera take a stream URL', async () => {
+      const { tx, repository } = setup();
+      tx.camera.findFirst.mockResolvedValue({
+        id: CAMERA,
+        status: 'active',
+        vendor: 'dahua',
+        fallDetectionEnabled: false,
+        _count: { monitoredMembers: 1 },
+      });
+      await expect(
+        repository.update(USER, FAMILY, CAMERA, { connectionUrl: secret }),
+      ).resolves.toEqual({ outcome: 'invalid_configuration' });
+    });
+
+    it('ignores a connection report for an unknown or expired device id', async () => {
+      const { tx, repository } = setup();
+      tx.camera.findFirst.mockResolvedValue(null);
+      const now = new Date('2030-01-01T00:00:00Z');
+      await expect(
+        repository.reportConnection(
+          pairing.deviceId,
+          { status: 'online' },
+          now,
+        ),
+      ).resolves.toBeNull();
+      const where = tx.camera.findFirst.mock.calls[0][0].where;
+      expect(where).toMatchObject({
+        registerDeviceId: pairing.deviceId,
+        vendor: 'dahua',
+        status: 'active',
+        OR: [
+          { connectionStatus: { in: ['online', 'offline'] } },
+          { connectionStatus: 'pending', pairingExpiresAt: { gt: now } },
+        ],
+      });
+      expect(tx.camera.update).not.toHaveBeenCalled();
+    });
+
+    it('marks the camera online and closes pairing', async () => {
+      const { tx, repository } = setup();
+      tx.camera.findFirst.mockResolvedValue({
+        id: CAMERA,
+        connectionStatus: 'pending',
+      });
+      tx.camera.update.mockResolvedValue({
+        id: CAMERA,
+        familyId: FAMILY,
+        fallDetectionEnabled: false,
+      });
+      const now = new Date('2030-01-01T00:00:00Z');
+      await expect(
+        repository.reportConnection(
+          pairing.deviceId,
+          { status: 'online', model: 'DH-H4AE' },
+          now,
+        ),
+      ).resolves.toMatchObject({ changed: true });
+      expect(tx.camera.update.mock.calls[0][0].data).toMatchObject({
+        connectionStatus: 'online',
+        lastOnlineAt: now,
+        pairingExpiresAt: null,
+        model: 'DH-H4AE',
+      });
+    });
   });
 });

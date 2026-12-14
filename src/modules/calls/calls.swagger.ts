@@ -26,6 +26,7 @@ export const callSchema = {
     callee: { type: 'object' },
     createdAt: { type: 'string', format: 'date-time' },
     expiresAt: { type: 'string', format: 'date-time' },
+    deliveredAt: { type: 'string', format: 'date-time', nullable: true },
     acceptedAt: { type: 'string', format: 'date-time', nullable: true },
     terminalAt: { type: 'string', format: 'date-time', nullable: true },
     signalingSessionDurationSeconds: { type: 'integer', nullable: true },

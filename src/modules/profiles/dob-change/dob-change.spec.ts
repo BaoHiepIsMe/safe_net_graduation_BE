@@ -55,13 +55,17 @@ function setup(reviewers: string[] = ['mom']) {
 }
 
 describe('DobChangeService.plan', () => {
-  it('only crossing the 18-year line with a care manager needs a request', async () => {
+  it('a minor always, an adult only crossing the 18-year line, needs a request', async () => {
     const { service } = setup();
     await expect(service.plan('teen', MINOR, MINOR, NOW)).resolves.toEqual({
       kind: 'none',
     });
+    // Staying a minor still waits for a care manager.
     await expect(
       service.plan('teen', MINOR, utc('2010-06-01'), NOW),
+    ).resolves.toEqual({ kind: 'request' });
+    await expect(
+      service.plan('dad', ADULT, utc('1980-02-02'), NOW),
     ).resolves.toEqual({ kind: 'apply', notifyAdults: false });
     await expect(service.plan('teen', MINOR, ADULT, NOW)).resolves.toEqual({
       kind: 'request',

@@ -32,3 +32,4 @@ export const FALL_OUTCOME_STATUS = {
 export const FALL_OPEN_STATUSES = ['detected', 'sos_sent'] as const;
 /** What a care manager may set afterwards. */
 export const FALL_REVIEW_STATUSES = ['resolved', 'false_alarm'] as const;
+export type FallReviewStatus = (typeof FALL_REVIEW_STATUSES)[number];

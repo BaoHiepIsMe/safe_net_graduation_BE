@@ -58,6 +58,33 @@ export const envSchema = z
       .trim()
       .regex(/^[a-z0-9.-]{1,64}$/)
       .default('gemini-2.5-flash'),
+    /** Public host cameras register to (Dahua Auto Register), no scheme. */
+    CAMERA_GATEWAY_HOST: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .trim()
+        .regex(/^[A-Za-z0-9.-]{1,253}$/)
+        .optional(),
+    ),
+    CAMERA_GATEWAY_REGISTER_PORT: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(65535)
+      .default(7000),
+    /** Base URL of the media server that serves camera streams (HLS). */
+    CAMERA_MEDIA_BASE_URL: optionalUrl,
+    /** Shared secret the camera gateway and AI worker present to the API. */
+    CAMERA_SERVICE_TOKEN: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(32).optional(),
+    ),
+    /** Signs short-lived camera view tokens checked by the media server. */
+    CAMERA_VIEW_TOKEN_SECRET: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(32).optional(),
+    ),
     DAILY_STATUS_DEFAULT_TIMEZONE: z
       .string()
       .trim()

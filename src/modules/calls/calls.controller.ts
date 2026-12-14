@@ -111,6 +111,24 @@ export class CallsController {
     return this.service.detail(user.id, params.callId);
   }
 
+  @Post(':callId/ringing')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Callee's phone confirms that the ringing Call reached it",
+    description:
+      'Idempotent. Sets deliveredAt once while the Call rings and emits call.delivered to both participants.',
+  })
+  @ApiBody({ schema: { type: 'object', additionalProperties: false } })
+  @ApiResponse({ status: 200, schema: callSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 429, 500)
+  ringing(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(callParamSchema)) params: CallParam,
+    @Body(new ZodValidationPipe(emptyCallActionSchema)) _body: object,
+  ) {
+    return this.service.markDelivered(user.id, params.callId);
+  }
+
   @Post(':callId/accept')
   @HttpCode(200)
   @ApiOperation({ summary: 'Callee accepts a ringing Call invitation' })

@@ -157,6 +157,7 @@ export const createPhoneCommandSchema = z.discriminatedUnion('commandType', [
   z.object({ ...commandBase, commandType: z.literal('lock') }).strict(),
   z.object({ ...commandBase, commandType: z.literal('unlock') }).strict(),
   z.object({ ...commandBase, commandType: z.literal('ring') }).strict(),
+  z.object({ ...commandBase, commandType: z.literal('stop_ring') }).strict(),
   z
     .object({
       ...commandBase,

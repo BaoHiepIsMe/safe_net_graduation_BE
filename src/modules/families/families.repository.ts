@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
-import {
-  isEffectiveCareRecipient,
-  isMinor,
-  isSenior,
-} from '../../common/utils/age.util';
+import { isMinor, isSenior } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
@@ -134,14 +130,11 @@ export class FamiliesRepository {
         status: 'accepted',
         family: { status: ACTIVE_FAMILY_STATUS },
       },
-      select: {
-        id: true,
-        isCareRecipient: true,
-        profile: { select: { dateOfBirth: true } },
-      },
+      select: { id: true, isHired: true },
     });
     if (targets.length !== uniqueIds.length) return false;
-    return targets.every((target) => isEffectiveCareRecipient(target));
+    // A hired caregiver looks after any family member except another hired one.
+    return targets.every((target) => !target.isHired);
   }
 
   createFamilyWithOwner(actorUserId: string, dto: CreateFamilyDto) {

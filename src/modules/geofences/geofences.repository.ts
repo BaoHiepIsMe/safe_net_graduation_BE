@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
-import {
-  effectiveCareRecipientWhere,
-  findCareManagerUserIds,
-} from '../families/care-scope.util';
+import { findCareManagerUserIds } from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { isPointInsideCircularGeofence } from './geofence-distance';
 import { decideGeofenceTransition } from './geofence-transition';
@@ -227,12 +224,9 @@ export class GeofencesRepository {
       where: {
         family_id: familyId,
         Family: { status: 'active' },
-        // Geofences only watch care recipients; their sharing switches do not
-        // hide events from the people allowed to manage them.
-        FamilyMember: {
-          status: 'accepted',
-          ...effectiveCareRecipientWhere(),
-        },
+        // Zones watch any member a manager assigned; their sharing switches do
+        // not hide events from the people allowed to manage them.
+        FamilyMember: { status: 'accepted' },
         ...(scopeMemberIds ? { member_id: { in: scopeMemberIds } } : {}),
         ...(query.geofenceId ? { geofence_id: query.geofenceId } : {}),
         ...(query.memberId ? { member_id: query.memberId } : {}),
@@ -270,7 +264,6 @@ export class GeofencesRepository {
                 userId: location.userId,
                 status: 'accepted',
                 family: { status: 'active' },
-                ...effectiveCareRecipientWhere(),
               },
               Geofence: { is_active: true, Family: { status: 'active' } },
             },

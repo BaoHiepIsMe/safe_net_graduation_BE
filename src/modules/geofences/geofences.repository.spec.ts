@@ -25,9 +25,9 @@ describe('GeofencesRepository integrity architecture', () => {
     expect(source).not.toContain('$executeRawUnsafe');
   });
 
-  it('evaluates only active accepted care-recipient assignments, ignoring their sharing switches', () => {
+  it('evaluates active accepted assignments of any member, ignoring their sharing switches', () => {
     expect(source).toContain("status: 'accepted'");
-    expect(source).toContain('...effectiveCareRecipientWhere()');
+    expect(source).not.toContain('effectiveCareRecipientWhere');
     expect(source).not.toContain('locationSharingEnabled: true');
     expect(source).toContain("family: { status: 'active' }");
     expect(source).toContain('is_active: true');

@@ -1,4 +1,5 @@
 import {
+  ageGroupOf,
   getAgeInVietnam,
   isEffectiveCareRecipient,
   isMinor,
@@ -104,5 +105,15 @@ describe('age.util (Asia/Ho_Chi_Minh)', () => {
     expect(resolveUiMode('1995-01-01', 'assisted', vnNov20EarlyMorning)).toBe(
       'assisted',
     );
+  });
+
+  it('groups members for the map filter', () => {
+    const now = vnNov20EarlyMorning;
+    expect(ageGroupOf('2015-01-01', now)).toBe('child');
+    expect(ageGroupOf('2008-11-21', now)).toBe('child'); // 17 until tomorrow
+    expect(ageGroupOf('2008-11-20', now)).toBe('adult');
+    expect(ageGroupOf('1966-11-20', now)).toBe('senior');
+    expect(ageGroupOf('1966-11-21', now)).toBe('adult');
+    expect(ageGroupOf(null, now)).toBe('adult');
   });
 });

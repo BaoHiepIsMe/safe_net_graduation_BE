@@ -7,11 +7,13 @@ import { isWithinHiredScope } from '../families/care-scope.util';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
+  IngestBatchLocationDto,
   IngestLocationDto,
   LocationHistoryCursor,
   LocationHistoryQueryDto,
   LocationHistoryRange,
 } from './dto/location.dto';
+import { isAcceptableForProjection } from './location-quality.util';
 import {
   LOCATION_TRANSACTION_RETRY_LIMIT,
   SIGNAL_LOSS_MAX_AGE_MS,
@@ -44,6 +46,8 @@ export const currentLocationSelect = {
   latitude: true,
   longitude: true,
   accuracy: true,
+  speed: true,
+  heading: true,
   batteryLevel: true,
   recordedAt: true,
   updatedAt: true,
@@ -65,6 +69,8 @@ export interface FamilyCurrentLocationRow {
   latitude: string | number;
   longitude: string | number;
   accuracy: number | null;
+  speed: number | null;
+  heading: number | null;
   battery_level: number | null;
   recorded_at: Date;
   updated_at: Date;
@@ -80,10 +86,21 @@ export class LocationsRepository {
         async (tx) => {
           const device = await tx.device.findFirst({
             where: { id: deviceId, userId },
-            select: { id: true, isActive: true },
+            select: { id: true, isActive: true, isPrimaryTracking: true },
           });
           if (!device) return { outcome: 'not_found' as const };
           if (!device.isActive) return { outcome: 'inactive' as const };
+          if (!device.isPrimaryTracking) return { outcome: 'not_primary' as const };
+
+          const prevCurrent = await tx.currentLocation?.findUnique?.({
+            where: { userId },
+            select: {
+              latitude: true,
+              longitude: true,
+              accuracy: true,
+              recordedAt: true,
+            },
+          });
 
           const history = await tx.location.create({
             data: {
@@ -100,36 +117,53 @@ export class LocationsRepository {
             select: locationHistorySelect,
           });
 
-          const now = new Date();
-          const projection = await tx.$queryRaw<Array<{ user_id: string }>>(
-            Prisma.sql`
-              INSERT INTO "public"."current_locations" (
-                "user_id", "member_id", "device_id", "location_id",
-                "latitude", "longitude", "accuracy", "battery_level",
-                "recorded_at", "updated_at"
-              ) VALUES (
-                ${userId}::uuid, NULL, ${deviceId}::uuid, ${history.id}::uuid,
-                ${dto.latitude}, ${dto.longitude}, ${dto.accuracy ?? null},
-                ${dto.batteryLevel ?? null}, ${dto.recordedAt}, ${now}
-              )
-              ON CONFLICT ("user_id") DO UPDATE SET
-                "member_id" = NULL,
-                "device_id" = EXCLUDED."device_id",
-                "location_id" = EXCLUDED."location_id",
-                "latitude" = EXCLUDED."latitude",
-                "longitude" = EXCLUDED."longitude",
-                "accuracy" = EXCLUDED."accuracy",
-                "battery_level" = EXCLUDED."battery_level",
-                "recorded_at" = EXCLUDED."recorded_at",
-                "updated_at" = EXCLUDED."updated_at"
-              WHERE EXCLUDED."recorded_at" > "current_locations"."recorded_at"
-                 OR (
-                   EXCLUDED."recorded_at" = "current_locations"."recorded_at"
-                   AND EXCLUDED."location_id" > "current_locations"."location_id"
-                 )
-              RETURNING "user_id"
-            `,
+          const acceptable = isAcceptableForProjection(
+            prevCurrent
+              ? {
+                  latitude: Number(prevCurrent.latitude),
+                  longitude: Number(prevCurrent.longitude),
+                  accuracy: prevCurrent.accuracy,
+                  recordedAt: prevCurrent.recordedAt,
+                }
+              : null,
+            dto,
           );
+
+          const now = new Date();
+          const projection = acceptable
+            ? await tx.$queryRaw<Array<{ user_id: string }>>(
+                Prisma.sql`
+                  INSERT INTO "public"."current_locations" (
+                    "user_id", "member_id", "device_id", "location_id",
+                    "latitude", "longitude", "accuracy", "speed", "heading",
+                    "battery_level", "recorded_at", "updated_at"
+                  ) VALUES (
+                    ${userId}::uuid, NULL, ${deviceId}::uuid, ${history.id}::uuid,
+                    ${dto.latitude}, ${dto.longitude}, ${dto.accuracy ?? null},
+                    ${dto.speed ?? null}, ${dto.heading ?? null},
+                    ${dto.batteryLevel ?? null}, ${dto.recordedAt}, ${now}
+                  )
+                  ON CONFLICT ("user_id") DO UPDATE SET
+                    "member_id" = NULL,
+                    "device_id" = EXCLUDED."device_id",
+                    "location_id" = EXCLUDED."location_id",
+                    "latitude" = EXCLUDED."latitude",
+                    "longitude" = EXCLUDED."longitude",
+                    "accuracy" = EXCLUDED."accuracy",
+                    "speed" = EXCLUDED."speed",
+                    "heading" = EXCLUDED."heading",
+                    "battery_level" = EXCLUDED."battery_level",
+                    "recorded_at" = EXCLUDED."recorded_at",
+                    "updated_at" = EXCLUDED."updated_at"
+                  WHERE EXCLUDED."recorded_at" > "current_locations"."recorded_at"
+                     OR (
+                       EXCLUDED."recorded_at" = "current_locations"."recorded_at"
+                       AND EXCLUDED."location_id" > "current_locations"."location_id"
+                     )
+                  RETURNING "user_id"
+                `,
+              )
+            : [];
 
           await tx.device.update({
             where: { id: deviceId },
@@ -151,6 +185,147 @@ export class LocationsRepository {
           return {
             outcome: 'stored' as const,
             history,
+            currentUpdated: projection.length > 0,
+            recipientUserIds,
+          };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      ),
+    );
+  }
+
+  ingestBatch(userId: string, deviceId: string, dto: IngestBatchLocationDto) {
+    return this.withTransactionRetry(() =>
+      this.prisma.$transaction(
+        async (tx) => {
+          const device = await tx.device.findFirst({
+            where: { id: deviceId, userId },
+            select: { id: true, isActive: true, isPrimaryTracking: true },
+          });
+          if (!device) return { outcome: 'not_found' as const };
+          if (!device.isActive) return { outcome: 'inactive' as const };
+          if (!device.isPrimaryTracking) return { outcome: 'not_primary' as const };
+
+          const prevCurrent = await tx.currentLocation?.findUnique?.({
+            where: { userId },
+            select: {
+              latitude: true,
+              longitude: true,
+              accuracy: true,
+              recordedAt: true,
+            },
+          });
+
+          const sorted = [...dto.locations].sort(
+            (a, b) => a.recordedAt.getTime() - b.recordedAt.getTime(),
+          );
+          const storedRows = [];
+          for (const item of sorted) {
+            const row = await tx.location.create({
+              data: {
+                userId,
+                deviceId,
+                latitude: item.latitude,
+                longitude: item.longitude,
+                accuracy: item.accuracy,
+                speed: item.speed,
+                heading: item.heading,
+                batteryLevel: item.batteryLevel,
+                recordedAt: item.recordedAt,
+              },
+              select: locationHistorySelect,
+            });
+            storedRows.push(row);
+          }
+
+          let reference = prevCurrent
+            ? {
+                latitude: Number(prevCurrent.latitude),
+                longitude: Number(prevCurrent.longitude),
+                accuracy: prevCurrent.accuracy,
+                recordedAt: prevCurrent.recordedAt,
+              }
+            : null;
+          const acceptedForGeofence = [];
+          for (let i = 0; i < sorted.length; i++) {
+            const item = sorted[i];
+            if (isAcceptableForProjection(reference, item)) {
+              acceptedForGeofence.push(storedRows[i]);
+              if (
+                !reference ||
+                item.recordedAt.getTime() >= reference.recordedAt.getTime()
+              ) {
+                reference = {
+                  latitude: item.latitude,
+                  longitude: item.longitude,
+                  accuracy: item.accuracy ?? null,
+                  recordedAt: item.recordedAt,
+                };
+              }
+            }
+          }
+
+          const latestAcceptable = acceptedForGeofence.at(-1) ?? null;
+          const now = new Date();
+          const projection = latestAcceptable
+            ? await tx.$queryRaw<Array<{ user_id: string }>>(
+                Prisma.sql`
+                  INSERT INTO "public"."current_locations" (
+                    "user_id", "member_id", "device_id", "location_id",
+                    "latitude", "longitude", "accuracy", "speed", "heading",
+                    "battery_level", "recorded_at", "updated_at"
+                  ) VALUES (
+                    ${userId}::uuid, NULL, ${deviceId}::uuid, ${latestAcceptable.id}::uuid,
+                    ${Number(latestAcceptable.latitude)}, ${Number(latestAcceptable.longitude)},
+                    ${latestAcceptable.accuracy ?? null}, ${latestAcceptable.speed ?? null},
+                    ${latestAcceptable.heading ?? null}, ${latestAcceptable.batteryLevel ?? null},
+                    ${latestAcceptable.recordedAt}, ${now}
+                  )
+                  ON CONFLICT ("user_id") DO UPDATE SET
+                    "member_id" = NULL,
+                    "device_id" = EXCLUDED."device_id",
+                    "location_id" = EXCLUDED."location_id",
+                    "latitude" = EXCLUDED."latitude",
+                    "longitude" = EXCLUDED."longitude",
+                    "accuracy" = EXCLUDED."accuracy",
+                    "speed" = EXCLUDED."speed",
+                    "heading" = EXCLUDED."heading",
+                    "battery_level" = EXCLUDED."battery_level",
+                    "recorded_at" = EXCLUDED."recorded_at",
+                    "updated_at" = EXCLUDED."updated_at"
+                  WHERE EXCLUDED."recorded_at" > "current_locations"."recorded_at"
+                     OR (
+                       EXCLUDED."recorded_at" = "current_locations"."recorded_at"
+                       AND EXCLUDED."location_id" > "current_locations"."location_id"
+                     )
+                  RETURNING "user_id"
+                `,
+              )
+            : [];
+
+          const newestBattery = sorted.at(-1)?.batteryLevel;
+          await tx.device.update({
+            where: { id: deviceId },
+            data: {
+              lastSeenAt: now,
+              ...(newestBattery !== undefined
+                ? { batteryLevel: newestBattery }
+                : {}),
+              updatedAt: now,
+            },
+            select: { id: true },
+          });
+
+          const recipientUserIds =
+            projection.length > 0
+              ? await this.resolveLiveLocationRecipients(tx, userId)
+              : [];
+
+          return {
+            outcome: 'stored' as const,
+            storedCount: storedRows.length,
+            latestHistory: latestAcceptable ?? storedRows.at(-1) ?? null,
+            acceptedForGeofence,
             currentUpdated: projection.length > 0,
             recipientUserIds,
           };
@@ -358,6 +533,8 @@ export class LocationsRepository {
         c."latitude",
         c."longitude",
         c."accuracy",
+        c."speed",
+        c."heading",
         c."battery_level",
         c."recorded_at",
         c."updated_at"

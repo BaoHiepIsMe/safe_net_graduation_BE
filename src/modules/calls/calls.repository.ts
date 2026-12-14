@@ -24,6 +24,7 @@ const safeCallSelect = {
   createdAt: true,
   expiresAt: true,
   acceptedAt: true,
+  deliveredAt: true,
   terminalAt: true,
   durationSeconds: true,
   updatedAt: true,
@@ -270,6 +271,37 @@ export class CallsRepository {
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       ),
     );
+  }
+
+  /**
+   * The callee's phone received the ringing Call. Set once; a Call that no
+   * longer rings is left as is.
+   */
+  async markDelivered(userId: string, callId: string, now: Date) {
+    const call = await this.prisma.callLog.findFirst({
+      where: {
+        id: callId,
+        OR: [{ callerUserId: userId }, { calleeUserId: userId }],
+      },
+      select: safeCallSelect,
+    });
+    if (!call) return { outcome: 'not_found' as const };
+    if (call.calleeUserId !== userId) return { outcome: 'forbidden' as const };
+    if (call.status !== 'ringing' || call.deliveredAt) {
+      return { outcome: 'unchanged' as const, call };
+    }
+    const { count } = await this.prisma.callLog.updateMany({
+      where: { id: call.id, status: 'ringing', deliveredAt: null },
+      data: { deliveredAt: now, updatedAt: now },
+    });
+    const current = await this.prisma.callLog.findUniqueOrThrow({
+      where: { id: call.id },
+      select: safeCallSelect,
+    });
+    return {
+      outcome: count > 0 ? ('updated' as const) : ('unchanged' as const),
+      call: current,
+    };
   }
 
   listOwned(userId: string, query: CallHistoryQueryDto, cursor?: CallCursor) {
