@@ -1,5 +1,5 @@
-import { PrismaService } from '../infrastructure/database/prisma.service';
-import { FirebaseService } from '../infrastructure/firebase/firebase.service';
+import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { FirebaseService } from '../../infrastructure/firebase/firebase.service';
 import {
   LOCATION_WATCH_EVENT,
   LOCATION_WATCH_LEASE_MS,
