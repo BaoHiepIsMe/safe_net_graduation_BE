@@ -1,4 +1,5 @@
 import {
+  ingestBatchLocationSchema,
   ingestLocationSchema,
   locationDeviceParamSchema,
   locationHistoryQuerySchema,
@@ -109,5 +110,19 @@ describe('location request validation', () => {
     [{ to: '2026-08-24' }],
   ])('rejects invalid history range %j', (input) => {
     expect(locationHistoryQuerySchema.safeParse(input).success).toBe(false);
+  });
+
+  it('validates batch location payload bounds (1..50)', () => {
+    expect(ingestBatchLocationSchema.safeParse({ locations: [] }).success).toBe(
+      false,
+    );
+    expect(
+      ingestBatchLocationSchema.safeParse({ locations: [valid] }).success,
+    ).toBe(true);
+    expect(
+      ingestBatchLocationSchema.safeParse({
+        locations: Array.from({ length: 51 }, () => valid),
+      }).success,
+    ).toBe(false);
   });
 });

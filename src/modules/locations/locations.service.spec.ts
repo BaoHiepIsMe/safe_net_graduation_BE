@@ -34,6 +34,7 @@ const location = {
 function setup() {
   const repository = {
     ingest: jest.fn(),
+    ingestBatch: jest.fn(),
     findOwnCurrent: jest.fn(),
     listHistory: jest.fn(),
     findHistoryTarget: jest.fn(),
@@ -90,10 +91,12 @@ describe('LocationsService', () => {
     expect(realtime.emitToUser).toHaveBeenCalledWith(
       USER_B,
       LOCATION_EVENT_NAME,
-      expect.not.objectContaining({
-        fcmToken: expect.anything(),
-        installationId: expect.anything(),
-        deviceId: expect.anything(),
+      expect.objectContaining({
+        userId: USER_A,
+        location: expect.objectContaining({
+          speed: 0,
+          heading: 90,
+        }),
       }),
     );
   });
@@ -162,6 +165,41 @@ describe('LocationsService', () => {
         recordedAt,
       }),
     ).rejects.toBeInstanceOf(BusinessRuleError);
+    repository.ingest.mockResolvedValueOnce({ outcome: 'not_primary' });
+    await expect(
+      service.ingest(USER_A, DEVICE_ID, {
+        latitude: 10.7,
+        longitude: 106.6,
+        recordedAt,
+      }),
+    ).rejects.toMatchObject({ code: 'DEVICE_NOT_PRIMARY' });
+  });
+
+  it('ingests batch, evaluates geofences chronologically, and emits once for latest', async () => {
+    const { service, repository, realtime, geofenceEvaluation } = setup();
+    repository.ingestBatch.mockResolvedValue({
+      outcome: 'stored',
+      storedCount: 2,
+      latestHistory: location,
+      acceptedForGeofence: [location, location],
+      currentUpdated: true,
+      recipientUserIds: [USER_B],
+    });
+    const result = await service.ingestBatch(USER_A, DEVICE_ID, {
+      locations: [
+        { latitude: 10.7, longitude: 106.6, recordedAt },
+        { latitude: 10.701, longitude: 106.601, recordedAt },
+      ],
+    });
+    expect(result).toMatchObject({ storedCount: 2, currentUpdated: true });
+    expect(geofenceEvaluation.evaluateCommittedLocation).toHaveBeenCalledTimes(
+      2,
+    );
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      USER_B,
+      LOCATION_EVENT_NAME,
+      expect.objectContaining({ userId: USER_A }),
+    );
   });
 
   it('returns own current location and handles the no-location case', async () => {
@@ -170,6 +208,8 @@ describe('LocationsService', () => {
       latitude: new Prisma.Decimal(10.7),
       longitude: new Prisma.Decimal(106.6),
       accuracy: null,
+      speed: 2.5,
+      heading: 180,
       batteryLevel: null,
       recordedAt,
       updatedAt: new Date(),
@@ -177,6 +217,8 @@ describe('LocationsService', () => {
     await expect(service.getOwnCurrent(USER_A)).resolves.toMatchObject({
       latitude: 10.7,
       longitude: 106.6,
+      speed: 2.5,
+      heading: 180,
     });
     repository.findOwnCurrent.mockResolvedValueOnce(null);
     await expect(service.getOwnCurrent(USER_A)).rejects.toBeInstanceOf(

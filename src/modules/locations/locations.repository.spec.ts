@@ -25,9 +25,14 @@ const history = {
 function setupTransaction(overrides: Record<string, unknown> = {}) {
   const tx = {
     device: {
-      findFirst: jest.fn().mockResolvedValue({ id: DEVICE_ID, isActive: true }),
+      findFirst: jest.fn().mockResolvedValue({
+        id: DEVICE_ID,
+        isActive: true,
+        isPrimaryTracking: true,
+      }),
       update: jest.fn().mockResolvedValue({ id: DEVICE_ID }),
     },
+    currentLocation: { findUnique: jest.fn().mockResolvedValue(null) },
     location: { create: jest.fn().mockResolvedValue(history) },
     familyMember: { findMany: jest.fn().mockResolvedValue([]) },
     userSetting: { findUnique: jest.fn().mockResolvedValue(null) },
@@ -49,7 +54,7 @@ describe('LocationsRepository', () => {
     ).resolves.toMatchObject({ outcome: 'stored', currentUpdated: true });
     expect(tx.device.findFirst).toHaveBeenCalledWith({
       where: { id: DEVICE_ID, userId: USER_A },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, isPrimaryTracking: true },
     });
     expect(tx.location.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -252,6 +257,64 @@ describe('LocationsRepository', () => {
       { from },
     );
     expect(findMany.mock.calls[1][0].where.recordedAt).toEqual({ gte: from });
+  });
+
+  it('denies non-primary active devices without storing history', async () => {
+    const { tx, repository } = setupTransaction();
+    tx.device.findFirst.mockResolvedValue({
+      id: DEVICE_ID,
+      isActive: true,
+      isPrimaryTracking: false,
+    });
+    await expect(repository.ingest(USER_A, DEVICE_ID, dto)).resolves.toEqual({
+      outcome: 'not_primary',
+    });
+    expect(tx.location.create).not.toHaveBeenCalled();
+  });
+
+  it('skips current_locations projection for coarse (>50m) or teleport outlier fixes', async () => {
+    const { tx, repository } = setupTransaction();
+    await expect(
+      repository.ingest(USER_A, DEVICE_ID, { ...dto, accuracy: 75 }),
+    ).resolves.toMatchObject({ outcome: 'stored', currentUpdated: false });
+    expect(tx.$queryRaw).not.toHaveBeenCalled();
+
+    tx.currentLocation.findUnique.mockResolvedValue({
+      latitude: new Prisma.Decimal(10.7),
+      longitude: new Prisma.Decimal(106.6),
+      accuracy: 10,
+      recordedAt: new Date(recordedAt.getTime() - 5000),
+    });
+    await expect(
+      repository.ingest(USER_A, DEVICE_ID, {
+        ...dto,
+        latitude: 11.5, // ~90 km in 5s
+        accuracy: 10,
+      }),
+    ).resolves.toMatchObject({ outcome: 'stored', currentUpdated: false });
+    expect(tx.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('ingests batch chronologically and projects only the newest acceptable fix', async () => {
+    const { tx, repository } = setupTransaction();
+    const olderAt = new Date('2026-08-24T03:58:00.000Z');
+    const newerAt = new Date('2026-08-24T04:00:00.000Z');
+    tx.location.create
+      .mockResolvedValueOnce({ ...history, id: 'loc-1', recordedAt: olderAt })
+      .mockResolvedValueOnce({ ...history, id: 'loc-2', recordedAt: newerAt });
+    const res = await repository.ingestBatch(USER_A, DEVICE_ID, {
+      locations: [
+        { ...dto, recordedAt: newerAt, speed: 5, heading: 90 },
+        { ...dto, recordedAt: olderAt, speed: 3, heading: 45 },
+      ],
+    });
+    expect(res).toMatchObject({
+      outcome: 'stored',
+      storedCount: 2,
+      currentUpdated: true,
+    });
+    expect(tx.location.create).toHaveBeenCalledTimes(2);
+    expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
   });
 
   it('finds the history target only for accepted members of active families', async () => {

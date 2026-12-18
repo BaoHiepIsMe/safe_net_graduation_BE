@@ -10,6 +10,8 @@ export const currentLocationDataSchema = {
     'latitude',
     'longitude',
     'accuracy',
+    'speed',
+    'heading',
     'batteryLevel',
     'recordedAt',
     'updatedAt',
@@ -18,6 +20,8 @@ export const currentLocationDataSchema = {
     latitude: { type: 'number', minimum: -90, maximum: 90 },
     longitude: { type: 'number', minimum: -180, maximum: 180 },
     accuracy: nullableNumber,
+    speed: nullableNumber,
+    heading: nullableNumber,
     batteryLevel: nullableInteger,
     recordedAt: dateTime,
     updatedAt: dateTime,
@@ -146,6 +150,30 @@ export const ingestLocationBodySchema = {
 export const ingestLocationSuccessSchema = successSchema({
   ...locationHistoryDataSchema,
   required: [...locationHistoryDataSchema.required, 'currentUpdated'],
+});
+
+export const ingestBatchLocationBodySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['locations'],
+  properties: {
+    locations: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 50,
+      items: ingestLocationBodySchema,
+    },
+  },
+};
+
+export const ingestBatchLocationSuccessSchema = successSchema({
+  type: 'object',
+  required: ['storedCount', 'currentUpdated', 'latest'],
+  properties: {
+    storedCount: { type: 'integer', minimum: 1 },
+    currentUpdated: { type: 'boolean' },
+    latest: { ...locationHistoryDataSchema, nullable: true },
+  },
 });
 
 export const currentLocationSuccessSchema = successSchema(

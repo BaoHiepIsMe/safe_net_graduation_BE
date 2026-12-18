@@ -78,6 +78,15 @@ export class DevicesService {
     if (result.outcome === 'not_found') this.throwNotFound();
   }
 
+  async claimPrimary(userId: string, deviceId: string) {
+    const result = await this.runMutation(() =>
+      this.devicesRepository.claimPrimaryOwned(userId, deviceId),
+    );
+    if (result.outcome === 'not_found') this.throwNotFound();
+    if (result.outcome === 'inactive') this.throwInactive();
+    return result.device;
+  }
+
   private throwNotFound(): never {
     throw new NotFoundError(
       'Không tìm thấy thiết bị',

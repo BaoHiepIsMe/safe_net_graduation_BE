@@ -32,6 +32,12 @@ import {
   messageTypingSchema,
 } from '../../modules/chat/dto/chat.dto';
 import { ChatRepository } from '../../modules/chat/chat.repository';
+import {
+  LOCATION_WATCH_START_EVENT,
+  LOCATION_WATCH_STOP_EVENT,
+  LocationWatchService,
+  locationWatchPayloadSchema,
+} from '../../modules/locations/location-watch.service';
 
 export const PRESENCE_CHANGED_EVENT = 'presence.changed';
 export const PRESENCE_OFFLINE_GRACE_MS = 30_000;
@@ -135,6 +141,12 @@ export class RealtimeGateway
     this.authenticatedUsers.delete(client.id);
     this.signalWindows.delete(client.id);
     this.typingWindows.delete(client.id);
+    const watchService = this.moduleRef?.get(LocationWatchService, {
+      strict: false,
+    });
+    watchService?.handleDisconnect(client.id, (targetUserId, event, data) => {
+      this.emitToUser(targetUserId, event, data);
+    });
     if (userId) {
       const nextCount = (this.userConnectionCounts.get(userId) ?? 1) - 1;
       if (nextCount > 0) {
@@ -379,6 +391,69 @@ export class RealtimeGateway
         updated: result.outcome === 'updated',
       },
     };
+  }
+
+  @SubscribeMessage(LOCATION_WATCH_START_EVENT)
+  async handleLocationWatchStart(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: unknown,
+  ) {
+    const userId = this.authenticatedUsers.get(client.id);
+    if (!userId) return this.roomDenied();
+    const parsed = locationWatchPayloadSchema.safeParse(payload);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: {
+          code: ErrorCode.VALIDATION_ERROR,
+          message: 'Invalid location watch payload',
+          details: null,
+        },
+      };
+    }
+    const watchService = this.moduleRef?.get(LocationWatchService, {
+      strict: false,
+    });
+    if (!watchService) return this.roomDenied();
+    const result = await watchService.startWatch(
+      client.id,
+      userId,
+      parsed.data.familyId,
+      {
+        emitToUser: (targetUserId, event, data) =>
+          this.emitToUser(targetUserId, event, data),
+        isUserOnline: (targetUserId) => this.isUserOnline(targetUserId),
+      },
+    );
+    if (!result.allowed) return this.roomDenied();
+    return {
+      success: true,
+      data: {
+        familyId: parsed.data.familyId,
+        targetCount: result.targetCount,
+        expiresAt: result.expiresAt,
+      },
+    };
+  }
+
+  @SubscribeMessage(LOCATION_WATCH_STOP_EVENT)
+  handleLocationWatchStop(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: unknown,
+  ) {
+    const userId = this.authenticatedUsers.get(client.id);
+    if (!userId) return { success: true };
+    const parsed = locationWatchPayloadSchema.safeParse(payload);
+    if (!parsed.success) return { success: false };
+    const watchService = this.moduleRef?.get(LocationWatchService, {
+      strict: false,
+    });
+    watchService?.stopWatch(
+      client.id,
+      parsed.data.familyId,
+      (targetUserId, event, data) => this.emitToUser(targetUserId, event, data),
+    );
+    return { success: true };
   }
 
   /**

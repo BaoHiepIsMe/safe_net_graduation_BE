@@ -17,6 +17,7 @@ const safeDevice = {
   operatingSystem: 'Android 16',
   batteryLevel: 80,
   isActive: true,
+  isPrimaryTracking: true,
   lastSeenAt: now,
   createdAt: now,
   updatedAt: now,
@@ -30,6 +31,7 @@ function setup() {
     updateOwned: jest.fn(),
     heartbeatOwned: jest.fn(),
     deactivateOwned: jest.fn(),
+    claimPrimaryOwned: jest.fn(),
   };
   return {
     repository,
@@ -118,5 +120,16 @@ describe('DevicesService', () => {
     await expect(
       service.deactivate(USER_A, DEVICE_ID),
     ).resolves.toBeUndefined();
+  });
+
+  it('claims primary tracking for an active owned device', async () => {
+    const { service, repository } = setup();
+    repository.claimPrimaryOwned.mockResolvedValue({
+      outcome: 'claimed',
+      device: safeDevice,
+    });
+    await expect(service.claimPrimary(USER_A, DEVICE_ID)).resolves.toEqual(
+      safeDevice,
+    );
   });
 });

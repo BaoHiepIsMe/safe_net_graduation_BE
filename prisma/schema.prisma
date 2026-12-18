@@ -178,6 +178,8 @@ model CurrentLocation {
   latitude     Decimal       @db.Decimal(10, 7)
   longitude    Decimal       @db.Decimal(10, 7)
   accuracy     Float?
+  speed        Float?
+  heading      Float?
   batteryLevel Int?          @map("battery_level")
   recordedAt   DateTime      @map("recorded_at") @db.Timestamptz(6)
   updatedAt    DateTime      @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -234,6 +236,7 @@ model Device {
   fcmToken             String?                @unique(map: "devices_fcm_token_key") @map("fcm_token")
   batteryLevel         Int?                   @map("battery_level")
   isActive             Boolean                @default(true) @map("is_active")
+  isPrimaryTracking    Boolean                @default(false) @map("is_primary_tracking")
   lastSeenAt           DateTime               @default(now()) @map("last_seen_at") @db.Timestamptz(6)
   createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)

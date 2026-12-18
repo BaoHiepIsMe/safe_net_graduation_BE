@@ -13,6 +13,7 @@ const device = {
   operatingSystem: null,
   batteryLevel: 50,
   isActive: true,
+  isPrimaryTracking: true,
   lastSeenAt: now,
   createdAt: now,
   updatedAt: now,
@@ -46,7 +47,14 @@ describe('DevicesRepository', () => {
         data: expect.objectContaining({
           userId: USER_A,
           installationId: INSTALLATION_ID,
+          isPrimaryTracking: true,
         }),
+      }),
+    );
+    expect(tx.device.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: USER_A, isPrimaryTracking: true },
+        data: expect.objectContaining({ isPrimaryTracking: false }),
       }),
     );
   });
@@ -144,7 +152,42 @@ describe('DevicesRepository', () => {
     await repository.deactivateOwned(USER_A, DEVICE_ID);
     expect(tx.device.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ isActive: false, fcmToken: null }),
+        data: expect.objectContaining({
+          isActive: false,
+          isPrimaryTracking: false,
+          fcmToken: null,
+        }),
+      }),
+    );
+  });
+
+  it('claims primary tracking atomically for an active owned device', async () => {
+    const tx = {
+      device: {
+        findFirst: jest
+          .fn()
+          .mockResolvedValue({ id: DEVICE_ID, isActive: true }),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        update: jest.fn().mockResolvedValue(device),
+      },
+    };
+    const { repository } = repositoryWith(tx);
+    const result = await repository.claimPrimaryOwned(USER_A, DEVICE_ID);
+    expect(result).toEqual({ outcome: 'claimed', device });
+    expect(tx.device.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          userId: USER_A,
+          isPrimaryTracking: true,
+          id: { not: DEVICE_ID },
+        },
+        data: expect.objectContaining({ isPrimaryTracking: false }),
+      }),
+    );
+    expect(tx.device.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: DEVICE_ID },
+        data: expect.objectContaining({ isPrimaryTracking: true }),
       }),
     );
   });

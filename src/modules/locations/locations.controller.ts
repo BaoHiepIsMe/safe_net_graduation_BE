@@ -15,6 +15,7 @@ import { ApiStandardErrors } from '../../common/swagger/api-docs';
 import {
   familyLocationParamSchema,
   familyMemberLocationParamSchema,
+  ingestBatchLocationSchema,
   ingestLocationSchema,
   locationDeviceParamSchema,
   locationHistoryQuerySchema,
@@ -23,6 +24,7 @@ import {
 import type {
   FamilyLocationParam,
   FamilyMemberLocationParam,
+  IngestBatchLocationDto,
   IngestLocationDto,
   LocationDeviceParam,
   LocationHistoryQueryDto,
@@ -33,6 +35,8 @@ import {
   currentLocationSuccessSchema,
   familyCurrentLocationSuccessSchema,
   familyCurrentLocationsSuccessSchema,
+  ingestBatchLocationBodySchema,
+  ingestBatchLocationSuccessSchema,
   ingestLocationBodySchema,
   ingestLocationSuccessSchema,
   locationHistorySuccessSchema,
@@ -60,6 +64,22 @@ export class LocationsController {
     dto: IngestLocationDto,
   ) {
     return this.locationsService.ingest(user.id, params.deviceId, dto);
+  }
+
+  @Post('devices/:deviceId/locations/batch')
+  @ApiOperation({ summary: 'Ghi hàng loạt điểm vị trí từ thiết bị chính' })
+  @ApiParam({ name: 'deviceId', format: 'uuid' })
+  @ApiBody({ schema: ingestBatchLocationBodySchema })
+  @ApiResponse({ status: 201, schema: ingestBatchLocationSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 409, 422, 429, 500)
+  ingestBatch(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(locationDeviceParamSchema))
+    params: LocationDeviceParam,
+    @Body(new ZodValidationPipe(ingestBatchLocationSchema))
+    dto: IngestBatchLocationDto,
+  ) {
+    return this.locationsService.ingestBatch(user.id, params.deviceId, dto);
   }
 
   @Get('locations/me/viewers')
