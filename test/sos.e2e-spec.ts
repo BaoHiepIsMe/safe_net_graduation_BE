@@ -9,6 +9,7 @@ import { SupabaseService } from '../src/infrastructure/supabase/supabase.service
 import { NotificationsRepository } from '../src/modules/notifications/notifications.repository';
 import { SosAlertsRepository } from '../src/modules/sos/sos-alerts.repository';
 import { phoneKey } from '../src/modules/sos/sos-phone.util';
+import { SosNotificationRepairSchedulerService } from '../src/modules/sos/sos-notification-repair-scheduler.service';
 import { SosRepository } from '../src/modules/sos/sos.repository';
 import { AppModule } from '../src/app.module';
 
@@ -77,6 +78,23 @@ class InMemorySosRepository {
     };
     this.events.push(event);
     return Promise.resolve({ outcome: 'created', event });
+  }
+
+  listEventIdsMissingNotifications(from: Date, to: Date) {
+    return Promise.resolve(
+      this.events
+        .filter(
+          (e) =>
+            e.status === 'active' &&
+            e.triggeredAt >= from &&
+            e.triggeredAt < to,
+        )
+        .map((e) => e.id),
+    );
+  }
+
+  findForRealtime(id: string) {
+    return Promise.resolve(this.events.find((e) => e.id === id));
   }
 
   listHistory(actorUserId: string, query: any, cursor?: any) {
@@ -235,6 +253,9 @@ class InMemorySosRepository {
 
 /** Mirrors SosAlertsRepository: targets are one SOS contact and USER_B. */
 class InMemorySosAlertsRepository {
+  listPushDeliveries(_eventId: string, _recipientIds: string[]) {
+    return Promise.resolve([]);
+  }
   dispatches: any[] = [];
   smsFailureNotified: string[] = [];
   readonly targets = [
@@ -1026,6 +1047,28 @@ describe('Phase 7 SOS / Emergency (e2e)', () => {
       expect(conflict.body.error.code).toBe('SOS_IDEMPOTENCY_CONFLICT');
     });
 
+    it('repairs a failed notification without a phone retry and alerts once', async () => {
+      const failure = jest
+        .spyOn(notifications, 'createFromSosEvent')
+        .mockRejectedValueOnce(new Error('write failed'));
+      const response = await post({
+        clientRequestId: crypto.randomUUID(),
+      }).expect(201);
+      failure.mockRestore();
+      const { id, triggeredAt } = response.body.data;
+      const scheduler = app.get(SosNotificationRepairSchedulerService);
+      const at = (seconds: number) =>
+        new Date(Date.parse(triggeredAt) + seconds * 1000);
+      await scheduler.runDue(at(10));
+      expect(notificationsOf(USER_B, id)).toHaveLength(0);
+      await scheduler.runDue(at(60));
+      await scheduler.runDue(at(90));
+      expect(notificationsOf(USER_B, id)).toHaveLength(1);
+      expect(emitsTo(USER_B, 'notification.created')).toHaveLength(1);
+      expect(emitsTo(USER_B, 'sos.created')).toHaveLength(1);
+      expect(pushesToB()).toHaveLength(3);
+    });
+
     it('notification step failed on the first attempt: the same-key retry alerts exactly once', async () => {
       const spy = jest
         .spyOn(notifications, 'createFromSosEvent')
@@ -1254,6 +1297,7 @@ describe('Phase 7 SOS / Emergency (e2e)', () => {
         .set(auth('token-b'))
         .expect(200);
       expect(JSON.stringify(forB.body)).not.toContain('911111111');
+      expect(forB.body.pushDeliveries).toEqual([]);
       await request(app.getHttpServer())
         .get(`/api/v1/sos/${eventId}/dispatches`)
         .set(auth('token-c'))

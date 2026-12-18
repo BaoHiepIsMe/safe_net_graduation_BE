@@ -28,6 +28,17 @@ export const phoneRuleDataSchema = {
     familyId: { type: 'string', format: 'uuid' },
     memberId: { type: 'string', format: 'uuid' },
     dailyLimitMinutes: { type: 'integer', nullable: true },
+    extraMinutes: {
+      type: 'integer',
+      minimum: 0,
+      description:
+        'Own-rules response only: approved extra minutes for today; the base daily limit is unchanged.',
+    },
+    extraExpiresAt: {
+      ...dateTime,
+      description:
+        'Own-rules response only: ignore extraMinutes at/after this instant, including offline.',
+    },
     bedtimeStart: { type: 'string', example: '21:30', nullable: true },
     bedtimeEnd: { type: 'string', example: '06:30', nullable: true },
     isActive: { type: 'boolean' },
@@ -49,9 +60,14 @@ export const phoneCommandDataSchema = {
     familyId: { type: 'string', format: 'uuid' },
     memberId: { type: 'string', format: 'uuid' },
     targetDeviceId: { type: 'string', format: 'uuid' },
+    createdBy: {
+      type: 'string',
+      format: 'uuid',
+      description: 'User who sent the command (shown on the ringing phone).',
+    },
     commandType: {
       type: 'string',
-      enum: ['lock', 'unlock', 'ring', 'stop_ring', 'warning'],
+      enum: ['lock', 'unlock', 'ring', 'stop_ring', 'warning', 'locate'],
     },
     payload: {
       type: 'object',
@@ -160,7 +176,7 @@ export const phoneCommandBodySchema = {
     clientRequestId: { type: 'string', format: 'uuid' },
     commandType: {
       type: 'string',
-      enum: ['lock', 'unlock', 'ring', 'stop_ring', 'warning'],
+      enum: ['lock', 'unlock', 'ring', 'stop_ring', 'warning', 'locate'],
     },
     message: {
       type: 'string',
@@ -203,3 +219,23 @@ export const cursorListSchema = (item: Record<string, unknown>) => ({
     },
   },
 });
+
+export const locateSuccessSchema = {
+  type: 'object',
+  properties: {
+    success: { type: 'boolean', example: true },
+    message: { type: 'string' },
+    data: {
+      type: 'object',
+      required: ['requestedAt', 'devices', 'pushed'],
+      properties: {
+        requestedAt: { type: 'string', format: 'date-time' },
+        devices: {
+          type: 'integer',
+          description: 'Số điện thoại nhận lệnh (0: thành viên chưa có máy)',
+        },
+        pushed: { type: 'integer', description: 'Số push gửi đi được' },
+      },
+    },
+  },
+};

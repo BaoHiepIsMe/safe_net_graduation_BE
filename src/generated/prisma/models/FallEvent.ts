@@ -45,6 +45,7 @@ export type FallEventMinAggregateOutputType = {
   source_type: string | null
   device_id: string | null
   camera_id: string | null
+  camera_alerts_muted: boolean | null
   confidence_score: number | null
   status: string | null
   latitude: runtime.Decimal | null
@@ -68,6 +69,7 @@ export type FallEventMaxAggregateOutputType = {
   source_type: string | null
   device_id: string | null
   camera_id: string | null
+  camera_alerts_muted: boolean | null
   confidence_score: number | null
   status: string | null
   latitude: runtime.Decimal | null
@@ -91,6 +93,7 @@ export type FallEventCountAggregateOutputType = {
   source_type: number
   device_id: number
   camera_id: number
+  camera_alerts_muted: number
   confidence_score: number
   status: number
   latitude: number
@@ -130,6 +133,7 @@ export type FallEventMinAggregateInputType = {
   source_type?: true
   device_id?: true
   camera_id?: true
+  camera_alerts_muted?: true
   confidence_score?: true
   status?: true
   latitude?: true
@@ -153,6 +157,7 @@ export type FallEventMaxAggregateInputType = {
   source_type?: true
   device_id?: true
   camera_id?: true
+  camera_alerts_muted?: true
   confidence_score?: true
   status?: true
   latitude?: true
@@ -176,6 +181,7 @@ export type FallEventCountAggregateInputType = {
   source_type?: true
   device_id?: true
   camera_id?: true
+  camera_alerts_muted?: true
   confidence_score?: true
   status?: true
   latitude?: true
@@ -288,6 +294,7 @@ export type FallEventGroupByOutputType = {
   source_type: string
   device_id: string | null
   camera_id: string | null
+  camera_alerts_muted: boolean
   confidence_score: number | null
   status: string | null
   latitude: runtime.Decimal | null
@@ -336,6 +343,7 @@ export type FallEventWhereInput = {
   source_type?: Prisma.StringFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  camera_alerts_muted?: Prisma.BoolFilter<"FallEvent"> | boolean
   confidence_score?: Prisma.FloatNullableFilter<"FallEvent"> | number | null
   status?: Prisma.StringNullableFilter<"FallEvent"> | string | null
   latitude?: Prisma.DecimalNullableFilter<"FallEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -366,6 +374,7 @@ export type FallEventOrderByWithRelationInput = {
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrderInput | Prisma.SortOrder
   camera_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  camera_alerts_muted?: Prisma.SortOrder
   confidence_score?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrderInput | Prisma.SortOrder
   latitude?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -401,6 +410,7 @@ export type FallEventWhereUniqueInput = Prisma.AtLeast<{
   source_type?: Prisma.StringFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  camera_alerts_muted?: Prisma.BoolFilter<"FallEvent"> | boolean
   confidence_score?: Prisma.FloatNullableFilter<"FallEvent"> | number | null
   status?: Prisma.StringNullableFilter<"FallEvent"> | string | null
   latitude?: Prisma.DecimalNullableFilter<"FallEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -431,6 +441,7 @@ export type FallEventOrderByWithAggregationInput = {
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrderInput | Prisma.SortOrder
   camera_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  camera_alerts_muted?: Prisma.SortOrder
   confidence_score?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrderInput | Prisma.SortOrder
   latitude?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -464,6 +475,7 @@ export type FallEventScalarWhereWithAggregatesInput = {
   source_type?: Prisma.StringWithAggregatesFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
+  camera_alerts_muted?: Prisma.BoolWithAggregatesFilter<"FallEvent"> | boolean
   confidence_score?: Prisma.FloatNullableWithAggregatesFilter<"FallEvent"> | number | null
   status?: Prisma.StringNullableWithAggregatesFilter<"FallEvent"> | string | null
   latitude?: Prisma.DecimalNullableWithAggregatesFilter<"FallEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -485,6 +497,7 @@ export type FallEventScalarWhereWithAggregatesInput = {
 export type FallEventCreateInput = {
   id?: string
   source_type: string
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -514,6 +527,7 @@ export type FallEventUncheckedCreateInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -535,6 +549,7 @@ export type FallEventUncheckedCreateInput = {
 export type FallEventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -564,6 +579,7 @@ export type FallEventUncheckedUpdateInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -589,6 +605,7 @@ export type FallEventCreateManyInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -610,6 +627,7 @@ export type FallEventCreateManyInput = {
 export type FallEventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -634,6 +652,7 @@ export type FallEventUncheckedUpdateManyInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -679,6 +698,7 @@ export type FallEventCountOrderByAggregateInput = {
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrder
   camera_id?: Prisma.SortOrder
+  camera_alerts_muted?: Prisma.SortOrder
   confidence_score?: Prisma.SortOrder
   status?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -710,6 +730,7 @@ export type FallEventMaxOrderByAggregateInput = {
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrder
   camera_id?: Prisma.SortOrder
+  camera_alerts_muted?: Prisma.SortOrder
   confidence_score?: Prisma.SortOrder
   status?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -733,6 +754,7 @@ export type FallEventMinOrderByAggregateInput = {
   source_type?: Prisma.SortOrder
   device_id?: Prisma.SortOrder
   camera_id?: Prisma.SortOrder
+  camera_alerts_muted?: Prisma.SortOrder
   confidence_score?: Prisma.SortOrder
   status?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -976,6 +998,7 @@ export type FallEventUncheckedUpdateManyWithoutProfileNestedInput = {
 export type FallEventCreateWithoutCameraInput = {
   id?: string
   source_type: string
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1003,6 +1026,7 @@ export type FallEventUncheckedCreateWithoutCameraInput = {
   member_id?: string | null
   source_type: string
   device_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1057,6 +1081,7 @@ export type FallEventScalarWhereInput = {
   source_type?: Prisma.StringFilter<"FallEvent"> | string
   device_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   camera_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
+  camera_alerts_muted?: Prisma.BoolFilter<"FallEvent"> | boolean
   confidence_score?: Prisma.FloatNullableFilter<"FallEvent"> | number | null
   status?: Prisma.StringNullableFilter<"FallEvent"> | string | null
   latitude?: Prisma.DecimalNullableFilter<"FallEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1078,6 +1103,7 @@ export type FallEventScalarWhereInput = {
 export type FallEventCreateWithoutDeviceInput = {
   id?: string
   source_type: string
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1105,6 +1131,7 @@ export type FallEventUncheckedCreateWithoutDeviceInput = {
   member_id?: string | null
   source_type: string
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1152,6 +1179,7 @@ export type FallEventUpdateManyWithWhereWithoutDeviceInput = {
 export type FallEventCreateWithoutFamilyInput = {
   id?: string
   source_type: string
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1179,6 +1207,7 @@ export type FallEventUncheckedCreateWithoutFamilyInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1226,6 +1255,7 @@ export type FallEventUpdateManyWithWhereWithoutFamilyInput = {
 export type FallEventCreateWithoutFamilyMemberInput = {
   id?: string
   source_type: string
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1253,6 +1283,7 @@ export type FallEventUncheckedCreateWithoutFamilyMemberInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1300,6 +1331,7 @@ export type FallEventUpdateManyWithWhereWithoutFamilyMemberInput = {
 export type FallEventCreateWithoutProfileInput = {
   id?: string
   source_type: string
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1328,6 +1360,7 @@ export type FallEventUncheckedCreateWithoutProfileInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1377,6 +1410,7 @@ export type FallEventCreateManyCameraInput = {
   member_id?: string | null
   source_type: string
   device_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1398,6 +1432,7 @@ export type FallEventCreateManyCameraInput = {
 export type FallEventUpdateWithoutCameraInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1425,6 +1460,7 @@ export type FallEventUncheckedUpdateWithoutCameraInput = {
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1449,6 +1485,7 @@ export type FallEventUncheckedUpdateManyWithoutCameraInput = {
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1473,6 +1510,7 @@ export type FallEventCreateManyDeviceInput = {
   member_id?: string | null
   source_type: string
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1494,6 +1532,7 @@ export type FallEventCreateManyDeviceInput = {
 export type FallEventUpdateWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1521,6 +1560,7 @@ export type FallEventUncheckedUpdateWithoutDeviceInput = {
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1545,6 +1585,7 @@ export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1569,6 +1610,7 @@ export type FallEventCreateManyFamilyInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1590,6 +1632,7 @@ export type FallEventCreateManyFamilyInput = {
 export type FallEventUpdateWithoutFamilyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1617,6 +1660,7 @@ export type FallEventUncheckedUpdateWithoutFamilyInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1641,6 +1685,7 @@ export type FallEventUncheckedUpdateManyWithoutFamilyInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1665,6 +1710,7 @@ export type FallEventCreateManyFamilyMemberInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1686,6 +1732,7 @@ export type FallEventCreateManyFamilyMemberInput = {
 export type FallEventUpdateWithoutFamilyMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1713,6 +1760,7 @@ export type FallEventUncheckedUpdateWithoutFamilyMemberInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1737,6 +1785,7 @@ export type FallEventUncheckedUpdateManyWithoutFamilyMemberInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1762,6 +1811,7 @@ export type FallEventCreateManyProfileInput = {
   source_type: string
   device_id?: string | null
   camera_id?: string | null
+  camera_alerts_muted?: boolean
   confidence_score?: number | null
   status?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1782,6 +1832,7 @@ export type FallEventCreateManyProfileInput = {
 export type FallEventUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1810,6 +1861,7 @@ export type FallEventUncheckedUpdateWithoutProfileInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1834,6 +1886,7 @@ export type FallEventUncheckedUpdateManyWithoutProfileInput = {
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   device_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   camera_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   confidence_score?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1860,6 +1913,7 @@ export type FallEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   source_type?: boolean
   device_id?: boolean
   camera_id?: boolean
+  camera_alerts_muted?: boolean
   confidence_score?: boolean
   status?: boolean
   latitude?: boolean
@@ -1890,6 +1944,7 @@ export type FallEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   source_type?: boolean
   device_id?: boolean
   camera_id?: boolean
+  camera_alerts_muted?: boolean
   confidence_score?: boolean
   status?: boolean
   latitude?: boolean
@@ -1920,6 +1975,7 @@ export type FallEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   source_type?: boolean
   device_id?: boolean
   camera_id?: boolean
+  camera_alerts_muted?: boolean
   confidence_score?: boolean
   status?: boolean
   latitude?: boolean
@@ -1950,6 +2006,7 @@ export type FallEventSelectScalar = {
   source_type?: boolean
   device_id?: boolean
   camera_id?: boolean
+  camera_alerts_muted?: boolean
   confidence_score?: boolean
   status?: boolean
   latitude?: boolean
@@ -1968,7 +2025,7 @@ export type FallEventSelectScalar = {
   updated_at?: boolean
 }
 
-export type FallEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "member_id" | "source_type" | "device_id" | "camera_id" | "confidence_score" | "status" | "latitude" | "longitude" | "image_url" | "video_url" | "sensor_data" | "ai_result" | "detected_at" | "resolved_by" | "resolved_at" | "note" | "client_request_id" | "sos_client_request_id" | "false_alarm_reported_at" | "updated_at", ExtArgs["result"]["fallEvent"]>
+export type FallEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "member_id" | "source_type" | "device_id" | "camera_id" | "camera_alerts_muted" | "confidence_score" | "status" | "latitude" | "longitude" | "image_url" | "video_url" | "sensor_data" | "ai_result" | "detected_at" | "resolved_by" | "resolved_at" | "note" | "client_request_id" | "sos_client_request_id" | "false_alarm_reported_at" | "updated_at", ExtArgs["result"]["fallEvent"]>
 export type FallEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
@@ -2010,6 +2067,7 @@ export type $FallEventPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     source_type: string
     device_id: string | null
     camera_id: string | null
+    camera_alerts_muted: boolean
     confidence_score: number | null
     status: string | null
     latitude: runtime.Decimal | null
@@ -2463,6 +2521,7 @@ export interface FallEventFieldRefs {
   readonly source_type: Prisma.FieldRef<"FallEvent", 'String'>
   readonly device_id: Prisma.FieldRef<"FallEvent", 'String'>
   readonly camera_id: Prisma.FieldRef<"FallEvent", 'String'>
+  readonly camera_alerts_muted: Prisma.FieldRef<"FallEvent", 'Boolean'>
   readonly confidence_score: Prisma.FieldRef<"FallEvent", 'Float'>
   readonly status: Prisma.FieldRef<"FallEvent", 'String'>
   readonly latitude: Prisma.FieldRef<"FallEvent", 'Decimal'>

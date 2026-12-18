@@ -113,9 +113,9 @@ describe('location request validation', () => {
   });
 
   it('validates batch location payload bounds (1..50)', () => {
-    expect(
-      ingestBatchLocationSchema.safeParse({ locations: [] }).success,
-    ).toBe(false);
+    expect(ingestBatchLocationSchema.safeParse({ locations: [] }).success).toBe(
+      false,
+    );
     expect(
       ingestBatchLocationSchema.safeParse({ locations: [valid] }).success,
     ).toBe(true);

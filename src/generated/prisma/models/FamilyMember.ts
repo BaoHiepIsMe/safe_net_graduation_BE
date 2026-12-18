@@ -38,6 +38,15 @@ export type FamilyMemberMinAggregateOutputType = {
   careRecipientSetBy: string | null
   isHired: boolean | null
   locationSharingEnabled: boolean | null
+  joinMessage: string | null
+  joinInviteCode: string | null
+  joinRejectionReason: string | null
+  joinSource: string | null
+  isPrimary: boolean | null
+  canViewLocation: boolean | null
+  receivesAlerts: boolean | null
+  canApproveMembers: boolean | null
+  canManageZones: boolean | null
   invitedAt: Date | null
   acceptedAt: Date | null
   removedAt: Date | null
@@ -59,6 +68,15 @@ export type FamilyMemberMaxAggregateOutputType = {
   careRecipientSetBy: string | null
   isHired: boolean | null
   locationSharingEnabled: boolean | null
+  joinMessage: string | null
+  joinInviteCode: string | null
+  joinRejectionReason: string | null
+  joinSource: string | null
+  isPrimary: boolean | null
+  canViewLocation: boolean | null
+  receivesAlerts: boolean | null
+  canApproveMembers: boolean | null
+  canManageZones: boolean | null
   invitedAt: Date | null
   acceptedAt: Date | null
   removedAt: Date | null
@@ -80,6 +98,15 @@ export type FamilyMemberCountAggregateOutputType = {
   careRecipientSetBy: number
   isHired: number
   locationSharingEnabled: number
+  joinMessage: number
+  joinInviteCode: number
+  joinRejectionReason: number
+  joinSource: number
+  isPrimary: number
+  canViewLocation: number
+  receivesAlerts: number
+  canApproveMembers: number
+  canManageZones: number
   invitedAt: number
   acceptedAt: number
   removedAt: number
@@ -103,6 +130,15 @@ export type FamilyMemberMinAggregateInputType = {
   careRecipientSetBy?: true
   isHired?: true
   locationSharingEnabled?: true
+  joinMessage?: true
+  joinInviteCode?: true
+  joinRejectionReason?: true
+  joinSource?: true
+  isPrimary?: true
+  canViewLocation?: true
+  receivesAlerts?: true
+  canApproveMembers?: true
+  canManageZones?: true
   invitedAt?: true
   acceptedAt?: true
   removedAt?: true
@@ -124,6 +160,15 @@ export type FamilyMemberMaxAggregateInputType = {
   careRecipientSetBy?: true
   isHired?: true
   locationSharingEnabled?: true
+  joinMessage?: true
+  joinInviteCode?: true
+  joinRejectionReason?: true
+  joinSource?: true
+  isPrimary?: true
+  canViewLocation?: true
+  receivesAlerts?: true
+  canApproveMembers?: true
+  canManageZones?: true
   invitedAt?: true
   acceptedAt?: true
   removedAt?: true
@@ -145,6 +190,15 @@ export type FamilyMemberCountAggregateInputType = {
   careRecipientSetBy?: true
   isHired?: true
   locationSharingEnabled?: true
+  joinMessage?: true
+  joinInviteCode?: true
+  joinRejectionReason?: true
+  joinSource?: true
+  isPrimary?: true
+  canViewLocation?: true
+  receivesAlerts?: true
+  canApproveMembers?: true
+  canManageZones?: true
   invitedAt?: true
   acceptedAt?: true
   removedAt?: true
@@ -239,6 +293,15 @@ export type FamilyMemberGroupByOutputType = {
   careRecipientSetBy: string | null
   isHired: boolean
   locationSharingEnabled: boolean | null
+  joinMessage: string | null
+  joinInviteCode: string | null
+  joinRejectionReason: string | null
+  joinSource: string | null
+  isPrimary: boolean
+  canViewLocation: boolean | null
+  receivesAlerts: boolean | null
+  canApproveMembers: boolean | null
+  canManageZones: boolean | null
   invitedAt: Date | null
   acceptedAt: Date | null
   removedAt: Date | null
@@ -281,6 +344,15 @@ export type FamilyMemberWhereInput = {
   careRecipientSetBy?: Prisma.UuidNullableFilter<"FamilyMember"> | string | null
   isHired?: Prisma.BoolFilter<"FamilyMember"> | boolean
   locationSharingEnabled?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  joinMessage?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinInviteCode?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinRejectionReason?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinSource?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  isPrimary?: Prisma.BoolFilter<"FamilyMember"> | boolean
+  canViewLocation?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  receivesAlerts?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  canApproveMembers?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  canManageZones?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
   invitedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   removedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
@@ -302,12 +374,16 @@ export type FamilyMemberWhereInput = {
   GeofenceState?: Prisma.GeofenceStateListRelationFilter
   Location?: Prisma.LocationListRelationFilter
   PhoneRule?: Prisma.PhoneRuleListRelationFilter
+  PhoneAppLimit?: Prisma.PhoneAppLimitListRelationFilter
   PhoneCommand?: Prisma.PhoneCommandListRelationFilter
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestListRelationFilter
   PhoneUsageLog?: Prisma.PhoneUsageLogListRelationFilter
   reminderLogs?: Prisma.ReminderLogListRelationFilter
   reminderTargets?: Prisma.ReminderTargetListRelationFilter
   SosContact?: Prisma.SosContactListRelationFilter
   SosEvent?: Prisma.SosEventListRelationFilter
+  kinLinksFrom?: Prisma.FamilyKinLinkListRelationFilter
+  kinLinksTo?: Prisma.FamilyKinLinkListRelationFilter
 }
 
 export type FamilyMemberOrderByWithRelationInput = {
@@ -324,6 +400,15 @@ export type FamilyMemberOrderByWithRelationInput = {
   careRecipientSetBy?: Prisma.SortOrderInput | Prisma.SortOrder
   isHired?: Prisma.SortOrder
   locationSharingEnabled?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinInviteCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinRejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
+  canViewLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivesAlerts?: Prisma.SortOrderInput | Prisma.SortOrder
+  canApproveMembers?: Prisma.SortOrderInput | Prisma.SortOrder
+  canManageZones?: Prisma.SortOrderInput | Prisma.SortOrder
   invitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -345,12 +430,16 @@ export type FamilyMemberOrderByWithRelationInput = {
   GeofenceState?: Prisma.GeofenceStateOrderByRelationAggregateInput
   Location?: Prisma.LocationOrderByRelationAggregateInput
   PhoneRule?: Prisma.PhoneRuleOrderByRelationAggregateInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitOrderByRelationAggregateInput
   PhoneCommand?: Prisma.PhoneCommandOrderByRelationAggregateInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestOrderByRelationAggregateInput
   PhoneUsageLog?: Prisma.PhoneUsageLogOrderByRelationAggregateInput
   reminderLogs?: Prisma.ReminderLogOrderByRelationAggregateInput
   reminderTargets?: Prisma.ReminderTargetOrderByRelationAggregateInput
   SosContact?: Prisma.SosContactOrderByRelationAggregateInput
   SosEvent?: Prisma.SosEventOrderByRelationAggregateInput
+  kinLinksFrom?: Prisma.FamilyKinLinkOrderByRelationAggregateInput
+  kinLinksTo?: Prisma.FamilyKinLinkOrderByRelationAggregateInput
 }
 
 export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
@@ -371,6 +460,15 @@ export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
   careRecipientSetBy?: Prisma.UuidNullableFilter<"FamilyMember"> | string | null
   isHired?: Prisma.BoolFilter<"FamilyMember"> | boolean
   locationSharingEnabled?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  joinMessage?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinInviteCode?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinRejectionReason?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinSource?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  isPrimary?: Prisma.BoolFilter<"FamilyMember"> | boolean
+  canViewLocation?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  receivesAlerts?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  canApproveMembers?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  canManageZones?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
   invitedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   removedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
@@ -392,12 +490,16 @@ export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
   GeofenceState?: Prisma.GeofenceStateListRelationFilter
   Location?: Prisma.LocationListRelationFilter
   PhoneRule?: Prisma.PhoneRuleListRelationFilter
+  PhoneAppLimit?: Prisma.PhoneAppLimitListRelationFilter
   PhoneCommand?: Prisma.PhoneCommandListRelationFilter
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestListRelationFilter
   PhoneUsageLog?: Prisma.PhoneUsageLogListRelationFilter
   reminderLogs?: Prisma.ReminderLogListRelationFilter
   reminderTargets?: Prisma.ReminderTargetListRelationFilter
   SosContact?: Prisma.SosContactListRelationFilter
   SosEvent?: Prisma.SosEventListRelationFilter
+  kinLinksFrom?: Prisma.FamilyKinLinkListRelationFilter
+  kinLinksTo?: Prisma.FamilyKinLinkListRelationFilter
 }, "id" | "familyId_userId">
 
 export type FamilyMemberOrderByWithAggregationInput = {
@@ -414,6 +516,15 @@ export type FamilyMemberOrderByWithAggregationInput = {
   careRecipientSetBy?: Prisma.SortOrderInput | Prisma.SortOrder
   isHired?: Prisma.SortOrder
   locationSharingEnabled?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinInviteCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinRejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  joinSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
+  canViewLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivesAlerts?: Prisma.SortOrderInput | Prisma.SortOrder
+  canApproveMembers?: Prisma.SortOrderInput | Prisma.SortOrder
+  canManageZones?: Prisma.SortOrderInput | Prisma.SortOrder
   invitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -441,6 +552,15 @@ export type FamilyMemberScalarWhereWithAggregatesInput = {
   careRecipientSetBy?: Prisma.UuidNullableWithAggregatesFilter<"FamilyMember"> | string | null
   isHired?: Prisma.BoolWithAggregatesFilter<"FamilyMember"> | boolean
   locationSharingEnabled?: Prisma.BoolNullableWithAggregatesFilter<"FamilyMember"> | boolean | null
+  joinMessage?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
+  joinInviteCode?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
+  joinRejectionReason?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
+  joinSource?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
+  isPrimary?: Prisma.BoolWithAggregatesFilter<"FamilyMember"> | boolean
+  canViewLocation?: Prisma.BoolNullableWithAggregatesFilter<"FamilyMember"> | boolean | null
+  receivesAlerts?: Prisma.BoolNullableWithAggregatesFilter<"FamilyMember"> | boolean | null
+  canApproveMembers?: Prisma.BoolNullableWithAggregatesFilter<"FamilyMember"> | boolean | null
+  canManageZones?: Prisma.BoolNullableWithAggregatesFilter<"FamilyMember"> | boolean | null
   invitedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FamilyMember"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FamilyMember"> | Date | string | null
   removedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FamilyMember"> | Date | string | null
@@ -457,6 +577,15 @@ export type FamilyMemberCreateInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -478,12 +607,16 @@ export type FamilyMemberCreateInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateInput = {
@@ -500,6 +633,15 @@ export type FamilyMemberUncheckedCreateInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -516,12 +658,16 @@ export type FamilyMemberUncheckedCreateInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUpdateInput = {
@@ -533,6 +679,15 @@ export type FamilyMemberUpdateInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -554,12 +709,16 @@ export type FamilyMemberUpdateInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateInput = {
@@ -576,6 +735,15 @@ export type FamilyMemberUncheckedUpdateInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -592,12 +760,16 @@ export type FamilyMemberUncheckedUpdateInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateManyInput = {
@@ -614,6 +786,15 @@ export type FamilyMemberCreateManyInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -630,6 +811,15 @@ export type FamilyMemberUpdateManyMutationInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -651,6 +841,15 @@ export type FamilyMemberUncheckedUpdateManyInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -697,6 +896,15 @@ export type FamilyMemberCountOrderByAggregateInput = {
   careRecipientSetBy?: Prisma.SortOrder
   isHired?: Prisma.SortOrder
   locationSharingEnabled?: Prisma.SortOrder
+  joinMessage?: Prisma.SortOrder
+  joinInviteCode?: Prisma.SortOrder
+  joinRejectionReason?: Prisma.SortOrder
+  joinSource?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
+  canViewLocation?: Prisma.SortOrder
+  receivesAlerts?: Prisma.SortOrder
+  canApproveMembers?: Prisma.SortOrder
+  canManageZones?: Prisma.SortOrder
   invitedAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
@@ -718,6 +926,15 @@ export type FamilyMemberMaxOrderByAggregateInput = {
   careRecipientSetBy?: Prisma.SortOrder
   isHired?: Prisma.SortOrder
   locationSharingEnabled?: Prisma.SortOrder
+  joinMessage?: Prisma.SortOrder
+  joinInviteCode?: Prisma.SortOrder
+  joinRejectionReason?: Prisma.SortOrder
+  joinSource?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
+  canViewLocation?: Prisma.SortOrder
+  receivesAlerts?: Prisma.SortOrder
+  canApproveMembers?: Prisma.SortOrder
+  canManageZones?: Prisma.SortOrder
   invitedAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
@@ -739,6 +956,15 @@ export type FamilyMemberMinOrderByAggregateInput = {
   careRecipientSetBy?: Prisma.SortOrder
   isHired?: Prisma.SortOrder
   locationSharingEnabled?: Prisma.SortOrder
+  joinMessage?: Prisma.SortOrder
+  joinInviteCode?: Prisma.SortOrder
+  joinRejectionReason?: Prisma.SortOrder
+  joinSource?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
+  canViewLocation?: Prisma.SortOrder
+  receivesAlerts?: Prisma.SortOrder
+  canApproveMembers?: Prisma.SortOrder
+  canManageZones?: Prisma.SortOrder
   invitedAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
@@ -960,6 +1186,20 @@ export type FamilyMemberUpdateOneRequiredWithoutPhoneRuleNestedInput = {
   upsert?: Prisma.FamilyMemberUpsertWithoutPhoneRuleInput
   connect?: Prisma.FamilyMemberWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutPhoneRuleInput, Prisma.FamilyMemberUpdateWithoutPhoneRuleInput>, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneRuleInput>
+}
+
+export type FamilyMemberCreateNestedOneWithoutPhoneAppLimitInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneAppLimitInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneAppLimitInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutPhoneAppLimitInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutPhoneAppLimitNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneAppLimitInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneAppLimitInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutPhoneAppLimitInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutPhoneAppLimitInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutPhoneAppLimitInput, Prisma.FamilyMemberUpdateWithoutPhoneAppLimitInput>, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneAppLimitInput>
 }
 
 export type FamilyMemberCreateNestedOneWithoutPhoneUsageLogInput = {
@@ -1204,6 +1444,48 @@ export type FamilyMemberUpdateOneWithoutSosEventNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutSosEventInput, Prisma.FamilyMemberUpdateWithoutSosEventInput>, Prisma.FamilyMemberUncheckedUpdateWithoutSosEventInput>
 }
 
+export type FamilyMemberCreateNestedOneWithoutKinLinksFromInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksFromInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksFromInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutKinLinksFromInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberCreateNestedOneWithoutKinLinksToInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksToInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksToInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutKinLinksToInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutKinLinksFromNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksFromInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksFromInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutKinLinksFromInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutKinLinksFromInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutKinLinksFromInput, Prisma.FamilyMemberUpdateWithoutKinLinksFromInput>, Prisma.FamilyMemberUncheckedUpdateWithoutKinLinksFromInput>
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutKinLinksToNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksToInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksToInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutKinLinksToInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutKinLinksToInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutKinLinksToInput, Prisma.FamilyMemberUpdateWithoutKinLinksToInput>, Prisma.FamilyMemberUncheckedUpdateWithoutKinLinksToInput>
+}
+
+export type FamilyMemberCreateNestedOneWithoutPhoneTimeRequestInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneTimeRequestInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutPhoneTimeRequestInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutPhoneTimeRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneTimeRequestInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutPhoneTimeRequestInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutPhoneTimeRequestInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUpdateWithoutPhoneTimeRequestInput>, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneTimeRequestInput>
+}
+
 export type FamilyMemberCreateWithoutCameraMonitorsInput = {
   id?: string
   familyLabel: string
@@ -1213,6 +1495,15 @@ export type FamilyMemberCreateWithoutCameraMonitorsInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1233,12 +1524,16 @@ export type FamilyMemberCreateWithoutCameraMonitorsInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutCameraMonitorsInput = {
@@ -1255,6 +1550,15 @@ export type FamilyMemberUncheckedCreateWithoutCameraMonitorsInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1270,12 +1574,16 @@ export type FamilyMemberUncheckedCreateWithoutCameraMonitorsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutCameraMonitorsInput = {
@@ -1303,6 +1611,15 @@ export type FamilyMemberUpdateWithoutCameraMonitorsInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1323,12 +1640,16 @@ export type FamilyMemberUpdateWithoutCameraMonitorsInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput = {
@@ -1345,6 +1666,15 @@ export type FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1360,12 +1690,16 @@ export type FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutCurrentLocationInput = {
@@ -1377,6 +1711,15 @@ export type FamilyMemberCreateWithoutCurrentLocationInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1397,12 +1740,16 @@ export type FamilyMemberCreateWithoutCurrentLocationInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutCurrentLocationInput = {
@@ -1419,6 +1766,15 @@ export type FamilyMemberUncheckedCreateWithoutCurrentLocationInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1434,12 +1790,16 @@ export type FamilyMemberUncheckedCreateWithoutCurrentLocationInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutCurrentLocationInput = {
@@ -1467,6 +1827,15 @@ export type FamilyMemberUpdateWithoutCurrentLocationInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1487,12 +1856,16 @@ export type FamilyMemberUpdateWithoutCurrentLocationInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutCurrentLocationInput = {
@@ -1509,6 +1882,15 @@ export type FamilyMemberUncheckedUpdateWithoutCurrentLocationInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1524,12 +1906,16 @@ export type FamilyMemberUncheckedUpdateWithoutCurrentLocationInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutDailyStatusReportsInput = {
@@ -1541,6 +1927,15 @@ export type FamilyMemberCreateWithoutDailyStatusReportsInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1561,12 +1956,16 @@ export type FamilyMemberCreateWithoutDailyStatusReportsInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutDailyStatusReportsInput = {
@@ -1583,6 +1982,15 @@ export type FamilyMemberUncheckedCreateWithoutDailyStatusReportsInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1598,12 +2006,16 @@ export type FamilyMemberUncheckedCreateWithoutDailyStatusReportsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutDailyStatusReportsInput = {
@@ -1631,6 +2043,15 @@ export type FamilyMemberUpdateWithoutDailyStatusReportsInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1651,12 +2072,16 @@ export type FamilyMemberUpdateWithoutDailyStatusReportsInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutDailyStatusReportsInput = {
@@ -1673,6 +2098,15 @@ export type FamilyMemberUncheckedUpdateWithoutDailyStatusReportsInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1688,12 +2122,16 @@ export type FamilyMemberUncheckedUpdateWithoutDailyStatusReportsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutFallEventInput = {
@@ -1705,6 +2143,15 @@ export type FamilyMemberCreateWithoutFallEventInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1725,12 +2172,16 @@ export type FamilyMemberCreateWithoutFallEventInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutFallEventInput = {
@@ -1747,6 +2198,15 @@ export type FamilyMemberUncheckedCreateWithoutFallEventInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1762,12 +2222,16 @@ export type FamilyMemberUncheckedCreateWithoutFallEventInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutFallEventInput = {
@@ -1795,6 +2259,15 @@ export type FamilyMemberUpdateWithoutFallEventInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1815,12 +2288,16 @@ export type FamilyMemberUpdateWithoutFallEventInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutFallEventInput = {
@@ -1837,6 +2314,15 @@ export type FamilyMemberUncheckedUpdateWithoutFallEventInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1852,12 +2338,16 @@ export type FamilyMemberUncheckedUpdateWithoutFallEventInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutFamilyInput = {
@@ -1869,6 +2359,15 @@ export type FamilyMemberCreateWithoutFamilyInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1889,12 +2388,16 @@ export type FamilyMemberCreateWithoutFamilyInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutFamilyInput = {
@@ -1910,6 +2413,15 @@ export type FamilyMemberUncheckedCreateWithoutFamilyInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -1926,12 +2438,16 @@ export type FamilyMemberUncheckedCreateWithoutFamilyInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutFamilyInput = {
@@ -1977,6 +2493,15 @@ export type FamilyMemberScalarWhereInput = {
   careRecipientSetBy?: Prisma.UuidNullableFilter<"FamilyMember"> | string | null
   isHired?: Prisma.BoolFilter<"FamilyMember"> | boolean
   locationSharingEnabled?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  joinMessage?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinInviteCode?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinRejectionReason?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  joinSource?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  isPrimary?: Prisma.BoolFilter<"FamilyMember"> | boolean
+  canViewLocation?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  receivesAlerts?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  canApproveMembers?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
+  canManageZones?: Prisma.BoolNullableFilter<"FamilyMember"> | boolean | null
   invitedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   acceptedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
   removedAt?: Prisma.DateTimeNullableFilter<"FamilyMember"> | Date | string | null
@@ -1993,6 +2518,15 @@ export type FamilyMemberCreateWithoutCareScopesInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2013,12 +2547,16 @@ export type FamilyMemberCreateWithoutCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutCareScopesInput = {
@@ -2035,6 +2573,15 @@ export type FamilyMemberUncheckedCreateWithoutCareScopesInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2050,12 +2597,16 @@ export type FamilyMemberUncheckedCreateWithoutCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutCareScopesInput = {
@@ -2072,6 +2623,15 @@ export type FamilyMemberCreateWithoutTargetedByCareScopesInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2092,12 +2652,16 @@ export type FamilyMemberCreateWithoutTargetedByCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutTargetedByCareScopesInput = {
@@ -2114,6 +2678,15 @@ export type FamilyMemberUncheckedCreateWithoutTargetedByCareScopesInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2129,12 +2702,16 @@ export type FamilyMemberUncheckedCreateWithoutTargetedByCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutTargetedByCareScopesInput = {
@@ -2162,6 +2739,15 @@ export type FamilyMemberUpdateWithoutCareScopesInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2182,12 +2768,16 @@ export type FamilyMemberUpdateWithoutCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutCareScopesInput = {
@@ -2204,6 +2794,15 @@ export type FamilyMemberUncheckedUpdateWithoutCareScopesInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2219,12 +2818,16 @@ export type FamilyMemberUncheckedUpdateWithoutCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUpsertWithoutTargetedByCareScopesInput = {
@@ -2247,6 +2850,15 @@ export type FamilyMemberUpdateWithoutTargetedByCareScopesInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2267,12 +2879,16 @@ export type FamilyMemberUpdateWithoutTargetedByCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutTargetedByCareScopesInput = {
@@ -2289,6 +2905,15 @@ export type FamilyMemberUncheckedUpdateWithoutTargetedByCareScopesInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2304,12 +2929,16 @@ export type FamilyMemberUncheckedUpdateWithoutTargetedByCareScopesInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutGeofenceEventInput = {
@@ -2321,6 +2950,15 @@ export type FamilyMemberCreateWithoutGeofenceEventInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2341,12 +2979,16 @@ export type FamilyMemberCreateWithoutGeofenceEventInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutGeofenceEventInput = {
@@ -2363,6 +3005,15 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceEventInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2378,12 +3029,16 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceEventInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutGeofenceEventInput = {
@@ -2411,6 +3066,15 @@ export type FamilyMemberUpdateWithoutGeofenceEventInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2431,12 +3095,16 @@ export type FamilyMemberUpdateWithoutGeofenceEventInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutGeofenceEventInput = {
@@ -2453,6 +3121,15 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceEventInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2468,12 +3145,16 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceEventInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutGeofenceMemberInput = {
@@ -2485,6 +3166,15 @@ export type FamilyMemberCreateWithoutGeofenceMemberInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2505,12 +3195,16 @@ export type FamilyMemberCreateWithoutGeofenceMemberInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutGeofenceMemberInput = {
@@ -2527,6 +3221,15 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceMemberInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2542,12 +3245,16 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceMemberInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutGeofenceMemberInput = {
@@ -2575,6 +3282,15 @@ export type FamilyMemberUpdateWithoutGeofenceMemberInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2595,12 +3311,16 @@ export type FamilyMemberUpdateWithoutGeofenceMemberInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutGeofenceMemberInput = {
@@ -2617,6 +3337,15 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceMemberInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2632,12 +3361,16 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceMemberInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutGeofenceStateInput = {
@@ -2649,6 +3382,15 @@ export type FamilyMemberCreateWithoutGeofenceStateInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2669,12 +3411,16 @@ export type FamilyMemberCreateWithoutGeofenceStateInput = {
   GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutGeofenceStateInput = {
@@ -2691,6 +3437,15 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceStateInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2706,12 +3461,16 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceStateInput = {
   GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutGeofenceStateInput = {
@@ -2739,6 +3498,15 @@ export type FamilyMemberUpdateWithoutGeofenceStateInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2759,12 +3527,16 @@ export type FamilyMemberUpdateWithoutGeofenceStateInput = {
   GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutGeofenceStateInput = {
@@ -2781,6 +3553,15 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceStateInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2796,12 +3577,16 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceStateInput = {
   GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutLocationInput = {
@@ -2813,6 +3598,15 @@ export type FamilyMemberCreateWithoutLocationInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2833,12 +3627,16 @@ export type FamilyMemberCreateWithoutLocationInput = {
   GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutLocationInput = {
@@ -2855,6 +3653,15 @@ export type FamilyMemberUncheckedCreateWithoutLocationInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2870,12 +3677,16 @@ export type FamilyMemberUncheckedCreateWithoutLocationInput = {
   GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutLocationInput = {
@@ -2903,6 +3714,15 @@ export type FamilyMemberUpdateWithoutLocationInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2923,12 +3743,16 @@ export type FamilyMemberUpdateWithoutLocationInput = {
   GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutLocationInput = {
@@ -2945,6 +3769,15 @@ export type FamilyMemberUncheckedUpdateWithoutLocationInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2960,12 +3793,16 @@ export type FamilyMemberUncheckedUpdateWithoutLocationInput = {
   GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutPhoneCommandInput = {
@@ -2977,6 +3814,15 @@ export type FamilyMemberCreateWithoutPhoneCommandInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -2998,11 +3844,15 @@ export type FamilyMemberCreateWithoutPhoneCommandInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutPhoneCommandInput = {
@@ -3019,6 +3869,15 @@ export type FamilyMemberUncheckedCreateWithoutPhoneCommandInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3035,11 +3894,15 @@ export type FamilyMemberUncheckedCreateWithoutPhoneCommandInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutPhoneCommandInput = {
@@ -3067,6 +3930,15 @@ export type FamilyMemberUpdateWithoutPhoneCommandInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3088,11 +3960,15 @@ export type FamilyMemberUpdateWithoutPhoneCommandInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutPhoneCommandInput = {
@@ -3109,6 +3985,15 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneCommandInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3125,11 +4010,15 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneCommandInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutPhoneRuleInput = {
@@ -3141,6 +4030,15 @@ export type FamilyMemberCreateWithoutPhoneRuleInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3161,12 +4059,16 @@ export type FamilyMemberCreateWithoutPhoneRuleInput = {
   GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutPhoneRuleInput = {
@@ -3183,6 +4085,15 @@ export type FamilyMemberUncheckedCreateWithoutPhoneRuleInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3198,12 +4109,16 @@ export type FamilyMemberUncheckedCreateWithoutPhoneRuleInput = {
   GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutPhoneRuleInput = {
@@ -3231,6 +4146,15 @@ export type FamilyMemberUpdateWithoutPhoneRuleInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3251,12 +4175,16 @@ export type FamilyMemberUpdateWithoutPhoneRuleInput = {
   GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutPhoneRuleInput = {
@@ -3273,6 +4201,15 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneRuleInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3288,15 +4225,19 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneRuleInput = {
   GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
-export type FamilyMemberCreateWithoutPhoneUsageLogInput = {
+export type FamilyMemberCreateWithoutPhoneAppLimitInput = {
   id?: string
   familyLabel: string
   displayName?: string | null
@@ -3305,6 +4246,15 @@ export type FamilyMemberCreateWithoutPhoneUsageLogInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3327,13 +4277,17 @@ export type FamilyMemberCreateWithoutPhoneUsageLogInput = {
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
-export type FamilyMemberUncheckedCreateWithoutPhoneUsageLogInput = {
+export type FamilyMemberUncheckedCreateWithoutPhoneAppLimitInput = {
   id?: string
   familyId: string
   userId: string
@@ -3347,6 +4301,15 @@ export type FamilyMemberUncheckedCreateWithoutPhoneUsageLogInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3364,10 +4327,230 @@ export type FamilyMemberUncheckedCreateWithoutPhoneUsageLogInput = {
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutPhoneAppLimitInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneAppLimitInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneAppLimitInput>
+}
+
+export type FamilyMemberUpsertWithoutPhoneAppLimitInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutPhoneAppLimitInput, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneAppLimitInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneAppLimitInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneAppLimitInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutPhoneAppLimitInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutPhoneAppLimitInput, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneAppLimitInput>
+}
+
+export type FamilyMemberUpdateWithoutPhoneAppLimitInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
+  inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
+  careGrantedByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_granted_byToprofilesNestedInput
+  careRecipientSetByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutFamily_members_family_members_user_idToprofilesNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutPhoneAppLimitInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careGrantedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
+}
+
+export type FamilyMemberCreateWithoutPhoneUsageLogInput = {
+  id?: string
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  isCareRecipient?: boolean
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
+  family: Prisma.FamilyCreateNestedOneWithoutMembersInput
+  inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
+  careGrantedByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_granted_byToprofilesInput
+  careRecipientSetByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesInput
+  profile: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_user_idToprofilesInput
+  careScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutPhoneUsageLogInput = {
+  id?: string
+  familyId: string
+  userId: string
+  invitedByUserId?: string | null
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  careGrantedBy?: string | null
+  isCareRecipient?: boolean
+  careRecipientSetBy?: string | null
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutPhoneUsageLogInput = {
@@ -3395,6 +4578,15 @@ export type FamilyMemberUpdateWithoutPhoneUsageLogInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3416,11 +4608,15 @@ export type FamilyMemberUpdateWithoutPhoneUsageLogInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutPhoneUsageLogInput = {
@@ -3437,6 +4633,15 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneUsageLogInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3453,11 +4658,15 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneUsageLogInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutInviterInput = {
@@ -3469,6 +4678,15 @@ export type FamilyMemberCreateWithoutInviterInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3489,12 +4707,16 @@ export type FamilyMemberCreateWithoutInviterInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutInviterInput = {
@@ -3510,6 +4732,15 @@ export type FamilyMemberUncheckedCreateWithoutInviterInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3526,12 +4757,16 @@ export type FamilyMemberUncheckedCreateWithoutInviterInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutInviterInput = {
@@ -3553,6 +4788,15 @@ export type FamilyMemberCreateWithoutCareGrantedByProfileInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3573,12 +4817,16 @@ export type FamilyMemberCreateWithoutCareGrantedByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutCareGrantedByProfileInput = {
@@ -3594,6 +4842,15 @@ export type FamilyMemberUncheckedCreateWithoutCareGrantedByProfileInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3610,12 +4867,16 @@ export type FamilyMemberUncheckedCreateWithoutCareGrantedByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutCareGrantedByProfileInput = {
@@ -3637,6 +4898,15 @@ export type FamilyMemberCreateWithoutCareRecipientSetByProfileInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3657,12 +4927,16 @@ export type FamilyMemberCreateWithoutCareRecipientSetByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutCareRecipientSetByProfileInput = {
@@ -3678,6 +4952,15 @@ export type FamilyMemberUncheckedCreateWithoutCareRecipientSetByProfileInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3694,12 +4977,16 @@ export type FamilyMemberUncheckedCreateWithoutCareRecipientSetByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutCareRecipientSetByProfileInput = {
@@ -3721,6 +5008,15 @@ export type FamilyMemberCreateWithoutProfileInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3741,12 +5037,16 @@ export type FamilyMemberCreateWithoutProfileInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutProfileInput = {
@@ -3762,6 +5062,15 @@ export type FamilyMemberUncheckedCreateWithoutProfileInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3778,12 +5087,16 @@ export type FamilyMemberUncheckedCreateWithoutProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutProfileInput = {
@@ -3869,6 +5182,15 @@ export type FamilyMemberCreateWithoutReminderLogsInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3890,11 +5212,15 @@ export type FamilyMemberCreateWithoutReminderLogsInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutReminderLogsInput = {
@@ -3911,6 +5237,15 @@ export type FamilyMemberUncheckedCreateWithoutReminderLogsInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -3927,11 +5262,15 @@ export type FamilyMemberUncheckedCreateWithoutReminderLogsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutReminderLogsInput = {
@@ -3959,6 +5298,15 @@ export type FamilyMemberUpdateWithoutReminderLogsInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3980,11 +5328,15 @@ export type FamilyMemberUpdateWithoutReminderLogsInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutReminderLogsInput = {
@@ -4001,6 +5353,15 @@ export type FamilyMemberUncheckedUpdateWithoutReminderLogsInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4017,11 +5378,15 @@ export type FamilyMemberUncheckedUpdateWithoutReminderLogsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutReminderTargetsInput = {
@@ -4033,6 +5398,15 @@ export type FamilyMemberCreateWithoutReminderTargetsInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4054,11 +5428,15 @@ export type FamilyMemberCreateWithoutReminderTargetsInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutReminderTargetsInput = {
@@ -4075,6 +5453,15 @@ export type FamilyMemberUncheckedCreateWithoutReminderTargetsInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4091,11 +5478,15 @@ export type FamilyMemberUncheckedCreateWithoutReminderTargetsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutReminderTargetsInput = {
@@ -4123,6 +5514,15 @@ export type FamilyMemberUpdateWithoutReminderTargetsInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4144,11 +5544,15 @@ export type FamilyMemberUpdateWithoutReminderTargetsInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutReminderTargetsInput = {
@@ -4165,6 +5569,15 @@ export type FamilyMemberUncheckedUpdateWithoutReminderTargetsInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4181,11 +5594,15 @@ export type FamilyMemberUncheckedUpdateWithoutReminderTargetsInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutSosContactInput = {
@@ -4197,6 +5614,15 @@ export type FamilyMemberCreateWithoutSosContactInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4218,11 +5644,15 @@ export type FamilyMemberCreateWithoutSosContactInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutSosContactInput = {
@@ -4239,6 +5669,15 @@ export type FamilyMemberUncheckedCreateWithoutSosContactInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4255,11 +5694,15 @@ export type FamilyMemberUncheckedCreateWithoutSosContactInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutSosContactInput = {
@@ -4287,6 +5730,15 @@ export type FamilyMemberUpdateWithoutSosContactInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4308,11 +5760,15 @@ export type FamilyMemberUpdateWithoutSosContactInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutSosContactInput = {
@@ -4329,6 +5785,15 @@ export type FamilyMemberUncheckedUpdateWithoutSosContactInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4345,11 +5810,15 @@ export type FamilyMemberUncheckedUpdateWithoutSosContactInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutSosEventInput = {
@@ -4361,6 +5830,15 @@ export type FamilyMemberCreateWithoutSosEventInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4382,11 +5860,15 @@ export type FamilyMemberCreateWithoutSosEventInput = {
   GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutSosEventInput = {
@@ -4403,6 +5885,15 @@ export type FamilyMemberUncheckedCreateWithoutSosEventInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4419,11 +5910,15 @@ export type FamilyMemberUncheckedCreateWithoutSosEventInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
   Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
   PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
   reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
   reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
   SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutSosEventInput = {
@@ -4451,6 +5946,15 @@ export type FamilyMemberUpdateWithoutSosEventInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4472,11 +5976,15 @@ export type FamilyMemberUpdateWithoutSosEventInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutSosEventInput = {
@@ -4493,6 +6001,15 @@ export type FamilyMemberUncheckedUpdateWithoutSosEventInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4509,11 +6026,663 @@ export type FamilyMemberUncheckedUpdateWithoutSosEventInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
+}
+
+export type FamilyMemberCreateWithoutKinLinksFromInput = {
+  id?: string
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  isCareRecipient?: boolean
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
+  family: Prisma.FamilyCreateNestedOneWithoutMembersInput
+  inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
+  careGrantedByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_granted_byToprofilesInput
+  careRecipientSetByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesInput
+  profile: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_user_idToprofilesInput
+  careScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutKinLinksFromInput = {
+  id?: string
+  familyId: string
+  userId: string
+  invitedByUserId?: string | null
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  careGrantedBy?: string | null
+  isCareRecipient?: boolean
+  careRecipientSetBy?: string | null
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutKinLinksFromInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksFromInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksFromInput>
+}
+
+export type FamilyMemberCreateWithoutKinLinksToInput = {
+  id?: string
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  isCareRecipient?: boolean
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
+  family: Prisma.FamilyCreateNestedOneWithoutMembersInput
+  inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
+  careGrantedByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_granted_byToprofilesInput
+  careRecipientSetByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesInput
+  profile: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_user_idToprofilesInput
+  careScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutKinLinksToInput = {
+  id?: string
+  familyId: string
+  userId: string
+  invitedByUserId?: string | null
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  careGrantedBy?: string | null
+  isCareRecipient?: boolean
+  careRecipientSetBy?: string | null
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutKinLinksToInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksToInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksToInput>
+}
+
+export type FamilyMemberUpsertWithoutKinLinksFromInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutKinLinksFromInput, Prisma.FamilyMemberUncheckedUpdateWithoutKinLinksFromInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksFromInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksFromInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutKinLinksFromInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutKinLinksFromInput, Prisma.FamilyMemberUncheckedUpdateWithoutKinLinksFromInput>
+}
+
+export type FamilyMemberUpdateWithoutKinLinksFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
+  inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
+  careGrantedByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_granted_byToprofilesNestedInput
+  careRecipientSetByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutFamily_members_family_members_user_idToprofilesNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutKinLinksFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careGrantedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
+}
+
+export type FamilyMemberUpsertWithoutKinLinksToInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutKinLinksToInput, Prisma.FamilyMemberUncheckedUpdateWithoutKinLinksToInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutKinLinksToInput, Prisma.FamilyMemberUncheckedCreateWithoutKinLinksToInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutKinLinksToInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutKinLinksToInput, Prisma.FamilyMemberUncheckedUpdateWithoutKinLinksToInput>
+}
+
+export type FamilyMemberUpdateWithoutKinLinksToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
+  inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
+  careGrantedByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_granted_byToprofilesNestedInput
+  careRecipientSetByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutFamily_members_family_members_user_idToprofilesNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutKinLinksToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careGrantedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+}
+
+export type FamilyMemberCreateWithoutPhoneTimeRequestInput = {
+  id?: string
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  isCareRecipient?: boolean
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventCreateNestedManyWithoutFamilyMemberInput
+  family: Prisma.FamilyCreateNestedOneWithoutMembersInput
+  inviter?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_invited_by_user_idToprofilesInput
+  careGrantedByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_granted_byToprofilesInput
+  careRecipientSetByProfile?: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesInput
+  profile: Prisma.ProfileCreateNestedOneWithoutFamily_members_family_members_user_idToprofilesInput
+  careScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkCreateNestedManyWithoutToMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutPhoneTimeRequestInput = {
+  id?: string
+  familyId: string
+  userId: string
+  invitedByUserId?: string | null
+  familyLabel: string
+  displayName?: string | null
+  status?: string
+  canManageCare?: boolean
+  careGrantedBy?: string | null
+  isCareRecipient?: boolean
+  careRecipientSetBy?: string | null
+  isHired?: boolean
+  locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
+  invitedAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  removedAt?: Date | string | null
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedCreateNestedManyWithoutMemberInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedCreateNestedManyWithoutMemberInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedCreateNestedManyWithoutMemberInput
+  FallEvent?: Prisma.FallEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutMemberInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedCreateNestedManyWithoutTargetMemberInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedCreateNestedManyWithoutFamilyMemberInput
+  Location?: Prisma.LocationUncheckedCreateNestedManyWithoutMemberInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedCreateNestedManyWithoutMemberInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedCreateNestedManyWithoutMemberInput
+  PhoneCommand?: Prisma.PhoneCommandUncheckedCreateNestedManyWithoutMemberInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutMemberInput
+  reminderTargets?: Prisma.ReminderTargetUncheckedCreateNestedManyWithoutMemberInput
+  SosContact?: Prisma.SosContactUncheckedCreateNestedManyWithoutMemberInput
+  SosEvent?: Prisma.SosEventUncheckedCreateNestedManyWithoutMemberInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutFromMemberInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedCreateNestedManyWithoutToMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutPhoneTimeRequestInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneTimeRequestInput>
+}
+
+export type FamilyMemberUpsertWithoutPhoneTimeRequestInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneTimeRequestInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUncheckedCreateWithoutPhoneTimeRequestInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutPhoneTimeRequestInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutPhoneTimeRequestInput, Prisma.FamilyMemberUncheckedUpdateWithoutPhoneTimeRequestInput>
+}
+
+export type FamilyMemberUpdateWithoutPhoneTimeRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUpdateManyWithoutFamilyMemberNestedInput
+  family?: Prisma.FamilyUpdateOneRequiredWithoutMembersNestedInput
+  inviter?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_invited_by_user_idToprofilesNestedInput
+  careGrantedByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_granted_byToprofilesNestedInput
+  careRecipientSetByProfile?: Prisma.ProfileUpdateOneWithoutFamily_members_family_members_care_recipient_set_byToprofilesNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutFamily_members_family_members_user_idToprofilesNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
+  PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
+  reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
+  SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutPhoneTimeRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  canManageCare?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careGrantedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  CurrentLocation?: Prisma.CurrentLocationUncheckedUpdateManyWithoutMemberNestedInput
+  cameraMonitors?: Prisma.CameraMonitoredMemberUncheckedUpdateManyWithoutMemberNestedInput
+  dailyStatusReports?: Prisma.DailyStatusReportUncheckedUpdateManyWithoutMemberNestedInput
+  FallEvent?: Prisma.FallEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  careScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutMemberNestedInput
+  targetedByCareScopes?: Prisma.FamilyMemberCareScopeUncheckedUpdateManyWithoutTargetMemberNestedInput
+  GeofenceEvent?: Prisma.GeofenceEventUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceMember?: Prisma.GeofenceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
+  SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberCreateManyFamilyInput = {
@@ -4529,6 +6698,15 @@ export type FamilyMemberCreateManyFamilyInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4545,6 +6723,15 @@ export type FamilyMemberUpdateWithoutFamilyInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4565,12 +6752,16 @@ export type FamilyMemberUpdateWithoutFamilyInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutFamilyInput = {
@@ -4586,6 +6777,15 @@ export type FamilyMemberUncheckedUpdateWithoutFamilyInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4602,12 +6802,16 @@ export type FamilyMemberUncheckedUpdateWithoutFamilyInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateManyWithoutFamilyInput = {
@@ -4623,6 +6827,15 @@ export type FamilyMemberUncheckedUpdateManyWithoutFamilyInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4643,6 +6856,15 @@ export type FamilyMemberCreateManyInviterInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4663,6 +6885,15 @@ export type FamilyMemberCreateManyCareGrantedByProfileInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4683,6 +6914,15 @@ export type FamilyMemberCreateManyCareRecipientSetByProfileInput = {
   isCareRecipient?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4703,6 +6943,15 @@ export type FamilyMemberCreateManyProfileInput = {
   careRecipientSetBy?: string | null
   isHired?: boolean
   locationSharingEnabled?: boolean | null
+  joinMessage?: string | null
+  joinInviteCode?: string | null
+  joinRejectionReason?: string | null
+  joinSource?: string | null
+  isPrimary?: boolean
+  canViewLocation?: boolean | null
+  receivesAlerts?: boolean | null
+  canApproveMembers?: boolean | null
+  canManageZones?: boolean | null
   invitedAt?: Date | string | null
   acceptedAt?: Date | string | null
   removedAt?: Date | string | null
@@ -4719,6 +6968,15 @@ export type FamilyMemberUpdateWithoutInviterInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4739,12 +6997,16 @@ export type FamilyMemberUpdateWithoutInviterInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutInviterInput = {
@@ -4760,6 +7022,15 @@ export type FamilyMemberUncheckedUpdateWithoutInviterInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4776,12 +7047,16 @@ export type FamilyMemberUncheckedUpdateWithoutInviterInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateManyWithoutInviterInput = {
@@ -4797,6 +7072,15 @@ export type FamilyMemberUncheckedUpdateManyWithoutInviterInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4813,6 +7097,15 @@ export type FamilyMemberUpdateWithoutCareGrantedByProfileInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4833,12 +7126,16 @@ export type FamilyMemberUpdateWithoutCareGrantedByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutCareGrantedByProfileInput = {
@@ -4854,6 +7151,15 @@ export type FamilyMemberUncheckedUpdateWithoutCareGrantedByProfileInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4870,12 +7176,16 @@ export type FamilyMemberUncheckedUpdateWithoutCareGrantedByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileInput = {
@@ -4891,6 +7201,15 @@ export type FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4907,6 +7226,15 @@ export type FamilyMemberUpdateWithoutCareRecipientSetByProfileInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4927,12 +7255,16 @@ export type FamilyMemberUpdateWithoutCareRecipientSetByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutCareRecipientSetByProfileInput = {
@@ -4948,6 +7280,15 @@ export type FamilyMemberUncheckedUpdateWithoutCareRecipientSetByProfileInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4964,12 +7305,16 @@ export type FamilyMemberUncheckedUpdateWithoutCareRecipientSetByProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileInput = {
@@ -4985,6 +7330,15 @@ export type FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileInput
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5001,6 +7355,15 @@ export type FamilyMemberUpdateWithoutProfileInput = {
   isCareRecipient?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5021,12 +7384,16 @@ export type FamilyMemberUpdateWithoutProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutProfileInput = {
@@ -5042,6 +7409,15 @@ export type FamilyMemberUncheckedUpdateWithoutProfileInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5058,12 +7434,16 @@ export type FamilyMemberUncheckedUpdateWithoutProfileInput = {
   GeofenceState?: Prisma.GeofenceStateUncheckedUpdateManyWithoutFamilyMemberNestedInput
   Location?: Prisma.LocationUncheckedUpdateManyWithoutMemberNestedInput
   PhoneRule?: Prisma.PhoneRuleUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneAppLimit?: Prisma.PhoneAppLimitUncheckedUpdateManyWithoutMemberNestedInput
   PhoneCommand?: Prisma.PhoneCommandUncheckedUpdateManyWithoutMemberNestedInput
+  PhoneTimeRequest?: Prisma.PhoneTimeRequestUncheckedUpdateManyWithoutMemberNestedInput
   PhoneUsageLog?: Prisma.PhoneUsageLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutMemberNestedInput
   reminderTargets?: Prisma.ReminderTargetUncheckedUpdateManyWithoutMemberNestedInput
   SosContact?: Prisma.SosContactUncheckedUpdateManyWithoutMemberNestedInput
   SosEvent?: Prisma.SosEventUncheckedUpdateManyWithoutMemberNestedInput
+  kinLinksFrom?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutFromMemberNestedInput
+  kinLinksTo?: Prisma.FamilyKinLinkUncheckedUpdateManyWithoutToMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateManyWithoutProfileInput = {
@@ -5079,6 +7459,15 @@ export type FamilyMemberUncheckedUpdateManyWithoutProfileInput = {
   careRecipientSetBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationSharingEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  joinMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinInviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinRejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewLocation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  receivesAlerts?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canApproveMembers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  canManageZones?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5103,12 +7492,16 @@ export type FamilyMemberCountOutputType = {
   GeofenceState: number
   Location: number
   PhoneRule: number
+  PhoneAppLimit: number
   PhoneCommand: number
+  PhoneTimeRequest: number
   PhoneUsageLog: number
   reminderLogs: number
   reminderTargets: number
   SosContact: number
   SosEvent: number
+  kinLinksFrom: number
+  kinLinksTo: number
 }
 
 export type FamilyMemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5123,12 +7516,16 @@ export type FamilyMemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   GeofenceState?: boolean | FamilyMemberCountOutputTypeCountGeofenceStateArgs
   Location?: boolean | FamilyMemberCountOutputTypeCountLocationArgs
   PhoneRule?: boolean | FamilyMemberCountOutputTypeCountPhoneRuleArgs
+  PhoneAppLimit?: boolean | FamilyMemberCountOutputTypeCountPhoneAppLimitArgs
   PhoneCommand?: boolean | FamilyMemberCountOutputTypeCountPhoneCommandArgs
+  PhoneTimeRequest?: boolean | FamilyMemberCountOutputTypeCountPhoneTimeRequestArgs
   PhoneUsageLog?: boolean | FamilyMemberCountOutputTypeCountPhoneUsageLogArgs
   reminderLogs?: boolean | FamilyMemberCountOutputTypeCountReminderLogsArgs
   reminderTargets?: boolean | FamilyMemberCountOutputTypeCountReminderTargetsArgs
   SosContact?: boolean | FamilyMemberCountOutputTypeCountSosContactArgs
   SosEvent?: boolean | FamilyMemberCountOutputTypeCountSosEventArgs
+  kinLinksFrom?: boolean | FamilyMemberCountOutputTypeCountKinLinksFromArgs
+  kinLinksTo?: boolean | FamilyMemberCountOutputTypeCountKinLinksToArgs
 }
 
 /**
@@ -5221,8 +7618,22 @@ export type FamilyMemberCountOutputTypeCountPhoneRuleArgs<ExtArgs extends runtim
 /**
  * FamilyMemberCountOutputType without action
  */
+export type FamilyMemberCountOutputTypeCountPhoneAppLimitArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PhoneAppLimitWhereInput
+}
+
+/**
+ * FamilyMemberCountOutputType without action
+ */
 export type FamilyMemberCountOutputTypeCountPhoneCommandArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PhoneCommandWhereInput
+}
+
+/**
+ * FamilyMemberCountOutputType without action
+ */
+export type FamilyMemberCountOutputTypeCountPhoneTimeRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PhoneTimeRequestWhereInput
 }
 
 /**
@@ -5260,6 +7671,20 @@ export type FamilyMemberCountOutputTypeCountSosEventArgs<ExtArgs extends runtime
   where?: Prisma.SosEventWhereInput
 }
 
+/**
+ * FamilyMemberCountOutputType without action
+ */
+export type FamilyMemberCountOutputTypeCountKinLinksFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FamilyKinLinkWhereInput
+}
+
+/**
+ * FamilyMemberCountOutputType without action
+ */
+export type FamilyMemberCountOutputTypeCountKinLinksToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FamilyKinLinkWhereInput
+}
+
 
 export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5275,6 +7700,15 @@ export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.Internal
   careRecipientSetBy?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean
+  joinMessage?: boolean
+  joinInviteCode?: boolean
+  joinRejectionReason?: boolean
+  joinSource?: boolean
+  isPrimary?: boolean
+  canViewLocation?: boolean
+  receivesAlerts?: boolean
+  canApproveMembers?: boolean
+  canManageZones?: boolean
   invitedAt?: boolean
   acceptedAt?: boolean
   removedAt?: boolean
@@ -5296,12 +7730,16 @@ export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.Internal
   GeofenceState?: boolean | Prisma.FamilyMember$GeofenceStateArgs<ExtArgs>
   Location?: boolean | Prisma.FamilyMember$LocationArgs<ExtArgs>
   PhoneRule?: boolean | Prisma.FamilyMember$PhoneRuleArgs<ExtArgs>
+  PhoneAppLimit?: boolean | Prisma.FamilyMember$PhoneAppLimitArgs<ExtArgs>
   PhoneCommand?: boolean | Prisma.FamilyMember$PhoneCommandArgs<ExtArgs>
+  PhoneTimeRequest?: boolean | Prisma.FamilyMember$PhoneTimeRequestArgs<ExtArgs>
   PhoneUsageLog?: boolean | Prisma.FamilyMember$PhoneUsageLogArgs<ExtArgs>
   reminderLogs?: boolean | Prisma.FamilyMember$reminderLogsArgs<ExtArgs>
   reminderTargets?: boolean | Prisma.FamilyMember$reminderTargetsArgs<ExtArgs>
   SosContact?: boolean | Prisma.FamilyMember$SosContactArgs<ExtArgs>
   SosEvent?: boolean | Prisma.FamilyMember$SosEventArgs<ExtArgs>
+  kinLinksFrom?: boolean | Prisma.FamilyMember$kinLinksFromArgs<ExtArgs>
+  kinLinksTo?: boolean | Prisma.FamilyMember$kinLinksToArgs<ExtArgs>
   _count?: boolean | Prisma.FamilyMemberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["familyMember"]>
 
@@ -5319,6 +7757,15 @@ export type FamilyMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   careRecipientSetBy?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean
+  joinMessage?: boolean
+  joinInviteCode?: boolean
+  joinRejectionReason?: boolean
+  joinSource?: boolean
+  isPrimary?: boolean
+  canViewLocation?: boolean
+  receivesAlerts?: boolean
+  canApproveMembers?: boolean
+  canManageZones?: boolean
   invitedAt?: boolean
   acceptedAt?: boolean
   removedAt?: boolean
@@ -5345,6 +7792,15 @@ export type FamilyMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   careRecipientSetBy?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean
+  joinMessage?: boolean
+  joinInviteCode?: boolean
+  joinRejectionReason?: boolean
+  joinSource?: boolean
+  isPrimary?: boolean
+  canViewLocation?: boolean
+  receivesAlerts?: boolean
+  canApproveMembers?: boolean
+  canManageZones?: boolean
   invitedAt?: boolean
   acceptedAt?: boolean
   removedAt?: boolean
@@ -5371,6 +7827,15 @@ export type FamilyMemberSelectScalar = {
   careRecipientSetBy?: boolean
   isHired?: boolean
   locationSharingEnabled?: boolean
+  joinMessage?: boolean
+  joinInviteCode?: boolean
+  joinRejectionReason?: boolean
+  joinSource?: boolean
+  isPrimary?: boolean
+  canViewLocation?: boolean
+  receivesAlerts?: boolean
+  canApproveMembers?: boolean
+  canManageZones?: boolean
   invitedAt?: boolean
   acceptedAt?: boolean
   removedAt?: boolean
@@ -5378,7 +7843,7 @@ export type FamilyMemberSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FamilyMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "userId" | "invitedByUserId" | "familyLabel" | "displayName" | "status" | "canManageCare" | "careGrantedBy" | "isCareRecipient" | "careRecipientSetBy" | "isHired" | "locationSharingEnabled" | "invitedAt" | "acceptedAt" | "removedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["familyMember"]>
+export type FamilyMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "userId" | "invitedByUserId" | "familyLabel" | "displayName" | "status" | "canManageCare" | "careGrantedBy" | "isCareRecipient" | "careRecipientSetBy" | "isHired" | "locationSharingEnabled" | "joinMessage" | "joinInviteCode" | "joinRejectionReason" | "joinSource" | "isPrimary" | "canViewLocation" | "receivesAlerts" | "canApproveMembers" | "canManageZones" | "invitedAt" | "acceptedAt" | "removedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["familyMember"]>
 export type FamilyMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   CurrentLocation?: boolean | Prisma.FamilyMember$CurrentLocationArgs<ExtArgs>
   cameraMonitors?: boolean | Prisma.FamilyMember$cameraMonitorsArgs<ExtArgs>
@@ -5396,12 +7861,16 @@ export type FamilyMemberInclude<ExtArgs extends runtime.Types.Extensions.Interna
   GeofenceState?: boolean | Prisma.FamilyMember$GeofenceStateArgs<ExtArgs>
   Location?: boolean | Prisma.FamilyMember$LocationArgs<ExtArgs>
   PhoneRule?: boolean | Prisma.FamilyMember$PhoneRuleArgs<ExtArgs>
+  PhoneAppLimit?: boolean | Prisma.FamilyMember$PhoneAppLimitArgs<ExtArgs>
   PhoneCommand?: boolean | Prisma.FamilyMember$PhoneCommandArgs<ExtArgs>
+  PhoneTimeRequest?: boolean | Prisma.FamilyMember$PhoneTimeRequestArgs<ExtArgs>
   PhoneUsageLog?: boolean | Prisma.FamilyMember$PhoneUsageLogArgs<ExtArgs>
   reminderLogs?: boolean | Prisma.FamilyMember$reminderLogsArgs<ExtArgs>
   reminderTargets?: boolean | Prisma.FamilyMember$reminderTargetsArgs<ExtArgs>
   SosContact?: boolean | Prisma.FamilyMember$SosContactArgs<ExtArgs>
   SosEvent?: boolean | Prisma.FamilyMember$SosEventArgs<ExtArgs>
+  kinLinksFrom?: boolean | Prisma.FamilyMember$kinLinksFromArgs<ExtArgs>
+  kinLinksTo?: boolean | Prisma.FamilyMember$kinLinksToArgs<ExtArgs>
   _count?: boolean | Prisma.FamilyMemberCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FamilyMemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5438,12 +7907,16 @@ export type $FamilyMemberPayload<ExtArgs extends runtime.Types.Extensions.Intern
     GeofenceState: Prisma.$GeofenceStatePayload<ExtArgs>[]
     Location: Prisma.$LocationPayload<ExtArgs>[]
     PhoneRule: Prisma.$PhoneRulePayload<ExtArgs>[]
+    PhoneAppLimit: Prisma.$PhoneAppLimitPayload<ExtArgs>[]
     PhoneCommand: Prisma.$PhoneCommandPayload<ExtArgs>[]
+    PhoneTimeRequest: Prisma.$PhoneTimeRequestPayload<ExtArgs>[]
     PhoneUsageLog: Prisma.$PhoneUsageLogPayload<ExtArgs>[]
     reminderLogs: Prisma.$ReminderLogPayload<ExtArgs>[]
     reminderTargets: Prisma.$ReminderTargetPayload<ExtArgs>[]
     SosContact: Prisma.$SosContactPayload<ExtArgs>[]
     SosEvent: Prisma.$SosEventPayload<ExtArgs>[]
+    kinLinksFrom: Prisma.$FamilyKinLinkPayload<ExtArgs>[]
+    kinLinksTo: Prisma.$FamilyKinLinkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5459,6 +7932,24 @@ export type $FamilyMemberPayload<ExtArgs extends runtime.Types.Extensions.Intern
     careRecipientSetBy: string | null
     isHired: boolean
     locationSharingEnabled: boolean | null
+    /**
+     * Join request note and how the requester found the code ('code' | 'qr').
+     */
+    joinMessage: string | null
+    joinInviteCode: string | null
+    joinRejectionReason: string | null
+    joinSource: string | null
+    /**
+     * The family this user opens first; at most one per user.
+     */
+    isPrimary: boolean
+    /**
+     * Finer manager permissions: null = allowed with canManageCare, false = not.
+     */
+    canViewLocation: boolean | null
+    receivesAlerts: boolean | null
+    canApproveMembers: boolean | null
+    canManageZones: boolean | null
     invitedAt: Date | null
     acceptedAt: Date | null
     removedAt: Date | null
@@ -5874,12 +8365,16 @@ export interface Prisma__FamilyMemberClient<T, Null = never, ExtArgs extends run
   GeofenceState<T extends Prisma.FamilyMember$GeofenceStateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$GeofenceStateArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GeofenceStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Location<T extends Prisma.FamilyMember$LocationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$LocationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PhoneRule<T extends Prisma.FamilyMember$PhoneRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$PhoneRuleArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  PhoneAppLimit<T extends Prisma.FamilyMember$PhoneAppLimitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$PhoneAppLimitArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneAppLimitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PhoneCommand<T extends Prisma.FamilyMember$PhoneCommandArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$PhoneCommandArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneCommandPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  PhoneTimeRequest<T extends Prisma.FamilyMember$PhoneTimeRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$PhoneTimeRequestArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneTimeRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PhoneUsageLog<T extends Prisma.FamilyMember$PhoneUsageLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$PhoneUsageLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneUsageLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderLogs<T extends Prisma.FamilyMember$reminderLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$reminderLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderTargets<T extends Prisma.FamilyMember$reminderTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$reminderTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SosContact<T extends Prisma.FamilyMember$SosContactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$SosContactArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SosEvent<T extends Prisma.FamilyMember$SosEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$SosEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SosEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kinLinksFrom<T extends Prisma.FamilyMember$kinLinksFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$kinLinksFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyKinLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kinLinksTo<T extends Prisma.FamilyMember$kinLinksToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$kinLinksToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyKinLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5922,6 +8417,15 @@ export interface FamilyMemberFieldRefs {
   readonly careRecipientSetBy: Prisma.FieldRef<"FamilyMember", 'String'>
   readonly isHired: Prisma.FieldRef<"FamilyMember", 'Boolean'>
   readonly locationSharingEnabled: Prisma.FieldRef<"FamilyMember", 'Boolean'>
+  readonly joinMessage: Prisma.FieldRef<"FamilyMember", 'String'>
+  readonly joinInviteCode: Prisma.FieldRef<"FamilyMember", 'String'>
+  readonly joinRejectionReason: Prisma.FieldRef<"FamilyMember", 'String'>
+  readonly joinSource: Prisma.FieldRef<"FamilyMember", 'String'>
+  readonly isPrimary: Prisma.FieldRef<"FamilyMember", 'Boolean'>
+  readonly canViewLocation: Prisma.FieldRef<"FamilyMember", 'Boolean'>
+  readonly receivesAlerts: Prisma.FieldRef<"FamilyMember", 'Boolean'>
+  readonly canApproveMembers: Prisma.FieldRef<"FamilyMember", 'Boolean'>
+  readonly canManageZones: Prisma.FieldRef<"FamilyMember", 'Boolean'>
   readonly invitedAt: Prisma.FieldRef<"FamilyMember", 'DateTime'>
   readonly acceptedAt: Prisma.FieldRef<"FamilyMember", 'DateTime'>
   readonly removedAt: Prisma.FieldRef<"FamilyMember", 'DateTime'>
@@ -6649,6 +9153,30 @@ export type FamilyMember$PhoneRuleArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * FamilyMember.PhoneAppLimit
+ */
+export type FamilyMember$PhoneAppLimitArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhoneAppLimit
+   */
+  select?: Prisma.PhoneAppLimitSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhoneAppLimit
+   */
+  omit?: Prisma.PhoneAppLimitOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhoneAppLimitInclude<ExtArgs> | null
+  where?: Prisma.PhoneAppLimitWhereInput
+  orderBy?: Prisma.PhoneAppLimitOrderByWithRelationInput | Prisma.PhoneAppLimitOrderByWithRelationInput[]
+  cursor?: Prisma.PhoneAppLimitWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PhoneAppLimitScalarFieldEnum | Prisma.PhoneAppLimitScalarFieldEnum[]
+}
+
+/**
  * FamilyMember.PhoneCommand
  */
 export type FamilyMember$PhoneCommandArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6670,6 +9198,30 @@ export type FamilyMember$PhoneCommandArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.PhoneCommandScalarFieldEnum | Prisma.PhoneCommandScalarFieldEnum[]
+}
+
+/**
+ * FamilyMember.PhoneTimeRequest
+ */
+export type FamilyMember$PhoneTimeRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhoneTimeRequest
+   */
+  select?: Prisma.PhoneTimeRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhoneTimeRequest
+   */
+  omit?: Prisma.PhoneTimeRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhoneTimeRequestInclude<ExtArgs> | null
+  where?: Prisma.PhoneTimeRequestWhereInput
+  orderBy?: Prisma.PhoneTimeRequestOrderByWithRelationInput | Prisma.PhoneTimeRequestOrderByWithRelationInput[]
+  cursor?: Prisma.PhoneTimeRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PhoneTimeRequestScalarFieldEnum | Prisma.PhoneTimeRequestScalarFieldEnum[]
 }
 
 /**
@@ -6790,6 +9342,54 @@ export type FamilyMember$SosEventArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.SosEventScalarFieldEnum | Prisma.SosEventScalarFieldEnum[]
+}
+
+/**
+ * FamilyMember.kinLinksFrom
+ */
+export type FamilyMember$kinLinksFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FamilyKinLink
+   */
+  select?: Prisma.FamilyKinLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FamilyKinLink
+   */
+  omit?: Prisma.FamilyKinLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FamilyKinLinkInclude<ExtArgs> | null
+  where?: Prisma.FamilyKinLinkWhereInput
+  orderBy?: Prisma.FamilyKinLinkOrderByWithRelationInput | Prisma.FamilyKinLinkOrderByWithRelationInput[]
+  cursor?: Prisma.FamilyKinLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FamilyKinLinkScalarFieldEnum | Prisma.FamilyKinLinkScalarFieldEnum[]
+}
+
+/**
+ * FamilyMember.kinLinksTo
+ */
+export type FamilyMember$kinLinksToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FamilyKinLink
+   */
+  select?: Prisma.FamilyKinLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FamilyKinLink
+   */
+  omit?: Prisma.FamilyKinLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FamilyKinLinkInclude<ExtArgs> | null
+  where?: Prisma.FamilyKinLinkWhereInput
+  orderBy?: Prisma.FamilyKinLinkOrderByWithRelationInput | Prisma.FamilyKinLinkOrderByWithRelationInput[]
+  cursor?: Prisma.FamilyKinLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FamilyKinLinkScalarFieldEnum | Prisma.FamilyKinLinkScalarFieldEnum[]
 }
 
 /**

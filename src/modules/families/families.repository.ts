@@ -18,6 +18,8 @@ import {
   INVITE_CODE_LENGTH,
   invitationCutoff,
   inviteCodeExpiry,
+  permissionNotOff,
+  resolveIsHired,
 } from './families.constants';
 
 const familySelect = {
@@ -26,8 +28,17 @@ const familySelect = {
   ownerUserId: true,
   avatarUrl: true,
   status: true,
+  requireApproval: true,
   createdAt: true,
   updatedAt: true,
+} as const;
+
+/** The four manager permissions of screen 02.9 (null = allowed). */
+const permissionSelect = {
+  canViewLocation: true,
+  receivesAlerts: true,
+  canApproveMembers: true,
+  canManageZones: true,
 } as const;
 
 const memberSelect = {
@@ -43,6 +54,12 @@ const memberSelect = {
   careRecipientSetBy: true,
   isHired: true,
   locationSharingEnabled: true,
+  joinMessage: true,
+  joinSource: true,
+  joinInviteCode: true,
+  joinRejectionReason: true,
+  isPrimary: true,
+  ...permissionSelect,
   invitedAt: true,
   acceptedAt: true,
   removedAt: true,
@@ -89,6 +106,10 @@ export interface ResolvedMemberUpdateData {
   isHired?: boolean;
   careScopeMemberIds?: string[];
   locationSharingEnabled?: boolean;
+  canViewLocation?: boolean | null;
+  receivesAlerts?: boolean | null;
+  canApproveMembers?: boolean | null;
+  canManageZones?: boolean | null;
 }
 
 const INVITE_CODE_ATTEMPTS = 5;
@@ -170,7 +191,7 @@ export class FamiliesRepository {
           canManageCare: true,
           careGrantedBy: actorUserId,
           isCareRecipient: false,
-          isHired: dto.familyLabel === 'caregiver',
+          isHired: resolveIsHired(dto.familyLabel, dto.isHired),
           locationSharingEnabled: true,
           acceptedAt: new Date(),
         },
@@ -197,6 +218,8 @@ export class FamiliesRepository {
           canManageCare: true,
           isCareRecipient: true,
           isHired: true,
+          isPrimary: true,
+          ...permissionSelect,
           careScopes: {
             select: { targetMemberId: true },
             orderBy: { targetMemberId: 'asc' },
@@ -234,6 +257,8 @@ export class FamiliesRepository {
         careRecipientSetBy: true,
         isHired: true,
         locationSharingEnabled: true,
+        isPrimary: true,
+        ...permissionSelect,
         careScopes: {
           select: { targetMemberId: true },
           orderBy: { targetMemberId: 'asc' },
@@ -266,6 +291,7 @@ export class FamiliesRepository {
         isCareRecipient: true,
         isHired: true,
         locationSharingEnabled: true,
+        ...permissionSelect,
         careScopes: {
           select: { targetMemberId: true },
           orderBy: { targetMemberId: 'asc' },
@@ -330,6 +356,7 @@ export class FamiliesRepository {
       data: {
         familyName: dto.familyName,
         avatarUrl: dto.avatarUrl,
+        requireApproval: dto.requireApproval,
         updatedAt: new Date(),
       },
       select: familySelect,
@@ -341,6 +368,115 @@ export class FamiliesRepository {
       where: { id: familyId },
       data: { status: ARCHIVED_FAMILY_STATUS, updatedAt: new Date() },
       select: { id: true },
+    });
+  }
+
+  /** Families the user owns and archived, newest first (02.12). */
+  listArchivedFamilies(ownerUserId: string) {
+    return this.prisma.family.findMany({
+      where: { ownerUserId, status: ARCHIVED_FAMILY_STATUS },
+      select: {
+        ...familySelect,
+        _count: { select: { members: { where: { status: 'accepted' } } } },
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  /** Brings back an archived family of [ownerUserId]; null if there is none. */
+  async unarchiveFamily(familyId: string, ownerUserId: string) {
+    const { count } = await this.prisma.family.updateMany({
+      where: { id: familyId, ownerUserId, status: ARCHIVED_FAMILY_STATUS },
+      data: { status: ACTIVE_FAMILY_STATUS, updatedAt: new Date() },
+    });
+    if (count === 0) return null;
+    return this.prisma.family.findUnique({
+      where: { id: familyId },
+      select: familySelect,
+    });
+  }
+
+  /**
+   * Makes [familyId] the user's main family and clears the others in one
+   * transaction, so the one-per-user index never sees two.
+   */
+  setPrimaryFamily(userId: string, familyId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.familyMember.updateMany({
+        where: { userId, isPrimary: true, NOT: { familyId } },
+        data: { isPrimary: false },
+      });
+      const { count } = await tx.familyMember.updateMany({
+        where: {
+          userId,
+          familyId,
+          status: 'accepted',
+          family: { status: ACTIVE_FAMILY_STATUS },
+        },
+        data: { isPrimary: true },
+      });
+      return count > 0;
+    });
+  }
+
+  /**
+   * Per family of the user, what the family switcher shows (02.10): falls
+   * nobody has handled, SOS still open, and members whose phone battery is
+   * low. Alert counts only where the user may manage care.
+   */
+  async familySummaries(userId: string, lowBattery: number) {
+    const memberships = await this.prisma.familyMember.findMany({
+      where: {
+        userId,
+        status: 'accepted',
+        family: { status: ACTIVE_FAMILY_STATUS },
+      },
+      select: {
+        familyId: true,
+        canManageCare: true,
+        family: { select: { ownerUserId: true } },
+      },
+    });
+    const managed = memberships
+      .filter((m) => m.canManageCare || m.family.ownerUserId === userId)
+      .map((m) => m.familyId);
+    const [falls, sos, battery] = await Promise.all([
+      this.prisma.fallEvent.groupBy({
+        by: ['family_id'],
+        where: { family_id: { in: managed }, status: 'detected' },
+        _count: { _all: true },
+      }),
+      this.prisma.sosEvent.groupBy({
+        by: ['familyId'],
+        where: { familyId: { in: managed }, status: 'active' },
+        _count: { _all: true },
+      }),
+      this.prisma.currentLocation.findMany({
+        where: {
+          batteryLevel: { lt: lowBattery },
+          member: {
+            familyId: { in: memberships.map((m) => m.familyId) },
+            status: 'accepted',
+          },
+        },
+        select: { member: { select: { familyId: true } } },
+      }),
+    ]);
+    return memberships.map((m) => {
+      const isManaged = managed.includes(m.familyId);
+      const count = <T extends { _count: { _all: number } }>(
+        rows: T[],
+        key: (row: T) => string | null,
+      ) => rows.find((row) => key(row) === m.familyId)?._count._all ?? 0;
+      return {
+        familyId: m.familyId,
+        openAlerts: isManaged
+          ? count(falls, (r) => r.family_id) + count(sos, (r) => r.familyId)
+          : null,
+        lowBatteryMembers: battery.filter(
+          (row) => row.member?.familyId === m.familyId,
+        ).length,
+      };
     });
   }
 
@@ -542,6 +678,9 @@ export class FamiliesRepository {
                 },
                 orderBy: { createdAt: 'asc' },
               },
+              _count: {
+                select: { members: { where: { status: 'accepted' } } },
+              },
             },
           },
           inviter: inviterSelect,
@@ -676,11 +815,7 @@ export class FamiliesRepository {
       async (tx) => {
         const target = await tx.familyMember.findFirst({
           where: { id: memberId, familyId },
-          select: {
-            id: true,
-            canManageCare: true,
-            status: true,
-          },
+          select: memberSelect,
         });
         if (!target) return { outcome: 'not_found' as const };
 
@@ -736,11 +871,15 @@ export class FamiliesRepository {
             careRecipientSetBy: dto.careRecipientSetBy,
             isHired: dto.isHired,
             locationSharingEnabled: dto.locationSharingEnabled,
+            canViewLocation: dto.canViewLocation,
+            receivesAlerts: dto.receivesAlerts,
+            canApproveMembers: dto.canApproveMembers,
+            canManageZones: dto.canManageZones,
             updatedAt: new Date(),
           },
           select: memberSelect,
         });
-        return { outcome: 'updated' as const, member };
+        return { outcome: 'updated' as const, member, previous: target };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
@@ -751,7 +890,7 @@ export class FamiliesRepository {
       async (tx) => {
         const target = await tx.familyMember.findFirst({
           where: { id: memberId, familyId },
-          select: { id: true, canManageCare: true, status: true },
+          select: memberSelect,
         });
         if (!target) return { outcome: 'not_found' as const };
 
@@ -771,6 +910,13 @@ export class FamiliesRepository {
             OR: [{ memberId }, { targetMemberId: memberId }],
           },
         });
+        // Kinship links belong to this family only; they go with the member.
+        await tx.familyKinLink.deleteMany({
+          where: {
+            familyId,
+            OR: [{ fromMemberId: memberId }, { toMemberId: memberId }],
+          },
+        });
 
         await tx.familyMember.update({
           where: { id: memberId },
@@ -786,7 +932,14 @@ export class FamiliesRepository {
           },
           select: { id: true },
         });
-        return { outcome: 'removed' as const };
+        return {
+          outcome: 'removed' as const,
+          member: target,
+          occurredAt: new Date(),
+          remainingMembers: await tx.familyMember.count({
+            where: { familyId, status: 'accepted' },
+          }),
+        };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
@@ -800,7 +953,18 @@ export class FamiliesRepository {
     const [invitations, total] = await Promise.all([
       this.prisma.familyMember.findMany({
         where,
-        select: { ...memberSelect, inviter: inviterSelect },
+        select: {
+          ...memberSelect,
+          inviter: inviterSelect,
+          // The admin typed one of these to send the invitation (02.3).
+          profile: {
+            select: {
+              ...memberSelect.profile.select,
+              phoneNumber: true,
+              email: true,
+            },
+          },
+        },
         orderBy: { invitedAt: 'desc' },
         skip: (pagination.page - 1) * pagination.limit,
         take: pagination.limit,
@@ -968,7 +1132,9 @@ export class FamiliesRepository {
           select: {
             userId: true,
             displayName: true,
+            profile: { select: { fullName: true, avatarUrl: true } },
           },
+          orderBy: { createdAt: 'asc' },
         },
       },
     });
@@ -982,6 +1148,12 @@ export class FamiliesRepository {
       familyName: family.familyName,
       avatarUrl: family.avatarUrl,
       memberCount: family.members.length,
+      // A few faces for the stacked avatars of 01.12; names as the family
+      // shows them.
+      members: family.members.slice(0, 5).map((member) => ({
+        name: member.displayName ?? member.profile?.fullName ?? null,
+        avatarUrl: member.profile?.avatarUrl ?? null,
+      })),
       owner: {
         userId: family.ownerUserId,
         fullName: family.owner.fullName,
@@ -1055,8 +1227,12 @@ export class FamiliesRepository {
           careGrantedBy: null,
           isCareRecipient: false,
           careRecipientSetBy: null,
-          isHired: dto.familyLabel === 'caregiver',
+          isHired: resolveIsHired(dto.familyLabel, dto.isHired),
           locationSharingEnabled: true,
+          joinMessage: dto.message ?? null,
+          joinSource: dto.source ?? null,
+          joinInviteCode: code,
+          joinRejectionReason: null,
         };
         const membership = existing
           ? await tx.familyMember.update({
@@ -1075,7 +1251,11 @@ export class FamiliesRepository {
             status: 'accepted',
             OR: [
               { userId: family.ownerUserId },
-              { canManageCare: true, isHired: false },
+              {
+                canManageCare: true,
+                isHired: false,
+                ...permissionNotOff('canApproveMembers'),
+              },
             ],
           },
           select: { userId: true },
@@ -1164,6 +1344,7 @@ export class FamiliesRepository {
             displayName: true,
             status: true,
             invitedAt: true,
+            isHired: true,
             profile: { select: { dateOfBirth: true } },
             family: { select: { status: true } },
           },
@@ -1185,8 +1366,15 @@ export class FamiliesRepository {
         const familyLabel = dto.familyLabel ?? target.familyLabel;
         const minor = isMinor(target.profile.dateOfBirth);
         const senior = isSenior(target.profile.dateOfBirth);
+        // The admin's choice wins; without one, a new label follows the legacy
+        // rule and an unchanged request keeps what the requester asked for.
+        const wantsHired = resolveIsHired(
+          familyLabel,
+          dto.isHired ??
+            (dto.familyLabel === undefined ? target.isHired : undefined),
+        );
 
-        if (familyLabel === 'caregiver') {
+        if (wantsHired) {
           if (minor) {
             return { outcome: 'minor_cannot_be_caregiver' as const };
           }
@@ -1209,7 +1397,7 @@ export class FamiliesRepository {
           return { outcome: 'invalid_care_scope' as const };
         }
 
-        const isHired = !minor && familyLabel === 'caregiver';
+        const isHired = !minor && wantsHired;
         const canManageCare = minor
           ? false
           : isHired
@@ -1259,13 +1447,16 @@ export class FamiliesRepository {
           select: memberSelect,
         });
 
-        return { outcome: 'approved' as const, member };
+        const memberCount = await tx.familyMember.count({
+          where: { familyId, status: 'accepted' },
+        });
+        return { outcome: 'approved' as const, member, memberCount };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   }
 
-  rejectJoinRequest(familyId: string, memberId: string) {
+  rejectJoinRequest(familyId: string, memberId: string, reason?: string) {
     return this.prisma.$transaction(
       async (tx) => {
         const now = new Date();
@@ -1292,6 +1483,7 @@ export class FamiliesRepository {
           where: { id: memberId },
           data: {
             status: 'rejected',
+            joinRejectionReason: reason?.trim() || null,
             canManageCare: false,
             careGrantedBy: null,
             isCareRecipient: false,
@@ -1369,12 +1561,7 @@ export class FamiliesRepository {
         }
         const target = await tx.familyMember.findFirst({
           where: { id: targetMemberId, familyId },
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            profile: { select: { dateOfBirth: true } },
-          },
+          select: memberSelect,
         });
         if (
           !target ||
@@ -1387,21 +1574,26 @@ export class FamiliesRepository {
         await tx.familyMemberCareScope.deleteMany({
           where: { memberId: target.id },
         });
-        await tx.familyMember.update({
+        const member = await tx.familyMember.update({
           where: { id: target.id },
           data: {
             canManageCare: true,
             careGrantedBy: currentOwnerUserId,
             updatedAt: new Date(),
           },
-          select: { id: true },
+          select: memberSelect,
         });
         const updated = await tx.family.update({
           where: { id: familyId },
           data: { ownerUserId: target.userId, updatedAt: new Date() },
           select: familySelect,
         });
-        return { outcome: 'transferred' as const, family: updated };
+        return {
+          outcome: 'transferred' as const,
+          family: updated,
+          previous: target,
+          member,
+        };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );

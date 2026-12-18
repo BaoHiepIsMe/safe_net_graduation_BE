@@ -99,3 +99,51 @@ describe('Reminder schedule calculation', () => {
     expect(summer.getUTCHours()).toBe(12);
   });
 });
+describe('monthly recurrence', () => {
+  const base = {
+    type: 'monthly' as const,
+    timeOfDay: '08:00',
+    timezone: 'Asia/Ho_Chi_Minh',
+    startsOn: '2030-01-31',
+    dayOfMonth: 31,
+  };
+  it('clamps February without drifting March', () => {
+    expect(
+      nextOccurrenceForSchedule(
+        base,
+        new Date('2030-01-31T01:00:00Z'),
+      )?.toISOString(),
+    ).toBe('2030-02-28T01:00:00.000Z');
+    expect(
+      nextOccurrenceForSchedule(
+        base,
+        new Date('2030-02-28T01:00:00Z'),
+      )?.toISOString(),
+    ).toBe('2030-03-31T01:00:00.000Z');
+  });
+  it('uses leap day and respects the end boundary', () => {
+    const leap = { ...base, startsOn: '2032-01-31' };
+    expect(
+      nextOccurrenceForSchedule(
+        leap,
+        new Date('2032-01-31T01:00:00Z'),
+      )?.toISOString(),
+    ).toBe('2032-02-29T01:00:00.000Z');
+    expect(
+      nextOccurrenceForSchedule(
+        { ...leap, endsAt: '2032-02-28T00:00:00Z' },
+        new Date('2032-01-31T01:00:00Z'),
+      ),
+    ).toBeNull();
+  });
+  it('does not schedule before startsOn and normalizes a different monthly day', () => {
+    const normalized = normalizeReminderSchedule(
+      { ...base, startsOn: '2030-02-20', dayOfMonth: 15 },
+      new Date('2030-01-01T00:00:00Z'),
+    );
+    expect(normalized.startAt.toISOString()).toBe('2030-03-15T01:00:00.000Z');
+    expect(normalized.nextOccurrenceAt?.toISOString()).toBe(
+      '2030-03-15T01:00:00.000Z',
+    );
+  });
+});

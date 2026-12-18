@@ -75,6 +75,7 @@ export const updateCameraSchema = z
     /** Replaces the members the camera watches. */
     memberIds: memberIdsSchema.optional(),
     fallDetectionEnabled: z.boolean().optional(),
+    familyAlertsEnabled: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
@@ -95,6 +96,29 @@ export const cameraListQuerySchema = z
       .max(256)
       .optional(),
     active: z.enum(['true', 'false', 'all']).default('true'),
+  })
+  .strict();
+
+/** Printable text with no control characters (no newline, tab, NUL…). */
+const printable = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .max(max)
+    // eslint-disable-next-line no-control-regex
+    .regex(/^[^\u0000-\u001f\u007f]+$/);
+
+/**
+ * The camera's own login, typed once in the app on the home Wi-Fi. The
+ * gateway signs in to the camera with it; the API stores it sealed and never
+ * returns it.
+ */
+export const cameraLoginSchema = z
+  .object({
+    username: printable(64).refine((v) => v.trim() === v, {
+      message: 'No leading or trailing spaces',
+    }),
+    password: printable(128),
   })
   .strict();
 
@@ -131,6 +155,7 @@ export type CreateCameraDto = z.input<typeof createCameraSchema>;
 export type UpdateCameraDto = z.infer<typeof updateCameraSchema>;
 export type CameraListQueryDto = z.infer<typeof cameraListQuerySchema>;
 export type CameraDeviceParam = z.infer<typeof cameraDeviceParamSchema>;
+export type CameraLoginDto = z.infer<typeof cameraLoginSchema>;
 export type CameraConnectionDto = z.infer<typeof cameraConnectionSchema>;
 export type MediaAuthDto = z.infer<typeof mediaAuthSchema>;
 

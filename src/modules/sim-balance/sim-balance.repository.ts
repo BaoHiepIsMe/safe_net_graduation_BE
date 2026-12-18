@@ -11,6 +11,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const safeSimBalanceSelect = {
   id: true,
   checkedOn: true,
+  checkedAt: true,
+  simSlot: true,
+  carrierName: true,
+  ussdCode: true,
   status: true,
   balanceVnd: true,
   source: true,
@@ -30,6 +34,10 @@ export class SimBalanceRepository {
     input: {
       checkedOn: Date;
       deviceId?: string;
+      checkedAt?: Date;
+      simSlot?: number;
+      carrierName?: string;
+      ussdCode?: string;
       status: SimBalanceStatus;
       balanceVnd: number | null;
       source: SimBalanceSource | null;
@@ -46,6 +54,10 @@ export class SimBalanceRepository {
         if (!device) return { outcome: 'invalid_device' as const };
       }
       const data = {
+        checkedAt: input.checkedAt ?? null,
+        simSlot: input.simSlot ?? null,
+        carrierName: input.carrierName ?? null,
+        ussdCode: input.ussdCode ?? null,
         deviceId: input.deviceId ?? null,
         status: input.status,
         balanceVnd: input.balanceVnd,

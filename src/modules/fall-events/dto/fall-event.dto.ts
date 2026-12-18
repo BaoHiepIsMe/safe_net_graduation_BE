@@ -6,6 +6,7 @@ import {
   FALL_EVENT_MAX_LIMIT,
   FALL_REPORT_OUTCOMES,
   FALL_REVIEW_STATUSES,
+  FALL_SNAPSHOT_MAX_BYTES,
 } from '../fall-events.constants';
 
 const uuid = z.string().uuid();
@@ -69,9 +70,33 @@ export const fallEventParamSchema = z
   .object({ familyId: uuid, fallEventId: uuid })
   .strict();
 
+/** `since` (inclusive) and `until` (exclusive) on `detectedAt`. */
+const fallRangeShape = {
+  since: z.iso.datetime({ offset: true }).optional(),
+  until: z.iso.datetime({ offset: true }).optional(),
+};
+
+const checkRange = (
+  value: { since?: string; until?: string },
+  ctx: z.RefinementCtx,
+) => {
+  if (
+    value.since !== undefined &&
+    value.until !== undefined &&
+    Date.parse(value.since) >= Date.parse(value.until)
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['until'],
+      message: 'until must be after since',
+    });
+  }
+};
+
 export const fallListQuerySchema = z
   .object({
     memberId: uuid.optional(),
+    ...fallRangeShape,
     /** `true`: only falls still needing a check (detected, sos_sent). */
     open: z.enum(['true', 'false']).optional(),
     limit: z.coerce
@@ -86,35 +111,24 @@ export const fallListQuerySchema = z
       .max(256)
       .optional(),
   })
-  .strict();
+  .strict()
+  .superRefine(checkRange);
+
+/** Counts per status of the falls the caller sees, over a period. */
+export const fallSummaryQuerySchema = z
+  .object({
+    memberId: uuid.optional(),
+    ...fallRangeShape,
+  })
+  .strict()
+  .superRefine(checkRange);
 
 export const reviewFallSchema = z
   .object({
-    status: z.enum(FALL_REVIEW_STATUSES).optional(),
+    status: z.enum(FALL_REVIEW_STATUSES),
     note: z.string().trim().max(500).nullable().optional(),
-    /**
-     * Who fell, for a camera fall that does not say yet: one of the members
-     * the camera watches. Set once.
-     */
-    memberId: uuid.optional(),
   })
-  .strict()
-  .superRefine((value, ctx) => {
-    if (value.status === undefined && value.memberId === undefined) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['status'],
-        message: 'status or memberId is required',
-      });
-    }
-    if (value.status === undefined && value.note !== undefined) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['note'],
-        message: 'A note goes with a status',
-      });
-    }
-  });
+  .strict();
 
 /** The camera AI reports a fall it saw (internal, service token). */
 export const cameraFallParamSchema = z.object({ cameraId: uuid }).strict();
@@ -148,13 +162,35 @@ export const cameraFallSchema = z
     }
   });
 
+/** The camera AI attaches the frame it saw to a fall it reported. */
+export const cameraFallSnapshotParamSchema = z
+  .object({ cameraId: uuid, fallEventId: uuid })
+  .strict();
+
+export const cameraFallSnapshotSchema = z
+  .object({
+    /** One JPEG, base64; the decoded size is checked by the service. */
+    imageBase64: z
+      .base64()
+      .min(4)
+      .max(Math.ceil(FALL_SNAPSHOT_MAX_BYTES / 3) * 4),
+  })
+  .strict();
+
 export type ReportFallDto = z.infer<typeof reportFallSchema>;
 export type FallFamilyParam = z.infer<typeof fallFamilyParamSchema>;
 export type FallEventParam = z.infer<typeof fallEventParamSchema>;
 export type FallListQueryDto = z.infer<typeof fallListQuerySchema>;
+export type FallSummaryQueryDto = z.infer<typeof fallSummaryQuerySchema>;
+/** The period both the list and the summary filter on. */
+export type FallRange = Pick<FallSummaryQueryDto, 'since' | 'until'>;
 export type ReviewFallDto = z.infer<typeof reviewFallSchema>;
 export type CameraFallParam = z.infer<typeof cameraFallParamSchema>;
 export type CameraFallDto = z.infer<typeof cameraFallSchema>;
+export type CameraFallSnapshotParam = z.infer<
+  typeof cameraFallSnapshotParamSchema
+>;
+export type CameraFallSnapshotDto = z.infer<typeof cameraFallSnapshotSchema>;
 
 export interface FallCursor {
   detectedAt: Date;

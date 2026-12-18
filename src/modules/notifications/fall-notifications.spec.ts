@@ -88,6 +88,8 @@ describe('NotificationsRepository.createFromFallEvent', () => {
       OR: [
         {
           source_type: 'camera',
+          camera_alerts_muted: false,
+          Camera: { familyAlertsEnabled: true },
           OR: [{ member_id: null }, { FamilyMember: { status: 'accepted' } }],
         },
         {
@@ -180,10 +182,89 @@ describe('NotificationsRepository.createFromFallEvent', () => {
     });
   });
 
+  it('keeps camera alerts anonymous in both languages even with one monitored member', async () => {
+    const { tx, repository } = setup({
+      event: {
+        id: FALL_ID,
+        family_id: FAMILY_ID,
+        member_id: MEMBER_ID,
+        source_type: 'camera',
+        camera_id: 'cam-1',
+        detected_at: new Date(),
+        FamilyMember: { userId: ELDER_ID, displayName: 'Bà Lan' },
+        Camera: { name: 'Phòng khách' },
+      },
+    });
+    tx.familyMember.findMany.mockReset().mockResolvedValue(
+      ['en', 'vi'].map((language) => ({
+        userId: language,
+        profile: { UserSetting: { language }, Device: [] },
+      })),
+    );
+    await repository.createFromFallEvent(FALL_ID);
+    expect(tx.notification.create.mock.calls[0][0].data.message).toBe(
+      'Camera Phòng khách detected a possible fall. Check now.',
+    );
+    expect(tx.notification.create.mock.calls[1][0].data.message).toBe(
+      'Camera Phòng khách thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay.',
+    );
+  });
+
+  it('uses each manager’s language for the same fall, defaulting to Vietnamese', async () => {
+    const { tx, repository } = setup();
+    const profiles = ['en', null].map((language, index) => ({
+      userId: String(index),
+      profile: { UserSetting: language ? { language } : null, Device: [] },
+    }));
+    tx.familyMember.findMany.mockReset().mockResolvedValue(profiles);
+    await repository.createFromFallEvent(FALL_ID);
+    expect(tx.notification.create.mock.calls[0][0].data).toMatchObject({
+      title: 'Fall detected',
+      message:
+        'Bà Lan may have fallen and could not send an SOS. Contact them now.',
+    });
+    expect(tx.notification.create.mock.calls[1][0].data).toMatchObject({
+      title: 'Phát hiện té ngã',
+      message: expect.stringContaining('Bà Lan có thể vừa bị té ngã'),
+    });
+  });
+
   it('does nothing for a fall that is handled, not open or not a care recipient', async () => {
     const { tx, repository } = setup({ event: null });
     await expect(repository.createFromFallEvent(FALL_ID)).resolves.toEqual([]);
     expect(tx.notification.create).not.toHaveBeenCalled();
+  });
+
+  it('repairs just the missing manager after a failed write, then creates nothing', async () => {
+    const { repository, tx } = setup();
+    const saved = new Set([MANAGER_ID]);
+    const profile = { UserSetting: null, Device: [] };
+    const users = [MANAGER_ID, 'other'];
+    tx.familyMember.findMany
+      .mockReset()
+      .mockResolvedValue(users.map((userId) => ({ userId, profile })));
+    tx.notification.findUnique.mockImplementation(({ where }) =>
+      Promise.resolve(
+        saved.has(
+          where.recipient_user_id_related_table_related_id.recipient_user_id,
+        )
+          ? { id: 'saved' }
+          : null,
+      ),
+    );
+    tx.notification.create
+      .mockRejectedValueOnce(new Error('write failed'))
+      .mockImplementation(({ data }) => {
+        saved.add(data.recipient_user_id);
+        return Promise.resolve({ id: 'new' });
+      });
+    await expect(repository.createFromFallEvent(FALL_ID)).rejects.toThrow(
+      'write failed',
+    );
+    expect(await repository.createFromFallEvent(FALL_ID)).toEqual([
+      { notification: { id: 'new' }, recipientUserId: 'other' },
+    ]);
+    expect(await repository.createFromFallEvent(FALL_ID)).toEqual([]);
   });
 
   it('never notifies the same manager twice for one fall', async () => {

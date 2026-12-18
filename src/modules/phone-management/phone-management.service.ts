@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
+import { Injectable, Optional } from '@nestjs/common';
+import { PhoneTimeService } from './phone-time.service';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
@@ -33,6 +34,7 @@ export class PhoneManagementService {
     private readonly repository: PhoneManagementRepository,
     private readonly realtime: RealtimeGateway,
     private readonly firebase: FirebaseService,
+    @Optional() private readonly phoneTime?: PhoneTimeService,
   ) {}
 
   async submitUsage(
@@ -63,6 +65,7 @@ export class PhoneManagementService {
         ErrorCode.PHONE_USAGE_INVALID_RECORD,
       );
     }
+    await this.phoneTime?.onUsage(userId, memberId);
     return this.mapUsage(result.usage);
   }
 
@@ -135,7 +138,13 @@ export class PhoneManagementService {
 
   async listOwnRules(userId: string) {
     const rules = await this.repository.listOwnRules(userId);
-    return rules.map((rule) => this.mapRule(rule));
+    if (!this.phoneTime) return rules.map((rule) => this.mapRule(rule));
+    const effective = await this.phoneTime.effectiveRules(userId, rules);
+    return effective.map((rule) => ({
+      ...this.mapRule(rule),
+      extraMinutes: rule.extraMinutes,
+      extraExpiresAt: rule.extraExpiresAt,
+    }));
   }
 
   async updateRule(
@@ -312,6 +321,49 @@ export class PhoneManagementService {
     return this.mapCommand(result.command);
   }
 
+  /**
+   * Asks a member's phones for a fresh position. Saved first, then pushed;
+   * the phone uploads a fix through the usual route, so the caller just
+   * reloads the location a little later.
+   */
+  async requestLocate(userId: string, familyId: string, memberId: string) {
+    const requestedAt = new Date();
+    const result = await this.repository.createLocateCommands(
+      userId,
+      familyId,
+      memberId,
+      () => randomUUID(),
+      (deviceId) =>
+        this.fingerprint({
+          familyId,
+          memberId,
+          deviceId,
+          commandType: 'locate',
+          requestedAt: requestedAt.toISOString(),
+        }),
+    );
+    if (result.outcome === 'forbidden') {
+      throw new ForbiddenError(
+        'Bạn không thể làm mới vị trí của thành viên này',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
+    let pushed = 0;
+    for (const { command, fcmToken } of result.commands) {
+      this.emitCommand(result.targetUserId, command, command.targetDeviceId);
+      if (!fcmToken) continue;
+      const delivery = await this.safePush(fcmToken, command);
+      if (delivery.status !== 'success') continue;
+      pushed++;
+      try {
+        await this.repository.markCommandSent(command.id);
+      } catch {
+        // The committed command remains authoritative and pollable.
+      }
+    }
+    return { requestedAt, devices: result.commands.length, pushed };
+  }
+
   /** Silent, so the child's phone runs the command instead of a banner. */
   private async safePush(
     token: string,
@@ -404,6 +456,7 @@ export class PhoneManagementService {
     familyId: row.familyId,
     memberId: row.memberId,
     targetDeviceId: row.targetDeviceId,
+    createdBy: row.creatorUserId,
     commandType: row.commandType,
     payload:
       row.commandType === 'warning' && row.commandPayload

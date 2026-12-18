@@ -22,6 +22,7 @@ describe('nextAttemptAt', () => {
 
 describe('staleReason', () => {
   const base = {
+    recipient_user_id: 'manager',
     notification_type: 'geofence_enter',
     related_table: 'geofence_event',
     related_id: 'g1',
@@ -31,13 +32,32 @@ describe('staleReason', () => {
     metadata: {},
   };
   const db = (rows: {
+    revoked?: boolean;
     sos?: unknown;
     fall?: unknown;
     message?: unknown;
     call?: unknown;
   }): any => ({
     sosEvent: { findUnique: jest.fn().mockResolvedValue(rows.sos ?? null) },
-    fallEvent: { findUnique: jest.fn().mockResolvedValue(rows.fall ?? null) },
+    sosRecipient: {
+      findFirst: jest.fn().mockResolvedValue(rows.revoked ? null : { id: 'r' }),
+    },
+    fallEvent: {
+      findFirst: jest.fn().mockResolvedValue(
+        rows.fall
+          ? {
+              family_id: 'f',
+              member_id: 'm',
+              FamilyMember: { userId: 'elder' },
+            }
+          : null,
+      ),
+    },
+    familyMember: {
+      findMany: jest
+        .fn()
+        .mockResolvedValue(rows.revoked ? [] : [{ userId: 'manager' }]),
+    },
     message: { findUnique: jest.fn().mockResolvedValue(rows.message ?? null) },
     callLog: { findUnique: jest.fn().mockResolvedValue(rows.call ?? null) },
   });
@@ -74,9 +94,25 @@ describe('staleReason', () => {
     await expect(
       staleReason(db({ fall: { status: 'detected' } }), fall, NOW),
     ).resolves.toBeNull();
-    await expect(
-      staleReason(db({ fall: { status: 'false_alarm' } }), fall, NOW),
-    ).resolves.toBe('source_closed');
+    await expect(staleReason(db({ fall: null }), fall, NOW)).resolves.toBe(
+      'source_closed',
+    );
+  });
+
+  it('rechecks SOS membership and care scope before a delayed push', async () => {
+    const removed = db({
+      revoked: true,
+      sos: { status: 'active', actorUserId: 'sender' },
+      fall: { status: 'detected' },
+    });
+    for (const source of ['sos_event', 'fall_event']) {
+      expect(
+        await staleReason(removed, { ...base, related_table: source }, NOW),
+      ).toBe('access_revoked');
+    }
+    expect(removed.fallEvent.findFirst.mock.calls[0][0].where.status).toBe(
+      'detected',
+    );
   });
 
   it('drops an unsent message and a call no longer ringing', async () => {

@@ -34,7 +34,7 @@ describe('families constants', () => {
     expect(new Set(INVITE_CODE_ALPHABET).size).toBe(
       INVITE_CODE_ALPHABET.length,
     );
-    expect(INVITE_CODE_LENGTH).toBe(8);
+    expect(INVITE_CODE_LENGTH).toBe(6);
   });
 
   it('expires an invitation 7 days after it was sent', () => {

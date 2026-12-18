@@ -164,7 +164,9 @@ describe('DevicesRepository', () => {
   it('claims primary tracking atomically for an active owned device', async () => {
     const tx = {
       device: {
-        findFirst: jest.fn().mockResolvedValue({ id: DEVICE_ID, isActive: true }),
+        findFirst: jest
+          .fn()
+          .mockResolvedValue({ id: DEVICE_ID, isActive: true }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         update: jest.fn().mockResolvedValue(device),
       },
@@ -174,7 +176,11 @@ describe('DevicesRepository', () => {
     expect(result).toEqual({ outcome: 'claimed', device });
     expect(tx.device.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId: USER_A, isPrimaryTracking: true, id: { not: DEVICE_ID } },
+        where: {
+          userId: USER_A,
+          isPrimaryTracking: true,
+          id: { not: DEVICE_ID },
+        },
         data: expect.objectContaining({ isPrimaryTracking: false }),
       }),
     );

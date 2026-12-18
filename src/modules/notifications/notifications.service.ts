@@ -1,3 +1,5 @@
+import { safeNotificationDetail } from './notification-detail';
+import type { CreatedNotifications } from './source-notifications';
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
@@ -14,6 +16,7 @@ import {
 } from './notifications.constants';
 import { NotificationsRepository } from './notifications.repository';
 import { nextAttemptAt } from './delivery-retry';
+import { isPushMuted } from './push-categories';
 import { pushIdsOf, pushStyleOf } from './push-style';
 
 const cursorSchema = z
@@ -135,6 +138,13 @@ export class NotificationsService {
     return created;
   }
 
+  async processReminderResend(id: string) {
+    const created = await this.repository.createFromReminderResend(id);
+    this.emitCreated(created);
+    await this.deliverCreated(created);
+    return created;
+  }
+
   async processReminderLog(logId: string) {
     const created = await this.repository.createFromReminderLog(logId);
     this.emitCreated(created);
@@ -145,6 +155,28 @@ export class NotificationsService {
   /** Push only: no `notification.created`, messages have their own badge. */
   async processMessage(messageId: string) {
     const created = await this.repository.createFromMessage(messageId);
+    // A local development server can have realtime chat but no Firebase.
+    // Send once per recipient, never once per device or delivery retry.
+    if (this.firebase.available === false) {
+      for (const item of created) {
+        if (!item.allowMessageAlert) continue;
+        const n = item.notification;
+        const ids = pushIdsOf('message', n.id, n.metadata);
+        if (!ids.conversationId) continue;
+        try {
+          this.realtime.emitToUser(item.recipientUserId, 'message.alert', {
+            ...ids,
+            notificationId: n.id,
+            type: 'message',
+            channel_id: 'messages',
+            title: n.title,
+            body: n.message,
+          });
+        } catch {
+          this.logger.warn('Realtime message alert unavailable');
+        }
+      }
+    }
     await this.deliverCreated(created);
     return created;
   }
@@ -187,6 +219,11 @@ export class NotificationsService {
         }
       }),
     );
+  }
+
+  async publishCommitted(created: CreatedNotifications) {
+    this.emitCreated(created);
+    await this.deliverCreated(created);
   }
 
   async notifyFamilyEvent(
@@ -320,13 +357,24 @@ export class NotificationsService {
       notification_type: string;
       metadata: unknown;
       profiles_notifications_recipient_user_idToprofiles: {
-        UserSetting: { pushNotificationsEnabled: boolean | null } | null;
+        UserSetting: {
+          pushNotificationsEnabled: boolean | null;
+          mutedPushCategories?: string[];
+        } | null;
       };
     };
   }) {
-    if (
+    const setting =
       delivery.notification.profiles_notifications_recipient_user_idToprofiles
-        .UserSetting?.pushNotificationsEnabled === false
+        .UserSetting;
+    // All pushes off, or this type's switch off: the notification stays in
+    // the app's list, only the push is skipped.
+    if (
+      setting?.pushNotificationsEnabled === false ||
+      isPushMuted(
+        delivery.notification.notification_type,
+        setting?.mutedPushCategories,
+      )
     ) {
       await this.safeRecord(delivery.id, 'failed', 'preference_disabled');
       return;
@@ -372,11 +420,14 @@ export class NotificationsService {
     }
   }
 
-  private sendVisiblePush(
+  private async sendVisiblePush(
     token: string,
     notification: {
       id: string;
       notification_type: string;
+      recipient_user_id?: string;
+      sender_user_id?: string | null;
+      related_id?: string | null;
       title: string;
       message: string;
       metadata: unknown;
@@ -384,14 +435,35 @@ export class NotificationsService {
   ) {
     const type = notification.notification_type;
     const style = pushStyleOf(type);
+    let priority = false;
+    const careAlert = style.channelId === 'emergency';
+    if (notification.recipient_user_id && careAlert) {
+      try {
+        priority = await this.repository.canInterruptForCare(
+          notification.recipient_user_id,
+          type,
+          notification.sender_user_id,
+          notification.related_id,
+        );
+      } catch {
+        this.logger.warn(
+          'Care priority unavailable, delivering standard notification',
+        );
+      }
+    }
     const ids = pushIdsOf(type, notification.id, notification.metadata);
     return this.firebase.sendPushNotification({
       token,
       title: notification.title,
       body: notification.message,
-      data: { notificationId: notification.id, type, ...ids },
-      channelId: style.channelId,
-      urgent: style.urgent,
+      data: {
+        notificationId: notification.id,
+        type,
+        ...ids,
+        ...(priority ? { carePriority: '1' } : {}),
+      },
+      channelId: careAlert && !priority ? 'reminders' : style.channelId,
+      urgent: careAlert ? priority : style.urgent,
       dataOnlyOnAndroid: style.dataOnlyOnAndroid,
       // Chat alerts stack per conversation on iOS.
       threadId: ids.conversationId,
@@ -527,9 +599,35 @@ export class NotificationsService {
       ...(typeof metadata.balanceStatus === 'string'
         ? { balanceStatus: metadata.balanceStatus }
         : {}),
-      ...(typeof metadata.requestId === 'string'
-        ? { requestId: metadata.requestId }
+      ...(safeNotificationDetail(metadata.detail)
+        ? { detail: safeNotificationDetail(metadata.detail) }
         : {}),
+      // These identifiers/snapshots are already stored by event producers.
+      // Keep an explicit whitelist; never expose arbitrary event metadata.
+      ...Object.fromEntries(
+        [
+          'requestId',
+          'invitationId',
+          'cameraId',
+          'linkId',
+          'news',
+          'birthday',
+          'reason',
+          'lastLocationAt',
+          'lastSeenAt',
+        ]
+          .filter((key) => typeof metadata[key] === 'string')
+          .map((key) => [key, metadata[key]]),
+      ),
+      ...Object.fromEntries(
+        ['latitude', 'longitude']
+          .filter(
+            (key) =>
+              typeof metadata[key] === 'number' &&
+              Number.isFinite(metadata[key]),
+          )
+          .map((key) => [key, metadata[key]]),
+      ),
     };
   }
 

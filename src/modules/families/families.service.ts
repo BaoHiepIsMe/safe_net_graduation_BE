@@ -1,3 +1,7 @@
+import {
+  memberDisplaySnapshot,
+  memberRoleSnapshot,
+} from '../notifications/notification-detail';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
@@ -12,6 +16,7 @@ import {
   isEffectiveCareRecipient,
   isMinor,
   isSenior,
+  isUnder13,
 } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -25,13 +30,24 @@ import {
   UpdateFamilyDto,
   UpdateFamilyMemberDto,
 } from './dto/family.dto';
-import { invitationCutoff, invitationExpiresAt } from './families.constants';
+import {
+  FAMILY_LOW_BATTERY_PERCENT,
+  holdsPermission,
+  invitationCutoff,
+  invitationExpiresAt,
+  MANAGER_PERMISSIONS,
+  ManagerPermission,
+  resolveIsHired,
+} from './families.constants';
 import {
   FamiliesRepository,
   ResolvedInvitationData,
   ResolvedMemberUpdateData,
 } from './families.repository';
 import { FamilyAccessService } from './family-access.service';
+import type { KinLinkSpec } from './dto/kin-link.dto';
+import { KinLinksService } from './kin-links.service';
+import type { KinshipResult } from './kinship/kinship.codes';
 
 @Injectable()
 export class FamiliesService {
@@ -42,6 +58,7 @@ export class FamiliesService {
     private readonly familyAccess: FamilyAccessService,
     @Optional() private readonly notificationsService?: NotificationsService,
     @Optional() private readonly realtime?: RealtimeGateway,
+    @Optional() private readonly kinLinks?: KinLinksService,
   ) {}
 
   async createFamily(actorUserId: string, dto: CreateFamilyDto) {
@@ -104,6 +121,60 @@ export class FamiliesService {
     await this.familiesRepository.archiveFamily(familyId);
   }
 
+  /** The caller's archived families, which only the owner can bring back. */
+  async listArchivedFamilies(userId: string) {
+    const families = await this.familiesRepository.listArchivedFamilies(userId);
+    return families.map((family) => ({
+      ...this.mapFamily(family),
+      memberCount: family._count.members,
+      archivedAt: family.updatedAt,
+    }));
+  }
+
+  async unarchiveFamily(userId: string, familyId: string) {
+    const family = await this.familiesRepository.unarchiveFamily(
+      familyId,
+      userId,
+    );
+    if (!family) {
+      throw new NotFoundError(
+        'Không tìm thấy nhóm đã lưu trữ của bạn',
+        ErrorCode.FAMILY_NOT_FOUND,
+      );
+    }
+    return this.mapFamily(family);
+  }
+
+  /** Makes this family the one the caller's apps open first. */
+  async setPrimaryFamily(userId: string, familyId: string) {
+    await this.familyAccess.requireAcceptedMember(userId, familyId);
+    await this.familiesRepository.setPrimaryFamily(userId, familyId);
+    return { familyId, isPrimary: true };
+  }
+
+  /** Alert and battery counts per family for the family switcher. */
+  familySummaries(userId: string) {
+    return this.familiesRepository.familySummaries(
+      userId,
+      FAMILY_LOW_BATTERY_PERCENT,
+    );
+  }
+
+  /**
+   * An admin who may decide join requests: the owner, or a full manager
+   * whose "Duyệt thành viên" is not switched off.
+   */
+  private async requireApprover(userId: string, familyId: string) {
+    const actor = await this.familyAccess.requireFamilyAdmin(userId, familyId);
+    if (!holdsPermission(actor, 'canApproveMembers')) {
+      throw new ForbiddenError(
+        'Bạn không có quyền duyệt thành viên trong gia đình này',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
+    return actor;
+  }
+
   async listMembers(
     userId: string,
     familyId: string,
@@ -117,10 +188,12 @@ export class FamiliesService {
       familyId,
       pagination,
     );
+    const kinship = await this.kinshipFor(familyId, actor.id);
     return {
-      data: members.map((member) =>
-        this.mapMember(member, actor.family?.ownerUserId),
-      ),
+      data: members.map((member) => ({
+        ...this.mapMember(member, actor.family?.ownerUserId),
+        kinship: this.kinshipOf(kinship, member.id, actor.id),
+      })),
       pagination: this.page(pagination, total),
     };
   }
@@ -149,7 +222,40 @@ export class FamiliesService {
         ErrorCode.FAMILY_MEMBER_NOT_FOUND,
       );
     }
-    return this.mapMember(member, actor.family?.ownerUserId);
+    const kinship = await this.kinshipFor(familyId, actor.id);
+    return {
+      ...this.mapMember(member, actor.family?.ownerUserId),
+      kinship: this.kinshipOf(kinship, member.id, actor.id),
+    };
+  }
+
+  /**
+   * What every member is to the caller, worked out once per request. A
+   * failure here never breaks the member list: the app falls back to labels.
+   */
+  private async kinshipFor(
+    familyId: string,
+    viewerMemberId: string,
+  ): Promise<Map<string, KinshipResult | null> | null> {
+    if (!this.kinLinks) return null;
+    try {
+      return await this.kinLinks.kinshipFor(familyId, viewerMemberId);
+    } catch (error) {
+      this.logger.warn(
+        `Kinship lookup failed: ${error instanceof Error ? error.message : 'unknown'}`,
+      );
+      return null;
+    }
+  }
+
+  /** `null` for the caller themself, hired caregivers or when not worked out. */
+  private kinshipOf(
+    kinship: Map<string, KinshipResult | null> | null,
+    memberId: string,
+    viewerMemberId: string,
+  ): KinshipResult | null {
+    if (!kinship || memberId === viewerMemberId) return null;
+    return kinship.get(memberId) ?? null;
   }
 
   async updateMember(
@@ -203,11 +309,32 @@ export class FamiliesService {
       await this.notifyAllFamilyMembers(familyId, actorUserId, {
         type: 'family_role_changed',
         title: 'Thay đổi quyền trong gia đình',
+        english: {
+          title: 'Family permissions changed',
+          message: 'Family permissions or care assignments have been updated.',
+        },
         message:
           'Quyền hoặc phạm vi chăm sóc trong gia đình vừa được cập nhật.',
         metadata: {
           memberId: result.member.id,
           action: 'member_permissions_updated',
+          detail: {
+            ...memberDisplaySnapshot(result.member),
+            actorUserId,
+            actorName: actor.displayName ?? actor.profile?.fullName,
+            actorRole: memberRoleSnapshot(actor, ownerUserId).role,
+            roleBefore: memberRoleSnapshot(
+              result.previous ?? target,
+              ownerUserId,
+            ).role,
+            permissionsBefore: memberRoleSnapshot(
+              result.previous ?? target,
+              ownerUserId,
+            ).permissions,
+            roleAfter: memberRoleSnapshot(result.member, ownerUserId).role,
+            permissionsAfter: memberRoleSnapshot(result.member, ownerUserId)
+              .permissions,
+          },
         },
       });
     }
@@ -311,7 +438,8 @@ export class FamiliesService {
     }
 
     const targetIsMinor = isMinor(target.dateOfBirth);
-    if (dto.familyLabel === 'caregiver') {
+    const wantsHired = resolveIsHired(dto.familyLabel, dto.isHired);
+    if (wantsHired) {
       if (targetIsMinor) {
         throw new BusinessRuleError(
           ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
@@ -334,7 +462,7 @@ export class FamiliesService {
       }
     }
 
-    const isHired = !targetIsMinor && dto.familyLabel === 'caregiver';
+    const isHired = !targetIsMinor && wantsHired;
     const canManageCare = targetIsMinor
       ? false
       : isHired
@@ -347,6 +475,16 @@ export class FamiliesService {
       ? null
       : dto.isCareRecipient !== undefined
         ? actorUserId
+        : null;
+
+    // "Là gì của ai": checked before anything is saved. A hired caregiver is
+    // not on the family tree, so their invitation carries no link.
+    const kinAnchorId =
+      dto.kinLink && !isHired && this.kinLinks
+        ? await this.kinLinks.validateSpec(familyId, dto.kinLink, {
+            ownerUserId: actor.family?.ownerUserId ?? '',
+            ownerOnly: false,
+          })
         : null;
 
     const data: ResolvedInvitationData = {
@@ -373,6 +511,17 @@ export class FamiliesService {
             actorUserId,
             data,
           );
+      if (dto.kinLink && kinAnchorId) {
+        await this.safeKin('propose invitation link', () =>
+          this.kinLinks!.proposeForNewMember(
+            familyId,
+            actorUserId,
+            invitation.id,
+            dto.kinLink!,
+            kinAnchorId,
+          ),
+        );
+      }
       // Committed first: a failed notice must not undo the invitation.
       await this.notifyInvitation(target.id, actorUserId, invitation);
       return this.mapInvitation(invitation, actor.family?.ownerUserId);
@@ -437,7 +586,10 @@ export class FamiliesService {
           careManagers,
           invitedAt: invitation.invitedAt,
           expiresAt: this.expiresAt(invitation.invitedAt),
-          family: this.mapFamily(invitation.family),
+          family: {
+            ...this.mapFamily(invitation.family),
+            memberCount: invitation.family._count.members,
+          },
           invitedBy: invitation.inviter,
         };
       }),
@@ -493,6 +645,12 @@ export class FamiliesService {
         'Vui lòng cập nhật ngày sinh trước khi nhận lời mời',
       );
     }
+    const { id: memberId, familyId } = result.membership;
+    await this.safeKin('settle invitation link', () =>
+      status === 'accepted' && !result.membership.isHired
+        ? this.kinLinks!.confirmForNewMember(familyId, memberId, userId)
+        : this.kinLinks!.dropForNewMember(memberId),
+    );
     return this.mapMember(result.membership);
   }
 
@@ -508,6 +666,9 @@ export class FamiliesService {
       data: invitations.map((invitation) => ({
         ...this.mapInvitation(invitation, actor.family?.ownerUserId),
         invitedBy: invitation.inviter,
+        // How the admin reached the person (02.3).
+        phone: invitation.profile.phoneNumber ?? null,
+        email: invitation.profile.email ?? null,
       })),
       pagination: this.page(pagination, total),
     };
@@ -523,7 +684,12 @@ export class FamiliesService {
       familyId,
       invitationId,
     );
-    if (result.outcome === 'cancelled') return;
+    if (result.outcome === 'cancelled') {
+      await this.safeKin('drop invitation link', () =>
+        this.kinLinks!.dropForNewMember(invitationId),
+      );
+      return;
+    }
     this.throwInvitationOutcome(result.outcome);
   }
 
@@ -606,6 +772,54 @@ export class FamiliesService {
       );
     }
 
+    // The requester may only say how they relate to the owner; an invalid
+    // choice is left for the admin to make when approving.
+    if (dto.kinLink && result.outcome === 'requested') {
+      const spec = dto.kinLink;
+      await this.safeKin('propose join request link', async () => {
+        const anchorId = await this.kinLinks!.validateSpec(
+          result.family.id,
+          spec,
+          { ownerUserId: result.family.ownerUserId, ownerOnly: true },
+        );
+        await this.kinLinks!.proposeForNewMember(
+          result.family.id,
+          userId,
+          result.membership.id,
+          spec,
+          anchorId,
+        );
+      });
+    }
+
+    // A family that does not ask for approval takes the person in at once,
+    // the same way an owner's approval would. If that fails the request
+    // simply waits for an admin.
+    if (
+      result.outcome === 'requested' &&
+      result.family.requireApproval === false
+    ) {
+      try {
+        const member = await this.approveJoinRequest(
+          result.family.ownerUserId,
+          result.family.id,
+          result.membership.id,
+          {},
+        );
+        return {
+          ...this.mapFamily(result.family),
+          membership: member,
+          requestedAt: result.membership.invitedAt,
+          expiresAt: null,
+          autoApproved: true,
+        };
+      } catch (error) {
+        this.logger.warn(
+          `Join without approval fell back to a request: ${error instanceof Error ? error.message : 'unknown'}`,
+        );
+      }
+    }
+
     if (
       result.outcome === 'requested' &&
       Array.isArray(result.adminUserIds) &&
@@ -621,6 +835,10 @@ export class FamiliesService {
         recipientUserIds: result.adminUserIds,
         type: 'family_join_request',
         title: 'Yêu cầu tham gia gia đình',
+        english: {
+          title: 'Family join request',
+          message: `${result.membership.displayName ?? result.membership.profile?.fullName ?? 'Someone'} requested to join ${result.family.familyName}.`,
+        },
         message: `${requesterName} đã gửi yêu cầu tham gia ${result.family.familyName}.`,
         metadata: {
           memberId: result.membership.id,
@@ -633,6 +851,7 @@ export class FamiliesService {
       membership: this.mapMember(result.membership, result.family.ownerUserId),
       requestedAt: result.membership.invitedAt,
       expiresAt: this.expiresAt(result.membership.invitedAt),
+      autoApproved: false,
     };
   }
 
@@ -641,21 +860,32 @@ export class FamiliesService {
     familyId: string,
     pagination: FamilyPaginationDto,
   ) {
-    await this.familyAccess.requireFamilyAdmin(userId, familyId);
+    await this.requireApprover(userId, familyId);
     const { requests, total } = await this.familiesRepository.listJoinRequests(
       familyId,
       pagination,
     );
+    let proposed = new Map<string, KinLinkSpec>();
+    await this.safeKin('read join request links', async () => {
+      proposed = await this.kinLinks!.specsForNewMembers(
+        requests.map((row) => row.id),
+      );
+    });
     return {
       data: requests.map((row) => ({
         id: row.id,
         familyId: row.familyId,
         userId: row.userId,
         familyLabel: row.familyLabel,
+        /** What the requester said they are to the owner, if anything. */
+        kinLink: proposed.get(row.id) ?? null,
         displayName: row.displayName,
         status: row.status,
         isMinor: isMinor(row.profile?.dateOfBirth),
         isSenior: isSenior(row.profile?.dateOfBirth),
+        /** The requester's note, and whether they typed or scanned the code. */
+        message: row.joinMessage ?? null,
+        source: row.joinSource ?? null,
         requestedAt: row.invitedAt,
         expiresAt: this.expiresAt(row.invitedAt),
         profile: {
@@ -703,10 +933,16 @@ export class FamiliesService {
     memberId: string,
     dto: ApproveJoinRequestDto,
   ) {
-    const actor = await this.familyAccess.requireFamilyAdmin(
-      actorUserId,
-      familyId,
-    );
+    const actor = await this.requireApprover(actorUserId, familyId);
+    // An admin's choice of "là gì của ai" replaces the requester's; it is
+    // checked before the approval so a bad link never half-applies.
+    const kinAnchorId =
+      dto.kinLink && this.kinLinks
+        ? await this.kinLinks.validateSpec(familyId, dto.kinLink, {
+            ownerUserId: actor.family?.ownerUserId ?? '',
+            ownerOnly: false,
+          })
+        : null;
     const result = await this.familiesRepository.approveJoinRequest(
       familyId,
       memberId,
@@ -750,16 +986,51 @@ export class FamiliesService {
       );
     }
 
+    await this.safeKin('settle join request link', async () => {
+      if (result.member.isHired) {
+        await this.kinLinks!.dropForNewMember(memberId);
+        return;
+      }
+      if (dto.kinLink && kinAnchorId) {
+        await this.kinLinks!.proposeForNewMember(
+          familyId,
+          actorUserId,
+          memberId,
+          dto.kinLink,
+          kinAnchorId,
+        );
+      }
+      await this.kinLinks!.confirmForNewMember(familyId, memberId, actorUserId);
+    });
+
     await this.safeNotifyFamilyEvent({
       familyId,
       senderUserId: actorUserId,
       recipientUserIds: [result.member.userId],
       type: 'family_join_request_processed',
       title: 'Yêu cầu tham gia đã được duyệt',
+      english: {
+        title: 'Join request approved',
+        message: `You have been accepted into ${actor.family?.familyName ?? 'the family'}.`,
+      },
       message: `Bạn đã được chấp nhận vào ${actor.family?.familyName ?? 'nhóm gia đình'}.`,
       metadata: {
         memberId: result.member.id,
         decision: 'approved',
+        detail: {
+          version: 1,
+          memberCount: result.memberCount,
+          familyName: result.member.family.familyName,
+          memberId: result.member.id,
+          memberUserId: result.member.userId,
+          memberName:
+            result.member.displayName ?? result.member.profile?.fullName,
+          familyLabel: result.member.familyLabel,
+          actorUserId,
+          actorName: actor.displayName ?? actor.profile?.fullName,
+          roleAfter: result.member.canManageCare ? 'care' : 'member',
+          note: null,
+        },
       },
     });
 
@@ -770,15 +1041,19 @@ export class FamiliesService {
     actorUserId: string,
     familyId: string,
     memberId: string,
+    reason?: string,
   ) {
-    const actor = await this.familyAccess.requireFamilyAdmin(
-      actorUserId,
-      familyId,
-    );
+    const actor = await this.requireApprover(actorUserId, familyId);
     const result = await this.familiesRepository.rejectJoinRequest(
       familyId,
       memberId,
+      reason,
     );
+    if (result.outcome === 'rejected') {
+      await this.safeKin('drop join request link', () =>
+        this.kinLinks!.dropForNewMember(memberId),
+      );
+    }
     if (result.outcome === 'not_found') {
       throw new NotFoundError(
         'Không tìm thấy yêu cầu tham gia',
@@ -798,10 +1073,28 @@ export class FamiliesService {
       recipientUserIds: [result.member.userId],
       type: 'family_join_request_processed',
       title: 'Yêu cầu tham gia bị từ chối',
+      english: {
+        title: 'Join request declined',
+        message: `Your request to join ${actor.family?.familyName ?? 'the family'} was declined.`,
+      },
       message: `Yêu cầu tham gia ${actor.family?.familyName ?? 'nhóm gia đình'} đã bị từ chối.`,
       metadata: {
         memberId: result.member.id,
         decision: 'rejected',
+        detail: {
+          version: 1,
+          inviteCode: result.member.joinInviteCode ?? null,
+          familyName: result.member.family.familyName,
+          memberId: result.member.id,
+          memberUserId: result.member.userId,
+          memberName:
+            result.member.displayName ?? result.member.profile?.fullName,
+          familyLabel: result.member.familyLabel,
+          actorUserId,
+          actorName: actor.displayName ?? actor.profile?.fullName,
+          roleAfter: result.member.canManageCare ? 'care' : 'member',
+          note: result.member.joinRejectionReason ?? reason ?? null,
+        },
       },
     });
 
@@ -829,6 +1122,24 @@ export class FamiliesService {
       throw new BusinessRuleError(
         ErrorCode.FAMILY_JOIN_REQUEST_INVALID_STATE,
         'Yêu cầu tham gia không còn ở trạng thái chờ duyệt',
+      );
+    }
+    await this.safeKin('drop join request link', () =>
+      this.kinLinks!.dropForNewMember(memberId),
+    );
+  }
+
+  /**
+   * Kinship bookkeeping after a membership change. The membership is already
+   * committed; a failure here is logged, never undoes it.
+   */
+  private async safeKin(what: string, work: () => Promise<unknown>) {
+    if (!this.kinLinks) return;
+    try {
+      await work();
+    } catch (error) {
+      this.logger.warn(
+        `Kinship ${what} failed: ${error instanceof Error ? error.message : 'unknown'}`,
       );
     }
   }
@@ -890,10 +1201,19 @@ export class FamiliesService {
         recipientUserIds: recipientIds,
         type: 'care_recipient_left',
         title: 'Người được chăm sóc đã rời nhóm',
+        english: {
+          title: 'A care recipient left the family',
+          message: `${membership.displayName ?? membership.profile?.fullName ?? 'A care recipient'} left ${membership.family.familyName}.`,
+        },
         message: `${displayName} đã rời khỏi ${membership.family.familyName}.`,
         metadata: {
           memberId: membership.id,
-          priority: 'high',
+          priority: 'normal',
+          occurredAt: result.occurredAt?.toISOString(),
+          detail: {
+            ...memberDisplaySnapshot(result.member ?? membership),
+            remainingMembers: result.remainingMembers,
+          },
         },
       });
     }
@@ -904,7 +1224,7 @@ export class FamiliesService {
     familyId: string,
     dto: TransferOwnershipDto,
   ) {
-    await this.familyAccess.requireOwner(userId, familyId);
+    const actor = await this.familyAccess.requireOwner(userId, familyId);
     const result = await this.familiesRepository.transferOwnership(
       familyId,
       userId,
@@ -926,10 +1246,32 @@ export class FamiliesService {
     await this.notifyAllFamilyMembers(familyId, userId, {
       type: 'family_role_changed',
       title: 'Chuyển chủ nhóm gia đình',
+      english: {
+        title: 'Family ownership transferred',
+        message: 'Your family now has a new owner.',
+      },
       message: 'Chủ nhóm gia đình vừa được chuyển giao.',
       metadata: {
         memberId: dto.memberId,
         action: 'ownership_transferred',
+        ...(result.member
+          ? {
+              detail: {
+                ...memberDisplaySnapshot(result.member),
+                actorUserId: userId,
+                actorName: actor.displayName ?? actor.profile?.fullName,
+                actorRole: 'owner',
+                roleBefore: memberRoleSnapshot(result.previous, userId).role,
+                permissionsBefore: memberRoleSnapshot(result.previous, userId)
+                  .permissions,
+                roleAfter: 'owner',
+                permissionsAfter: memberRoleSnapshot(
+                  result.member,
+                  result.member.userId,
+                ).permissions,
+              },
+            }
+          : {}),
       },
     });
 
@@ -970,8 +1312,21 @@ export class FamiliesService {
     const data: ResolvedMemberUpdateData = {};
     let permissionsChanged = false;
 
-    const nextLabel = dto.familyLabel ?? target.familyLabel;
-    const nextIsHired = !targetIsMinor && nextLabel === 'caregiver';
+    // `isHired` is its own field: a new app relabels without touching it. An
+    // old app sends only `familyLabel` and keeps "caregiver = hired".
+    const nextIsHired =
+      !targetIsMinor &&
+      (dto.isHired !== undefined
+        ? dto.isHired
+        : dto.familyLabel !== undefined
+          ? resolveIsHired(dto.familyLabel, undefined)
+          : Boolean(target.isHired));
+    if (dto.isHired === true && targetIsMinor) {
+      throw new BusinessRuleError(
+        ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
+        'Người dưới 18 tuổi không thể làm người chăm sóc thuê',
+      );
+    }
 
     if (dto.familyLabel !== undefined) {
       if (!actorIsAdmin && !isSelf) {
@@ -986,35 +1341,46 @@ export class FamiliesService {
           ErrorCode.FAMILY_OWNER_CANNOT_LEAVE,
         );
       }
-      if (dto.familyLabel === 'caregiver' && targetIsMinor) {
+      if (
+        dto.familyLabel === 'caregiver' &&
+        dto.isHired === undefined &&
+        targetIsMinor
+      ) {
         throw new BusinessRuleError(
           ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
           'Người dưới 18 tuổi không thể làm người chăm sóc thuê',
         );
       }
       data.familyLabel = dto.familyLabel;
-      if (nextIsHired !== Boolean(target.isHired)) {
-        // Hiring status carries permissions: only an admin may change it, and
-        // never for themselves (unless owner), or a hired caregiver could relabel
-        // themselves into a full manager.
-        if (!actorIsAdmin || (isSelf && !actorIsOwner)) {
-          throw new ForbiddenError(
-            'Chỉ chủ nhóm hoặc quản lý chính thức mới được đổi nhãn Người chăm sóc thuê',
-            ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
-          );
-        }
-        data.isHired = nextIsHired;
-        if (nextIsHired) {
-          data.canManageCare = true;
-          data.careGrantedBy = actor.userId;
-        } else if (!targetIsOwner) {
-          // A former hired caregiver does not keep management rights; an admin
-          // can grant them explicitly with canManageCare = true.
-          data.canManageCare = false;
-          data.careGrantedBy = null;
-        }
-        permissionsChanged = true;
+    }
+
+    if (nextIsHired !== Boolean(target.isHired)) {
+      if (targetIsOwner && !actorIsOwner) {
+        throw new ForbiddenError(
+          'Không thể thay đổi thông tin chủ nhóm',
+          ErrorCode.FAMILY_OWNER_CANNOT_LEAVE,
+        );
       }
+      // Hiring status carries permissions: only an admin may change it, and
+      // never for themselves (unless owner), or a hired caregiver could relabel
+      // themselves into a full manager.
+      if (!actorIsAdmin || (isSelf && !actorIsOwner)) {
+        throw new ForbiddenError(
+          'Chỉ chủ nhóm hoặc quản lý chính thức mới được đổi nhãn Người chăm sóc thuê',
+          ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
+        );
+      }
+      data.isHired = nextIsHired;
+      if (nextIsHired) {
+        data.canManageCare = true;
+        data.careGrantedBy = actor.userId;
+      } else if (!targetIsOwner) {
+        // A former hired caregiver does not keep management rights; an admin
+        // can grant them explicitly with canManageCare = true.
+        data.canManageCare = false;
+        data.careGrantedBy = null;
+      }
+      permissionsChanged = true;
     }
 
     if (dto.displayName !== undefined) {
@@ -1098,6 +1464,26 @@ export class FamiliesService {
         }
         permissionsChanged = true;
       }
+    }
+
+    for (const permission of MANAGER_PERMISSIONS) {
+      const value = dto[permission];
+      if (value === undefined) continue;
+      if (!actorIsAdmin) {
+        throw new ForbiddenError(
+          'Chỉ chủ nhóm hoặc quản lý chính thức mới được đổi quyền',
+          ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
+        );
+      }
+      if (targetIsOwner) {
+        throw new ForbiddenError(
+          'Chủ nhóm luôn có đủ quyền',
+          ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
+        );
+      }
+      // true is stored as null: "allowed with the manager role", as before.
+      data[permission] = value ? null : false;
+      permissionsChanged = true;
     }
 
     if (dto.careScopeMemberIds !== undefined) {
@@ -1202,6 +1588,7 @@ export class FamiliesService {
       type: 'family_role_changed';
       title: string;
       message: string;
+      english: { title: string; message: string };
       metadata: Record<string, unknown>;
     },
   ) {
@@ -1232,6 +1619,10 @@ export class FamiliesService {
       recipientUserIds: [targetUserId],
       type: 'family_invitation',
       title: 'Lời mời vào gia đình',
+      english: {
+        title: 'Family invitation',
+        message: `You have been invited to join ${familyName || 'a family'}. Open SafeNet to accept or decline.`,
+      },
       message: familyName
         ? `Bạn được mời vào gia đình ${familyName}. Mở SafeNet để chấp nhận hoặc từ chối.`
         : 'Bạn được mời vào một gia đình. Mở SafeNet để chấp nhận hoặc từ chối.',
@@ -1287,19 +1678,24 @@ export class FamiliesService {
     };
   }
 
-  private mapCallerMembershipSummary(membership: {
-    id: string;
-    userId: string;
-    familyLabel: string;
-    canManageCare?: boolean;
-    isCareRecipient?: boolean;
-    isHired?: boolean;
-    careScopes?: Array<{ targetMemberId: string }>;
-    profile?: { dateOfBirth?: Date | null };
-    family: { ownerUserId: string };
-  }) {
+  private mapCallerMembershipSummary(
+    membership: {
+      id: string;
+      userId: string;
+      familyLabel: string;
+      canManageCare?: boolean;
+      isCareRecipient?: boolean;
+      isHired?: boolean;
+      isPrimary?: boolean;
+      careScopes?: Array<{ targetMemberId: string }>;
+      profile?: { dateOfBirth?: Date | null };
+      family: { ownerUserId: string };
+    } & Partial<Record<ManagerPermission, boolean | null>>,
+  ) {
     const isHired = Boolean(membership.isHired);
     return {
+      isPrimary: Boolean(membership.isPrimary),
+      permissions: this.permissionsOf(membership),
       // The caller's own member id, for routes such as phone usage upload.
       memberId: membership.id,
       familyLabel: membership.familyLabel,
@@ -1320,6 +1716,7 @@ export class FamiliesService {
     ownerUserId: string;
     avatarUrl: string | null;
     status: string | null;
+    requireApproval?: boolean;
     createdAt: Date | null;
     updatedAt: Date | null;
   }) {
@@ -1329,6 +1726,7 @@ export class FamiliesService {
       ownerUserId: family.ownerUserId,
       avatarUrl: family.avatarUrl,
       status: family.status,
+      requireApproval: family.requireApproval ?? true,
       createdAt: family.createdAt,
       updatedAt: family.updatedAt,
     };
@@ -1347,6 +1745,10 @@ export class FamiliesService {
       isHired?: boolean;
       careScopes?: Array<{ targetMemberId: string }>;
       locationSharingEnabled: boolean | null;
+      canViewLocation?: boolean | null;
+      receivesAlerts?: boolean | null;
+      canApproveMembers?: boolean | null;
+      canManageZones?: boolean | null;
       invitedAt: Date | null;
       acceptedAt: Date | null;
       removedAt?: Date | null;
@@ -1379,7 +1781,12 @@ export class FamiliesService {
       canManageCare: Boolean(member.canManageCare),
       isCareRecipient: effectiveCareRecipient,
       isMinor: minor,
+      isUnder13: isUnder13(member.profile?.dateOfBirth),
       ageGroup: ageGroupOf(member.profile?.dateOfBirth),
+      permissions: this.permissionsOf({
+        ...member,
+        family: ownerUserId ? { ownerUserId } : null,
+      }),
       isHired,
       careScopeMemberIds: isHired
         ? (member.careScopes ?? []).map((scope) => scope.targetMemberId)
@@ -1398,6 +1805,19 @@ export class FamiliesService {
         gender: accepted ? (member.profile.gender ?? null) : null,
       },
     };
+  }
+
+  /** What a member may do as a manager (02.9), as the checks apply it. */
+  private permissionsOf(
+    member: {
+      userId: string;
+      canManageCare?: boolean | null;
+      family?: { ownerUserId: string } | null;
+    } & Partial<Record<ManagerPermission, boolean | null>>,
+  ) {
+    return Object.fromEntries(
+      MANAGER_PERMISSIONS.map((p) => [p, holdsPermission(member, p)]),
+    ) as Record<ManagerPermission, boolean>;
   }
 
   private page(pagination: FamilyPaginationDto, total: number) {

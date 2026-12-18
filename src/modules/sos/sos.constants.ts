@@ -27,3 +27,6 @@ export const SOS_SMS_MAX_AGE = 60;
 export const SOS_DISPATCH_BATCH_LIMIT = 50;
 
 export type SosAlertTargetKind = 'sos_contact' | 'family_member';
+
+/** How often the server looks for SOS alerts whose notification write failed. */
+export const SOS_NOTIFICATION_REPAIR_INTERVAL_MS = 30 * 1000;

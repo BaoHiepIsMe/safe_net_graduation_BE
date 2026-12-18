@@ -63,7 +63,34 @@ export class SosAlertsService {
     if (!event) this.eventNotFound();
     const rows = await this.alerts.listDispatches(eventId);
     const viewerIsActor = event.actorUserId === userId;
-    return { data: rows.map((row) => mapSosDispatch(row, viewerIsActor)) };
+    const recipientIds = await this.sos.listAuthorizedRecipientIds(
+      event.id,
+      event.actorUserId,
+    );
+    const pushRows = await this.alerts.listPushDeliveries(
+      eventId,
+      recipientIds,
+    );
+    return {
+      data: rows.map((row) => mapSosDispatch(row, viewerIsActor)),
+      pushDeliveries: pushRows.map((row) => ({
+        targetUserId: row.recipient_user_id,
+        targetName:
+          row.profiles_notifications_recipient_user_idToprofiles.fullName,
+        // A successful FCM send is acceptance by FCM, never a read receipt.
+        status: row.deliveries.some((d) => d.status === 'sent')
+          ? 'sent'
+          : row.deliveries.some((d) => d.status === 'pending')
+            ? 'pending'
+            : row.deliveries.length === 0
+              ? 'unavailable'
+              : 'failed',
+        attemptedAt: row.deliveries.reduce((latest, d) => {
+          const at = d.sentAt ?? d.lastAttemptAt;
+          return at && at > latest ? at : latest;
+        }, row.created_at),
+      })),
+    };
   }
 
   async acknowledge(userId: string, eventId: string) {

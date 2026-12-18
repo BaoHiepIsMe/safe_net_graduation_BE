@@ -24,6 +24,7 @@ import {
   fallEventParamSchema,
   fallFamilyParamSchema,
   fallListQuerySchema,
+  fallSummaryQuerySchema,
   reportFallSchema,
   reviewFallSchema,
 } from './dto/fall-event.dto';
@@ -31,6 +32,7 @@ import type {
   FallEventParam,
   FallFamilyParam,
   FallListQueryDto,
+  FallSummaryQueryDto,
   ReportFallDto,
   ReviewFallDto,
 } from './dto/fall-event.dto';
@@ -39,6 +41,7 @@ import {
   fallEventListSuccessSchema,
   fallEventSuccessSchema,
   fallReportSuccessSchema,
+  fallSummarySuccessSchema,
   reportFallBodySchema,
   reviewFallBodySchema,
 } from './fall-events.swagger';
@@ -75,6 +78,16 @@ export class FallEventsController {
     enum: ['true', 'false'],
     description: 'true: only falls still needing a check (detected, sos_sent)',
   })
+  @ApiQuery({
+    name: 'since',
+    required: false,
+    description: 'ISO time with offset; falls detected at or after it',
+  })
+  @ApiQuery({
+    name: 'until',
+    required: false,
+    description: 'ISO time with offset; falls detected before it',
+  })
   @ApiQuery({ name: 'limit', required: false, minimum: 1, maximum: 100 })
   @ApiQuery({ name: 'cursor', required: false })
   @ApiResponse({ status: 200, schema: fallEventListSuccessSchema })
@@ -86,6 +99,27 @@ export class FallEventsController {
     @Query(new ZodValidationPipe(fallListQuerySchema)) query: FallListQueryDto,
   ) {
     return this.service.list(user.id, params.familyId, query);
+  }
+
+  // Declared before ':fallEventId' so "summary" is not read as an id.
+  @Get('families/:familyId/fall-events/summary')
+  @ApiOperation({
+    summary: 'How many falls the list shows over a period, per status',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiQuery({ name: 'memberId', required: false })
+  @ApiQuery({ name: 'since', required: false })
+  @ApiQuery({ name: 'until', required: false })
+  @ApiResponse({ status: 200, schema: fallSummarySuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 429, 500)
+  summary(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(fallFamilyParamSchema))
+    params: FallFamilyParam,
+    @Query(new ZodValidationPipe(fallSummaryQuerySchema))
+    query: FallSummaryQueryDto,
+  ) {
+    return this.service.summary(user.id, params.familyId, query);
   }
 
   @Get('families/:familyId/fall-events/:fallEventId')

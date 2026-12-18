@@ -43,6 +43,7 @@ export type SosContactMinAggregateOutputType = {
   phone: string | null
   priority: number | null
   isActive: boolean | null
+  relationship: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type SosContactMaxAggregateOutputType = {
   phone: string | null
   priority: number | null
   isActive: boolean | null
+  relationship: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +71,7 @@ export type SosContactCountAggregateOutputType = {
   phone: number
   priority: number
   isActive: number
+  relationship: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type SosContactMinAggregateInputType = {
   phone?: true
   priority?: true
   isActive?: true
+  relationship?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +109,7 @@ export type SosContactMaxAggregateInputType = {
   phone?: true
   priority?: true
   isActive?: true
+  relationship?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type SosContactCountAggregateInputType = {
   phone?: true
   priority?: true
   isActive?: true
+  relationship?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +224,7 @@ export type SosContactGroupByOutputType = {
   phone: string
   priority: number
   isActive: boolean
+  relationship: string | null
   createdAt: Date
   updatedAt: Date
   _count: SosContactCountAggregateOutputType | null
@@ -254,6 +261,7 @@ export type SosContactWhereInput = {
   phone?: Prisma.StringFilter<"SosContact"> | string
   priority?: Prisma.IntFilter<"SosContact"> | number
   isActive?: Prisma.BoolFilter<"SosContact"> | boolean
+  relationship?: Prisma.StringNullableFilter<"SosContact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SosContact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SosContact"> | Date | string
   owner?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -271,6 +279,7 @@ export type SosContactOrderByWithRelationInput = {
   phone?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  relationship?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.ProfileOrderByWithRelationInput
@@ -292,6 +301,7 @@ export type SosContactWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringFilter<"SosContact"> | string
   priority?: Prisma.IntFilter<"SosContact"> | number
   isActive?: Prisma.BoolFilter<"SosContact"> | boolean
+  relationship?: Prisma.StringNullableFilter<"SosContact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SosContact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SosContact"> | Date | string
   owner?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -309,6 +319,7 @@ export type SosContactOrderByWithAggregationInput = {
   phone?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  relationship?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SosContactCountOrderByAggregateInput
@@ -330,6 +341,7 @@ export type SosContactScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringWithAggregatesFilter<"SosContact"> | string
   priority?: Prisma.IntWithAggregatesFilter<"SosContact"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"SosContact"> | boolean
+  relationship?: Prisma.StringNullableWithAggregatesFilter<"SosContact"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SosContact"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SosContact"> | Date | string
 }
@@ -340,6 +352,7 @@ export type SosContactCreateInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
@@ -357,6 +370,7 @@ export type SosContactUncheckedCreateInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
@@ -368,6 +382,7 @@ export type SosContactUpdateInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
@@ -385,6 +400,7 @@ export type SosContactUncheckedUpdateInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
@@ -399,6 +415,7 @@ export type SosContactCreateManyInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -409,6 +426,7 @@ export type SosContactUpdateManyMutationInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -422,6 +440,7 @@ export type SosContactUncheckedUpdateManyInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -450,6 +469,7 @@ export type SosContactCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  relationship?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -467,6 +487,7 @@ export type SosContactMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  relationship?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -480,6 +501,7 @@ export type SosContactMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  relationship?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -641,6 +663,7 @@ export type SosContactCreateWithoutMemberInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
@@ -656,6 +679,7 @@ export type SosContactUncheckedCreateWithoutMemberInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
@@ -699,6 +723,7 @@ export type SosContactScalarWhereInput = {
   phone?: Prisma.StringFilter<"SosContact"> | string
   priority?: Prisma.IntFilter<"SosContact"> | number
   isActive?: Prisma.BoolFilter<"SosContact"> | boolean
+  relationship?: Prisma.StringNullableFilter<"SosContact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SosContact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SosContact"> | Date | string
 }
@@ -709,6 +734,7 @@ export type SosContactCreateWithoutOwnerInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   linkedUser?: Prisma.ProfileCreateNestedOneWithoutSosContactsLinkedInput
@@ -724,6 +750,7 @@ export type SosContactUncheckedCreateWithoutOwnerInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
@@ -745,6 +772,7 @@ export type SosContactCreateWithoutLinkedUserInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
@@ -760,6 +788,7 @@ export type SosContactUncheckedCreateWithoutLinkedUserInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosContactInput
@@ -813,6 +842,7 @@ export type SosContactCreateWithoutDispatchesInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.ProfileCreateNestedOneWithoutSosContactsOwnedInput
@@ -829,6 +859,7 @@ export type SosContactUncheckedCreateWithoutDispatchesInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -855,6 +886,7 @@ export type SosContactUpdateWithoutDispatchesInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
@@ -871,6 +903,7 @@ export type SosContactUncheckedUpdateWithoutDispatchesInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -883,6 +916,7 @@ export type SosContactCreateManyMemberInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -893,6 +927,7 @@ export type SosContactUpdateWithoutMemberInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
@@ -908,6 +943,7 @@ export type SosContactUncheckedUpdateWithoutMemberInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
@@ -921,6 +957,7 @@ export type SosContactUncheckedUpdateManyWithoutMemberInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -933,6 +970,7 @@ export type SosContactCreateManyOwnerInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -945,6 +983,7 @@ export type SosContactCreateManyLinkedUserInput = {
   phone: string
   priority?: number
   isActive?: boolean
+  relationship?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -955,6 +994,7 @@ export type SosContactUpdateWithoutOwnerInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   linkedUser?: Prisma.ProfileUpdateOneWithoutSosContactsLinkedNestedInput
@@ -970,6 +1010,7 @@ export type SosContactUncheckedUpdateWithoutOwnerInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
@@ -983,6 +1024,7 @@ export type SosContactUncheckedUpdateManyWithoutOwnerInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -993,6 +1035,7 @@ export type SosContactUpdateWithoutLinkedUserInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.ProfileUpdateOneRequiredWithoutSosContactsOwnedNestedInput
@@ -1008,6 +1051,7 @@ export type SosContactUncheckedUpdateWithoutLinkedUserInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosContactNestedInput
@@ -1021,6 +1065,7 @@ export type SosContactUncheckedUpdateManyWithoutLinkedUserInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1065,6 +1110,7 @@ export type SosContactSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   phone?: boolean
   priority?: boolean
   isActive?: boolean
+  relationship?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1083,6 +1129,7 @@ export type SosContactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   phone?: boolean
   priority?: boolean
   isActive?: boolean
+  relationship?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1099,6 +1146,7 @@ export type SosContactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   phone?: boolean
   priority?: boolean
   isActive?: boolean
+  relationship?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1115,11 +1163,12 @@ export type SosContactSelectScalar = {
   phone?: boolean
   priority?: boolean
   isActive?: boolean
+  relationship?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SosContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerUserId" | "memberId" | "contactUserId" | "contactName" | "phone" | "priority" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["sosContact"]>
+export type SosContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerUserId" | "memberId" | "contactUserId" | "contactName" | "phone" | "priority" | "isActive" | "relationship" | "createdAt" | "updatedAt", ExtArgs["result"]["sosContact"]>
 export type SosContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   linkedUser?: boolean | Prisma.SosContact$linkedUserArgs<ExtArgs>
@@ -1155,6 +1204,10 @@ export type $SosContactPayload<ExtArgs extends runtime.Types.Extensions.Internal
     phone: string
     priority: number
     isActive: boolean
+    /**
+     * family | doctor | neighbor | other; null when never set.
+     */
+    relationship: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["sosContact"]>
@@ -1592,6 +1645,7 @@ export interface SosContactFieldRefs {
   readonly phone: Prisma.FieldRef<"SosContact", 'String'>
   readonly priority: Prisma.FieldRef<"SosContact", 'Int'>
   readonly isActive: Prisma.FieldRef<"SosContact", 'Boolean'>
+  readonly relationship: Prisma.FieldRef<"SosContact", 'String'>
   readonly createdAt: Prisma.FieldRef<"SosContact", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SosContact", 'DateTime'>
 }

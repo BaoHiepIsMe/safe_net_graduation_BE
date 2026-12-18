@@ -6,6 +6,7 @@ import { ZodValidationPipe } from '../../../common/pipes/zod-validation.pipe';
 import {
   dobChangeRequestParamSchema,
   emptyDobDecisionSchema,
+  rejectDobDecisionSchema,
 } from './dob-change.dto';
 import type { DobChangeRequestParam } from './dob-change.dto';
 import { DobChangeService } from './dob-change.service';
@@ -49,8 +50,15 @@ export class DobChangeController {
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(dobChangeRequestParamSchema))
     params: DobChangeRequestParam,
-    @Body(new ZodValidationPipe(emptyDobDecisionSchema)) _body: object,
+    @Body(new ZodValidationPipe(rejectDobDecisionSchema))
+    body: { reason?: string },
   ) {
-    return this.dobChange.decide(user.id, params.requestId, false);
+    return this.dobChange.decide(
+      user.id,
+      params.requestId,
+      false,
+      new Date(),
+      body.reason,
+    );
   }
 }

@@ -192,7 +192,9 @@ describe('LocationsService', () => {
       ],
     });
     expect(result).toMatchObject({ storedCount: 2, currentUpdated: true });
-    expect(geofenceEvaluation.evaluateCommittedLocation).toHaveBeenCalledTimes(2);
+    expect(geofenceEvaluation.evaluateCommittedLocation).toHaveBeenCalledTimes(
+      2,
+    );
     expect(realtime.emitToUser).toHaveBeenCalledWith(
       USER_B,
       LOCATION_EVENT_NAME,
@@ -256,6 +258,28 @@ describe('LocationsService', () => {
     access.requireAcceptedMember.mockRejectedValueOnce(new ForbiddenError());
     await expect(
       service.getFamilyCurrent(USER_B, FAMILY_ID),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('a manager with "Xem vị trí" off sees only their own place', async () => {
+    const { service, repository, access } = setup();
+    access.requireAcceptedMember.mockResolvedValue({
+      userId: USER_A,
+      canManageCare: true,
+      canViewLocation: false,
+      family: { ownerUserId: USER_B },
+    });
+    repository.findFamilyCurrentLocations.mockResolvedValue([
+      { user_id: USER_A, member_id: 'a' },
+      { user_id: USER_B, member_id: 'b' },
+    ]);
+    const rows = await service.getFamilyCurrent(USER_A, FAMILY_ID);
+    expect(rows.map((row) => row.userId)).toEqual([USER_A]);
+    repository.findFamilyMemberCurrentLocation.mockResolvedValue({
+      user_id: USER_B,
+    });
+    await expect(
+      service.getFamilyMemberCurrent(USER_A, FAMILY_ID, 'b'),
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 

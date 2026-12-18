@@ -1,6 +1,32 @@
 import type { SchemaObject } from '@nestjs/swagger';
 import { GEOFENCE_ICONS } from './geofences.constants';
 
+const alertFields: Record<string, SchemaObject> = {
+  alertsEnabled: { type: 'boolean', default: true },
+  alertSchedule: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['type', 'days', 'start', 'end'],
+    description:
+      'ISO weekdays 1–7. Local HH:mm, both minutes inclusive. Overnight windows start on the selected day.',
+    properties: {
+      type: {
+        type: 'string',
+        enum: ['always', 'daily', 'weekdays', 'weekend', 'custom'],
+      },
+      days: {
+        type: 'array',
+        items: { type: 'integer', minimum: 1, maximum: 7 },
+        uniqueItems: true,
+        minItems: 1,
+        maxItems: 7,
+      },
+      start: { type: 'string', example: '07:00' },
+      end: { type: 'string', example: '17:00' },
+      timezone: { type: 'string', default: 'Asia/Ho_Chi_Minh' },
+    },
+  },
+};
 const assignmentSchema: SchemaObject = {
   type: 'object',
   additionalProperties: false,
@@ -17,6 +43,7 @@ export const createGeofenceBodySchema: SchemaObject = {
   additionalProperties: false,
   required: ['name', 'centerLatitude', 'centerLongitude', 'radiusMeters'],
   properties: {
+    ...alertFields,
     name: { type: 'string', minLength: 1, maxLength: 100 },
     address: { type: 'string', nullable: true, maxLength: 500 },
     centerLatitude: { type: 'number', minimum: -90, maximum: 90 },
@@ -32,6 +59,7 @@ export const updateGeofenceBodySchema: SchemaObject = {
   additionalProperties: false,
   minProperties: 1,
   properties: {
+    ...alertFields,
     name: { type: 'string', minLength: 1, maxLength: 100 },
     address: { type: 'string', nullable: true, maxLength: 500 },
     centerLatitude: { type: 'number', minimum: -90, maximum: 90 },
@@ -60,6 +88,7 @@ export const geofenceSuccessSchema: SchemaObject = {
       type: 'object',
       properties: {
         id: { type: 'string', format: 'uuid' },
+        ...alertFields,
         familyId: { type: 'string', format: 'uuid' },
         name: { type: 'string' },
         address: { type: 'string', nullable: true },
@@ -118,6 +147,14 @@ export const geofenceEventHistorySuccessSchema: SchemaObject = {
       type: 'object',
       properties: {
         limit: { type: 'integer' },
+        totals: {
+          type: 'object',
+          description: 'All matching events, returned on the first page',
+          properties: {
+            entered: { type: 'integer' },
+            exited: { type: 'integer' },
+          },
+        },
         nextCursor: { type: 'string', nullable: true },
         hasMore: { type: 'boolean' },
       },

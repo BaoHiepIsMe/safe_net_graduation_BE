@@ -211,6 +211,20 @@ describe('buildPushMessage', () => {
     });
   });
 
+  it('does not wake a sleeping phone or override Focus for a lost signal', () => {
+    const push = buildPushMessage({
+      token: 'device',
+      title: 'signal',
+      body: 'lost',
+      data: { type: 'location_signal_lost' },
+      dataOnlyOnAndroid: true,
+      channelId: 'reminders',
+      urgent: false,
+    });
+    expect(push.android?.priority).toBe('normal');
+    expect(push.apns?.payload?.aps['interruption-level']).toBeUndefined();
+  });
+
   it('keeps ordinary pushes at normal Android priority', () => {
     const message = buildPushMessage({ ...base, channelId: 'reminders' });
     expect(message.android).toEqual({

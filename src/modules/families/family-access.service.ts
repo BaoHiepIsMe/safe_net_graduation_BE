@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { ForbiddenError } from '../../common/errors/app.error';
 import { isWithinHiredScope } from './care-scope.util';
-import { ACTIVE_FAMILY_STATUS } from './families.constants';
+import {
+  ACTIVE_FAMILY_STATUS,
+  holdsPermission,
+  ManagerPermission,
+} from './families.constants';
 import { FamiliesRepository } from './families.repository';
 
 @Injectable()
@@ -35,6 +39,25 @@ export class FamilyAccessService {
     if (!membership.canManageCare) {
       throw new ForbiddenError(
         'Chỉ quản lý gia đình được thực hiện thao tác này',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
+    return membership;
+  }
+
+  /**
+   * A care manager who still holds [permission] (02.9): the owner always
+   * does; anyone else unless it is switched off.
+   */
+  async requireManagerPermission(
+    userId: string,
+    familyId: string,
+    permission: ManagerPermission,
+  ) {
+    const membership = await this.requireCareManager(userId, familyId);
+    if (!holdsPermission(membership, permission)) {
+      throw new ForbiddenError(
+        'Bạn không có quyền này trong gia đình',
         ErrorCode.FAMILY_ACCESS_DENIED,
       );
     }

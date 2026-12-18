@@ -4,6 +4,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { findCareManagerUserIds } from '../families/care-scope.util';
 import { SosDispatchInput } from './dto/sos.dto';
+import { NOTIFICATION_SOURCE_SOS_EVENT } from '../notifications/notifications.constants';
 import {
   SOS_SMS_FAMILY_LIMIT,
   SOS_SMS_MAX_AGE,
@@ -279,6 +280,27 @@ export class SosAlertsRepository {
       where: { sosEventId: eventId },
       select: safeDispatchSelect,
       orderBy: [{ attemptedAt: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  /** Read audit outcomes only, restricted to recipients still authorized now. */
+  listPushDeliveries(eventId: string, recipientIds: string[]) {
+    return this.prisma.notification.findMany({
+      where: {
+        related_table: NOTIFICATION_SOURCE_SOS_EVENT,
+        related_id: eventId,
+        recipient_user_id: { in: recipientIds },
+      },
+      select: {
+        recipient_user_id: true,
+        created_at: true,
+        profiles_notifications_recipient_user_idToprofiles: {
+          select: { fullName: true },
+        },
+        deliveries: {
+          select: { status: true, sentAt: true, lastAttemptAt: true },
+        },
+      },
     });
   }
 

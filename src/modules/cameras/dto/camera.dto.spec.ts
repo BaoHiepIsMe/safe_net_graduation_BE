@@ -8,6 +8,14 @@ import {
 const id = '11111111-1111-4111-8111-111111111111';
 
 describe('Camera DTO validation', () => {
+  it('updates family notifications independently of detection', () => {
+    expect(updateCameraSchema.parse({ familyAlertsEnabled: false })).toEqual({
+      familyAlertsEnabled: false,
+    });
+    expect(
+      updateCameraSchema.safeParse({ familyAlertsEnabled: 'false' }).success,
+    ).toBe(false);
+  });
   it('accepts trimmed safe metadata and approved write-only URL schemes', () => {
     expect(
       createCameraSchema.parse({

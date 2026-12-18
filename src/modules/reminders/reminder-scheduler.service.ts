@@ -14,6 +14,8 @@ import {
 } from './reminders.constants';
 import { RemindersRepository } from './reminders.repository';
 import { VIETNAM_TIME_ZONE } from '../../common/utils/age.util';
+import type { KinshipCode } from '../families/kinship/kinship.codes';
+import { nameWithKinship } from '../families/kinship/kinship-words';
 
 const missedTime = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
@@ -81,6 +83,21 @@ export class ReminderSchedulerService
         }
       }
       try {
+        const resends = await this.repository.pendingResends(
+          REMINDER_DUE_BATCH_SIZE,
+        );
+        for (const request of resends) {
+          try {
+            await this.notifications.processReminderResend(request.id);
+            await this.repository.markResendProcessed(request.id);
+          } catch {
+            this.logger.warn('Reminder resend delivery persistence failed');
+          }
+        }
+      } catch {
+        this.logger.warn('Reminder resend sweep failed');
+      }
+      try {
         const missed = await this.repository.markUnconfirmedMissed(
           new Date(now.getTime() - REMINDER_CONFIRM_WINDOW_MS),
           REMINDER_DUE_BATCH_SIZE,
@@ -110,28 +127,50 @@ export class ReminderSchedulerService
         const managers = await this.repository.managerUserIds(
           log.reminder.familyId,
           log.memberId,
+          { alertsOnly: true },
         );
         const recipients = [
           ...new Set([...managers, log.reminder.creatorUserId]),
         ].filter((id) => id && id !== log.member.userId);
         if (recipients.length === 0) continue;
-        const name =
+        const memberName =
           log.member.displayName?.trim() ||
-          log.member.profile?.fullName?.trim() ||
-          'Thành viên';
-        await this.notifications.notifyFamilyEvent({
-          familyId: log.reminder.familyId,
-          senderUserId: log.member.userId,
-          recipientUserIds: recipients,
-          type: 'reminder_missed',
-          title: `${name} đã bỏ lỡ nhắc nhở`,
-          message: `${name} chưa xác nhận "${log.reminder.title}" lúc ${missedTime.format(log.scheduledAt)}.`,
-          metadata: {
-            reminderId: log.reminderId,
-            reminderLogId: log.id,
-            memberId: log.memberId,
-          },
-        });
+          log.member.profile?.fullName?.trim();
+        const words = memberName
+          ? await this.repository.kinshipWords(log.memberId)
+          : new Map<string, KinshipCode>();
+        // One send per word, so each recipient reads "Hoa (Bà nội)" as
+        // the person is to them.
+        const byWord = new Map<KinshipCode | undefined, string[]>();
+        for (const id of recipients) {
+          const word = words.get(id);
+          byWord.set(word, [...(byWord.get(word) ?? []), id]);
+        }
+        for (const [word, userIds] of byWord) {
+          const name = memberName
+            ? nameWithKinship(memberName, word, false)
+            : 'Thành viên';
+          const who = memberName
+            ? nameWithKinship(memberName, word, true)
+            : 'A family member';
+          await this.notifications.notifyFamilyEvent({
+            familyId: log.reminder.familyId,
+            senderUserId: log.member.userId,
+            recipientUserIds: userIds,
+            type: 'reminder_missed',
+            title: `${name} đã bỏ lỡ nhắc nhở`,
+            english: {
+              title: `${who} missed a reminder`,
+              message: `${who} did not confirm "${log.reminder.title}" at ${missedTime.format(log.scheduledAt)}.`,
+            },
+            message: `${name} chưa xác nhận "${log.reminder.title}" lúc ${missedTime.format(log.scheduledAt)}.`,
+            metadata: {
+              reminderId: log.reminderId,
+              reminderLogId: log.id,
+              memberId: log.memberId,
+            },
+          });
+        }
       } catch {
         this.logger.warn('Missed reminder notification failed');
       }

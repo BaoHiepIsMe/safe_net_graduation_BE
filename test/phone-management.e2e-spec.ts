@@ -8,6 +8,7 @@ import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { RealtimeGateway } from '../src/infrastructure/realtime/realtime.gateway';
 import { SupabaseService } from '../src/infrastructure/supabase/supabase.service';
 import { PhoneManagementRepository } from '../src/modules/phone-management/phone-management.repository';
+import { PhoneTimeService } from '../src/modules/phone-management/phone-time.service';
 
 const MANAGER = '11111111-1111-4111-8111-111111111111';
 const CHILD = '22222222-2222-4222-8222-222222222222';
@@ -27,6 +28,7 @@ class InMemoryPhoneRepository {
   deviceActive = true;
   usages: any[] = [];
   rules: any[] = [];
+  appLimits: any[] = [];
   commands: any[] = [];
 
   private managerAllowed(actor: string) {
@@ -150,6 +152,83 @@ class InMemoryPhoneRepository {
         this.childAllowed(memberId)
         ? { outcome: 'listed', rules: this.rules }
         : { outcome: 'forbidden' },
+    );
+  }
+
+  private managedTarget(actor: string, familyId: string, memberId: string) {
+    return (
+      familyId === FAMILY &&
+      this.managerAllowed(actor) &&
+      this.childAllowed(memberId)
+    );
+  }
+
+  listAppLimits(actor: string, familyId: string, memberId: string) {
+    return Promise.resolve(
+      this.managedTarget(actor, familyId, memberId)
+        ? {
+            outcome: 'listed',
+            limits: this.appLimits.filter((limit) => limit.isActive),
+          }
+        : { outcome: 'forbidden' },
+    );
+  }
+
+  upsertAppLimit(
+    actor: string,
+    familyId: string,
+    memberId: string,
+    appPackage: string,
+    data: any,
+  ) {
+    if (!this.managedTarget(actor, familyId, memberId)) {
+      return Promise.resolve({ outcome: 'forbidden' });
+    }
+    const now = new Date();
+    let limit = this.appLimits.find((item) => item.appPackage === appPackage);
+    if (!limit) {
+      limit = {
+        id: crypto.randomUUID(),
+        familyId,
+        memberId,
+        appPackage,
+        appName: null,
+        createdAt: now,
+      };
+      this.appLimits.push(limit);
+    }
+    Object.assign(limit, {
+      dailyLimitMinutes: data.dailyLimitMinutes,
+      lockAfter: data.lockAfter,
+      isActive: true,
+      updatedAt: now,
+      ...(data.appName === undefined ? {} : { appName: data.appName }),
+    });
+    return Promise.resolve({ outcome: 'saved', limit });
+  }
+
+  deactivateAppLimit(
+    actor: string,
+    familyId: string,
+    memberId: string,
+    appPackage: string,
+  ) {
+    if (!this.managedTarget(actor, familyId, memberId)) {
+      return Promise.resolve({ outcome: 'forbidden' });
+    }
+    const limit = this.appLimits.find(
+      (item) => item.appPackage === appPackage && item.isActive,
+    );
+    if (!limit) return Promise.resolve({ outcome: 'not_found' });
+    limit.isActive = false;
+    return Promise.resolve({ outcome: 'deactivated' });
+  }
+
+  listOwnAppLimits(actor: string) {
+    return Promise.resolve(
+      actor === CHILD && this.childAllowed()
+        ? this.appLimits.filter((limit) => limit.isActive)
+        : [],
     );
   }
 
@@ -365,6 +444,20 @@ describe('Phase 11 Phone Management (e2e)', () => {
       })
       .overrideProvider(PhoneManagementRepository)
       .useValue(repository)
+      .overrideProvider(PhoneTimeService)
+      .useValue({
+        onUsage: jest.fn().mockResolvedValue(undefined),
+        effectiveRules: jest.fn(
+          (_userId: string, rules: Array<Record<string, unknown>>) =>
+            Promise.resolve(
+              rules.map((rule) => ({
+                ...rule,
+                extraMinutes: 0,
+                extraExpiresAt: new Date('2099-01-01'),
+              })),
+            ),
+        ),
+      })
       .overrideProvider(FirebaseService)
       .useValue(firebase)
       .overrideProvider(RealtimeGateway)
@@ -440,6 +533,60 @@ describe('Phase 11 Phone Management (e2e)', () => {
       .set(auth('adult'))
       .send({ dailyLimitMinutes: 60 })
       .expect(403);
+  });
+
+  it('B2: manager sets a per-app limit, child phone pulls it, others cannot', async () => {
+    const base = `/api/v1/families/${FAMILY}/members/${MEMBER}/phone-app-limits`;
+    const saved = await request(app.getHttpServer())
+      .put(`${base}/com.google.android.youtube`)
+      .set(auth('manager'))
+      .send({ appName: 'YouTube', dailyLimitMinutes: 60, lockAfter: '20:00' })
+      .expect(200);
+    expect(saved.body.data).toMatchObject({
+      appPackage: 'com.google.android.youtube',
+      appName: 'YouTube',
+      dailyLimitMinutes: 60,
+      lockAfter: '20:00',
+      isActive: true,
+    });
+    await request(app.getHttpServer())
+      .get(base)
+      .set(auth('manager'))
+      .expect(200)
+      .expect((response) => expect(response.body.data).toHaveLength(1));
+    await request(app.getHttpServer())
+      .get('/api/v1/phone-management/me/app-limits')
+      .set(auth('child'))
+      .expect(200)
+      .expect((response) =>
+        expect(response.body.data[0]).toMatchObject({
+          appPackage: 'com.google.android.youtube',
+          dailyLimitMinutes: 60,
+        }),
+      );
+    await request(app.getHttpServer())
+      .put(`${base}/com.google.android.youtube`)
+      .set(auth('manager'))
+      .send({ dailyLimitMinutes: null, lockAfter: null })
+      .expect(400);
+    await request(app.getHttpServer())
+      .put(`${base}/com.google.android.youtube`)
+      .set(auth('adult'))
+      .send({ dailyLimitMinutes: 30, lockAfter: null })
+      .expect(403);
+    await request(app.getHttpServer())
+      .delete(`${base}/com.google.android.youtube`)
+      .set(auth('manager'))
+      .expect(204);
+    await request(app.getHttpServer())
+      .delete(`${base}/com.google.android.youtube`)
+      .set(auth('manager'))
+      .expect(404);
+    await request(app.getHttpServer())
+      .get('/api/v1/phone-management/me/app-limits')
+      .set(auth('child'))
+      .expect(200)
+      .expect((response) => expect(response.body.data).toHaveLength(0));
   });
 
   it('C/D/E: command persists, transport is not completion, only target Device ACK completes', async () => {

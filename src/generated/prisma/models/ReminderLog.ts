@@ -34,6 +34,8 @@ export type ReminderLogMinAggregateOutputType = {
   processedAt: Date | null
   completedAt: Date | null
   note: string | null
+  completedByUserId: string | null
+  completedByName: string | null
 }
 
 export type ReminderLogMaxAggregateOutputType = {
@@ -46,6 +48,8 @@ export type ReminderLogMaxAggregateOutputType = {
   processedAt: Date | null
   completedAt: Date | null
   note: string | null
+  completedByUserId: string | null
+  completedByName: string | null
 }
 
 export type ReminderLogCountAggregateOutputType = {
@@ -58,6 +62,8 @@ export type ReminderLogCountAggregateOutputType = {
   processedAt: number
   completedAt: number
   note: number
+  completedByUserId: number
+  completedByName: number
   _all: number
 }
 
@@ -72,6 +78,8 @@ export type ReminderLogMinAggregateInputType = {
   processedAt?: true
   completedAt?: true
   note?: true
+  completedByUserId?: true
+  completedByName?: true
 }
 
 export type ReminderLogMaxAggregateInputType = {
@@ -84,6 +92,8 @@ export type ReminderLogMaxAggregateInputType = {
   processedAt?: true
   completedAt?: true
   note?: true
+  completedByUserId?: true
+  completedByName?: true
 }
 
 export type ReminderLogCountAggregateInputType = {
@@ -96,6 +106,8 @@ export type ReminderLogCountAggregateInputType = {
   processedAt?: true
   completedAt?: true
   note?: true
+  completedByUserId?: true
+  completedByName?: true
   _all?: true
 }
 
@@ -181,6 +193,8 @@ export type ReminderLogGroupByOutputType = {
   processedAt: Date | null
   completedAt: Date | null
   note: string | null
+  completedByUserId: string | null
+  completedByName: string | null
   _count: ReminderLogCountAggregateOutputType | null
   _min: ReminderLogMinAggregateOutputType | null
   _max: ReminderLogMaxAggregateOutputType | null
@@ -214,6 +228,9 @@ export type ReminderLogWhereInput = {
   processedAt?: Prisma.DateTimeNullableFilter<"ReminderLog"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"ReminderLog"> | Date | string | null
   note?: Prisma.StringNullableFilter<"ReminderLog"> | string | null
+  completedByUserId?: Prisma.UuidNullableFilter<"ReminderLog"> | string | null
+  completedByName?: Prisma.StringNullableFilter<"ReminderLog"> | string | null
+  resends?: Prisma.ReminderResendListRelationFilter
   member?: Prisma.XOR<Prisma.FamilyMemberScalarRelationFilter, Prisma.FamilyMemberWhereInput>
   reminder?: Prisma.XOR<Prisma.ReminderScalarRelationFilter, Prisma.ReminderWhereInput>
 }
@@ -228,6 +245,9 @@ export type ReminderLogOrderByWithRelationInput = {
   processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  resends?: Prisma.ReminderResendOrderByRelationAggregateInput
   member?: Prisma.FamilyMemberOrderByWithRelationInput
   reminder?: Prisma.ReminderOrderByWithRelationInput
 }
@@ -246,6 +266,9 @@ export type ReminderLogWhereUniqueInput = Prisma.AtLeast<{
   processedAt?: Prisma.DateTimeNullableFilter<"ReminderLog"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"ReminderLog"> | Date | string | null
   note?: Prisma.StringNullableFilter<"ReminderLog"> | string | null
+  completedByUserId?: Prisma.UuidNullableFilter<"ReminderLog"> | string | null
+  completedByName?: Prisma.StringNullableFilter<"ReminderLog"> | string | null
+  resends?: Prisma.ReminderResendListRelationFilter
   member?: Prisma.XOR<Prisma.FamilyMemberScalarRelationFilter, Prisma.FamilyMemberWhereInput>
   reminder?: Prisma.XOR<Prisma.ReminderScalarRelationFilter, Prisma.ReminderWhereInput>
 }, "id" | "reminderId_memberId_scheduledAt">
@@ -260,6 +283,8 @@ export type ReminderLogOrderByWithAggregationInput = {
   processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedByName?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ReminderLogCountOrderByAggregateInput
   _max?: Prisma.ReminderLogMaxOrderByAggregateInput
   _min?: Prisma.ReminderLogMinOrderByAggregateInput
@@ -278,6 +303,8 @@ export type ReminderLogScalarWhereWithAggregatesInput = {
   processedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ReminderLog"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ReminderLog"> | Date | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"ReminderLog"> | string | null
+  completedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"ReminderLog"> | string | null
+  completedByName?: Prisma.StringNullableWithAggregatesFilter<"ReminderLog"> | string | null
 }
 
 export type ReminderLogCreateInput = {
@@ -288,6 +315,9 @@ export type ReminderLogCreateInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  resends?: Prisma.ReminderResendCreateNestedManyWithoutLogInput
   member: Prisma.FamilyMemberCreateNestedOneWithoutReminderLogsInput
   reminder: Prisma.ReminderCreateNestedOneWithoutLogsInput
 }
@@ -302,6 +332,9 @@ export type ReminderLogUncheckedCreateInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  resends?: Prisma.ReminderResendUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type ReminderLogUpdateInput = {
@@ -312,6 +345,9 @@ export type ReminderLogUpdateInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resends?: Prisma.ReminderResendUpdateManyWithoutLogNestedInput
   member?: Prisma.FamilyMemberUpdateOneRequiredWithoutReminderLogsNestedInput
   reminder?: Prisma.ReminderUpdateOneRequiredWithoutLogsNestedInput
 }
@@ -326,6 +362,9 @@ export type ReminderLogUncheckedUpdateInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resends?: Prisma.ReminderResendUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type ReminderLogCreateManyInput = {
@@ -338,6 +377,8 @@ export type ReminderLogCreateManyInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
 }
 
 export type ReminderLogUpdateManyMutationInput = {
@@ -348,6 +389,8 @@ export type ReminderLogUpdateManyMutationInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReminderLogUncheckedUpdateManyInput = {
@@ -360,6 +403,8 @@ export type ReminderLogUncheckedUpdateManyInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReminderLogListRelationFilter = {
@@ -388,6 +433,8 @@ export type ReminderLogCountOrderByAggregateInput = {
   processedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  completedByUserId?: Prisma.SortOrder
+  completedByName?: Prisma.SortOrder
 }
 
 export type ReminderLogMaxOrderByAggregateInput = {
@@ -400,6 +447,8 @@ export type ReminderLogMaxOrderByAggregateInput = {
   processedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  completedByUserId?: Prisma.SortOrder
+  completedByName?: Prisma.SortOrder
 }
 
 export type ReminderLogMinOrderByAggregateInput = {
@@ -412,6 +461,13 @@ export type ReminderLogMinOrderByAggregateInput = {
   processedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  completedByUserId?: Prisma.SortOrder
+  completedByName?: Prisma.SortOrder
+}
+
+export type ReminderLogScalarRelationFilter = {
+  is?: Prisma.ReminderLogWhereInput
+  isNot?: Prisma.ReminderLogWhereInput
 }
 
 export type ReminderLogCreateNestedManyWithoutMemberInput = {
@@ -454,6 +510,20 @@ export type ReminderLogUncheckedUpdateManyWithoutMemberNestedInput = {
   update?: Prisma.ReminderLogUpdateWithWhereUniqueWithoutMemberInput | Prisma.ReminderLogUpdateWithWhereUniqueWithoutMemberInput[]
   updateMany?: Prisma.ReminderLogUpdateManyWithWhereWithoutMemberInput | Prisma.ReminderLogUpdateManyWithWhereWithoutMemberInput[]
   deleteMany?: Prisma.ReminderLogScalarWhereInput | Prisma.ReminderLogScalarWhereInput[]
+}
+
+export type ReminderLogCreateNestedOneWithoutResendsInput = {
+  create?: Prisma.XOR<Prisma.ReminderLogCreateWithoutResendsInput, Prisma.ReminderLogUncheckedCreateWithoutResendsInput>
+  connectOrCreate?: Prisma.ReminderLogCreateOrConnectWithoutResendsInput
+  connect?: Prisma.ReminderLogWhereUniqueInput
+}
+
+export type ReminderLogUpdateOneRequiredWithoutResendsNestedInput = {
+  create?: Prisma.XOR<Prisma.ReminderLogCreateWithoutResendsInput, Prisma.ReminderLogUncheckedCreateWithoutResendsInput>
+  connectOrCreate?: Prisma.ReminderLogCreateOrConnectWithoutResendsInput
+  upsert?: Prisma.ReminderLogUpsertWithoutResendsInput
+  connect?: Prisma.ReminderLogWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReminderLogUpdateToOneWithWhereWithoutResendsInput, Prisma.ReminderLogUpdateWithoutResendsInput>, Prisma.ReminderLogUncheckedUpdateWithoutResendsInput>
 }
 
 export type ReminderLogCreateNestedManyWithoutReminderInput = {
@@ -506,6 +576,9 @@ export type ReminderLogCreateWithoutMemberInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  resends?: Prisma.ReminderResendCreateNestedManyWithoutLogInput
   reminder: Prisma.ReminderCreateNestedOneWithoutLogsInput
 }
 
@@ -518,6 +591,9 @@ export type ReminderLogUncheckedCreateWithoutMemberInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  resends?: Prisma.ReminderResendUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type ReminderLogCreateOrConnectWithoutMemberInput = {
@@ -559,6 +635,80 @@ export type ReminderLogScalarWhereInput = {
   processedAt?: Prisma.DateTimeNullableFilter<"ReminderLog"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"ReminderLog"> | Date | string | null
   note?: Prisma.StringNullableFilter<"ReminderLog"> | string | null
+  completedByUserId?: Prisma.UuidNullableFilter<"ReminderLog"> | string | null
+  completedByName?: Prisma.StringNullableFilter<"ReminderLog"> | string | null
+}
+
+export type ReminderLogCreateWithoutResendsInput = {
+  id?: string
+  scheduledAt: Date | string
+  status?: string
+  notificationProcessedAt?: Date | string | null
+  processedAt?: Date | string | null
+  completedAt?: Date | string | null
+  note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  member: Prisma.FamilyMemberCreateNestedOneWithoutReminderLogsInput
+  reminder: Prisma.ReminderCreateNestedOneWithoutLogsInput
+}
+
+export type ReminderLogUncheckedCreateWithoutResendsInput = {
+  id?: string
+  reminderId: string
+  memberId: string
+  scheduledAt: Date | string
+  status?: string
+  notificationProcessedAt?: Date | string | null
+  processedAt?: Date | string | null
+  completedAt?: Date | string | null
+  note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+}
+
+export type ReminderLogCreateOrConnectWithoutResendsInput = {
+  where: Prisma.ReminderLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReminderLogCreateWithoutResendsInput, Prisma.ReminderLogUncheckedCreateWithoutResendsInput>
+}
+
+export type ReminderLogUpsertWithoutResendsInput = {
+  update: Prisma.XOR<Prisma.ReminderLogUpdateWithoutResendsInput, Prisma.ReminderLogUncheckedUpdateWithoutResendsInput>
+  create: Prisma.XOR<Prisma.ReminderLogCreateWithoutResendsInput, Prisma.ReminderLogUncheckedCreateWithoutResendsInput>
+  where?: Prisma.ReminderLogWhereInput
+}
+
+export type ReminderLogUpdateToOneWithWhereWithoutResendsInput = {
+  where?: Prisma.ReminderLogWhereInput
+  data: Prisma.XOR<Prisma.ReminderLogUpdateWithoutResendsInput, Prisma.ReminderLogUncheckedUpdateWithoutResendsInput>
+}
+
+export type ReminderLogUpdateWithoutResendsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  notificationProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  member?: Prisma.FamilyMemberUpdateOneRequiredWithoutReminderLogsNestedInput
+  reminder?: Prisma.ReminderUpdateOneRequiredWithoutLogsNestedInput
+}
+
+export type ReminderLogUncheckedUpdateWithoutResendsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reminderId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  notificationProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReminderLogCreateWithoutReminderInput = {
@@ -569,6 +719,9 @@ export type ReminderLogCreateWithoutReminderInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  resends?: Prisma.ReminderResendCreateNestedManyWithoutLogInput
   member: Prisma.FamilyMemberCreateNestedOneWithoutReminderLogsInput
 }
 
@@ -581,6 +734,9 @@ export type ReminderLogUncheckedCreateWithoutReminderInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
+  resends?: Prisma.ReminderResendUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type ReminderLogCreateOrConnectWithoutReminderInput = {
@@ -618,6 +774,8 @@ export type ReminderLogCreateManyMemberInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
 }
 
 export type ReminderLogUpdateWithoutMemberInput = {
@@ -628,6 +786,9 @@ export type ReminderLogUpdateWithoutMemberInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resends?: Prisma.ReminderResendUpdateManyWithoutLogNestedInput
   reminder?: Prisma.ReminderUpdateOneRequiredWithoutLogsNestedInput
 }
 
@@ -640,6 +801,9 @@ export type ReminderLogUncheckedUpdateWithoutMemberInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resends?: Prisma.ReminderResendUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type ReminderLogUncheckedUpdateManyWithoutMemberInput = {
@@ -651,6 +815,8 @@ export type ReminderLogUncheckedUpdateManyWithoutMemberInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReminderLogCreateManyReminderInput = {
@@ -662,6 +828,8 @@ export type ReminderLogCreateManyReminderInput = {
   processedAt?: Date | string | null
   completedAt?: Date | string | null
   note?: string | null
+  completedByUserId?: string | null
+  completedByName?: string | null
 }
 
 export type ReminderLogUpdateWithoutReminderInput = {
@@ -672,6 +840,9 @@ export type ReminderLogUpdateWithoutReminderInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resends?: Prisma.ReminderResendUpdateManyWithoutLogNestedInput
   member?: Prisma.FamilyMemberUpdateOneRequiredWithoutReminderLogsNestedInput
 }
 
@@ -684,6 +855,9 @@ export type ReminderLogUncheckedUpdateWithoutReminderInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resends?: Prisma.ReminderResendUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type ReminderLogUncheckedUpdateManyWithoutReminderInput = {
@@ -695,8 +869,39 @@ export type ReminderLogUncheckedUpdateManyWithoutReminderInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+
+/**
+ * Count Type ReminderLogCountOutputType
+ */
+
+export type ReminderLogCountOutputType = {
+  resends: number
+}
+
+export type ReminderLogCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  resends?: boolean | ReminderLogCountOutputTypeCountResendsArgs
+}
+
+/**
+ * ReminderLogCountOutputType without action
+ */
+export type ReminderLogCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderLogCountOutputType
+   */
+  select?: Prisma.ReminderLogCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ReminderLogCountOutputType without action
+ */
+export type ReminderLogCountOutputTypeCountResendsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReminderResendWhereInput
+}
 
 
 export type ReminderLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -709,8 +914,12 @@ export type ReminderLogSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   processedAt?: boolean
   completedAt?: boolean
   note?: boolean
+  completedByUserId?: boolean
+  completedByName?: boolean
+  resends?: boolean | Prisma.ReminderLog$resendsArgs<ExtArgs>
   member?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
   reminder?: boolean | Prisma.ReminderDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ReminderLogCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reminderLog"]>
 
 export type ReminderLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -723,6 +932,8 @@ export type ReminderLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   processedAt?: boolean
   completedAt?: boolean
   note?: boolean
+  completedByUserId?: boolean
+  completedByName?: boolean
   member?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
   reminder?: boolean | Prisma.ReminderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reminderLog"]>
@@ -737,6 +948,8 @@ export type ReminderLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   processedAt?: boolean
   completedAt?: boolean
   note?: boolean
+  completedByUserId?: boolean
+  completedByName?: boolean
   member?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
   reminder?: boolean | Prisma.ReminderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reminderLog"]>
@@ -751,12 +964,16 @@ export type ReminderLogSelectScalar = {
   processedAt?: boolean
   completedAt?: boolean
   note?: boolean
+  completedByUserId?: boolean
+  completedByName?: boolean
 }
 
-export type ReminderLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reminderId" | "memberId" | "scheduledAt" | "status" | "notificationProcessedAt" | "processedAt" | "completedAt" | "note", ExtArgs["result"]["reminderLog"]>
+export type ReminderLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reminderId" | "memberId" | "scheduledAt" | "status" | "notificationProcessedAt" | "processedAt" | "completedAt" | "note" | "completedByUserId" | "completedByName", ExtArgs["result"]["reminderLog"]>
 export type ReminderLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  resends?: boolean | Prisma.ReminderLog$resendsArgs<ExtArgs>
   member?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
   reminder?: boolean | Prisma.ReminderDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ReminderLogCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ReminderLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   member?: boolean | Prisma.FamilyMemberDefaultArgs<ExtArgs>
@@ -770,6 +987,7 @@ export type ReminderLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $ReminderLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ReminderLog"
   objects: {
+    resends: Prisma.$ReminderResendPayload<ExtArgs>[]
     member: Prisma.$FamilyMemberPayload<ExtArgs>
     reminder: Prisma.$ReminderPayload<ExtArgs>
   }
@@ -783,6 +1001,8 @@ export type $ReminderLogPayload<ExtArgs extends runtime.Types.Extensions.Interna
     processedAt: Date | null
     completedAt: Date | null
     note: string | null
+    completedByUserId: string | null
+    completedByName: string | null
   }, ExtArgs["result"]["reminderLog"]>
   composites: {}
 }
@@ -1177,6 +1397,7 @@ readonly fields: ReminderLogFieldRefs;
  */
 export interface Prisma__ReminderLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  resends<T extends Prisma.ReminderLog$resendsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderLog$resendsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderResendPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   member<T extends Prisma.FamilyMemberDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMemberDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyMemberClient<runtime.Types.Result.GetResult<Prisma.$FamilyMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reminder<T extends Prisma.ReminderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderDefaultArgs<ExtArgs>>): Prisma.Prisma__ReminderClient<runtime.Types.Result.GetResult<Prisma.$ReminderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1217,6 +1438,8 @@ export interface ReminderLogFieldRefs {
   readonly processedAt: Prisma.FieldRef<"ReminderLog", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"ReminderLog", 'DateTime'>
   readonly note: Prisma.FieldRef<"ReminderLog", 'String'>
+  readonly completedByUserId: Prisma.FieldRef<"ReminderLog", 'String'>
+  readonly completedByName: Prisma.FieldRef<"ReminderLog", 'String'>
 }
     
 
@@ -1615,6 +1838,30 @@ export type ReminderLogDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many ReminderLogs to delete.
    */
   limit?: number
+}
+
+/**
+ * ReminderLog.resends
+ */
+export type ReminderLog$resendsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderResend
+   */
+  select?: Prisma.ReminderResendSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReminderResend
+   */
+  omit?: Prisma.ReminderResendOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReminderResendInclude<ExtArgs> | null
+  where?: Prisma.ReminderResendWhereInput
+  orderBy?: Prisma.ReminderResendOrderByWithRelationInput | Prisma.ReminderResendOrderByWithRelationInput[]
+  cursor?: Prisma.ReminderResendWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReminderResendScalarFieldEnum | Prisma.ReminderResendScalarFieldEnum[]
 }
 
 /**

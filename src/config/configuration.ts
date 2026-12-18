@@ -62,9 +62,11 @@ export default () => ({
     mediaBaseUrl: process.env.CAMERA_MEDIA_BASE_URL || '',
     serviceToken: process.env.CAMERA_SERVICE_TOKEN || '',
     viewTokenSecret: process.env.CAMERA_VIEW_TOKEN_SECRET || '',
+    credentialKey: process.env.CAMERA_CREDENTIAL_KEY || '',
   },
   dailyStatus: {
-    defaultTimezone: process.env.DAILY_STATUS_DEFAULT_TIMEZONE || 'UTC',
+    defaultTimezone:
+      process.env.DAILY_STATUS_DEFAULT_TIMEZONE || 'Asia/Ho_Chi_Minh',
     generationGraceMinutes: parseInt(
       process.env.DAILY_STATUS_GENERATION_GRACE_MINUTES || '60',
       10,

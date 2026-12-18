@@ -30,12 +30,14 @@ export type GeofenceAvgAggregateOutputType = {
   center_latitude: runtime.Decimal | null
   center_longitude: runtime.Decimal | null
   radius_meters: number | null
+  alert_days: number | null
 }
 
 export type GeofenceSumAggregateOutputType = {
   center_latitude: runtime.Decimal | null
   center_longitude: runtime.Decimal | null
   radius_meters: number | null
+  alert_days: number[]
 }
 
 export type GeofenceMinAggregateOutputType = {
@@ -48,6 +50,11 @@ export type GeofenceMinAggregateOutputType = {
   center_longitude: runtime.Decimal | null
   radius_meters: number | null
   icon: string | null
+  alerts_enabled: boolean | null
+  alert_schedule_type: string | null
+  alert_start_time: Date | null
+  alert_end_time: Date | null
+  alert_timezone: string | null
   is_active: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -63,6 +70,11 @@ export type GeofenceMaxAggregateOutputType = {
   center_longitude: runtime.Decimal | null
   radius_meters: number | null
   icon: string | null
+  alerts_enabled: boolean | null
+  alert_schedule_type: string | null
+  alert_start_time: Date | null
+  alert_end_time: Date | null
+  alert_timezone: string | null
   is_active: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -78,6 +90,12 @@ export type GeofenceCountAggregateOutputType = {
   center_longitude: number
   radius_meters: number
   icon: number
+  alerts_enabled: number
+  alert_schedule_type: number
+  alert_days: number
+  alert_start_time: number
+  alert_end_time: number
+  alert_timezone: number
   is_active: number
   created_at: number
   updated_at: number
@@ -89,12 +107,14 @@ export type GeofenceAvgAggregateInputType = {
   center_latitude?: true
   center_longitude?: true
   radius_meters?: true
+  alert_days?: true
 }
 
 export type GeofenceSumAggregateInputType = {
   center_latitude?: true
   center_longitude?: true
   radius_meters?: true
+  alert_days?: true
 }
 
 export type GeofenceMinAggregateInputType = {
@@ -107,6 +127,11 @@ export type GeofenceMinAggregateInputType = {
   center_longitude?: true
   radius_meters?: true
   icon?: true
+  alerts_enabled?: true
+  alert_schedule_type?: true
+  alert_start_time?: true
+  alert_end_time?: true
+  alert_timezone?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -122,6 +147,11 @@ export type GeofenceMaxAggregateInputType = {
   center_longitude?: true
   radius_meters?: true
   icon?: true
+  alerts_enabled?: true
+  alert_schedule_type?: true
+  alert_start_time?: true
+  alert_end_time?: true
+  alert_timezone?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -137,6 +167,12 @@ export type GeofenceCountAggregateInputType = {
   center_longitude?: true
   radius_meters?: true
   icon?: true
+  alerts_enabled?: true
+  alert_schedule_type?: true
+  alert_days?: true
+  alert_start_time?: true
+  alert_end_time?: true
+  alert_timezone?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -239,6 +275,12 @@ export type GeofenceGroupByOutputType = {
   center_longitude: runtime.Decimal
   radius_meters: number
   icon: string | null
+  alerts_enabled: boolean
+  alert_schedule_type: string
+  alert_days: number[]
+  alert_start_time: Date
+  alert_end_time: Date
+  alert_timezone: string
   is_active: boolean
   created_at: Date
   updated_at: Date
@@ -277,6 +319,12 @@ export type GeofenceWhereInput = {
   center_longitude?: Prisma.DecimalFilter<"Geofence"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFilter<"Geofence"> | number
   icon?: Prisma.StringNullableFilter<"Geofence"> | string | null
+  alerts_enabled?: Prisma.BoolFilter<"Geofence"> | boolean
+  alert_schedule_type?: Prisma.StringFilter<"Geofence"> | string
+  alert_days?: Prisma.IntNullableListFilter<"Geofence">
+  alert_start_time?: Prisma.DateTimeFilter<"Geofence"> | Date | string
+  alert_end_time?: Prisma.DateTimeFilter<"Geofence"> | Date | string
+  alert_timezone?: Prisma.StringFilter<"Geofence"> | string
   is_active?: Prisma.BoolFilter<"Geofence"> | boolean
   created_at?: Prisma.DateTimeFilter<"Geofence"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Geofence"> | Date | string
@@ -297,6 +345,12 @@ export type GeofenceOrderByWithRelationInput = {
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
+  alerts_enabled?: Prisma.SortOrder
+  alert_schedule_type?: Prisma.SortOrder
+  alert_days?: Prisma.SortOrder
+  alert_start_time?: Prisma.SortOrder
+  alert_end_time?: Prisma.SortOrder
+  alert_timezone?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -320,6 +374,12 @@ export type GeofenceWhereUniqueInput = Prisma.AtLeast<{
   center_longitude?: Prisma.DecimalFilter<"Geofence"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFilter<"Geofence"> | number
   icon?: Prisma.StringNullableFilter<"Geofence"> | string | null
+  alerts_enabled?: Prisma.BoolFilter<"Geofence"> | boolean
+  alert_schedule_type?: Prisma.StringFilter<"Geofence"> | string
+  alert_days?: Prisma.IntNullableListFilter<"Geofence">
+  alert_start_time?: Prisma.DateTimeFilter<"Geofence"> | Date | string
+  alert_end_time?: Prisma.DateTimeFilter<"Geofence"> | Date | string
+  alert_timezone?: Prisma.StringFilter<"Geofence"> | string
   is_active?: Prisma.BoolFilter<"Geofence"> | boolean
   created_at?: Prisma.DateTimeFilter<"Geofence"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Geofence"> | Date | string
@@ -340,6 +400,12 @@ export type GeofenceOrderByWithAggregationInput = {
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
+  alerts_enabled?: Prisma.SortOrder
+  alert_schedule_type?: Prisma.SortOrder
+  alert_days?: Prisma.SortOrder
+  alert_start_time?: Prisma.SortOrder
+  alert_end_time?: Prisma.SortOrder
+  alert_timezone?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -363,6 +429,12 @@ export type GeofenceScalarWhereWithAggregatesInput = {
   center_longitude?: Prisma.DecimalWithAggregatesFilter<"Geofence"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntWithAggregatesFilter<"Geofence"> | number
   icon?: Prisma.StringNullableWithAggregatesFilter<"Geofence"> | string | null
+  alerts_enabled?: Prisma.BoolWithAggregatesFilter<"Geofence"> | boolean
+  alert_schedule_type?: Prisma.StringWithAggregatesFilter<"Geofence"> | string
+  alert_days?: Prisma.IntNullableListFilter<"Geofence">
+  alert_start_time?: Prisma.DateTimeWithAggregatesFilter<"Geofence"> | Date | string
+  alert_end_time?: Prisma.DateTimeWithAggregatesFilter<"Geofence"> | Date | string
+  alert_timezone?: Prisma.StringWithAggregatesFilter<"Geofence"> | string
   is_active?: Prisma.BoolWithAggregatesFilter<"Geofence"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Geofence"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Geofence"> | Date | string
@@ -376,6 +448,12 @@ export type GeofenceCreateInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -396,6 +474,12 @@ export type GeofenceUncheckedCreateInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -412,6 +496,12 @@ export type GeofenceUpdateInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -432,6 +522,12 @@ export type GeofenceUncheckedUpdateInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -450,6 +546,12 @@ export type GeofenceCreateManyInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -463,6 +565,12 @@ export type GeofenceUpdateManyMutationInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -478,6 +586,12 @@ export type GeofenceUncheckedUpdateManyInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -498,6 +612,14 @@ export type GeofenceScalarRelationFilter = {
   isNot?: Prisma.GeofenceWhereInput
 }
 
+export type IntNullableListFilter<$PrismaModel = never> = {
+  equals?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  has?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  hasEvery?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  hasSome?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type GeofenceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
@@ -508,6 +630,12 @@ export type GeofenceCountOrderByAggregateInput = {
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
   icon?: Prisma.SortOrder
+  alerts_enabled?: Prisma.SortOrder
+  alert_schedule_type?: Prisma.SortOrder
+  alert_days?: Prisma.SortOrder
+  alert_start_time?: Prisma.SortOrder
+  alert_end_time?: Prisma.SortOrder
+  alert_timezone?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -517,6 +645,7 @@ export type GeofenceAvgOrderByAggregateInput = {
   center_latitude?: Prisma.SortOrder
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
+  alert_days?: Prisma.SortOrder
 }
 
 export type GeofenceMaxOrderByAggregateInput = {
@@ -529,6 +658,11 @@ export type GeofenceMaxOrderByAggregateInput = {
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
   icon?: Prisma.SortOrder
+  alerts_enabled?: Prisma.SortOrder
+  alert_schedule_type?: Prisma.SortOrder
+  alert_start_time?: Prisma.SortOrder
+  alert_end_time?: Prisma.SortOrder
+  alert_timezone?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -544,6 +678,11 @@ export type GeofenceMinOrderByAggregateInput = {
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
   icon?: Prisma.SortOrder
+  alerts_enabled?: Prisma.SortOrder
+  alert_schedule_type?: Prisma.SortOrder
+  alert_start_time?: Prisma.SortOrder
+  alert_end_time?: Prisma.SortOrder
+  alert_timezone?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -553,6 +692,7 @@ export type GeofenceSumOrderByAggregateInput = {
   center_latitude?: Prisma.SortOrder
   center_longitude?: Prisma.SortOrder
   radius_meters?: Prisma.SortOrder
+  alert_days?: Prisma.SortOrder
 }
 
 export type GeofenceCreateNestedManyWithoutFamilyInput = {
@@ -625,6 +765,15 @@ export type GeofenceUpdateOneRequiredWithoutGeofenceMemberNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GeofenceUpdateToOneWithWhereWithoutGeofenceMemberInput, Prisma.GeofenceUpdateWithoutGeofenceMemberInput>, Prisma.GeofenceUncheckedUpdateWithoutGeofenceMemberInput>
 }
 
+export type GeofenceCreatealert_daysInput = {
+  set: number[]
+}
+
+export type GeofenceUpdatealert_daysInput = {
+  set?: number[]
+  push?: number | number[]
+}
+
 export type GeofenceCreateNestedOneWithoutGeofenceStateInput = {
   create?: Prisma.XOR<Prisma.GeofenceCreateWithoutGeofenceStateInput, Prisma.GeofenceUncheckedCreateWithoutGeofenceStateInput>
   connectOrCreate?: Prisma.GeofenceCreateOrConnectWithoutGeofenceStateInput
@@ -689,6 +838,12 @@ export type GeofenceCreateWithoutFamilyInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -707,6 +862,12 @@ export type GeofenceUncheckedCreateWithoutFamilyInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -754,6 +915,12 @@ export type GeofenceScalarWhereInput = {
   center_longitude?: Prisma.DecimalFilter<"Geofence"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFilter<"Geofence"> | number
   icon?: Prisma.StringNullableFilter<"Geofence"> | string | null
+  alerts_enabled?: Prisma.BoolFilter<"Geofence"> | boolean
+  alert_schedule_type?: Prisma.StringFilter<"Geofence"> | string
+  alert_days?: Prisma.IntNullableListFilter<"Geofence">
+  alert_start_time?: Prisma.DateTimeFilter<"Geofence"> | Date | string
+  alert_end_time?: Prisma.DateTimeFilter<"Geofence"> | Date | string
+  alert_timezone?: Prisma.StringFilter<"Geofence"> | string
   is_active?: Prisma.BoolFilter<"Geofence"> | boolean
   created_at?: Prisma.DateTimeFilter<"Geofence"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Geofence"> | Date | string
@@ -767,6 +934,12 @@ export type GeofenceCreateWithoutGeofenceEventInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -786,6 +959,12 @@ export type GeofenceUncheckedCreateWithoutGeofenceEventInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -817,6 +996,12 @@ export type GeofenceUpdateWithoutGeofenceEventInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -836,6 +1021,12 @@ export type GeofenceUncheckedUpdateWithoutGeofenceEventInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -851,6 +1042,12 @@ export type GeofenceCreateWithoutGeofenceMemberInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -870,6 +1067,12 @@ export type GeofenceUncheckedCreateWithoutGeofenceMemberInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -901,6 +1104,12 @@ export type GeofenceUpdateWithoutGeofenceMemberInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -920,6 +1129,12 @@ export type GeofenceUncheckedUpdateWithoutGeofenceMemberInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -935,6 +1150,12 @@ export type GeofenceCreateWithoutGeofenceStateInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -954,6 +1175,12 @@ export type GeofenceUncheckedCreateWithoutGeofenceStateInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -985,6 +1212,12 @@ export type GeofenceUpdateWithoutGeofenceStateInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1004,6 +1237,12 @@ export type GeofenceUncheckedUpdateWithoutGeofenceStateInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1019,6 +1258,12 @@ export type GeofenceCreateWithoutProfileInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -1037,6 +1282,12 @@ export type GeofenceUncheckedCreateWithoutProfileInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -1080,6 +1331,12 @@ export type GeofenceCreateManyFamilyInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -1093,6 +1350,12 @@ export type GeofenceUpdateWithoutFamilyInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1111,6 +1374,12 @@ export type GeofenceUncheckedUpdateWithoutFamilyInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1128,6 +1397,12 @@ export type GeofenceUncheckedUpdateManyWithoutFamilyInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1142,6 +1417,12 @@ export type GeofenceCreateManyProfileInput = {
   center_longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters: number
   icon?: string | null
+  alerts_enabled?: boolean
+  alert_schedule_type?: string
+  alert_days?: Prisma.GeofenceCreatealert_daysInput | number[]
+  alert_start_time?: Date | string
+  alert_end_time?: Date | string
+  alert_timezone?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -1155,6 +1436,12 @@ export type GeofenceUpdateWithoutProfileInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1173,6 +1460,12 @@ export type GeofenceUncheckedUpdateWithoutProfileInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1190,6 +1483,12 @@ export type GeofenceUncheckedUpdateManyWithoutProfileInput = {
   center_longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   radius_meters?: Prisma.IntFieldUpdateOperationsInput | number
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alerts_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alert_schedule_type?: Prisma.StringFieldUpdateOperationsInput | string
+  alert_days?: Prisma.GeofenceUpdatealert_daysInput | number[]
+  alert_start_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_end_time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alert_timezone?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1254,6 +1553,12 @@ export type GeofenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   center_longitude?: boolean
   radius_meters?: boolean
   icon?: boolean
+  alerts_enabled?: boolean
+  alert_schedule_type?: boolean
+  alert_days?: boolean
+  alert_start_time?: boolean
+  alert_end_time?: boolean
+  alert_timezone?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1275,6 +1580,12 @@ export type GeofenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   center_longitude?: boolean
   radius_meters?: boolean
   icon?: boolean
+  alerts_enabled?: boolean
+  alert_schedule_type?: boolean
+  alert_days?: boolean
+  alert_start_time?: boolean
+  alert_end_time?: boolean
+  alert_timezone?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1292,6 +1603,12 @@ export type GeofenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   center_longitude?: boolean
   radius_meters?: boolean
   icon?: boolean
+  alerts_enabled?: boolean
+  alert_schedule_type?: boolean
+  alert_days?: boolean
+  alert_start_time?: boolean
+  alert_end_time?: boolean
+  alert_timezone?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1309,12 +1626,18 @@ export type GeofenceSelectScalar = {
   center_longitude?: boolean
   radius_meters?: boolean
   icon?: boolean
+  alerts_enabled?: boolean
+  alert_schedule_type?: boolean
+  alert_days?: boolean
+  alert_start_time?: boolean
+  alert_end_time?: boolean
+  alert_timezone?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type GeofenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "created_by" | "name" | "address" | "center_latitude" | "center_longitude" | "radius_meters" | "icon" | "is_active" | "created_at" | "updated_at", ExtArgs["result"]["geofence"]>
+export type GeofenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "created_by" | "name" | "address" | "center_latitude" | "center_longitude" | "radius_meters" | "icon" | "alerts_enabled" | "alert_schedule_type" | "alert_days" | "alert_start_time" | "alert_end_time" | "alert_timezone" | "is_active" | "created_at" | "updated_at", ExtArgs["result"]["geofence"]>
 export type GeofenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   GeofenceEvent?: boolean | Prisma.Geofence$GeofenceEventArgs<ExtArgs>
   GeofenceMember?: boolean | Prisma.Geofence$GeofenceMemberArgs<ExtArgs>
@@ -1351,6 +1674,12 @@ export type $GeofencePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     center_longitude: runtime.Decimal
     radius_meters: number
     icon: string | null
+    alerts_enabled: boolean
+    alert_schedule_type: string
+    alert_days: number[]
+    alert_start_time: Date
+    alert_end_time: Date
+    alert_timezone: string
     is_active: boolean
     created_at: Date
     updated_at: Date
@@ -1791,6 +2120,12 @@ export interface GeofenceFieldRefs {
   readonly center_longitude: Prisma.FieldRef<"Geofence", 'Decimal'>
   readonly radius_meters: Prisma.FieldRef<"Geofence", 'Int'>
   readonly icon: Prisma.FieldRef<"Geofence", 'String'>
+  readonly alerts_enabled: Prisma.FieldRef<"Geofence", 'Boolean'>
+  readonly alert_schedule_type: Prisma.FieldRef<"Geofence", 'String'>
+  readonly alert_days: Prisma.FieldRef<"Geofence", 'Int[]'>
+  readonly alert_start_time: Prisma.FieldRef<"Geofence", 'DateTime'>
+  readonly alert_end_time: Prisma.FieldRef<"Geofence", 'DateTime'>
+  readonly alert_timezone: Prisma.FieldRef<"Geofence", 'String'>
   readonly is_active: Prisma.FieldRef<"Geofence", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"Geofence", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Geofence", 'DateTime'>

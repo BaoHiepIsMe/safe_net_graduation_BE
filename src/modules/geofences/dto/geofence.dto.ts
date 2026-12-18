@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { alertScheduleSchema } from '../geofence-schedule';
 import {
   GEOFENCE_DEFAULT_LIMIT,
   GEOFENCE_ICONS,
@@ -43,6 +44,8 @@ export const createGeofenceSchema = z
     centerLongitude: finite.min(-180).max(180),
     radiusMeters: finite.int().min(1).max(GEOFENCE_MAX_RADIUS_METERS),
     icon: iconSchema.nullable().optional(),
+    alertsEnabled: z.boolean().optional(),
+    alertSchedule: alertScheduleSchema.optional(),
     members: z.array(assignmentSchema).max(100).default([]),
   })
   .strict()
@@ -60,6 +63,8 @@ export const updateGeofenceSchema = z
       .max(GEOFENCE_MAX_RADIUS_METERS)
       .optional(),
     icon: iconSchema.nullable().optional(),
+    alertsEnabled: z.boolean().optional(),
+    alertSchedule: alertScheduleSchema.optional(),
     isActive: z.boolean().optional(),
   })
   .strict()
@@ -104,6 +109,10 @@ export const geofenceEventQuerySchema = z
     geofenceId: uuid.optional(),
     memberId: uuid.optional(),
     eventType: z.enum(['enter', 'exit']).optional(),
+    from: z.iso
+      .datetime({ offset: true })
+      .transform((s) => new Date(s))
+      .optional(),
   })
   .strict();
 

@@ -7,7 +7,10 @@ export const PHONE_COMMAND_TYPES = [
   'ring',
   'stop_ring',
   'warning',
+  'locate',
 ] as const;
+/** "Làm mới vị trí ngay" reaches at most this many of a member's phones. */
+export const LOCATE_MAX_DEVICES = 3;
 export const PHONE_COMMAND_STATUSES = [
   'pending',
   'sent',
@@ -16,3 +19,5 @@ export const PHONE_COMMAND_STATUSES = [
 ] as const;
 export const PHONE_ACK_STATUSES = ['completed', 'failed'] as const;
 export const PHONE_TRANSACTION_RETRY_LIMIT = 3;
+/** Most apps one child may have a per-app limit on at a time. */
+export const PHONE_APP_LIMIT_MAX = 50;

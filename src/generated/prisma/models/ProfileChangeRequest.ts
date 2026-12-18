@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model ProfileChangeRequest
- * The daily morning prepaid SIM balance read on the user's phone.
- * A date-of-birth change that would move a family member across the
- * 18-year line; it waits for one of their care managers.
+ * 
  */
 export type ProfileChangeRequestModel = runtime.Types.Result.DefaultSelection<Prisma.$ProfileChangeRequestPayload>
 
@@ -30,6 +28,7 @@ export type ProfileChangeRequestMinAggregateOutputType = {
   id: string | null
   userId: string | null
   field: string | null
+  rejectionReason: string | null
   requestedDateOfBirth: Date | null
   previousDateOfBirth: Date | null
   status: string | null
@@ -44,6 +43,7 @@ export type ProfileChangeRequestMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   field: string | null
+  rejectionReason: string | null
   requestedDateOfBirth: Date | null
   previousDateOfBirth: Date | null
   status: string | null
@@ -58,6 +58,7 @@ export type ProfileChangeRequestCountAggregateOutputType = {
   id: number
   userId: number
   field: number
+  rejectionReason: number
   requestedDateOfBirth: number
   previousDateOfBirth: number
   status: number
@@ -74,6 +75,7 @@ export type ProfileChangeRequestMinAggregateInputType = {
   id?: true
   userId?: true
   field?: true
+  rejectionReason?: true
   requestedDateOfBirth?: true
   previousDateOfBirth?: true
   status?: true
@@ -88,6 +90,7 @@ export type ProfileChangeRequestMaxAggregateInputType = {
   id?: true
   userId?: true
   field?: true
+  rejectionReason?: true
   requestedDateOfBirth?: true
   previousDateOfBirth?: true
   status?: true
@@ -102,6 +105,7 @@ export type ProfileChangeRequestCountAggregateInputType = {
   id?: true
   userId?: true
   field?: true
+  rejectionReason?: true
   requestedDateOfBirth?: true
   previousDateOfBirth?: true
   status?: true
@@ -189,6 +193,7 @@ export type ProfileChangeRequestGroupByOutputType = {
   id: string
   userId: string
   field: string
+  rejectionReason: string | null
   requestedDateOfBirth: Date | null
   previousDateOfBirth: Date | null
   status: string
@@ -224,6 +229,7 @@ export type ProfileChangeRequestWhereInput = {
   id?: Prisma.UuidFilter<"ProfileChangeRequest"> | string
   userId?: Prisma.UuidFilter<"ProfileChangeRequest"> | string
   field?: Prisma.StringFilter<"ProfileChangeRequest"> | string
+  rejectionReason?: Prisma.StringNullableFilter<"ProfileChangeRequest"> | string | null
   requestedDateOfBirth?: Prisma.DateTimeNullableFilter<"ProfileChangeRequest"> | Date | string | null
   previousDateOfBirth?: Prisma.DateTimeNullableFilter<"ProfileChangeRequest"> | Date | string | null
   status?: Prisma.StringFilter<"ProfileChangeRequest"> | string
@@ -240,6 +246,7 @@ export type ProfileChangeRequestOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   field?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedDateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   previousDateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -259,6 +266,7 @@ export type ProfileChangeRequestWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProfileChangeRequestWhereInput | Prisma.ProfileChangeRequestWhereInput[]
   userId?: Prisma.UuidFilter<"ProfileChangeRequest"> | string
   field?: Prisma.StringFilter<"ProfileChangeRequest"> | string
+  rejectionReason?: Prisma.StringNullableFilter<"ProfileChangeRequest"> | string | null
   requestedDateOfBirth?: Prisma.DateTimeNullableFilter<"ProfileChangeRequest"> | Date | string | null
   previousDateOfBirth?: Prisma.DateTimeNullableFilter<"ProfileChangeRequest"> | Date | string | null
   status?: Prisma.StringFilter<"ProfileChangeRequest"> | string
@@ -275,6 +283,7 @@ export type ProfileChangeRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   field?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedDateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   previousDateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -295,6 +304,7 @@ export type ProfileChangeRequestScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"ProfileChangeRequest"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"ProfileChangeRequest"> | string
   field?: Prisma.StringWithAggregatesFilter<"ProfileChangeRequest"> | string
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"ProfileChangeRequest"> | string | null
   requestedDateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileChangeRequest"> | Date | string | null
   previousDateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileChangeRequest"> | Date | string | null
   status?: Prisma.StringWithAggregatesFilter<"ProfileChangeRequest"> | string
@@ -308,6 +318,7 @@ export type ProfileChangeRequestScalarWhereWithAggregatesInput = {
 export type ProfileChangeRequestCreateInput = {
   id?: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -323,6 +334,7 @@ export type ProfileChangeRequestUncheckedCreateInput = {
   id?: string
   userId: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -336,6 +348,7 @@ export type ProfileChangeRequestUncheckedCreateInput = {
 export type ProfileChangeRequestUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -351,6 +364,7 @@ export type ProfileChangeRequestUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -365,6 +379,7 @@ export type ProfileChangeRequestCreateManyInput = {
   id?: string
   userId: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -378,6 +393,7 @@ export type ProfileChangeRequestCreateManyInput = {
 export type ProfileChangeRequestUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -391,6 +407,7 @@ export type ProfileChangeRequestUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -415,6 +432,7 @@ export type ProfileChangeRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   field?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   requestedDateOfBirth?: Prisma.SortOrder
   previousDateOfBirth?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -429,6 +447,7 @@ export type ProfileChangeRequestMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   field?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   requestedDateOfBirth?: Prisma.SortOrder
   previousDateOfBirth?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -443,6 +462,7 @@ export type ProfileChangeRequestMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   field?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   requestedDateOfBirth?: Prisma.SortOrder
   previousDateOfBirth?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -540,6 +560,7 @@ export type ProfileChangeRequestUncheckedUpdateManyWithoutDeciderNestedInput = {
 export type ProfileChangeRequestCreateWithoutUserInput = {
   id?: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -553,6 +574,7 @@ export type ProfileChangeRequestCreateWithoutUserInput = {
 export type ProfileChangeRequestUncheckedCreateWithoutUserInput = {
   id?: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -576,6 +598,7 @@ export type ProfileChangeRequestCreateManyUserInputEnvelope = {
 export type ProfileChangeRequestCreateWithoutDeciderInput = {
   id?: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -590,6 +613,7 @@ export type ProfileChangeRequestUncheckedCreateWithoutDeciderInput = {
   id?: string
   userId: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -632,6 +656,7 @@ export type ProfileChangeRequestScalarWhereInput = {
   id?: Prisma.UuidFilter<"ProfileChangeRequest"> | string
   userId?: Prisma.UuidFilter<"ProfileChangeRequest"> | string
   field?: Prisma.StringFilter<"ProfileChangeRequest"> | string
+  rejectionReason?: Prisma.StringNullableFilter<"ProfileChangeRequest"> | string | null
   requestedDateOfBirth?: Prisma.DateTimeNullableFilter<"ProfileChangeRequest"> | Date | string | null
   previousDateOfBirth?: Prisma.DateTimeNullableFilter<"ProfileChangeRequest"> | Date | string | null
   status?: Prisma.StringFilter<"ProfileChangeRequest"> | string
@@ -661,6 +686,7 @@ export type ProfileChangeRequestUpdateManyWithWhereWithoutDeciderInput = {
 export type ProfileChangeRequestCreateManyUserInput = {
   id?: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -675,6 +701,7 @@ export type ProfileChangeRequestCreateManyDeciderInput = {
   id?: string
   userId: string
   field?: string
+  rejectionReason?: string | null
   requestedDateOfBirth?: Date | string | null
   previousDateOfBirth?: Date | string | null
   status?: string
@@ -687,6 +714,7 @@ export type ProfileChangeRequestCreateManyDeciderInput = {
 export type ProfileChangeRequestUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -700,6 +728,7 @@ export type ProfileChangeRequestUpdateWithoutUserInput = {
 export type ProfileChangeRequestUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -713,6 +742,7 @@ export type ProfileChangeRequestUncheckedUpdateWithoutUserInput = {
 export type ProfileChangeRequestUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -726,6 +756,7 @@ export type ProfileChangeRequestUncheckedUpdateManyWithoutUserInput = {
 export type ProfileChangeRequestUpdateWithoutDeciderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -740,6 +771,7 @@ export type ProfileChangeRequestUncheckedUpdateWithoutDeciderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -753,6 +785,7 @@ export type ProfileChangeRequestUncheckedUpdateManyWithoutDeciderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   field?: Prisma.StringFieldUpdateOperationsInput | string
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   previousDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -768,6 +801,7 @@ export type ProfileChangeRequestSelect<ExtArgs extends runtime.Types.Extensions.
   id?: boolean
   userId?: boolean
   field?: boolean
+  rejectionReason?: boolean
   requestedDateOfBirth?: boolean
   previousDateOfBirth?: boolean
   status?: boolean
@@ -784,6 +818,7 @@ export type ProfileChangeRequestSelectCreateManyAndReturn<ExtArgs extends runtim
   id?: boolean
   userId?: boolean
   field?: boolean
+  rejectionReason?: boolean
   requestedDateOfBirth?: boolean
   previousDateOfBirth?: boolean
   status?: boolean
@@ -800,6 +835,7 @@ export type ProfileChangeRequestSelectUpdateManyAndReturn<ExtArgs extends runtim
   id?: boolean
   userId?: boolean
   field?: boolean
+  rejectionReason?: boolean
   requestedDateOfBirth?: boolean
   previousDateOfBirth?: boolean
   status?: boolean
@@ -816,6 +852,7 @@ export type ProfileChangeRequestSelectScalar = {
   id?: boolean
   userId?: boolean
   field?: boolean
+  rejectionReason?: boolean
   requestedDateOfBirth?: boolean
   previousDateOfBirth?: boolean
   status?: boolean
@@ -826,7 +863,7 @@ export type ProfileChangeRequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "field" | "requestedDateOfBirth" | "previousDateOfBirth" | "status" | "expiresAt" | "decidedBy" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileChangeRequest"]>
+export type ProfileChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "field" | "rejectionReason" | "requestedDateOfBirth" | "previousDateOfBirth" | "status" | "expiresAt" | "decidedBy" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileChangeRequest"]>
 export type ProfileChangeRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   decider?: boolean | Prisma.ProfileChangeRequest$deciderArgs<ExtArgs>
@@ -850,6 +887,7 @@ export type $ProfileChangeRequestPayload<ExtArgs extends runtime.Types.Extension
     id: string
     userId: string
     field: string
+    rejectionReason: string | null
     requestedDateOfBirth: Date | null
     previousDateOfBirth: Date | null
     status: string
@@ -1286,6 +1324,7 @@ export interface ProfileChangeRequestFieldRefs {
   readonly id: Prisma.FieldRef<"ProfileChangeRequest", 'String'>
   readonly userId: Prisma.FieldRef<"ProfileChangeRequest", 'String'>
   readonly field: Prisma.FieldRef<"ProfileChangeRequest", 'String'>
+  readonly rejectionReason: Prisma.FieldRef<"ProfileChangeRequest", 'String'>
   readonly requestedDateOfBirth: Prisma.FieldRef<"ProfileChangeRequest", 'DateTime'>
   readonly previousDateOfBirth: Prisma.FieldRef<"ProfileChangeRequest", 'DateTime'>
   readonly status: Prisma.FieldRef<"ProfileChangeRequest", 'String'>

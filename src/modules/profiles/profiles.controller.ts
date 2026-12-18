@@ -23,6 +23,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
   ApiStandardErrors,
   biometricDataSchema,
+  mutedPushCategoriesSchema,
   profileDataSchema,
   settingsDataSchema,
   successSchema,
@@ -103,6 +104,7 @@ export class ProfilesController {
         locationVisibility: { type: 'string', enum: ['all', 'selected'] },
         notifyOnZoneExit: { type: 'boolean' },
         notifyOnSignalLost: { type: 'boolean' },
+        mutedPushCategories: mutedPushCategoriesSchema,
         darkMode: { type: 'boolean' },
         theme: { type: 'string', enum: ['light', 'dark', 'system'] },
         quietHoursStart: {

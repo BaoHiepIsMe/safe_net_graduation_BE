@@ -30,6 +30,25 @@ export const FALL_OUTCOME_STATUS = {
 
 /** Falls a care manager still has to look at. */
 export const FALL_OPEN_STATUSES = ['detected', 'sos_sent'] as const;
+/** Every stored status, as the summary counts them. */
+export const FALL_STATUSES = [
+  'detected',
+  'sos_sent',
+  'confirmed_ok',
+  'resolved',
+  'false_alarm',
+] as const;
+export type FallStatus = (typeof FALL_STATUSES)[number];
 /** What a care manager may set afterwards. */
 export const FALL_REVIEW_STATUSES = ['resolved', 'false_alarm'] as const;
 export type FallReviewStatus = (typeof FALL_REVIEW_STATUSES)[number];
+
+/** How often the server looks for open falls whose alert write failed. */
+export const FALL_NOTIFICATION_REPAIR_INTERVAL_MS = 30 * 1000;
+
+/** Private Storage bucket of camera fall snapshots (service role only). */
+export const FALL_SNAPSHOT_BUCKET = 'fall-snapshots';
+/** Largest snapshot accepted; the bucket enforces the same limit. */
+export const FALL_SNAPSHOT_MAX_BYTES = 512 * 1024;
+/** How long a signed snapshot URL handed to the app stays valid. */
+export const FALL_SNAPSHOT_URL_TTL_SECONDS = 10 * 60;

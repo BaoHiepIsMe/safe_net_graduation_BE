@@ -15,6 +15,20 @@ export const reportSimBalanceBodySchema = {
       description: 'Ngày kiểm tra theo giờ Việt Nam (hôm nay ±1 ngày).',
     },
     deviceId: { type: 'string', format: 'uuid' },
+    checkedAt: {
+      type: 'string',
+      format: 'date-time',
+      description:
+        'Thời điểm thực hiện kiểm tra, cùng ngày Việt Nam với checkedOn.',
+    },
+    simSlot: {
+      type: 'integer',
+      minimum: 0,
+      maximum: 7,
+      description: 'Chỉ số khe SIM bắt đầu từ 0.',
+    },
+    carrierName: { type: 'string', maxLength: 64 },
+    ussdCode: { type: 'string', maxLength: 20, pattern: '^[*#0-9]{1,20}$' },
     balanceVnd: { type: 'integer', minimum: 0, maximum: 100000000 },
     ussdText: { type: 'string', minLength: 1, maxLength: 640 },
   },

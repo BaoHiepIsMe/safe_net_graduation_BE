@@ -27,6 +27,22 @@ export const dobChangeRequestSchema = {
     id: { type: 'string', format: 'uuid' },
     userId: { type: 'string', format: 'uuid' },
     memberName: { type: 'string', nullable: true },
+    avatarUrl: { type: 'string', nullable: true },
+    gender: { type: 'string', nullable: true },
+    relation: {
+      type: 'object',
+      nullable: true,
+      description:
+        'Người gửi là ai với người xem, trong gia đình chung cũ nhất. Null với chính người gửi hoặc khi không có gia đình chung.',
+      properties: {
+        kinship: {
+          type: 'string',
+          nullable: true,
+          description: 'Mã quan hệ như danh sách thành viên trả về.',
+        },
+        familyLabel: { type: 'string', nullable: true },
+      },
+    },
     status: {
       type: 'string',
       enum: ['pending', 'approved', 'rejected', 'cancelled', 'expired'],
@@ -40,6 +56,7 @@ export const dobChangeRequestSchema = {
     expiresAt: { type: 'string', format: 'date-time' },
     decidedAt: { type: 'string', format: 'date-time', nullable: true },
     decidedByName: { type: 'string', nullable: true },
+    rejectionReason: { type: 'string', nullable: true, maxLength: 500 },
     canDecide: {
       type: 'boolean',
       description: 'Người xem là người quản lý chăm sóc và yêu cầu còn mở.',
@@ -71,7 +88,13 @@ export function ApiDecideDobChangeRequest(approve: boolean) {
     }),
     requestParam,
     ApiBody({
-      schema: { type: 'object', additionalProperties: false, properties: {} },
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: approve
+          ? {}
+          : { reason: { type: 'string', maxLength: 500 } },
+      },
     }),
     ApiResponse({ status: 200, schema: successSchema(dobChangeRequestSchema) }),
     ApiStandardErrors(400, 401, 404, 409, 429, 500),

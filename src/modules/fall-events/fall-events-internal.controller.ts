@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Param, Post, Put, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -12,11 +12,22 @@ import { Public } from '../../common/decorators/public.decorator';
 import { CameraServiceGuard } from '../../common/guards/camera-service.guard';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ApiStandardErrors } from '../../common/swagger/api-docs';
-import { cameraFallParamSchema, cameraFallSchema } from './dto/fall-event.dto';
-import type { CameraFallDto, CameraFallParam } from './dto/fall-event.dto';
+import {
+  cameraFallParamSchema,
+  cameraFallSchema,
+  cameraFallSnapshotParamSchema,
+  cameraFallSnapshotSchema,
+} from './dto/fall-event.dto';
+import type {
+  CameraFallDto,
+  CameraFallParam,
+  CameraFallSnapshotDto,
+  CameraFallSnapshotParam,
+} from './dto/fall-event.dto';
 import { FallEventsService } from './fall-events.service';
 import {
   cameraFallBodySchema,
+  cameraFallSnapshotBodySchema,
   fallEventSuccessSchema,
 } from './fall-events.swagger';
 
@@ -42,5 +53,27 @@ export class FallEventsInternalController {
     @Body(new ZodValidationPipe(cameraFallSchema)) dto: CameraFallDto,
   ) {
     return this.service.reportFromCamera(params.cameraId, dto);
+  }
+
+  @Put(':cameraId/fall-events/:fallEventId/snapshot')
+  @ApiOperation({
+    summary: 'The camera AI attaches the frame it saw to a fall it reported',
+  })
+  @ApiParam({ name: 'cameraId', format: 'uuid' })
+  @ApiParam({ name: 'fallEventId', format: 'uuid' })
+  @ApiBody({ schema: cameraFallSnapshotBodySchema })
+  @ApiResponse({ status: 200, schema: fallEventSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 500, 503)
+  attachSnapshot(
+    @Param(new ZodValidationPipe(cameraFallSnapshotParamSchema))
+    params: CameraFallSnapshotParam,
+    @Body(new ZodValidationPipe(cameraFallSnapshotSchema))
+    dto: CameraFallSnapshotDto,
+  ) {
+    return this.service.attachCameraSnapshot(
+      params.cameraId,
+      params.fallEventId,
+      dto,
+    );
   }
 }

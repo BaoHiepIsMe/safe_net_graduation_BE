@@ -30,6 +30,7 @@ import {
   reminderLogParamSchema,
   reminderLogQuerySchema,
   reminderParamSchema,
+  snoozeReminderLogSchema,
   upcomingReminderQuerySchema,
   updateReminderSchema,
 } from './dto/reminder.dto';
@@ -41,6 +42,7 @@ import type {
   ReminderLogParam,
   ReminderLogQueryDto,
   ReminderParam,
+  SnoozeReminderLogDto,
   UpcomingReminderQueryDto,
   UpdateReminderDto,
 } from './dto/reminder.dto';
@@ -137,6 +139,51 @@ export class RemindersController {
     dto: CompleteReminderLogDto,
   ) {
     return this.service.complete(user.id, params.logId, dto);
+  }
+
+  @Post('logs/:logId/snooze')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Recipient snoozes a due reminder; it is pushed again later',
+  })
+  @ApiParam({ name: 'logId', format: 'uuid' })
+  @ApiStandardErrors(400, 401, 404, 422, 429, 500)
+  snooze(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(reminderLogParamSchema))
+    params: ReminderLogParam,
+    @Body(new ZodValidationPipe(snoozeReminderLogSchema))
+    dto: SnoozeReminderLogDto,
+  ) {
+    return this.service.snooze(user.id, params.logId, dto);
+  }
+
+  @Post('logs/:logId/resend')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Request another reminder without extending its deadline',
+  })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500)
+  resend(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(reminderLogParamSchema))
+    params: ReminderLogParam,
+  ) {
+    return this.service.careAction(user.id, params.logId, 'resend');
+  }
+
+  @Patch('logs/:logId/complete-on-behalf')
+  @ApiOperation({
+    summary: 'Care manager confirms on behalf, recording the actor',
+  })
+  @ApiResponse({ status: 200, schema: reminderLogSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500)
+  completeOnBehalf(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(reminderLogParamSchema))
+    params: ReminderLogParam,
+  ) {
+    return this.service.careAction(user.id, params.logId, 'complete');
   }
 
   @Get(':reminderId/logs')

@@ -165,3 +165,21 @@ export function resolveUiMode(
   if (isSenior(dateOfBirth, now)) return 'assisted';
   return 'adult';
 }
+
+/**
+ * The interface after a date of birth is applied: under 13 always the kid
+ * interface; 13 or older leaves the kid interface for the standard one.
+ * Undefined when the current interface stays.
+ */
+export function uiModeAfterDobChange(
+  currentUiMode: string | null | undefined,
+  dateOfBirth: Date | string | null | undefined,
+  now: Date = new Date(),
+): UiMode | undefined {
+  if (isUnder13(dateOfBirth, now)) {
+    return currentUiMode === 'kid' ? undefined : 'kid';
+  }
+  return currentUiMode === 'kid'
+    ? resolveUiMode(dateOfBirth, null, now)
+    : undefined;
+}

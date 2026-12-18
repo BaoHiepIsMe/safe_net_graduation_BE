@@ -69,6 +69,7 @@ describe('ChatRepository authorization and concurrency controls', () => {
       where: {
         id: CLIENT,
         conversationId: CONVERSATION,
+        privateHides: { none: { userId: A } },
         createdAt: { gte: joinedAt },
       },
       select: { id: true, createdAt: true },
@@ -77,6 +78,7 @@ describe('ChatRepository authorization and concurrency controls', () => {
       expect.objectContaining({
         where: {
           conversationId: CONVERSATION,
+          privateHides: { none: { userId: A } },
           createdAt: { gte: joinedAt },
           OR: [
             { createdAt: { gt: anchorAt } },
@@ -145,9 +147,10 @@ describe('ChatRepository authorization and concurrency controls', () => {
     function setup(existing: unknown = null) {
       const prisma: any = {
         conversationMember: {
-          findFirst: jest
-            .fn()
-            .mockResolvedValue({ conversation: { familyId: FAMILY } }),
+          findFirst: jest.fn().mockResolvedValue({
+            joinedAt: new Date(0),
+            conversation: { familyId: FAMILY },
+          }),
           findMany: jest.fn().mockResolvedValue([{ userId: A }, { userId: B }]),
         },
         message: {
@@ -175,7 +178,15 @@ describe('ChatRepository authorization and concurrency controls', () => {
       expect(prisma.$transaction).not.toHaveBeenCalled();
       expect(prisma.conversation.update).toHaveBeenCalledWith({
         where: { id: CONVERSATION },
-        data: { updatedAt: row.createdAt },
+        data: {
+          updatedAt: row.createdAt,
+          members: {
+            updateMany: {
+              where: { hiddenAt: { lt: row.createdAt } },
+              data: { hiddenAt: null },
+            },
+          },
+        },
       });
       expect(prisma.conversationMember.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -275,8 +286,10 @@ describe('ChatRepository authorization and concurrency controls', () => {
       where: {
         id: MEMBER,
         conversationId: CONVERSATION,
+        privateHides: { none: { userId: A } },
         createdAt: { gte: joinedAt },
         deletedAt: null,
+        type: { not: 'system' },
       },
       select: { id: true },
     });

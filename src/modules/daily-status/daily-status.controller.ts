@@ -1,4 +1,13 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  Query,
+  Post,
+  HttpCode,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -15,11 +24,13 @@ import {
   dailyStatusHistoryQuerySchema,
   dailyStatusMemberParamSchema,
   dailyStatusParamSchema,
+  dailyStatusTodayQuerySchema,
 } from './dto/daily-status.dto';
 import type {
   DailyStatusHistoryQueryDto,
   DailyStatusMemberParam,
   DailyStatusParam,
+  DailyStatusTodayQueryDto,
 } from './dto/daily-status.dto';
 import { DailyStatusService } from './daily-status.service';
 import {
@@ -66,6 +77,60 @@ export class DailyStatusController {
     params: DailyStatusParam,
   ) {
     return this.service.detail(user.id, params.reportId);
+  }
+
+  @Post('families/:familyId/members/:memberId/daily-status/today/analysis')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 4, ttl: 60000 } })
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary:
+      'Analyze authorized daily totals on demand. Returns facts even when Gemini is unavailable.',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiParam({ name: 'memberId', format: 'uuid' })
+  @ApiQuery({ name: 'timezone', required: false, example: 'Asia/Ho_Chi_Minh' })
+  @ApiResponse({ status: 200, schema: dailyStatusDetailSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 429, 500)
+  analyzeToday(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(dailyStatusMemberParamSchema))
+    params: DailyStatusMemberParam,
+    @Query(new ZodValidationPipe(dailyStatusTodayQuerySchema))
+    query: DailyStatusTodayQueryDto,
+  ) {
+    return this.service.analyzeToday(
+      user.id,
+      params.familyId,
+      params.memberId,
+      query.timezone,
+    );
+  }
+
+  @Get('families/:familyId/members/:memberId/daily-status/today')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary:
+      'Read the current day through now without writing a final snapshot',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiParam({ name: 'memberId', format: 'uuid' })
+  @ApiQuery({ name: 'timezone', required: false, example: 'Asia/Ho_Chi_Minh' })
+  @ApiResponse({ status: 200, schema: dailyStatusDetailSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 429, 500)
+  today(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(dailyStatusMemberParamSchema))
+    params: DailyStatusMemberParam,
+    @Query(new ZodValidationPipe(dailyStatusTodayQuerySchema))
+    query: DailyStatusTodayQueryDto,
+  ) {
+    return this.service.today(
+      user.id,
+      params.familyId,
+      params.memberId,
+      query.timezone,
+    );
   }
 
   @Get('families/:familyId/members/:memberId/daily-status')

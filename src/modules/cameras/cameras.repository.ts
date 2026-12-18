@@ -18,9 +18,12 @@ export const internalCameraSelect = {
   status: true,
   vendor: true,
   fallDetectionEnabled: true,
+  familyAlertsEnabled: true,
   registerDeviceId: true,
   connectionStatus: true,
   pairingExpiresAt: true,
+  /** Only whether a login is on file; the sealed secret is never selected here. */
+  gatewayUsername: true,
   lastOnlineAt: true,
   model: true,
   monitoredMembers: {
@@ -230,12 +233,19 @@ export class CamerasRepository {
           name: dto.name,
           locationLabel: dto.locationLabel,
           connectionUrl: gateway ? undefined : dto.connectionUrl,
+          ...(dto.familyAlertsEnabled === undefined
+            ? {}
+            : { familyAlertsEnabled: dto.familyAlertsEnabled }),
           ...(dto.fallDetectionEnabled === undefined
             ? {}
             : { fallDetectionEnabled: dto.fallDetectionEnabled }),
           ...(dto.isActive === undefined
             ? {}
             : { status: dto.isActive ? 'active' : 'inactive' }),
+          // A removed camera keeps no login for the gateway.
+          ...(dto.isActive === false
+            ? { gatewayUsername: null, gatewaySecret: null }
+            : {}),
           updatedAt: new Date(),
         },
         select: internalCameraSelect,
@@ -294,8 +304,46 @@ export class CamerasRepository {
         familyId: true,
         registerDeviceId: true,
         fallDetectionEnabled: true,
+        gatewaySecret: true,
       },
       orderBy: { id: 'asc' },
+    });
+  }
+
+  /**
+   * Stores the sealed login of an active gateway camera, replacing any
+   * earlier one. [seal] gets the camera id the seal is bound to.
+   */
+  async saveLogin(
+    userId: string,
+    familyId: string,
+    cameraId: string,
+    username: string,
+    seal: (cameraId: string) => string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockCamera(tx, cameraId);
+      if (!(await this.findCameraAdmin(tx, userId, familyId))) {
+        return { outcome: 'forbidden' as const };
+      }
+      const existing = await tx.camera.findFirst({
+        where: { id: cameraId, familyId },
+        select: { id: true, status: true, vendor: true },
+      });
+      if (!existing) return { outcome: 'not_found' as const };
+      if (existing.vendor !== 'dahua' || existing.status !== 'active') {
+        return { outcome: 'invalid_configuration' as const };
+      }
+      await tx.camera.update({
+        where: { id: existing.id },
+        data: {
+          gatewayUsername: username,
+          gatewaySecret: seal(existing.id),
+          updatedAt: new Date(),
+        },
+        select: { id: true },
+      });
+      return { outcome: 'saved' as const };
     });
   }
 

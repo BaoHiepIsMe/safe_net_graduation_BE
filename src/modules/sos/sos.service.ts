@@ -9,6 +9,7 @@ import {
   ValidationError,
 } from '../../common/errors/app.error';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { NotificationRepairScan } from '../notifications/notification-repair-scan';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   CreateSosContactDto,
@@ -26,7 +27,7 @@ import {
   SOS_RESOLVED_EVENT,
   SosStatus,
 } from './sos.constants';
-import { bestSosLocation, mapSosEvent } from './sos.mapper';
+import { bestSosLocation, mapSosEvent, sosRecipientCount } from './sos.mapper';
 import { SosRepository } from './sos.repository';
 
 const cursorSchema = z
@@ -39,6 +40,8 @@ const cursorSchema = z
 @Injectable()
 export class SosService {
   private readonly logger = new Logger(SosService.name);
+
+  private readonly repairScan = new NotificationRepairScan();
 
   constructor(
     private readonly repository: SosRepository,
@@ -102,23 +105,14 @@ export class SosService {
       throw new NotFoundError('Device not found', ErrorCode.DEVICE_NOT_FOUND);
     }
 
-    // A new incident tells every recipient. A retry tells only those whose
-    // notification it had to create (an earlier attempt failed after the
-    // incident committed), so nobody is alerted twice.
+    // Use the recipients checked during notification creation, not the older
+    // incident snapshot. The sender's devices also hear about a new SOS.
     const emitCreated = (
       created: ReadonlyArray<{ recipientUserId: string }>,
     ) => {
-      if (result.outcome === 'created') {
-        this.emitSosCreated(
-          result.event,
-          result.event.recipients.map((item) => item.recipientUserId),
-        );
-      } else if (created.length > 0) {
-        this.emitSosCreated(
-          result.event,
-          created.map((item) => item.recipientUserId),
-        );
-      }
+      const recipients = created.map((item) => item.recipientUserId);
+      if (result.outcome === 'created') recipients.push(userId);
+      if (recipients.length > 0) this.emitSosCreated(result.event, recipients);
     };
     try {
       await this.notifications.processSosEvent(result.event.id, emitCreated);
@@ -129,19 +123,60 @@ export class SosService {
     return this.mapEvent(result.event, userId);
   }
 
+  /**
+   * Stores the SOS notifications a trigger could not store after its
+   * incident committed, for the repair scheduler. Recipients alerted here
+   * also get `sos.created`; creation is idempotent per recipient, so nobody
+   * is alerted twice. One failure never stops the others.
+   */
+  async repairMissingNotifications(now = new Date()) {
+    const ids = this.repairScan.ids(now, (from, to, limit, after) =>
+      this.repository.listEventIdsMissingNotifications(from, to, limit, after),
+    );
+    let repaired = 0;
+    for await (const id of ids) {
+      try {
+        const event = await this.repository.findForRealtime(id);
+        if (event?.status !== 'active') continue;
+        const created = await this.notifications.processSosEvent(
+          id,
+          (stored) => {
+            if (stored.length === 0) return;
+            this.emitSosCreated(
+              event,
+              stored.map((item) => item.recipientUserId),
+            );
+          },
+        );
+        repaired += created.length;
+      } catch {
+        this.logger.warn('SOS notification repair failed');
+      }
+    }
+    return repaired;
+  }
+
   async history(userId: string, query: SosHistoryQueryDto) {
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
-    const rows = await this.repository.listHistory(userId, query, cursor);
+    const [rows, summary] = await Promise.all([
+      this.repository.listHistory(userId, query, cursor),
+      // Counts only with the first page; later pages keep the same totals.
+      cursor ? null : this.repository.countHistory(userId, query.scope),
+    ]);
     const hasMore = rows.length > query.limit;
     const pageRows = hasMore ? rows.slice(0, query.limit) : rows;
     const last = pageRows.at(-1);
     return {
-      data: pageRows.map((row) => this.mapEvent(row, userId)),
+      data: pageRows.map((row) => ({
+        ...this.mapEvent(row, userId),
+        recipientCount: sosRecipientCount(row),
+      })),
       pagination: {
         limit: query.limit,
         nextCursor: hasMore && last ? this.encodeCursor(last) : null,
         hasMore,
       },
+      ...(summary ? { summary } : {}),
     };
   }
 

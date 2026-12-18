@@ -1,6 +1,16 @@
 import { z } from 'zod';
+
+export const rejectJoinRequestSchema = z
+  .object({ reason: z.string().trim().max(500).optional() })
+  .strict()
+  .default({});
 import { pagePaginationSchema } from '../../../common/dto/pagination.dto';
-import { FAMILY_LABELS } from '../families.constants';
+import {
+  FAMILY_LABELS,
+  JOIN_SOURCES,
+  resolveIsHired,
+} from '../families.constants';
+import { kinLinkSpecSchema } from './kin-link.dto';
 
 const familyNameSchema = z.string().trim().min(2).max(100);
 const displayNameSchema = z.string().trim().min(1).max(100);
@@ -54,6 +64,7 @@ export const createFamilySchema = z
     avatarUrl: z.string().trim().url().max(2048).nullable().optional(),
     familyLabel: z.enum(FAMILY_LABELS),
     displayName: displayNameSchema.optional(),
+    isHired: z.boolean().optional(),
   })
   .strict();
 
@@ -61,6 +72,7 @@ export const updateFamilySchema = z
   .object({
     familyName: familyNameSchema.optional(),
     avatarUrl: z.string().trim().url().max(2048).nullable().optional(),
+    requireApproval: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
@@ -75,10 +87,13 @@ export const createInvitationSchema = z
     displayName: displayNameSchema.optional(),
     canManageCare: z.boolean().optional(),
     isCareRecipient: z.boolean().optional(),
+    isHired: z.boolean().optional(),
+    kinLink: kinLinkSpecSchema.optional(),
     careScopeMemberIds: careScopeMemberIdsSchema.optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
+    const hired = resolveIsHired(value.familyLabel, value.isHired);
     if (Boolean(value.email) === Boolean(value.phoneNumber)) {
       ctx.addIssue({
         code: 'custom',
@@ -87,7 +102,7 @@ export const createInvitationSchema = z
       });
     }
     if (
-      value.familyLabel === 'caregiver' &&
+      hired &&
       (!value.careScopeMemberIds || value.careScopeMemberIds.length === 0)
     ) {
       ctx.addIssue({
@@ -98,7 +113,7 @@ export const createInvitationSchema = z
       });
     }
     if (
-      value.familyLabel !== 'caregiver' &&
+      !hired &&
       value.careScopeMemberIds &&
       value.careScopeMemberIds.length > 0
     ) {
@@ -116,6 +131,12 @@ export const joinFamilySchema = z
     code: z.string().trim().min(1).max(20),
     familyLabel: z.enum(FAMILY_LABELS),
     displayName: displayNameSchema.optional(),
+    isHired: z.boolean().optional(),
+    kinLink: kinLinkSpecSchema.optional(),
+    /** A note for the admins (Figma 01.12). */
+    message: z.string().trim().min(1).max(300).optional(),
+    /** How the code was found: typed or scanned. */
+    source: z.enum(JOIN_SOURCES).optional(),
   })
   .strict();
 
@@ -125,6 +146,8 @@ export const approveJoinRequestSchema = z
     displayName: displayNameSchema.nullable().optional(),
     canManageCare: z.boolean().optional(),
     isCareRecipient: z.boolean().optional(),
+    isHired: z.boolean().optional(),
+    kinLink: kinLinkSpecSchema.optional(),
     careScopeMemberIds: careScopeMemberIdsSchema.optional(),
   })
   .strict();
@@ -139,8 +162,13 @@ export const updateFamilyMemberSchema = z
     displayName: displayNameSchema.nullable().optional(),
     canManageCare: z.boolean().optional(),
     isCareRecipient: z.boolean().optional(),
+    isHired: z.boolean().optional(),
     careScopeMemberIds: careScopeMemberIdsSchema.optional(),
     locationSharingEnabled: z.boolean().optional(),
+    canViewLocation: z.boolean().optional(),
+    receivesAlerts: z.boolean().optional(),
+    canApproveMembers: z.boolean().optional(),
+    canManageZones: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

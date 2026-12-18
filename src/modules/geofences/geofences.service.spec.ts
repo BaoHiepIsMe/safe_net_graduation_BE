@@ -21,6 +21,12 @@ const row = {
   center_longitude: new Prisma.Decimal(106.6),
   radius_meters: 100,
   is_active: true,
+  alerts_enabled: true,
+  alert_schedule_type: 'always',
+  alert_days: [1, 2, 3, 4, 5, 6, 7],
+  alert_start_time: new Date('1970-01-01T00:00:00Z'),
+  alert_end_time: new Date('1970-01-01T23:59:00Z'),
+  alert_timezone: 'Asia/Ho_Chi_Minh',
   created_at: new Date(),
   updated_at: new Date(),
   GeofenceMember: [],
@@ -38,7 +44,7 @@ describe('GeofencesService', () => {
       listEvents: jest.fn(),
     };
     const access = {
-      requireCareManager: jest.fn().mockResolvedValue({}),
+      requireManagerPermission: jest.fn().mockResolvedValue({}),
       requireAcceptedMember: jest.fn().mockResolvedValue({}),
       canManage: jest.fn().mockResolvedValue(true),
     };
@@ -65,7 +71,11 @@ describe('GeofencesService', () => {
       radiusMeters: 100,
       members: [],
     });
-    expect(access.requireCareManager).toHaveBeenCalledWith(USER, FAMILY);
+    expect(access.requireManagerPermission).toHaveBeenCalledWith(
+      USER,
+      FAMILY,
+      'canManageZones',
+    );
     expect(repository.createWithMembers).toHaveBeenCalledWith(
       FAMILY,
       USER,
@@ -75,7 +85,7 @@ describe('GeofencesService', () => {
 
   it('denies non-manager mutations before repository access', async () => {
     const { service, repository, access } = setup();
-    access.requireCareManager.mockRejectedValue(new ForbiddenError());
+    access.requireManagerPermission.mockRejectedValue(new ForbiddenError());
     await expect(
       service.update(USER, FAMILY, ZONE, { name: 'School' }),
     ).rejects.toBeInstanceOf(ForbiddenError);
@@ -85,7 +95,10 @@ describe('GeofencesService', () => {
   it('requires accepted active family access for reads and event history', async () => {
     const { service, repository, access } = setup();
     repository.list.mockResolvedValue({ rows: [], total: 0 });
-    repository.listEvents.mockResolvedValue([]);
+    repository.listEvents.mockResolvedValue({
+      rows: [],
+      totals: { entered: 0, exited: 0 },
+    });
     await service.list(USER, FAMILY, { page: 1, limit: 20 });
     await service.listEvents(USER, FAMILY, { limit: 20 });
     expect(access.requireAcceptedMember).toHaveBeenCalledTimes(2);
@@ -156,7 +169,10 @@ describe('GeofencesService', () => {
   it('lets a manager put their own phone in a zone', async () => {
     const { service, repository, access } = setup();
     const OWN = '55555555-5555-4555-8555-555555555555';
-    access.requireCareManager.mockResolvedValue({ id: OWN, userId: USER });
+    access.requireManagerPermission.mockResolvedValue({
+      id: OWN,
+      userId: USER,
+    });
     access.canManage.mockResolvedValue(false);
     repository.createWithMembers.mockResolvedValue({
       outcome: 'created',
@@ -184,7 +200,7 @@ describe('GeofencesService', () => {
       careScopes: [{ targetMemberId: MEMBER }],
     };
     access.requireAcceptedMember.mockResolvedValue(nurse);
-    access.requireCareManager.mockResolvedValue(nurse);
+    access.requireManagerPermission.mockResolvedValue(nurse);
     const inScopeZone = {
       ...row,
       id: ZONE,

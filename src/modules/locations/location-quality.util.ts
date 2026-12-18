@@ -30,14 +30,12 @@ export function isAcceptableForProjection(
   prev: PointForQualityCheck | null,
   next: PointForQualityCheck,
 ): boolean {
-  if (
-    next.accuracy != null &&
-    next.accuracy > MAX_PROJECTION_ACCURACY_METERS
-  ) {
+  if (next.accuracy != null && next.accuracy > MAX_PROJECTION_ACCURACY_METERS) {
     return false;
   }
   if (!prev) return true;
-  const dtSeconds = (next.recordedAt.getTime() - prev.recordedAt.getTime()) / 1000;
+  const dtSeconds =
+    (next.recordedAt.getTime() - prev.recordedAt.getTime()) / 1000;
   if (dtSeconds <= 0 || dtSeconds >= TELEPORT_WINDOW_SECONDS) {
     return true;
   }

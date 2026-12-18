@@ -1,6 +1,29 @@
 import { reportSimBalanceSchema, vietnamToday } from './sim-balance.dto';
 
 describe('reportSimBalanceSchema', () => {
+  it('accepts measured SIM context and rejects a mismatched time/day', () => {
+    const now = new Date();
+    const checkedOn = vietnamToday(now).toISOString().slice(0, 10);
+    const result = reportSimBalanceSchema.parse({
+      checkedOn,
+      checkedAt: now.toISOString(),
+      simSlot: 1,
+      carrierName: 'Viettel',
+      ussdCode: '*101#',
+    });
+    expect(result.checkedAt).toEqual(now);
+    expect(result.carrierName).toBe('Viettel');
+    for (const extra of [
+      { simSlot: -1 },
+      { carrierName: 'x'.repeat(65) },
+      { ussdCode: 'call me' },
+      { checkedAt: new Date(now.getTime() + 86400000).toISOString() },
+    ]) {
+      expect(() =>
+        reportSimBalanceSchema.parse({ checkedOn, ...extra }),
+      ).toThrow();
+    }
+  });
   const today = vietnamToday().toISOString().slice(0, 10);
 
   it('accepts today with a read amount, a raw reply, or nothing (USSD failed)', () => {

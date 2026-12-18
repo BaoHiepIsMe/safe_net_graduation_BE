@@ -5,6 +5,7 @@ import {
   CameraFallDto,
   FallCursor,
   FallListQueryDto,
+  FallRange,
   ReportFallDto,
 } from './dto/fall-event.dto';
 import {
@@ -21,6 +22,7 @@ export const safeFallEventSelect = {
   source_type: true,
   device_id: true,
   camera_id: true,
+  camera_alerts_muted: true,
   confidence_score: true,
   status: true,
   latitude: true,
@@ -30,6 +32,8 @@ export const safeFallEventSelect = {
   note: true,
   sos_client_request_id: true,
   false_alarm_reported_at: true,
+  /** Storage path of a camera snapshot; signed per request, never returned. */
+  image_url: true,
   FamilyMember: {
     select: {
       id: true,
@@ -39,7 +43,8 @@ export const safeFallEventSelect = {
     },
   },
   Profile: { select: { id: true, fullName: true } },
-  Camera: { select: { id: true, name: true } },
+  Camera: { select: { id: true, name: true, locationLabel: true } },
+  Device: { select: { deviceName: true } },
 } as const;
 
 export type FallEventRow = Prisma.FallEventGetPayload<{
@@ -145,6 +150,7 @@ export class FallEventsRepository {
         select: {
           familyId: true,
           fallDetectionEnabled: true,
+          familyAlertsEnabled: true,
           monitoredMembers: {
             where: { member: { status: 'accepted' } },
             select: { memberId: true },
@@ -171,12 +177,11 @@ export class FallEventsRepository {
       const row = await tx.fallEvent.create({
         data: {
           family_id: camera.familyId,
-          member_id:
-            camera.monitoredMembers.length === 1
-              ? camera.monitoredMembers[0].memberId
-              : null,
+          // A camera sees that someone fell, never who: no member.
+          member_id: null,
           source_type: 'camera',
           camera_id: cameraId,
+          camera_alerts_muted: camera.familyAlertsEnabled === false,
           confidence_score: dto.confidence,
           // Open until a care manager checks it; nobody confirmed anything.
           status: 'detected',
@@ -207,23 +212,6 @@ export class FallEventsRepository {
     return result;
   }
 
-  /**
-   * Says who fell in a camera fall that did not know yet. Only once, and
-   * only a member the camera watches.
-   */
-  async assignMember(fallEventId: string, memberId: string, now: Date) {
-    const updated = await this.prisma.fallEvent.updateMany({
-      where: {
-        id: fallEventId,
-        member_id: null,
-        source_type: 'camera',
-        Camera: { monitoredMembers: { some: { memberId } } },
-      },
-      data: { member_id: memberId, updated_at: now },
-    });
-    return updated.count === 1;
-  }
-
   /** Accepted members of [familyId] with what care rules need. */
   familyMembers(familyId: string) {
     return this.prisma.familyMember.findMany({
@@ -232,21 +220,19 @@ export class FallEventsRepository {
         id: true,
         userId: true,
         isCareRecipient: true,
+        canManageCare: true,
+        isHired: true,
         profile: { select: { dateOfBirth: true } },
       },
     });
   }
 
-  /**
-   * Falls of [memberIds]; with [includeUnassigned], also camera falls not
-   * yet tied to anyone from cameras that watch one of [memberIds].
-   */
+  /** Falls of [memberIds] and of the cameras that watch them. */
   list(
     familyId: string,
     memberIds: string[],
     query: FallListQueryDto,
     cursor?: FallCursor,
-    includeUnassigned = false,
   ) {
     return this.prisma.fallEvent.findMany({
       where: {
@@ -255,23 +241,8 @@ export class FallEventsRepository {
           ? { status: { in: [...FALL_OPEN_STATUSES] } }
           : {}),
         AND: [
-          {
-            OR: [
-              { member_id: { in: memberIds } },
-              ...(includeUnassigned
-                ? [
-                    {
-                      member_id: null,
-                      Camera: {
-                        monitoredMembers: {
-                          some: { memberId: { in: memberIds } },
-                        },
-                      },
-                    },
-                  ]
-                : []),
-            ],
-          },
+          this.whoWhere(memberIds),
+          this.rangeWhere(query),
           ...(cursor
             ? [
                 {
@@ -290,9 +261,79 @@ export class FallEventsRepository {
     });
   }
 
+  /** How many falls [list] would return over the period, per status. */
+  async countByStatus(
+    familyId: string,
+    memberIds: string[],
+    range: FallRange,
+  ): Promise<Map<string, number>> {
+    const groups = await this.prisma.fallEvent.groupBy({
+      by: ['status'],
+      where: {
+        family_id: familyId,
+        AND: [this.whoWhere(memberIds), this.rangeWhere(range)],
+      },
+      _count: { _all: true },
+    });
+    return new Map(
+      groups.map((g) => [g.status ?? 'detected', g._count._all] as const),
+    );
+  }
+
+  /**
+   * Falls of [memberIds], and camera falls from cameras that watch one of
+   * them: a camera sees that someone fell, not who.
+   */
+  private whoWhere(memberIds: string[]): Prisma.FallEventWhereInput {
+    return {
+      OR: [
+        { member_id: { in: memberIds } },
+        {
+          source_type: 'camera',
+          Camera: {
+            monitoredMembers: { some: { memberId: { in: memberIds } } },
+          },
+        },
+      ],
+    };
+  }
+
+  /** Detected from [since] (inclusive) up to [until] (exclusive). */
+  private rangeWhere(range: FallRange): Prisma.FallEventWhereInput {
+    if (range.since === undefined && range.until === undefined) return {};
+    return {
+      detected_at: {
+        ...(range.since !== undefined ? { gte: new Date(range.since) } : {}),
+        ...(range.until !== undefined ? { lt: new Date(range.until) } : {}),
+      },
+    };
+  }
+
   findInFamily(familyId: string, fallEventId: string) {
     return this.prisma.fallEvent.findFirst({
       where: { id: fallEventId, family_id: familyId },
+      select: safeFallEventSelect,
+    });
+  }
+
+  /** A fall this camera reported, in an active family. */
+  findCameraFall(cameraId: string, fallEventId: string) {
+    return this.prisma.fallEvent.findFirst({
+      where: {
+        id: fallEventId,
+        camera_id: cameraId,
+        source_type: 'camera',
+        Family: { status: 'active' },
+      },
+      select: safeFallEventSelect,
+    });
+  }
+
+  /** Stores the Storage object path of the fall's snapshot. */
+  setSnapshotPath(fallEventId: string, path: string, now: Date) {
+    return this.prisma.fallEvent.update({
+      where: { id: fallEventId },
+      data: { image_url: path, updated_at: now },
       select: safeFallEventSelect,
     });
   }
@@ -333,5 +374,28 @@ export class FallEventsRepository {
       select: { id: true, clientRequestId: true },
     });
     return new Map(rows.map((r) => [r.clientRequestId, r.id]));
+  }
+
+  // A notification for one manager does not cover other managers. Reuse
+  // createFromFallEvent's current care scope and per-recipient uniqueness.
+  async listOpenIdsForRepair(
+    from: Date,
+    to: Date,
+    limit: number,
+    after?: string,
+  ) {
+    const rows = await this.prisma.fallEvent.findMany({
+      where: {
+        status: 'detected',
+        camera_alerts_muted: false,
+        updated_at: { gte: from, lt: to },
+        Family: { status: 'active' },
+        ...(after ? { id: { gt: after } } : {}),
+      },
+      orderBy: { id: 'asc' },
+      take: limit,
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
   }
 }

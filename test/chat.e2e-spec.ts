@@ -28,6 +28,7 @@ class InMemoryChatRepository {
   ]);
   conversations: any[] = [];
   messages: any[] = [];
+  private hiddenByAccount = new Map<string, Set<string>>();
 
   private memberIdUser(id: string) {
     return id === MEMBER_B ? B : id === MEMBER_C ? C : null;
@@ -247,12 +248,31 @@ class InMemoryChatRepository {
     const c = this.conversations.find((x) => x.id === conversationId);
     if (!c || !this.allowed(userId, c))
       return Promise.resolve({ outcome: 'forbidden' });
+    const hides = this.hiddenByAccount.get(`${userId}/${conversationId}`);
     return Promise.resolve({
       outcome: 'listed',
+      hiddenMessageVersion: hides?.size,
       messages: this.messages
-        .filter((m) => m.conversationId === conversationId)
+        .filter((m) => m.conversationId === conversationId && !hides?.has(m.id))
         .reverse()
         .slice(0, query.limit + 1),
+    });
+  }
+  hideMessageForSelf(userId: string, messageId: string) {
+    const message = this.messages.find((item) => item.id === messageId);
+    const conversation = this.conversations.find(
+      (item) => item.id === message?.conversationId,
+    );
+    if (!conversation || !this.allowed(userId, conversation))
+      return Promise.resolve(null);
+    const key = `${userId}/${conversation.id}`;
+    const hides = this.hiddenByAccount.get(key) ?? new Set<string>();
+    hides.add(messageId);
+    this.hiddenByAccount.set(key, hides);
+    return Promise.resolve({
+      conversationId: conversation.id,
+      messageId,
+      hiddenMessageVersion: hides.size,
     });
   }
   markRead(userId: string, conversationId: string, messageId: string) {
@@ -371,6 +391,44 @@ describe('Phase 12 Chat/Messaging (e2e)', () => {
     expect(Array.isArray(response.body.data)).toBe(true);
     expect(response.body.data).toHaveLength(2);
     expect(response.body.data).not.toHaveProperty('data');
+  });
+
+  it('deletes a message for one account while another account still reads it', async () => {
+    const { id: messageId, conversationId } = repository.messages[0];
+    const route = `/api/v1/messages/${messageId}/for-me`;
+    const history = `/api/v1/conversations/${conversationId}/messages`;
+    await request(app.getHttpServer()).delete(route).expect(401);
+    await request(app.getHttpServer()).delete(route).set(auth('c')).expect(404);
+    const responses = await Promise.all([
+      request(app.getHttpServer()).delete(route).set(auth('b')).expect(200),
+      request(app.getHttpServer()).delete(route).set(auth('b')).expect(200),
+    ]);
+    expect(responses.map((response) => response.body.data)).toEqual(
+      Array(2).fill({ conversationId, messageId, hiddenMessageVersion: 1 }),
+    );
+    const mine = await request(app.getHttpServer())
+      .get(history)
+      .set(auth('b'))
+      .expect(200);
+    const theirs = await request(app.getHttpServer())
+      .get(history)
+      .set(auth('a'))
+      .expect(200);
+    expect(mine.body.data).toEqual([]);
+    expect(mine.body.pagination.hiddenMessageVersion).toBe(1);
+    expect(theirs.body.data).toEqual([
+      expect.objectContaining({ id: messageId }),
+    ]);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      B,
+      'message.hiddenForSelf',
+      expect.any(Object),
+    );
+    expect(realtime.emitToUser).not.toHaveBeenCalledWith(
+      A,
+      'message.hiddenForSelf',
+      expect.any(Object),
+    );
   });
 
   it('D: removed members immediately lose send/history/detail access', async () => {

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { readSchedule } from './geofence-schedule';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
@@ -38,7 +39,11 @@ export class GeofencesService {
   ) {}
 
   async create(userId: string, familyId: string, dto: CreateGeofenceDto) {
-    const actor = await this.familyAccess.requireCareManager(userId, familyId);
+    const actor = await this.familyAccess.requireManagerPermission(
+      userId,
+      familyId,
+      'canManageZones',
+    );
     await this.assertCanManageMembers(
       userId,
       actor.id,
@@ -100,7 +105,11 @@ export class GeofencesService {
     geofenceId: string,
     dto: UpdateGeofenceDto,
   ) {
-    const actor = await this.familyAccess.requireCareManager(userId, familyId);
+    const actor = await this.familyAccess.requireManagerPermission(
+      userId,
+      familyId,
+      'canManageZones',
+    );
     await this.assertGeofenceInScope(actor, familyId, geofenceId);
     const row = await this.repository.update(familyId, geofenceId, dto);
     if (!row) this.notFound();
@@ -108,7 +117,11 @@ export class GeofencesService {
   }
 
   async deactivate(userId: string, familyId: string, geofenceId: string) {
-    const actor = await this.familyAccess.requireCareManager(userId, familyId);
+    const actor = await this.familyAccess.requireManagerPermission(
+      userId,
+      familyId,
+      'canManageZones',
+    );
     await this.assertGeofenceInScope(actor, familyId, geofenceId);
     const result = await this.repository.deactivate(familyId, geofenceId);
     if (result.count === 0) this.notFound();
@@ -120,7 +133,11 @@ export class GeofencesService {
     geofenceId: string,
     dto: ReplaceGeofenceMembersDto,
   ) {
-    const actor = await this.familyAccess.requireCareManager(userId, familyId);
+    const actor = await this.familyAccess.requireManagerPermission(
+      userId,
+      familyId,
+      'canManageZones',
+    );
     await this.assertGeofenceInScope(actor, familyId, geofenceId);
     await this.assertCanManageMembers(
       userId,
@@ -150,7 +167,7 @@ export class GeofencesService {
     );
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
     const scope = hiredScopeMemberIds(actor);
-    const rows = await this.repository.listEvents(
+    const { rows, totals } = await this.repository.listEvents(
       familyId,
       query,
       cursor,
@@ -182,6 +199,7 @@ export class GeofencesService {
       })),
       pagination: {
         limit: query.limit,
+        totals,
         nextCursor: hasMore && last ? this.encodeCursor(last) : null,
         hasMore,
       },
@@ -245,6 +263,8 @@ export class GeofencesService {
       radiusMeters: row.radius_meters,
       icon: row.icon ?? null,
       isActive: row.is_active,
+      alertsEnabled: row.alerts_enabled,
+      alertSchedule: readSchedule(row),
       members: row.GeofenceMember.map((assignment) => ({
         memberId: assignment.member_id,
         userId: assignment.FamilyMember.userId,

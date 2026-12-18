@@ -40,12 +40,22 @@ const normalizedPhone = z
   .transform((value) => value.replace(/[\s()-]/g, ''))
   .pipe(z.string().regex(/^\+?[1-9]\d{7,14}$/));
 
+export const SOS_CONTACT_RELATIONSHIPS = [
+  'family',
+  'doctor',
+  'neighbor',
+  'other',
+] as const;
+
+const relationship = z.enum(SOS_CONTACT_RELATIONSHIPS);
+
 export const createSosContactSchema = z
   .object({
     contactName: z.string().trim().min(1).max(100),
     phone: normalizedPhone,
     contactUserId: uuid.nullable().optional(),
     priority: z.number().int().min(1).max(100).default(1),
+    relationship: relationship.nullable().optional(),
   })
   .strict();
 
@@ -56,6 +66,7 @@ export const updateSosContactSchema = z
     contactUserId: uuid.nullable().optional(),
     priority: z.number().int().min(1).max(100).optional(),
     isActive: z.boolean().optional(),
+    relationship: relationship.nullable().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
@@ -168,6 +179,11 @@ export const sosHistoryQuerySchema = z
       .max(256)
       .optional(),
     status: z.enum(['active', 'resolved', 'cancelled']).optional(),
+    /**
+     * mine: SOS you sent (the default, as before). family: SOS sent by people
+     * who still share an active family with you and alerted you. all: both.
+     */
+    scope: z.enum(['mine', 'family', 'all']).default('mine'),
   })
   .strict();
 

@@ -14,6 +14,38 @@ export class ReminderEventsService {
     private readonly realtime: RealtimeGateway,
   ) {}
 
+  async emitAgendaChanged(
+    ...schedules: Array<{
+      familyId: string;
+      creatorUserId: string;
+      targets: ReadonlyArray<{ member: { id: string; userId: string } }>;
+    }>
+  ) {
+    const recipients = new Set<string>();
+    for (const schedule of schedules) {
+      recipients.add(schedule.creatorUserId);
+      for (const { member } of schedule.targets) {
+        recipients.add(member.userId);
+        try {
+          for (const manager of await this.repository.managerUserIds(
+            schedule.familyId,
+            member.id,
+          ))
+            recipients.add(manager);
+        } catch {
+          this.logger.warn('Could not resolve agenda viewers');
+        }
+      }
+    }
+    for (const userId of recipients) {
+      try {
+        this.realtime.emitToUser(userId, 'reminder.agenda.changed', {});
+      } catch {
+        this.logger.warn('Reminder agenda refresh unavailable');
+      }
+    }
+  }
+
   async emitLogsUpdated(logIds: string[], now = new Date()) {
     if (logIds.length === 0) return;
     try {

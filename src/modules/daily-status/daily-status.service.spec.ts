@@ -1,3 +1,4 @@
+import { DailyStatusAiService } from './daily-status-ai.service';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { DailyStatusRepository } from './daily-status.repository';
 import { DailyStatusService } from './daily-status.service';
@@ -61,6 +62,9 @@ describe('DailyStatusService authorization and privacy', () => {
   const setup = () => {
     const repository = {
       generate: jest.fn(),
+      peerSharesLocation: jest.fn().mockResolvedValue(false),
+      currentPhoneLimit: jest.fn().mockResolvedValue(120),
+      currentDay: jest.fn().mockResolvedValue(report({ isLive: true })),
       listOwn: jest.fn().mockResolvedValue([]),
       listMember: jest.fn().mockResolvedValue([]),
       findAccessReport: jest.fn().mockResolvedValue(report()),
@@ -86,6 +90,151 @@ describe('DailyStatusService authorization and privacy', () => {
       ),
     };
   };
+
+  it('uses the saved limit, never today’s rule for an older report', async () => {
+    const { repository, service } = setup();
+    expect((await service.detail(SUBJECT, REPORT)).phoneUsageLimit).toBeNull();
+    repository.findAccessReport.mockResolvedValue(
+      report({
+        summary: { ...summary, limitMinutes: 90, analysis: 'Đã tổng hợp' },
+      }),
+    );
+    const result = await service.detail(SUBJECT, REPORT);
+    expect(result.phoneUsageLimit).toMatchObject({
+      dailyLimitMinutes: 90,
+      basis: 'snapshot',
+    });
+    expect(result.analysis).toBe('Đã tổng hợp');
+    expect(repository.currentPhoneLimit).not.toHaveBeenCalled();
+  });
+
+  it('only sends permitted aggregates for explicit analysis and rejects unauthorised viewers', async () => {
+    const { repository } = setup();
+    const summarize = jest.fn().mockResolvedValue('Nhận xét');
+    const service = new DailyStatusService(
+      repository as unknown as DailyStatusRepository,
+      { summarize } as unknown as DailyStatusAiService,
+    );
+    await service.today(MANAGER, FAMILY, MEMBER, 'UTC');
+    expect(summarize).not.toHaveBeenCalled();
+    expect(
+      (await service.analyzeToday(MANAGER, FAMILY, MEMBER, 'UTC')).analysis,
+    ).toBe('Nhận xét');
+    expect(summarize).toHaveBeenCalledWith({
+      reminders: summary.reminders,
+      usageSeconds: 100,
+      limitMinutes: 120,
+      live: true,
+    });
+    repository.findCurrentMembership.mockResolvedValue(null);
+    await expect(
+      service.analyzeToday(MANAGER, FAMILY, MEMBER, 'UTC'),
+    ).rejects.toMatchObject({ code: ErrorCode.DAILY_STATUS_ACCESS_DENIED });
+    expect(summarize).toHaveBeenCalledTimes(1);
+  });
+
+  it('generates and persists one analysis only on the first daily snapshot', async () => {
+    const { repository } = setup();
+    const saveAnalysis = jest.fn();
+    const summarize = jest.fn().mockResolvedValue('Nhận xét');
+    const service = new DailyStatusService(
+      { ...repository, saveAnalysis } as unknown as DailyStatusRepository,
+      { summarize } as unknown as DailyStatusAiService,
+    );
+    for (const outcome of ['created', 'reused']) {
+      repository.generate.mockResolvedValue({ outcome, report: report() });
+      await service.generate(FAMILY, MEMBER, '2026-09-01', 'UTC');
+    }
+    expect(saveAnalysis).toHaveBeenCalledWith(REPORT, summary, 'Nhận xét');
+    expect(summarize).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads today in Vietnam and attaches the current phone limit', async () => {
+    const { service, repository } = setup();
+    const now = new Date('2026-09-01T18:30:00.000Z');
+    const result = await service.today(
+      MANAGER,
+      FAMILY,
+      MEMBER,
+      'Asia/Ho_Chi_Minh',
+      now,
+    );
+    expect(repository.currentDay).toHaveBeenCalledWith(
+      FAMILY,
+      MEMBER,
+      'Asia/Ho_Chi_Minh',
+      '2026-09-02',
+      new Date('2026-09-01T17:00:00.000Z'),
+      now,
+    );
+    expect(result.isLive).toBe(true);
+    expect(result.phoneUsageLimit).toMatchObject({
+      dailyLimitMinutes: 120,
+      basis: 'current',
+    });
+  });
+
+  it('reads a peer manager report while honoring location sharing and adult phone privacy', async () => {
+    const { repository, service } = setup();
+    const member = {
+      ...report().member,
+      canManageCare: true,
+      isHired: false,
+      profile: { dateOfBirth: new Date('1980-01-01') },
+    };
+    repository.findCurrentSubject.mockResolvedValue(member);
+    repository.currentDay.mockResolvedValue(report({ member, isLive: true }));
+    repository.findAccessReport.mockResolvedValue(report({ member }));
+    await service.memberHistory(MANAGER, FAMILY, MEMBER, { limit: 30 });
+    expect(repository.listMember).toHaveBeenCalled();
+    const live = await service.today(MANAGER, FAMILY, MEMBER, 'UTC');
+    expect(live.reminderSummary).not.toBeNull();
+    expect(live.phoneUsageSummary).toBeNull();
+    expect(live.locationSummary).toBeNull();
+    repository.peerSharesLocation.mockResolvedValue(true);
+    expect(
+      (await service.detail(MANAGER, REPORT)).locationSummary,
+    ).not.toBeNull();
+  });
+
+  it('denies a former manager before reading current source data', async () => {
+    const { service, repository } = setup();
+    repository.findCurrentMembership.mockResolvedValue(null as any);
+    await expect(
+      service.today(MANAGER, FAMILY, MEMBER, 'UTC'),
+    ).rejects.toMatchObject({
+      code: ErrorCode.DAILY_STATUS_ACCESS_DENIED,
+    });
+    expect(repository.currentDay).not.toHaveBeenCalled();
+  });
+
+  it('does not expose current location or SOS beyond source permissions', async () => {
+    const { service, repository } = setup();
+    repository.findCurrentMembership.mockResolvedValue({
+      canManageCare: true,
+      isHired: false,
+      careScopes: [],
+      family: { ownerUserId: MANAGER },
+      locationSharingEnabled: false,
+    });
+    repository.countSosNotAuthorizedForViewer.mockResolvedValue(1);
+    const result = await service.today(MANAGER, FAMILY, MEMBER, 'UTC');
+    expect(result.locationSummary).toBeNull();
+    expect(result.geofenceSummary).toBeNull();
+    expect(result.sosSummary).toBeNull();
+    expect(result.dataAvailability.location).toBe('restricted');
+  });
+
+  it('does not include a phone limit for adults', async () => {
+    const { service, repository } = setup();
+    const adult = report();
+    adult.member.profile.dateOfBirth = new Date('1960-01-01');
+    adult.member.isCareRecipient = true;
+    repository.currentDay.mockResolvedValue({ ...adult, isLive: true } as any);
+    const result = await service.today(SUBJECT, FAMILY, MEMBER, 'UTC');
+    expect(result.phoneUsageLimit).toBeNull();
+    expect(repository.currentPhoneLimit).not.toHaveBeenCalled();
+  });
 
   it('lets the subject read their immutable historical report after removal', async () => {
     const { repository, service } = setup();

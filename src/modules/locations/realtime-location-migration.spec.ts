@@ -16,7 +16,9 @@ describe('Realtime accurate location tracking migration', () => {
   it('adds single primary tracking device column, backfill, and partial unique index', () => {
     expect(sql).toContain('is_primary_tracking');
     expect(sql).toContain('idx_devices_one_primary_per_user');
-    expect(sql).toContain('WHERE ("is_active" = true AND "is_primary_tracking" = true)');
+    expect(sql).toContain(
+      'WHERE ("is_active" = true AND "is_primary_tracking" = true)',
+    );
   });
 
   it('adds speed and heading telemetry with constraints on current_locations', () => {

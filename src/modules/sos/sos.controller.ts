@@ -142,13 +142,22 @@ export class SosController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List the authenticated user SOS history' })
+  @ApiOperation({
+    summary: "List SOS history: your own, your family's, or both",
+  })
   @ApiQuery({ name: 'limit', required: false, minimum: 1, maximum: 100 })
   @ApiQuery({ name: 'cursor', required: false })
   @ApiQuery({
     name: 'status',
     required: false,
     enum: ['active', 'resolved', 'cancelled'],
+  })
+  @ApiQuery({
+    name: 'scope',
+    required: false,
+    enum: ['mine', 'family', 'all'],
+    description:
+      'mine (mặc định): SOS bạn gửi. family: SOS người cùng gia đình gửi tới bạn. all: cả hai.',
   })
   @ApiResponse({ status: 200, schema: sosHistorySuccessSchema })
   @ApiStandardErrors(400, 401, 429, 500)

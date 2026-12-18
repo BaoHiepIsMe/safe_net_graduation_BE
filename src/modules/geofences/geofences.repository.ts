@@ -1,4 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import {
+  inAlertWindow,
+  scheduleData,
+  scheduleSelect,
+} from './geofence-schedule';
 import { Prisma } from '../../generated/prisma/client';
 import { findCareManagerUserIds } from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -33,6 +38,7 @@ const assignmentSelect = {
 } as const;
 
 const geofenceSelect = {
+  ...scheduleSelect,
   id: true,
   family_id: true,
   name: true,
@@ -83,6 +89,8 @@ export class GeofencesRepository {
           center_longitude: dto.centerLongitude,
           radius_meters: dto.radiusMeters,
           icon: dto.icon,
+          ...scheduleData(dto.alertSchedule),
+          alerts_enabled: dto.alertsEnabled,
           GeofenceMember: {
             create: dto.members.map((item) => ({
               family_id: familyId,
@@ -150,6 +158,8 @@ export class GeofencesRepository {
           center_longitude: dto.centerLongitude,
           radius_meters: dto.radiusMeters,
           icon: dto.icon,
+          ...scheduleData(dto.alertSchedule),
+          alerts_enabled: dto.alertsEnabled,
           is_active: dto.isActive,
           updated_at: new Date(),
         },
@@ -220,19 +230,19 @@ export class GeofencesRepository {
           ],
         }
       : {};
-    return this.prisma.geofenceEvent.findMany({
-      where: {
-        family_id: familyId,
-        Family: { status: 'active' },
-        // Zones watch any member a manager assigned; their sharing switches do
-        // not hide events from the people allowed to manage them.
-        FamilyMember: { status: 'accepted' },
-        ...(scopeMemberIds ? { member_id: { in: scopeMemberIds } } : {}),
-        ...(query.geofenceId ? { geofence_id: query.geofenceId } : {}),
-        ...(query.memberId ? { member_id: query.memberId } : {}),
-        ...(query.eventType ? { event_type: query.eventType } : {}),
-        ...cursorWhere,
-      },
+    const where: Prisma.GeofenceEventWhereInput = {
+      family_id: familyId,
+      Family: { status: 'active' },
+      // Zones watch any member a manager assigned; their sharing switches do
+      // not hide events from the people allowed to manage them.
+      FamilyMember: { status: 'accepted' },
+      member_id: { in: scopeMemberIds ?? undefined, equals: query.memberId },
+      ...(query.geofenceId ? { geofence_id: query.geofenceId } : {}),
+      ...(query.eventType ? { event_type: query.eventType } : {}),
+      ...(query.from ? { detected_at: { gte: query.from } } : {}),
+    };
+    const rows = this.prisma.geofenceEvent.findMany({
+      where: { ...where, ...cursorWhere },
       select: {
         id: true,
         event_type: true,
@@ -252,6 +262,20 @@ export class GeofencesRepository {
       orderBy: [{ detected_at: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
     });
+    if (cursor) return { rows: await rows, totals: undefined };
+    const [events, entered, exited] = await this.prisma.$transaction(
+      [
+        rows,
+        this.prisma.geofenceEvent.count({
+          where: { AND: [where, { event_type: 'enter' }] },
+        }),
+        this.prisma.geofenceEvent.count({
+          where: { AND: [where, { event_type: 'exit' }] },
+        }),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    return { rows: events, totals: { entered, exited } };
   }
 
   evaluateCommittedLocation(location: CommittedLocationForGeofences) {
@@ -276,6 +300,7 @@ export class GeofencesRepository {
                 select: {
                   id: true,
                   name: true,
+                  ...scheduleSelect,
                   center_latitude: true,
                   center_longitude: true,
                   radius_meters: true,
@@ -373,14 +398,21 @@ export class GeofencesRepository {
               select: { id: true, detected_at: true },
             });
 
-            const deliveryEnabled = isInside
-              ? assignment.notify_on_enter
-              : assignment.notify_on_exit;
+            const deliveryEnabled =
+              inAlertWindow(assignment.Geofence, location.recordedAt) &&
+              (isInside
+                ? assignment.notify_on_enter
+                : assignment.notify_on_exit);
             const recipientUserIds = deliveryEnabled
-              ? await findCareManagerUserIds(tx, assignment.family_id, {
-                  memberId: assignment.member_id,
-                  userId: location.userId,
-                })
+              ? await findCareManagerUserIds(
+                  tx,
+                  assignment.family_id,
+                  {
+                    memberId: assignment.member_id,
+                    userId: location.userId,
+                  },
+                  { alertsOnly: true },
+                )
               : [];
             transitions.push({
               id: event.id,

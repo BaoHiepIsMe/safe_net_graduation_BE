@@ -140,13 +140,18 @@ adults get `dob_changed`.
 Requests (the member and the managers who can decide; anyone else gets `404`):
 
 - `GET /profiles/dob-change-requests/{requestId}` returns `{ id, userId,
-  memberName, status, previousDateOfBirth, requestedDateOfBirth, becomesAdult,
-  expiresAt, decidedAt, decidedByName, canDecide, createdAt }`. `status` is
+  memberName, avatarUrl, gender, relation, status, previousDateOfBirth,
+  requestedDateOfBirth, becomesAdult, expiresAt, decidedAt, decidedByName,
+  canDecide, createdAt }`. `relation` is `{ kinship, familyLabel }` (the
+  member-list kinship code and label of the requester, seen by the viewer in
+  their oldest shared active family), or `null` for the requester or with no
+  shared family. `status` is
   `pending | approved | rejected | cancelled | expired`; `canDecide` is true
   only for a manager while it is pending.
 - `POST /profiles/dob-change-requests/{requestId}/approve` and `/reject`
-  (`200`, same body). Approving applies the date (and `uiMode: "kid"` under
-  13). A request already decided, cancelled or expired returns
+  (`200`, same body). Approving applies the date and moves the interface:
+  `uiMode: "kid"` under 13, out of `kid` (to `adult`, or `assisted` from 60)
+  from 13. A request already decided, cancelled or expired returns
   `409 PROFILE_CHANGE_REQUEST_CLOSED`; an unknown one
   `404 PROFILE_CHANGE_REQUEST_NOT_FOUND`. The member gets
   `dob_change_decided` (`metadata: { requestId, decision }`).
@@ -169,7 +174,8 @@ Terms used below:
    `GET /families/{familyId}/locations/current`,
    `GET /families/{familyId}/members/{memberId}/location`):
    - `familyLabel`: `father | mother | husband | wife | son | daughter | brother |
-     sister | grandfather | grandmother | grandchild | caregiver | other`
+     sister | grandfather | grandmother | grandchild | caregiver | other`, plus
+     the labels in item 11
    - `isOwner`, `canManageCare`, `isMinor` (age `< 18` in `Asia/Ho_Chi_Minh`),
      `isHired`, `isCareRecipient` (`isMinor || is_care_recipient`)
    - `ageGroup`: `child` (`< 18`) | `senior` (`>= 60`) | `adult` (everyone
@@ -292,6 +298,54 @@ Terms used below:
    `member_turning_18` (`metadata: { memberId, birthday }`), once. On the
    birthday (or within 7 days after) the member gets `member_turned_18`, once.
    An hourly in-process job sends both.
+
+11. **Figma gaps (migration `20261217090000_family_figma_gaps`, additive)**.
+    Every new column has a default that keeps the old behaviour; older apps
+    keep working.
+
+- New `familyLabel` values: `paternal_grandfather | paternal_grandmother |
+  maternal_grandfather | maternal_grandmother | uncle` (Chú) `| aunt` (Cô)
+  `| elder_uncle` (Bác) `| son_in_law | daughter_in_law`. An app that does
+  not know one shows it as `other`.
+- Member and caller membership carry `permissions: { canViewLocation,
+  receivesAlerts, canApproveMembers, canManageZones }` (all `true` unless
+  switched off; the Owner always has all four) and `isPrimary`. Members
+  also carry `isUnder13`. Admins set the four switches with
+  `PATCH /families/{familyId}/members/{memberId}` (not on the Owner).
+  Off means: no other members' locations; no safe-zone, lost-signal or
+  missed-reminder alerts (SOS and falls still go to every manager); no
+  join requests (`403`); no safe-zone changes (`403`).
+- Family carries `requireApproval` (default `true`), set with
+  `PATCH /families/{familyId}`. When `false`, `POST /families/join`
+  answers `autoApproved: true` and the caller is already a member.
+- `POST /families/join` accepts `message` (1–300) and `source`
+  (`code | qr`); join requests return both.
+- Invite codes are 6 characters now; older 8-character codes still work.
+- `GET /families/join-preview` adds `members` (up to 5:
+  `{ name, avatarUrl }`). Incoming invitations add `invitedAt` and
+  `family.memberCount`; sent invitations add `phone` and `email`.
+- `GET /families/archived` (the caller's archived families as Owner),
+  `POST /families/{familyId}/unarchive` (Owner), `POST
+  /families/{familyId}/primary` (one main family per user),
+  `GET /families/summary` (`[{ familyId, openAlerts, lowBatteryMembers }]`;
+  `openAlerts` is detected falls plus active SOS, `null` where the caller
+  is not a care manager; low battery is under 20%).
+- Family photo: the app uploads to Supabase Storage
+  `avatars/<userId>/family-<familyId>.jpg` and sends the public URL as
+  `avatarUrl` in `PATCH /families/{familyId}`.
+- Current locations add `location.deviceName`; fall events add
+  `deviceName` (the phone that felt a phone fall).
+- `POST /families/{familyId}/members/{memberId}/locate` (`200`, 6 per
+  minute): a care manager allowed to see the member's location asks up to
+  3 of their phones for a fresh fix. Answer: `{ requestedAt, devices,
+  pushed }`. Each phone gets a `locate` phone command through the usual
+  silent push (`type: "phone_command"`), socket and inbox; the Android app
+  sends one location and acknowledges it. The generic phone-command route
+  does not accept `locate`.
+- Kinship-link news goes to the people concerned as `family_kin_link`
+  (`metadata: { linkId, news }`, `news`: `proposed | added | confirmed |
+  rejected`). Fall, SOS, safe-zone and missed-reminder titles name the
+  member as each recipient calls them ("Hoa (Bà nội)").
 
 ### Registration verification
 
@@ -428,7 +482,7 @@ broad family room as an authorization shortcut.
 Server events:
 
 | Event | Safe purpose |
-| --- | --- |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `location.updated` | Authorized location DTO after commit |
 | `geofence.entered`, `geofence.exited` | Safe geofence-event DTO |
 | `notification.created` | Persisted notification DTO/identifier |
@@ -453,7 +507,7 @@ Server events:
 Client-to-server events (each returns an ack `{ success, data | error }`):
 
 | Event | Payload | Notes |
-| --- | --- | --- |
+| ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `call.signal` | See [`call-signaling.md`](call-signaling.md) | |
 | `message.typing` | `{ conversationId }` | Members only; at most 5 per second per socket and conversation (`MESSAGE_TYPING_NOT_ALLOWED` beyond that, `MESSAGE_TYPING_INVALID` for a bad payload). Not persisted. |
 | `message.delivered` | `{ conversationId, messageId }` | Advances the caller's monotonic delivery cursor; an older message is an `updated: false` no-op. |
@@ -498,6 +552,17 @@ answered, 15-minute timeout) that opens the SOS/fall detail over the lock
 screen; then it calls `POST /notifications/{id}/received`. iOS still receives a normal alert,
 grouped per conversation (`thread-id`). Coordinates and free text never leave
 the stored notification.
+
+Per-type switches: `GET/PATCH /profiles/settings` carry
+`mutedPushCategories` (a subset of `emergency | location | reminders |
+messages | system`; PATCH replaces the whole list, default `[]`). A muted
+type keeps its stored notification and realtime event; only the push is
+skipped (delivery `failed`, `preference_disabled`). Mapping:
+`care_recipient_left` → `emergency`; `geofence_enter`, `geofence_exit`,
+`location_signal_lost` → `location`; `reminder` → `reminders`; `message` →
+`messages`; SOS, falls, `sos_sms_failed`, calls, family join/role and
+date-of-birth types are never muted; every other type → `system`.
+
 Delivery and retry:
 
 - The first attempt happens inline; a transient FCM failure is retried in the
@@ -568,6 +633,12 @@ or a Call was accepted.
   An occurrence log goes `due -> completed|missed`: only the recipient may
   confirm it (`PATCH /reminders/logs/{logId}/complete`), and an occurrence not
   confirmed within 60 minutes becomes `missed`, which cannot be completed.
+  The recipient may snooze a due occurrence ("Nhắc 10p"):
+  `POST /reminders/logs/{logId}/snooze` with optional `{ "minutes": 5-30 }`
+  (default 10) returns `{ remindAt }`; the `reminder` push is sent again at
+  that time while the occurrence is still `due`. A new snooze moves the
+  pending one. Past the 60-minute window it fails with `422
+  REMINDER_OCCURRENCE_CONFLICT`.
   `GET /reminders/agenda?date=YYYY-MM-DD&timezone=...` lists one local day for
   the viewer, adding not-yet-reached occurrences as `upcoming` (`logId: null`).
   Managers see the members they manage; a plain recipient sees only their own.
@@ -582,6 +653,30 @@ or a Call was accepted.
   the recipient, the creator and the managers.
 - Daily Status uses the subject's IANA timezone and the half-open local-day
   window `[midnight, next midnight)`. Reports are immutable non-AI snapshots.
+
+### Current-day Daily Status
+
+`GET /families/{familyId}/members/{memberId}/daily-status/today?timezone=Asia/Ho_Chi_Minh`
+reads the current calendar day from midnight through the request time. The
+timezone is validated as IANA and defaults to UTC when omitted. Flutter uses
+Asia/Ho_Chi_Minh, matching the app's reminder schedules.
+
+The response has the normal detail shape plus `isLive: true`. Its `id` is
+the member ID and must never be passed to the persisted-report detail endpoint.
+`generatedAt` and `dayEnd` represent the current read time. Each request
+aggregates fresh source data under RepeatableRead and writes no final report.
+The route sends `Cache-Control: no-store`.
+
+Current membership, care scope and source privacy checks also apply to this
+endpoint. A child report visible to the viewer includes
+`phoneUsageLimit: { dailyLimitMinutes, basis: 'current', asOf }`.
+A null minute limit means no active daily time limit. Adults and viewers
+without phone-usage access receive a null limit object.
+
+Persisted report details also include the current limit object when authorized.
+The app labels it as the current configuration. It does not represent the
+limit that applied on the historical report date. Existing snapshots remain
+unchanged. No AI analysis or database migration is introduced.
 
 ## Privacy and revocation
 
@@ -696,6 +791,18 @@ See `docs/sos-multichannel-alerts-plan.md` for the design.
   sender): sets `handledBy`/`handledAt` once while `active`; a second press
   returns the incident unchanged. The sender's phone stops calling once it
   sees `handledAt`.
+- `GET /sos` (history) takes `scope=mine|family|all` (default `mine`, as
+  before). `family` lists SOS sent by someone else that alerted the caller,
+  only while they still share an active family (the `GET /sos/{id}` rule);
+  `all` is both. `status` still filters. Each item adds `recipientCount`
+  (family members alerted in the app plus contacts outside the app texted by
+  the sender, each person once). The first page (no `cursor`) adds
+  `summary: { total, active, resolved, cancelled }` for the whole scope,
+  ignoring `status`.
+- SOS contacts (`/sos/contacts`) carry `relationship:
+  family|doctor|neighbor|other|null` (migration
+  `20261218120000_sos_contact_relationship`). `POST` and `PATCH` accept it;
+  `null` clears it.
 - `POST /notifications/{id}/received` (empty body): the recipient's phone got
   the push; first time only, returns `{ id, receivedAt }`.
 - `POST /sim-balance/checks`: the phone's morning USSD balance check
@@ -739,6 +846,13 @@ reports the fall:
   hired caregiver only within their scope). `sosEventId` links the SOS.
   `open=true` keeps only falls still needing a check (`detected`,
   `sos_sent`), filtered in the database across all pages.
+  `since` (inclusive) and `until` (exclusive) are ISO times with an offset
+  and filter on `detectedAt` in the database; `until` must be after `since`.
+- `GET /families/{familyId}/fall-events/summary?memberId&since&until`: the
+  same falls the list shows over the period, counted per status:
+  `{ since, until, total, byStatus: { detected, sos_sent, confirmed_ok,
+  resolved, false_alarm } }`. Every status is present (0 when none). Use it
+  for the history counts instead of counting loaded pages.
 - `PATCH /families/{familyId}/fall-events/{id}` with `status`
   (`resolved` | `false_alarm`) and optional `note`: care managers only, once
   (`422 FALL_EVENT_ALREADY_RESOLVED` afterwards).
@@ -755,23 +869,28 @@ reports the fall:
 
 The camera AI (a separate service, not the app) reports falls it sees on a
 gateway camera with fall detection on. Every fall DTO now has
-`camera: { id, name } | null`, and `member` may be **null**:
+`camera: { id, name, locationLabel } | null` (`locationLabel` is where the
+camera is, such as "Phòng khách", or null), and `member` may be **null**:
 
-- A camera watching one member names that member. A camera watching several
-  cannot tell who fell: `member: null` until a care manager names them.
+- A camera sees that someone fell, never who: a camera fall always has
+  `member: null`, even when the camera watches one member.
 - `sourceType: 'camera'`, status `detected` (open), no location, no SOS.
-- Who sees it: anyone who sees at least one member the camera watches (the
-  list without `memberId` includes unnamed camera falls; with `memberId`, only
-  falls already tied to that member).
-- `PATCH /families/{familyId}/fall-events/{id}` takes `status`, `memberId` or
-  both. `memberId` names who fell: only for `member: null`, only one of the
-  members the camera watches, only once (`422 FALL_EVENT_INVALID_STATE`
-  otherwise). `note` only goes with `status`. Callers must manage at least one
-  watched member.
-- A `fall_detected` notification goes to the care managers of the member, or
-  of every watched member when unnamed. Watched members need not be care
+- Who sees it: anyone who sees at least one member the camera watches. The
+  list and summary include camera falls from cameras watching the people
+  shown; with `memberId`, those from cameras watching that member.
+- `PATCH /families/{familyId}/fall-events/{id}` takes `status` (required) and
+  an optional `note`. Nobody names who fell in a camera fall. Callers must
+  manage at least one watched member.
+- A `fall_detected` notification goes to the care managers of every watched
+  member. Watched members need not be care
   recipients. Metadata adds `cameraId`; `memberId` may be null. Message:
   "Camera {name} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay."
+- `snapshotUrl` (camera falls only, else null): a signed URL of the frame
+  the AI saw, valid for 10 minutes. It is null until the AI uploads the frame,
+  which happens just after the alert; a `fall.updated` with the URL follows.
+  Load the image right away; when it expired, fetch the fall again
+  (`GET /families/{familyId}/fall-events/{id}`) for a fresh URL. Never cache it
+  or put it in a notification. The push itself never carries the image.
 
 ### Phone time (managed children)
 
@@ -785,6 +904,16 @@ gateway camera with fall detection on. Every fall DTO now has
   bedtime or once the tightest daily limit is used, unlocking only a lock it
   put up itself. Managers set the rule with the phone-rules routes and read
   `GET .../phone-usage` and `GET .../phone-commands` (history).
+- Per-app limits (Figma 272-416): managers list them with
+  `GET /families/{familyId}/members/{memberId}/phone-app-limits`, set one with
+  `PUT .../phone-app-limits/{appPackage}` and body
+  `{ appName?, dailyLimitMinutes: 1..1440 | null, lockAfter: "HH:mm" | null }`
+  (at least one non-null; replaces or revives the app's limit; at most 50
+  apps), and remove one with `DELETE .../phone-app-limits/{appPackage}` (204,
+  soft). The child phone pulls `GET /phone-management/me/app-limits` with the
+  rules and closes the app once today's foreground minutes reach the limit,
+  or from `lockAfter` until midnight, phone-local time. Errors reuse the
+  `PHONE_RULE_*` codes.
 
 ### Gateway cameras (Dahua Auto Register)
 
@@ -798,25 +927,43 @@ same Wi-Fi as the camera:
    `503 DEPENDENCY_UNAVAILABLE` when the gateway is not configured.
 2. The response (for camera admins only) carries
    `pairing: { deviceId, gatewayHost, gatewayPort, expiresAt }`, valid 30
-   minutes. The app asks the user for the camera password and writes the
-   camera's own `DVRIP.RegisterServer` setting on the LAN (enable, address
-   `gatewayHost`, port `gatewayPort`, DeviceID `deviceId`). **The password
-   never goes to the SafeNet API** and must not be stored or logged.
-3. Wait for `camera.updated` and re-read: `connectivityStatus` moves from
+   minutes. The app asks the user for the camera login (username, `admin`
+   by default, and password), checks it against the camera on the LAN and
+   writes the camera's own `DVRIP.RegisterServer` setting (enable, address
+   `gatewayHost`, port `gatewayPort`, DeviceID `deviceId`).
+3. `PUT /families/{familyId}/cameras/{cameraId}/login` with
+   `{ username, password }` (camera admins; `204`). The gateway signs in to
+   the camera with it when the camera registers. The API stores it sealed
+   (AES-256-GCM, bound to the camera id) and never returns it; the camera
+   DTO only says `hasLogin`. Send it again after the user changes the
+   camera password. `503` when the API has no credential key. The app must
+   not store or log the password.
+4. Wait for `camera.updated` and re-read: `connectivityStatus` moves from
    `pending` to `online`. Past `expiresAt` it shows `pairing_expired`;
    `POST /families/{familyId}/cameras/{cameraId}/pairing` issues a new
    `deviceId` (repeat step 2).
 
+Removing the camera (`DELETE` or `isActive: false`) deletes its login.
+
 Camera DTO fields: `vendor` (`generic` | `dahua`), `connectivityStatus`
 (`unknown` for generic; `pending` | `pairing_expired` | `online` |
 `offline`), `lastOnlineAt`, `model`, `fallDetectionEnabled`,
-`monitoredMemberIds`, `pairing` (or null). Never a serial number or stream
-address.
+`familyAlertsEnabled`, `monitoredMemberIds`, `hasLogin`, `pairing` (or
+null). The DTO
+omits the camera's LAN IP, serial number and stream address.
 
 `PATCH .../cameras/{cameraId}` also takes `memberIds` (replaces the list)
 and `fallDetectionEnabled`. Fall detection turns on only for a `dahua`
 camera with at least one watched member (`422 CAMERA_INVALID_CONFIGURATION`
 otherwise). The vendor cannot change.
+
+Camera admins can independently set `familyAlertsEnabled` through the same
+PATCH endpoint. New cameras start with detection off and family alerts on.
+Setting `familyAlertsEnabled` to `false` mutes realtime alerts, notification
+creation and push delivery for all eligible recipients of that camera.
+When detection is enabled, falls still appear in history. Events recorded
+while muted stay silent after alerts resume, including during repair scans.
+Enabling alerts preserves the existing care permissions.
 
 Live view: `POST .../cameras/{cameraId}/view-token` (any adult family member
 who may read cameras) returns `{ token, expiresAt, streamUrl }`, valid 15
@@ -826,6 +973,41 @@ against the API again, so a member who leaves the family stops at once.
 
 `/internal/cameras/*` and `/internal/media/auth` are for the gateway, the
 AI worker and the media server only; the app never calls them.
+
+## Notification detail snapshots (09/10/11/15/16/17/18)
+
+Notifications may include `metadata.detail.version = 1`. This whitelisted object
+records member/family/actor display values at event time, role and capability
+before/after, DOB/UI-mode before/after, relationship before/proposed and note,
+or measured SIM context (`checkedAt`, zero-based `simSlot`, carrier, USSD code,
+device display name and threshold). Fields are optional for older notices.
+Do not infer a historical before-value from today's member or profile.
+
+`kinLink.note` (nullable, 500 characters maximum) is accepted by the link and
+link-spec bodies and returned with links. Notification relation snapshots are
+computed separately for each recipient while preserving the existing bulk
+notification transaction. Pending proposals still require the existing decision
+authorization; snapshot data does not grant permission to accept a proposal.
+
+`POST /sim-balance/checks` additionally accepts `checkedAt` (ISO timestamp, same
+Vietnam day as `checkedOn`), `simSlot`, `carrierName`, and `ussdCode`. Old clients
+remain supported. The phone reports the measured time and the actual/default SIM;
+an unknown SIM is left unknown. A check's calendar date is not an exact timestamp.
+
+`GET /sos/:id` adds a safe `sourceDevice: {id,name} | null` projection.
+`GET /sos/:id/dispatches` preserves `data` (SIM attempts) and adds
+`pushDeliveries: [{targetUserId,targetName,status,attemptedAt}]`, restricted to
+recipients still authorized for this SOS. Push `sent` means FCM accepted the send,
+never that the person read the alert. SMS `simSlot` and `target.userId` already
+existed and are now consumed by Flutter. A failed SMS remains failed even when
+its Push succeeded.
+
+The recipient's SMS failure screen opens the linked SOS or calls its actor.
+It does not issue a remote SMS retry. SOS creation/location, SIM sending,
+automatic retries, acknowledgements and state transitions are unchanged.
+
+Migration: `20261217110000_notification_detail_data` adds nullable kin notes and
+SIM context only. It does not invent/backfill old role, DOB or check-time history.
 
 ## Explicitly unavailable or unverified
 
@@ -837,3 +1019,56 @@ validated by this backend. A hosted TURN server
 relay, recording, and screen sharing are not implemented. Actual peer-to-peer
 voice/video and Android/iOS phone-policy enforcement require Flutter/device
 integration and are not verified by this backend.
+
+## Notification workflow completion · 2026-12-17
+
+Migration `20261217150000_notification_workflows` is applied and verified on the
+shared DB. No other migration was applied in this change. The new backend code
+still needs deployment; migration alone does not publish new routes.
+
+- `POST /families/:familyId/join-requests/:memberId/reject` accepts an optional
+  `{reason?: string}` (trimmed, max 500); old empty calls still work.
+- Join-result notification `metadata.detail.version=1` includes immutable family
+  name, member display name/label, roleAfter, actor name/ID, memberCount for an
+  approval; rejection adds the originally submitted inviteCode and optional note.
+  These remain private to that notification's recipient. Normal member responses
+  do not expose stored invite codes or refusal notes.
+- `POST /profiles/dob-change-requests/:requestId/reject` accepts `{reason?: string}`
+  (trimmed, max 500). GET/decision responses add nullable `rejectionReason`;
+  `dob_change_decided` metadata includes `reason`. Approval still takes `{}`.
+
+Phone time APIs (authenticated):
+
+| Method | Path                                         | Data                                                             |
+| ------ | -------------------------------------------- | ---------------------------------------------------------------- |
+| GET    | `/phone-management/me/time-requests`         | `{canRequest,requests}` for today, newest first (at most 100)    |
+| POST   | `/phone-management/me/time-requests`         | body `{clientRequestId: UUID}`; returns fixed +15-minute request |
+| GET    | `/phone-management/time-requests/:id`        | requester/current authorized caregiver; fresh `canDecide`        |
+| POST   | `/phone-management/time-requests/:id/decide` | `{approve:boolean,reason?:string}`; reason max 500               |
+
+Requests require a current minor membership and an active daily-limit rule.
+One pending request per user/day; a retry with the same key reuses its request.
+The family with the strictest effective daily limit handles the request. A current
+in-scope caregiver decides once, transactionally. A grant affects only that
+family's rule for that child and expires at Vietnamese midnight; other families,
+bedtime, app-specific limits, manual locks and SOS remain independent.
+
+`GET /phone-management/me/rules` retains base `dailyLimitMinutes` and adds
+`extraMinutes` and `extraExpiresAt`. Flutter computes the effective limit and
+discards the allowance after expiry even with cached/offline rules. The protection
+service refreshes daily rules on a 1-minute cadence when online; usage uploads
+keep the existing 15-minute cadence. This is not proof of native/device execution.
+
+New persisted types: `phone_time_limit`, `phone_time_request`,
+`phone_time_decided`. Limit warnings use reported usage, once per member/day/stage
+(`near`: remaining <=15 minutes, `exhausted`: zero or less), with no empty-data
+warning. Request/decision notifications are committed with the business change
+before realtime/push. Durable delivery uses the existing notification subsystem.
+
+Tap routing: limit/decision -> own phone-time screen; request -> request detail
+for review. Request IDs are passed through the existing metadata whitelist/PushTap.
+
+Camera evidence/UI is deferred in `docs/technical-debt.md` at the user's request.
+Signal loss already has last location/battery/contact time; SSID/live network
+collection is not part of this change. Old notifications without snapshots/reasons
+remain honest about unavailable history. SOS behavior is unchanged.

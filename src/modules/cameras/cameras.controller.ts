@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -24,6 +25,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ApiStandardErrors } from '../../common/swagger/api-docs';
 import {
   cameraListQuerySchema,
+  cameraLoginSchema,
   cameraParamSchema,
   createCameraSchema,
   familyCameraParamSchema,
@@ -31,6 +33,7 @@ import {
 } from './dto/camera.dto';
 import type {
   CameraListQueryDto,
+  CameraLoginDto,
   CameraParam,
   CreateCameraDto,
   FamilyCameraParam,
@@ -39,6 +42,7 @@ import type {
 import { CamerasService } from './cameras.service';
 import {
   cameraListSuccessSchema,
+  cameraLoginBodySchema,
   cameraSuccessSchema,
   cameraViewTokenSuccessSchema,
   createCameraBodySchema,
@@ -149,6 +153,30 @@ export class CamerasController {
       user.id,
       params.familyId,
       params.cameraId,
+    );
+  }
+
+  @Put(':cameraId/login')
+  @HttpCode(204)
+  @ApiOperation({
+    summary:
+      'Hand over the login the gateway signs in to a gateway camera with (stored sealed, never returned)',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiParam({ name: 'cameraId', format: 'uuid' })
+  @ApiBody({ schema: cameraLoginBodySchema })
+  @ApiResponse({ status: 204 })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500, 503)
+  async saveLogin(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(cameraParamSchema)) params: CameraParam,
+    @Body(new ZodValidationPipe(cameraLoginSchema)) dto: CameraLoginDto,
+  ) {
+    await this.service.saveLogin(
+      user.id,
+      params.familyId,
+      params.cameraId,
+      dto,
     );
   }
 

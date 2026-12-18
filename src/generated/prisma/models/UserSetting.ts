@@ -75,6 +75,7 @@ export type UserSettingCountAggregateOutputType = {
   darkMode: number
   quietHoursStart: number
   quietHoursEnd: number
+  mutedPushCategories: number
   updatedAt: number
   _all: number
 }
@@ -131,6 +132,7 @@ export type UserSettingCountAggregateInputType = {
   darkMode?: true
   quietHoursStart?: true
   quietHoursEnd?: true
+  mutedPushCategories?: true
   updatedAt?: true
   _all?: true
 }
@@ -222,6 +224,7 @@ export type UserSettingGroupByOutputType = {
   darkMode: boolean
   quietHoursStart: Date | null
   quietHoursEnd: Date | null
+  mutedPushCategories: string[]
   updatedAt: Date | null
   _count: UserSettingCountAggregateOutputType | null
   _min: UserSettingMinAggregateOutputType | null
@@ -261,6 +264,7 @@ export type UserSettingWhereInput = {
   darkMode?: Prisma.BoolFilter<"UserSetting"> | boolean
   quietHoursStart?: Prisma.DateTimeNullableFilter<"UserSetting"> | Date | string | null
   quietHoursEnd?: Prisma.DateTimeNullableFilter<"UserSetting"> | Date | string | null
+  mutedPushCategories?: Prisma.StringNullableListFilter<"UserSetting">
   updatedAt?: Prisma.DateTimeNullableFilter<"UserSetting"> | Date | string | null
   Profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }
@@ -280,6 +284,7 @@ export type UserSettingOrderByWithRelationInput = {
   darkMode?: Prisma.SortOrder
   quietHoursStart?: Prisma.SortOrderInput | Prisma.SortOrder
   quietHoursEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  mutedPushCategories?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   Profile?: Prisma.ProfileOrderByWithRelationInput
 }
@@ -302,6 +307,7 @@ export type UserSettingWhereUniqueInput = Prisma.AtLeast<{
   darkMode?: Prisma.BoolFilter<"UserSetting"> | boolean
   quietHoursStart?: Prisma.DateTimeNullableFilter<"UserSetting"> | Date | string | null
   quietHoursEnd?: Prisma.DateTimeNullableFilter<"UserSetting"> | Date | string | null
+  mutedPushCategories?: Prisma.StringNullableListFilter<"UserSetting">
   updatedAt?: Prisma.DateTimeNullableFilter<"UserSetting"> | Date | string | null
   Profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }, "userId">
@@ -321,6 +327,7 @@ export type UserSettingOrderByWithAggregationInput = {
   darkMode?: Prisma.SortOrder
   quietHoursStart?: Prisma.SortOrderInput | Prisma.SortOrder
   quietHoursEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  mutedPushCategories?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserSettingCountOrderByAggregateInput
   _max?: Prisma.UserSettingMaxOrderByAggregateInput
@@ -345,6 +352,7 @@ export type UserSettingScalarWhereWithAggregatesInput = {
   darkMode?: Prisma.BoolWithAggregatesFilter<"UserSetting"> | boolean
   quietHoursStart?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSetting"> | Date | string | null
   quietHoursEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSetting"> | Date | string | null
+  mutedPushCategories?: Prisma.StringNullableListFilter<"UserSetting">
   updatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSetting"> | Date | string | null
 }
 
@@ -362,6 +370,7 @@ export type UserSettingCreateInput = {
   darkMode?: boolean
   quietHoursStart?: Date | string | null
   quietHoursEnd?: Date | string | null
+  mutedPushCategories?: Prisma.UserSettingCreatemutedPushCategoriesInput | string[]
   updatedAt?: Date | string | null
   Profile: Prisma.ProfileCreateNestedOneWithoutUserSettingInput
 }
@@ -381,6 +390,7 @@ export type UserSettingUncheckedCreateInput = {
   darkMode?: boolean
   quietHoursStart?: Date | string | null
   quietHoursEnd?: Date | string | null
+  mutedPushCategories?: Prisma.UserSettingCreatemutedPushCategoriesInput | string[]
   updatedAt?: Date | string | null
 }
 
@@ -398,6 +408,7 @@ export type UserSettingUpdateInput = {
   darkMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietHoursStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   quietHoursEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedPushCategories?: Prisma.UserSettingUpdatemutedPushCategoriesInput | string[]
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutUserSettingNestedInput
 }
@@ -417,6 +428,7 @@ export type UserSettingUncheckedUpdateInput = {
   darkMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietHoursStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   quietHoursEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedPushCategories?: Prisma.UserSettingUpdatemutedPushCategoriesInput | string[]
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -435,6 +447,7 @@ export type UserSettingCreateManyInput = {
   darkMode?: boolean
   quietHoursStart?: Date | string | null
   quietHoursEnd?: Date | string | null
+  mutedPushCategories?: Prisma.UserSettingCreatemutedPushCategoriesInput | string[]
   updatedAt?: Date | string | null
 }
 
@@ -452,6 +465,7 @@ export type UserSettingUpdateManyMutationInput = {
   darkMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietHoursStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   quietHoursEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedPushCategories?: Prisma.UserSettingUpdatemutedPushCategoriesInput | string[]
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -470,12 +484,21 @@ export type UserSettingUncheckedUpdateManyInput = {
   darkMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietHoursStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   quietHoursEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedPushCategories?: Prisma.UserSettingUpdatemutedPushCategoriesInput | string[]
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserSettingNullableScalarRelationFilter = {
   is?: Prisma.UserSettingWhereInput | null
   isNot?: Prisma.UserSettingWhereInput | null
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type UserSettingCountOrderByAggregateInput = {
@@ -493,6 +516,7 @@ export type UserSettingCountOrderByAggregateInput = {
   darkMode?: Prisma.SortOrder
   quietHoursStart?: Prisma.SortOrder
   quietHoursEnd?: Prisma.SortOrder
+  mutedPushCategories?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -564,6 +588,15 @@ export type UserSettingUncheckedUpdateOneWithoutProfileNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserSettingUpdateToOneWithWhereWithoutProfileInput, Prisma.UserSettingUpdateWithoutProfileInput>, Prisma.UserSettingUncheckedUpdateWithoutProfileInput>
 }
 
+export type UserSettingCreatemutedPushCategoriesInput = {
+  set: string[]
+}
+
+export type UserSettingUpdatemutedPushCategoriesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type UserSettingCreateWithoutProfileInput = {
   theme?: string | null
   language?: string | null
@@ -578,6 +611,7 @@ export type UserSettingCreateWithoutProfileInput = {
   darkMode?: boolean
   quietHoursStart?: Date | string | null
   quietHoursEnd?: Date | string | null
+  mutedPushCategories?: Prisma.UserSettingCreatemutedPushCategoriesInput | string[]
   updatedAt?: Date | string | null
 }
 
@@ -595,6 +629,7 @@ export type UserSettingUncheckedCreateWithoutProfileInput = {
   darkMode?: boolean
   quietHoursStart?: Date | string | null
   quietHoursEnd?: Date | string | null
+  mutedPushCategories?: Prisma.UserSettingCreatemutedPushCategoriesInput | string[]
   updatedAt?: Date | string | null
 }
 
@@ -628,6 +663,7 @@ export type UserSettingUpdateWithoutProfileInput = {
   darkMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietHoursStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   quietHoursEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedPushCategories?: Prisma.UserSettingUpdatemutedPushCategoriesInput | string[]
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -645,6 +681,7 @@ export type UserSettingUncheckedUpdateWithoutProfileInput = {
   darkMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietHoursStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   quietHoursEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedPushCategories?: Prisma.UserSettingUpdatemutedPushCategoriesInput | string[]
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -665,6 +702,7 @@ export type UserSettingSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   darkMode?: boolean
   quietHoursStart?: boolean
   quietHoursEnd?: boolean
+  mutedPushCategories?: boolean
   updatedAt?: boolean
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSetting"]>
@@ -684,6 +722,7 @@ export type UserSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   darkMode?: boolean
   quietHoursStart?: boolean
   quietHoursEnd?: boolean
+  mutedPushCategories?: boolean
   updatedAt?: boolean
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSetting"]>
@@ -703,6 +742,7 @@ export type UserSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   darkMode?: boolean
   quietHoursStart?: boolean
   quietHoursEnd?: boolean
+  mutedPushCategories?: boolean
   updatedAt?: boolean
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSetting"]>
@@ -722,10 +762,11 @@ export type UserSettingSelectScalar = {
   darkMode?: boolean
   quietHoursStart?: boolean
   quietHoursEnd?: boolean
+  mutedPushCategories?: boolean
   updatedAt?: boolean
 }
 
-export type UserSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "theme" | "language" | "pushNotificationsEnabled" | "smsNotificationsEnabled" | "emailNotificationsEnabled" | "locationSharingEnabled" | "sharingMode" | "locationVisibility" | "notifyOnZoneExit" | "notifyOnSignalLost" | "darkMode" | "quietHoursStart" | "quietHoursEnd" | "updatedAt", ExtArgs["result"]["userSetting"]>
+export type UserSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "theme" | "language" | "pushNotificationsEnabled" | "smsNotificationsEnabled" | "emailNotificationsEnabled" | "locationSharingEnabled" | "sharingMode" | "locationVisibility" | "notifyOnZoneExit" | "notifyOnSignalLost" | "darkMode" | "quietHoursStart" | "quietHoursEnd" | "mutedPushCategories" | "updatedAt", ExtArgs["result"]["userSetting"]>
 export type UserSettingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -756,6 +797,7 @@ export type $UserSettingPayload<ExtArgs extends runtime.Types.Extensions.Interna
     darkMode: boolean
     quietHoursStart: Date | null
     quietHoursEnd: Date | null
+    mutedPushCategories: string[]
     updatedAt: Date | null
   }, ExtArgs["result"]["userSetting"]>
   composites: {}
@@ -1195,6 +1237,7 @@ export interface UserSettingFieldRefs {
   readonly darkMode: Prisma.FieldRef<"UserSetting", 'Boolean'>
   readonly quietHoursStart: Prisma.FieldRef<"UserSetting", 'DateTime'>
   readonly quietHoursEnd: Prisma.FieldRef<"UserSetting", 'DateTime'>
+  readonly mutedPushCategories: Prisma.FieldRef<"UserSetting", 'String[]'>
   readonly updatedAt: Prisma.FieldRef<"UserSetting", 'DateTime'>
 }
     

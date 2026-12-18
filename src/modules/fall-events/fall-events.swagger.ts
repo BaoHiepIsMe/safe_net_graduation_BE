@@ -41,21 +41,13 @@ export const reportFallBodySchema: any = {
 export const reviewFallBodySchema: any = {
   type: 'object',
   additionalProperties: false,
-  minProperties: 1,
-  description: 'Send `status`, `memberId`, or both.',
+  required: ['status'],
   properties: {
     status: { type: 'string', enum: ['resolved', 'false_alarm'] },
     note: {
       type: 'string',
       maxLength: 500,
       nullable: true,
-      description: 'Only together with `status`.',
-    },
-    memberId: {
-      type: 'string',
-      format: 'uuid',
-      description:
-        'Who fell, for a camera fall with `member: null`. One of the members the camera watches; set once.',
     },
   },
 };
@@ -73,6 +65,20 @@ export const cameraFallBodySchema: any = {
   },
 };
 
+export const cameraFallSnapshotBodySchema: any = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['imageBase64'],
+  properties: {
+    imageBase64: {
+      type: 'string',
+      format: 'byte',
+      description:
+        'One JPEG frame, base64, at most 512 KB decoded. Sending it again replaces the stored snapshot.',
+    },
+  },
+};
+
 export const fallEventDataSchema: any = {
   type: 'object',
   required: [
@@ -83,6 +89,7 @@ export const fallEventDataSchema: any = {
     'deviceId',
     'camera',
     'confidence',
+    'snapshotUrl',
     'status',
     'location',
     'detectedAt',
@@ -110,16 +117,26 @@ export const fallEventDataSchema: any = {
     },
     sourceType: { type: 'string', enum: ['phone', 'camera'] },
     deviceId: { type: 'string', format: 'uuid', nullable: true },
+    deviceName: {
+      ...nullableString,
+      description: 'Tên điện thoại báo té ngã, như lúc đăng ký thiết bị',
+    },
     camera: {
       type: 'object',
       nullable: true,
-      required: ['id', 'name'],
+      required: ['id', 'name', 'locationLabel'],
       properties: {
         id: { type: 'string', format: 'uuid' },
         name: { type: 'string' },
+        locationLabel: { type: 'string', nullable: true },
       },
     },
     confidence: { type: 'number', nullable: true },
+    snapshotUrl: {
+      ...nullableString,
+      description:
+        'Camera falls only: short-lived signed URL (10 minutes) of the frame the camera AI saw. Null when there is none yet; fetch the fall again for a fresh URL.',
+    },
     status: {
       type: 'string',
       enum: ['detected', 'confirmed_ok', 'sos_sent', 'resolved', 'false_alarm'],
@@ -161,6 +178,42 @@ export const fallReportSuccessSchema: any = {
   properties: {
     success: { type: 'boolean' },
     data: { type: 'array', items: fallEventDataSchema },
+  },
+};
+
+const count = { type: 'integer', minimum: 0 };
+
+export const fallSummarySuccessSchema: any = {
+  type: 'object',
+  required: ['success', 'data'],
+  properties: {
+    success: { type: 'boolean' },
+    data: {
+      type: 'object',
+      required: ['since', 'until', 'total', 'byStatus'],
+      properties: {
+        since: nullableString,
+        until: nullableString,
+        total: count,
+        byStatus: {
+          type: 'object',
+          required: [
+            'detected',
+            'sos_sent',
+            'confirmed_ok',
+            'resolved',
+            'false_alarm',
+          ],
+          properties: {
+            detected: count,
+            sos_sent: count,
+            confirmed_ok: count,
+            resolved: count,
+            false_alarm: count,
+          },
+        },
+      },
+    },
   },
 };
 

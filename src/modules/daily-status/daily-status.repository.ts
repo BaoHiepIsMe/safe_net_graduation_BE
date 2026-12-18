@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { isEffectiveCareRecipient, isMinor } from '../../common/utils/age.util';
+import { isMinor } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
-import { effectiveCareRecipientWhere } from '../families/care-scope.util';
+import {
+  effectiveCareRecipientWhere,
+  hasCareHistory,
+} from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
   DAILY_STATUS_TOP_APPS_LIMIT,
@@ -38,6 +41,8 @@ const reportAccessSelect = {
       id: true,
       userId: true,
       isCareRecipient: true,
+      canManageCare: true,
+      isHired: true,
       status: true,
       locationSharingEnabled: true,
       profile: {
@@ -53,6 +58,91 @@ const reportAccessSelect = {
 @Injectable()
 export class DailyStatusRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** Current day only, without writing a final snapshot. */
+  async currentDay(
+    familyId: string,
+    memberId: string,
+    timezone: string,
+    reportDate: string,
+    dayStart: Date,
+    now: Date,
+  ) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const member = await tx.familyMember.findFirst({
+          where: {
+            id: memberId,
+            familyId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: {
+            id: true,
+            userId: true,
+            isCareRecipient: true,
+            canManageCare: true,
+            isHired: true,
+            status: true,
+            family: { select: { status: true, ownerUserId: true } },
+            profile: {
+              select: {
+                id: true,
+                fullName: true,
+                avatarUrl: true,
+                dateOfBirth: true,
+              },
+            },
+          },
+        });
+        if (!member || !hasCareHistory(member)) return null;
+        const summary = await this.aggregateSources(
+          tx,
+          familyId,
+          memberId,
+          member.userId,
+          isMinor(member.profile?.dateOfBirth),
+          dayStart,
+          now,
+        );
+        return {
+          id: memberId,
+          familyId,
+          memberId,
+          subjectUserId: member.userId,
+          reportDate: new Date(`${reportDate}T00:00:00.000Z`),
+          timezone,
+          dayStart,
+          dayEnd: now,
+          generatedAt: now,
+          schemaVersion: 1,
+          summary,
+          isLive: true,
+          member,
+          family: member.family,
+          subject: {
+            id: member.userId,
+            fullName: member.profile?.fullName ?? null,
+            avatarUrl: member.profile?.avatarUrl ?? null,
+          },
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  async currentPhoneLimit(familyId: string, memberId: string) {
+    const rule = await this.prisma.phoneRule.findFirst({
+      where: {
+        familyId,
+        memberId,
+        isActive: true,
+        member: { status: 'accepted', family: { status: 'active' } },
+      },
+      select: { dailyLimitMinutes: true },
+    });
+    return rule?.dailyLimitMinutes ?? null;
+  }
 
   generate(
     familyId: string,
@@ -79,16 +169,12 @@ export class DailyStatusRepository {
               id: true,
               userId: true,
               isCareRecipient: true,
+              canManageCare: true,
+              isHired: true,
               profile: { select: { dateOfBirth: true } },
             },
           });
-          if (
-            !member ||
-            !isEffectiveCareRecipient({
-              isCareRecipient: member.isCareRecipient,
-              dateOfBirth: member.profile?.dateOfBirth,
-            })
-          ) {
+          if (!member || !hasCareHistory(member)) {
             return { outcome: 'ineligible' as const };
           }
 
@@ -134,6 +220,19 @@ export class DailyStatusRepository {
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       ),
     );
+  }
+
+  async saveAnalysis(
+    id: string,
+    summary: DailyStatusSummary,
+    analysis: string,
+  ) {
+    await this.prisma.dailyStatusReport.update({
+      where: { id },
+      data: {
+        summary: dailyStatusSummarySchema.parse({ ...summary, analysis }),
+      },
+    });
   }
 
   listOwn(
@@ -189,6 +288,7 @@ export class DailyStatusRepository {
         careScopes: { select: { targetMemberId: true } },
         family: { select: { ownerUserId: true } },
         locationSharingEnabled: true,
+        canViewLocation: true,
       },
     });
   }
@@ -205,19 +305,54 @@ export class DailyStatusRepository {
         id: true,
         userId: true,
         isCareRecipient: true,
+        canManageCare: true,
+        isHired: true,
         profile: { select: { dateOfBirth: true } },
       },
     });
-    if (
-      !member ||
-      !isEffectiveCareRecipient({
-        isCareRecipient: member.isCareRecipient,
-        dateOfBirth: member.profile?.dateOfBirth,
-      })
-    ) {
+    if (!member || !hasCareHistory(member)) {
       return null;
     }
     return member;
+  }
+
+  async peerSharesLocation(
+    familyId: string,
+    memberId: string,
+    viewerId: string,
+  ) {
+    const target = await this.prisma.familyMember.findFirst({
+      where: {
+        id: memberId,
+        familyId,
+        status: 'accepted',
+        canManageCare: true,
+        isHired: false,
+        locationSharingEnabled: true,
+        family: { status: 'active' },
+      },
+      select: {
+        userId: true,
+        profile: {
+          select: {
+            UserSetting: {
+              select: {
+                locationSharingEnabled: true,
+                locationVisibility: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    const sharing = target?.profile?.UserSetting;
+    if (!target || !sharing?.locationSharingEnabled) return false;
+    if (sharing.locationVisibility === 'all') return true;
+    if (sharing.locationVisibility !== 'selected') return false;
+    return !!(await this.prisma.locationShareViewer.findFirst({
+      where: { ownerUserId: target.userId, viewerUserId: viewerId },
+      select: { viewerUserId: true },
+    }));
   }
 
   countSosNotAuthorizedForViewer(
@@ -244,7 +379,10 @@ export class DailyStatusRepository {
       where: {
         status: 'accepted',
         family: { status: 'active' },
-        ...effectiveCareRecipientWhere(),
+        OR: [
+          effectiveCareRecipientWhere(),
+          { canManageCare: true, isHired: false },
+        ],
         dailyStatusReports: {
           none: { reportDate, timezone },
         },
@@ -275,7 +413,10 @@ export class DailyStatusRepository {
       reminderTargets,
       phoneUsage,
       phoneTopApps,
-      phoneRuleCount,
+      rule,
+      completed,
+      previousWeek,
+      fallCount,
     ] = await Promise.all([
       tx.location.aggregate({
         where: { userId: subjectUserId, recordedAt: window },
@@ -339,8 +480,46 @@ export class DailyStatusRepository {
           })
         : Promise.resolve([]),
       targetIsMinor
-        ? tx.phoneRule.count({ where: { familyId, memberId, isActive: true } })
-        : Promise.resolve(0),
+        ? tx.phoneRule.findFirst({
+            where: { familyId, memberId },
+            select: {
+              isActive: true,
+              dailyLimitMinutes: true,
+              updatedAt: true,
+            },
+          })
+        : Promise.resolve(null),
+      tx.reminderLog.findMany({
+        where: {
+          memberId,
+          reminder: { familyId },
+          scheduledAt: window,
+          status: 'completed',
+          completedAt: { not: null },
+        },
+        select: { scheduledAt: true, completedAt: true },
+      }),
+      tx.reminderLog.groupBy({
+        by: ['status'],
+        where: {
+          memberId,
+          reminder: { familyId },
+          scheduledAt: {
+            gte: new Date(dayStart.getTime() - 7 * 86400000),
+            lt: dayStart,
+          },
+        },
+        _count: { _all: true },
+      }),
+      tx.fallEvent.count({
+        where: {
+          family_id: familyId,
+          member_id: memberId,
+          detected_at: window,
+          status: { not: 'false_alarm' },
+          false_alarm_reported_at: null,
+        },
+      }),
     ]);
 
     const countBy = (
@@ -360,9 +539,21 @@ export class DailyStatusRepository {
     );
     const locationCount = locations._count._all;
     const phoneCount = phoneUsage._count._all;
+    const delays = completed.flatMap((row) =>
+      row.completedAt
+        ? [Math.max(0, row.completedAt.getTime() - row.scheduledAt.getTime())]
+        : [],
+    );
+    // Compare confirmations to the original schedule, including after a snooze.
+    const late = delays.filter((ms) => ms > 10 * 60000);
+    const limitKnown = targetIsMinor && (!rule || rule.updatedAt < dayEnd);
 
     return {
       schemaVersion: 1,
+      fallCount,
+      ...(limitKnown
+        ? { limitMinutes: rule?.isActive ? rule.dailyLimitMinutes : null }
+        : {}),
       availability: {
         location: locationCount > 0 ? 'available' : 'no_data',
         geofence:
@@ -374,7 +565,7 @@ export class DailyStatusRepository {
           reminderTargets > 0 || reminderTotal > 0 ? 'available' : 'no_data',
         phoneUsage: !targetIsMinor
           ? 'not_applicable'
-          : phoneRuleCount > 0 || phoneCount > 0
+          : phoneCount > 0
             ? 'available'
             : 'no_data',
       },
@@ -397,6 +588,18 @@ export class DailyStatusRepository {
         notificationProcessedCount: reminderProcessedCount,
         missedCount: countBy(reminderLogs, 'missed'),
         completedCount: countBy(reminderLogs, 'completed'),
+        onTimeCount: delays.length - late.length,
+        lateCount: late.length,
+        averageDelayMinutes: late.length
+          ? Math.round(
+              late.reduce((sum, n) => sum + n, 0) / late.length / 60000,
+            )
+          : 0,
+        previousWeekCount: previousWeek.reduce(
+          (sum, row) => sum + row._count._all,
+          0,
+        ),
+        previousWeekCompleted: countBy(previousWeek, 'completed'),
       },
       phoneUsage: {
         totalUsageSeconds: phoneUsage._sum.durationSeconds ?? 0,

@@ -1,3 +1,5 @@
+import { dailyStatusTodayQuerySchema } from './daily-status.dto';
+
 import {
   dailyStatusHistoryQuerySchema,
   dailyStatusMemberParamSchema,
@@ -6,6 +8,23 @@ import {
 } from './daily-status.dto';
 
 describe('Daily Status DTOs', () => {
+  it('validates the IANA timezone used for current-day reports', () => {
+    expect(dailyStatusTodayQuerySchema.parse({})).toEqual({ timezone: 'UTC' });
+    expect(
+      dailyStatusTodayQuerySchema.safeParse({ timezone: 'Asia/Ho_Chi_Minh' })
+        .success,
+    ).toBe(true);
+    expect(
+      dailyStatusTodayQuerySchema.safeParse({ timezone: 'not-a-timezone' })
+        .success,
+    ).toBe(false);
+    expect(
+      dailyStatusTodayQuerySchema.safeParse({
+        timezone: 'UTC',
+        date: '2030-01-01',
+      }).success,
+    ).toBe(false);
+  });
   it('validates real local calendar dates and rejects invalid dates', () => {
     expect(localDateSchema.safeParse('2026-02-28').success).toBe(true);
     expect(localDateSchema.safeParse('2026-02-30').success).toBe(false);

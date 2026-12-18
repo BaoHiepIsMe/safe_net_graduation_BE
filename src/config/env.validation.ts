@@ -85,12 +85,27 @@ export const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.string().min(32).optional(),
     ),
+    /**
+     * AES-256 key (32 bytes, base64) sealing the camera logins the gateway
+     * uses to sign in to gateway cameras. `openssl rand -base64 32`.
+     */
+    CAMERA_CREDENTIAL_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .trim()
+        .refine(
+          (value) => Buffer.from(value, 'base64').length === 32,
+          'Must be 32 bytes, base64',
+        )
+        .optional(),
+    ),
     DAILY_STATUS_DEFAULT_TIMEZONE: z
       .string()
       .trim()
       .min(1)
       .max(100)
-      .default('UTC')
+      .default('Asia/Ho_Chi_Minh')
       .refine((value) => {
         try {
           new Intl.DateTimeFormat('en-US', { timeZone: value }).format();

@@ -8,6 +8,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { FamiliesRepository } from './families.repository';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { FamiliesService } from './families.service';
+import { KinLinksService } from './kin-links.service';
 import { FamilyAccessService } from './family-access.service';
 
 const OWNER_ID = '11111111-1111-4111-8111-111111111111';
@@ -224,6 +225,36 @@ describe('FamiliesService', () => {
     expect(res.data[0]).not.toHaveProperty('role');
   });
 
+  it('adds the kinship word for the caller, and survives a kinship failure', async () => {
+    const { repository, access, notifications, realtime } = setup();
+    const kinLinks: any = {
+      kinshipFor: jest
+        .fn()
+        .mockResolvedValue(new Map([[MEMBER_ID, 'daughter']])),
+    };
+    const service = new FamiliesService(
+      repository as FamiliesRepository,
+      access as FamilyAccessService,
+      notifications as NotificationsService,
+      realtime as RealtimeGateway,
+      kinLinks as KinLinksService,
+    );
+    repository.listMembers.mockResolvedValue({ members: [member], total: 1 });
+    const res = await service.listMembers(OWNER_ID, FAMILY_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(kinLinks.kinshipFor).toHaveBeenCalledWith(FAMILY_ID, 'owner-member');
+    expect(res.data[0].kinship).toBe('daughter');
+
+    kinLinks.kinshipFor.mockRejectedValue(new Error('db down'));
+    const fallback = await service.listMembers(OWNER_ID, FAMILY_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(fallback.data[0].kinship).toBeNull();
+  });
+
   it('hides gender for non-accepted members', async () => {
     const { service, repository } = setup();
     repository.findProfileByInvitationTarget.mockResolvedValue({
@@ -408,6 +439,18 @@ describe('FamiliesService', () => {
       expect.objectContaining({
         familyId: FAMILY_ID,
         type: 'family_role_changed',
+        metadata: expect.objectContaining({
+          detail: expect.objectContaining({
+            actorUserId: OWNER_ID,
+            roleBefore: 'member',
+            roleAfter: 'care',
+            permissionsBefore: [],
+            permissionsAfter: expect.arrayContaining([
+              'reminders',
+              'emergencyAlerts',
+            ]),
+          }),
+        }),
       }),
     );
   });
@@ -543,6 +586,131 @@ describe('FamiliesService', () => {
         careGrantedBy: null,
         careScopeMemberIds: [],
       }),
+    );
+  });
+
+  it('keeps a hired caregiver hired when a new app relabels them with isHired', async () => {
+    const { service, repository } = setup();
+    repository.findMember.mockResolvedValue({
+      ...member,
+      familyLabel: 'caregiver',
+      canManageCare: true,
+      isHired: true,
+      careScopes: [{ targetMemberId: OTHER_ID }],
+    });
+    repository.updateMemberWithManagerInvariant.mockResolvedValue({
+      outcome: 'updated',
+      member,
+    });
+    await service.updateMember(OWNER_ID, FAMILY_ID, MEMBER_ID, {
+      familyLabel: 'other',
+      isHired: true,
+    });
+    const data = repository.updateMemberWithManagerInvariant.mock.calls[0][2];
+    expect(data).toMatchObject({ familyLabel: 'other' });
+    expect(data.isHired).toBeUndefined();
+    expect(data.careScopeMemberIds).toBeUndefined();
+  });
+
+  it('hires an adult with isHired even when the label stays the same', async () => {
+    const { service, repository } = setup();
+    repository.findMember.mockResolvedValue({
+      ...member,
+      familyLabel: 'other',
+    });
+    repository.updateMemberWithManagerInvariant.mockResolvedValue({
+      outcome: 'updated',
+      member,
+    });
+    await service.updateMember(OWNER_ID, FAMILY_ID, MEMBER_ID, {
+      isHired: true,
+      careScopeMemberIds: [OTHER_ID],
+    });
+    expect(repository.updateMemberWithManagerInvariant).toHaveBeenCalledWith(
+      FAMILY_ID,
+      MEMBER_ID,
+      expect.objectContaining({
+        isHired: true,
+        canManageCare: true,
+        careScopeMemberIds: [OTHER_ID],
+      }),
+    );
+    expect(
+      repository.updateMemberWithManagerInvariant.mock.calls[0][2].familyLabel,
+    ).toBeUndefined();
+  });
+
+  it('refuses isHired for a minor', async () => {
+    const { service, repository } = setup();
+    repository.findMember.mockResolvedValue({
+      ...member,
+      profile: { ...member.profile, dateOfBirth: new Date('2015-01-01') },
+    });
+    await expect(
+      service.updateMember(OWNER_ID, FAMILY_ID, MEMBER_ID, {
+        isHired: true,
+        careScopeMemberIds: [OTHER_ID],
+      }),
+    ).rejects.toMatchObject({
+      response: { error: { code: 'MEMBER_ROLE_CHANGE_DENIED' } },
+    });
+  });
+
+  it('invites a hired caregiver with any label when isHired is sent', async () => {
+    const { service, repository } = setup();
+    repository.findProfileByInvitationTarget.mockResolvedValue({
+      id: USER_ID,
+      accountStatus: 'active',
+      dateOfBirth: ADULT_DOB,
+    });
+    repository.findMembershipForUser.mockResolvedValue(null);
+    repository.createInvitation.mockResolvedValue({
+      ...member,
+      status: 'pending',
+      acceptedAt: null,
+    });
+    await service.createInvitation(OWNER_ID, FAMILY_ID, {
+      email: 'user@example.com',
+      familyLabel: 'other',
+      isHired: true,
+      careScopeMemberIds: [OTHER_ID],
+    });
+    expect(repository.createInvitation).toHaveBeenCalledWith(
+      FAMILY_ID,
+      USER_ID,
+      OWNER_ID,
+      expect.objectContaining({
+        familyLabel: 'other',
+        isHired: true,
+        canManageCare: true,
+        careScopeMemberIds: [OTHER_ID],
+      }),
+    );
+  });
+
+  it('does not hire a caregiver label when the new app sends isHired false', async () => {
+    const { service, repository } = setup();
+    repository.findProfileByInvitationTarget.mockResolvedValue({
+      id: USER_ID,
+      accountStatus: 'active',
+      dateOfBirth: ADULT_DOB,
+    });
+    repository.findMembershipForUser.mockResolvedValue(null);
+    repository.createInvitation.mockResolvedValue({
+      ...member,
+      status: 'pending',
+      acceptedAt: null,
+    });
+    await service.createInvitation(OWNER_ID, FAMILY_ID, {
+      email: 'user@example.com',
+      familyLabel: 'caregiver',
+      isHired: false,
+    });
+    expect(repository.createInvitation).toHaveBeenCalledWith(
+      FAMILY_ID,
+      USER_ID,
+      OWNER_ID,
+      expect.objectContaining({ isHired: false, careScopeMemberIds: [] }),
     );
   });
 
@@ -713,6 +881,7 @@ describe('FamiliesService invitations and join requests', () => {
     const s = setup();
     s.repository.approveJoinRequest.mockResolvedValue({
       outcome: 'approved',
+      memberCount: 4,
       member: { ...member, status: 'accepted', isCareRecipient: true },
     });
     await expect(
@@ -724,17 +893,175 @@ describe('FamiliesService invitations and join requests', () => {
       expect.objectContaining({
         recipientUserIds: [USER_ID],
         type: 'family_join_request_processed',
-        metadata: expect.objectContaining({ decision: 'approved' }),
+        metadata: expect.objectContaining({
+          decision: 'approved',
+          detail: expect.objectContaining({
+            familyName: 'Gia đình An',
+            memberName: 'User B',
+            memberCount: 4,
+            roleAfter: 'member',
+          }),
+        }),
       }),
     );
 
     s.repository.rejectJoinRequest.mockResolvedValue({
       outcome: 'rejected',
-      member: { ...member, status: 'rejected' },
+      member: {
+        ...member,
+        status: 'rejected',
+        joinInviteCode: 'OLD123',
+        joinRejectionReason: 'Không đúng nhóm',
+      },
     });
     await expect(
-      s.service.rejectJoinRequest(OWNER_ID, FAMILY_ID, MEMBER_ID),
+      s.service.rejectJoinRequest(
+        OWNER_ID,
+        FAMILY_ID,
+        MEMBER_ID,
+        'Không đúng nhóm',
+      ),
     ).resolves.toMatchObject({ status: 'rejected' });
+    expect(s.notifications.notifyFamilyEvent).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          detail: expect.objectContaining({
+            inviteCode: 'OLD123',
+            note: 'Không đúng nhóm',
+          }),
+        }),
+      }),
+    );
+  });
+});
+
+describe('FamiliesService "là gì của ai" links (PR 5)', () => {
+  function withKin() {
+    const base = setup();
+    const kinLinks = {
+      validateSpec: jest.fn().mockResolvedValue('owner-member'),
+      proposeForNewMember: jest.fn().mockResolvedValue(undefined),
+      confirmForNewMember: jest.fn().mockResolvedValue(1),
+      dropForNewMember: jest.fn().mockResolvedValue(undefined),
+    };
+    const service = new FamiliesService(
+      base.repository as FamiliesRepository,
+      base.access as FamilyAccessService,
+      base.notifications as NotificationsService,
+      base.realtime as RealtimeGateway,
+      kinLinks as unknown as KinLinksService,
+    );
+    return { ...base, service, kinLinks };
+  }
+
+  it('an invitation carries its link, checked before saving', async () => {
+    const s = withKin();
+    s.repository.findProfileByInvitationTarget.mockResolvedValue({
+      id: USER_ID,
+      accountStatus: 'active',
+      dateOfBirth: ADULT_DOB,
+    });
+    s.repository.findMembershipForUser.mockResolvedValue(null);
+    s.repository.createInvitation.mockResolvedValue({
+      ...member,
+      status: 'pending',
+      acceptedAt: null,
+    });
+    await s.service.createInvitation(OWNER_ID, FAMILY_ID, {
+      email: 'u@example.com',
+      familyLabel: 'father',
+      kinLink: { relation: 'parent' },
+    });
+    expect(s.kinLinks.validateSpec).toHaveBeenCalledWith(
+      FAMILY_ID,
+      { relation: 'parent' },
+      expect.objectContaining({ ownerOnly: false }),
+    );
+    expect(s.kinLinks.proposeForNewMember).toHaveBeenCalledWith(
+      FAMILY_ID,
+      OWNER_ID,
+      MEMBER_ID,
+      { relation: 'parent' },
+      'owner-member',
+    );
+
+    // A bad link stops the invitation before anything is saved.
+    s.kinLinks.validateSpec.mockRejectedValueOnce(new Error('too many'));
+    s.repository.createInvitation.mockClear();
+    await expect(
+      s.service.createInvitation(OWNER_ID, FAMILY_ID, {
+        email: 'u@example.com',
+        familyLabel: 'father',
+        kinLink: { relation: 'parent' },
+      }),
+    ).rejects.toThrow('too many');
+    expect(s.repository.createInvitation).not.toHaveBeenCalled();
+  });
+
+  it('accepting brings the link into force; refusing drops it', async () => {
+    const s = withKin();
+    s.repository.transitionInvitation.mockResolvedValue({
+      outcome: 'updated',
+      membership: { ...member, status: 'accepted', isHired: false },
+    });
+    await s.service.acceptInvitation(USER_ID, MEMBER_ID);
+    expect(s.kinLinks.confirmForNewMember).toHaveBeenCalledWith(
+      FAMILY_ID,
+      MEMBER_ID,
+      USER_ID,
+    );
+    await s.service.rejectInvitation(USER_ID, MEMBER_ID);
+    expect(s.kinLinks.dropForNewMember).toHaveBeenCalledWith(MEMBER_ID);
+  });
+
+  it('a join request may only point at the owner, and never blocks the request', async () => {
+    const s = withKin();
+    s.kinLinks.validateSpec.mockRejectedValue(new Error('owner only'));
+    s.repository.joinByInviteCode.mockResolvedValue({
+      outcome: 'requested',
+      family: { id: FAMILY_ID, familyName: 'Nhà', ownerUserId: OWNER_ID },
+      membership: { ...member, status: 'pending' },
+      adminUserIds: [],
+    });
+    await expect(
+      s.service.joinByCode(USER_ID, {
+        code: 'abcd2345',
+        familyLabel: 'son',
+        kinLink: { relation: 'child', memberId: OTHER_ID },
+      }),
+    ).resolves.toBeDefined();
+    expect(s.kinLinks.validateSpec).toHaveBeenCalledWith(
+      FAMILY_ID,
+      expect.anything(),
+      { ownerUserId: OWNER_ID, ownerOnly: true },
+    );
+    expect(s.kinLinks.proposeForNewMember).not.toHaveBeenCalled();
+  });
+
+  it('approval applies the admin choice; a hired caregiver gets no link', async () => {
+    const s = withKin();
+    s.repository.approveJoinRequest.mockResolvedValue({
+      outcome: 'approved',
+      member: { ...member, status: 'accepted', isHired: false },
+    });
+    await s.service.approveJoinRequest(OWNER_ID, FAMILY_ID, MEMBER_ID, {
+      kinLink: { relation: 'spouse' },
+    });
+    expect(s.kinLinks.proposeForNewMember).toHaveBeenCalled();
+    expect(s.kinLinks.confirmForNewMember).toHaveBeenCalledWith(
+      FAMILY_ID,
+      MEMBER_ID,
+      OWNER_ID,
+    );
+
+    s.kinLinks.confirmForNewMember.mockClear();
+    s.repository.approveJoinRequest.mockResolvedValue({
+      outcome: 'approved',
+      member: { ...member, status: 'accepted', isHired: true },
+    });
+    await s.service.approveJoinRequest(OWNER_ID, FAMILY_ID, MEMBER_ID, {});
+    expect(s.kinLinks.dropForNewMember).toHaveBeenCalledWith(MEMBER_ID);
+    expect(s.kinLinks.confirmForNewMember).not.toHaveBeenCalled();
   });
 });
 
@@ -762,7 +1089,7 @@ describe('FamiliesService leave and transfer ownership', () => {
         type: 'care_recipient_left',
         metadata: expect.objectContaining({
           memberId: MEMBER_ID,
-          priority: 'high',
+          priority: 'normal',
         }),
       }),
     );
@@ -852,5 +1179,210 @@ describe('FamiliesService realtime revocation', () => {
       USER_ID,
       FAMILY_ID,
     );
+  });
+});
+
+describe('FamiliesService: Figma family gaps', () => {
+  it('takes a code joiner in at once when the family needs no approval', async () => {
+    const s = setup();
+    s.repository.joinByInviteCode.mockResolvedValue({
+      outcome: 'requested',
+      family: { ...family, requireApproval: false },
+      membership: { ...member, status: 'requested' },
+      adminUserIds: [OWNER_ID],
+    });
+    s.repository.approveJoinRequest.mockResolvedValue({
+      outcome: 'approved',
+      member: { ...member, status: 'accepted' },
+    });
+    const joined = await s.service.joinByCode(USER_ID, {
+      code: 'ABC234',
+      familyLabel: 'daughter',
+      message: 'Con là Lan',
+      source: 'qr',
+    });
+    expect(joined).toMatchObject({
+      autoApproved: true,
+      membership: { status: 'accepted' },
+    });
+    expect(s.repository.approveJoinRequest).toHaveBeenCalledWith(
+      FAMILY_ID,
+      MEMBER_ID,
+      OWNER_ID,
+      {},
+    );
+    // No "please approve" notice to admins; the joiner hears they are in.
+    expect(s.notifications.notifyFamilyEvent).toHaveBeenCalledTimes(1);
+    expect(s.notifications.notifyFamilyEvent.mock.calls[0][0]).toMatchObject({
+      recipientUserIds: [USER_ID],
+      type: 'family_join_request_processed',
+    });
+  });
+
+  it('keeps asking for approval by default', async () => {
+    const s = setup();
+    s.repository.joinByInviteCode.mockResolvedValue({
+      outcome: 'requested',
+      family: { ...family, requireApproval: true },
+      membership: { ...member, status: 'requested' },
+      adminUserIds: [OWNER_ID],
+    });
+    const joined = await s.service.joinByCode(USER_ID, {
+      code: 'ABC234',
+      familyLabel: 'daughter',
+    });
+    expect(joined).toMatchObject({ autoApproved: false });
+    expect(s.repository.approveJoinRequest).not.toHaveBeenCalled();
+  });
+
+  it("shows the requester's note and how they found the code", async () => {
+    const s = setup();
+    s.repository.listJoinRequests.mockResolvedValue({
+      requests: [
+        {
+          ...member,
+          status: 'requested',
+          joinMessage: 'Con là Lan',
+          joinSource: 'qr',
+        },
+      ],
+      total: 1,
+    });
+    const { data } = await s.service.listJoinRequests(OWNER_ID, FAMILY_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(data[0]).toMatchObject({ message: 'Con là Lan', source: 'qr' });
+  });
+
+  it('a manager without "Duyệt thành viên" cannot decide requests', async () => {
+    const s = setup();
+    s.access.requireFamilyAdmin.mockResolvedValue({
+      id: 'm2',
+      userId: OTHER_ID,
+      canManageCare: true,
+      canApproveMembers: false,
+      isHired: false,
+      family,
+    });
+    await expect(
+      s.service.approveJoinRequest(OTHER_ID, FAMILY_ID, MEMBER_ID, {}),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      s.service.listJoinRequests(OTHER_ID, FAMILY_ID, { page: 1, limit: 20 }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    expect(s.repository.approveJoinRequest).not.toHaveBeenCalled();
+  });
+
+  it('switches a manager permission off and back on', async () => {
+    const s = setup();
+    s.repository.findMember.mockResolvedValue({
+      ...member,
+      canManageCare: true,
+    });
+    s.repository.updateMemberWithManagerInvariant.mockResolvedValue({
+      outcome: 'updated',
+      member: { ...member, canManageCare: true, receivesAlerts: false },
+    });
+    const updated = await s.service.updateMember(
+      OWNER_ID,
+      FAMILY_ID,
+      MEMBER_ID,
+      { receivesAlerts: false, canManageZones: true },
+    );
+    expect(
+      s.repository.updateMemberWithManagerInvariant.mock.calls[0][2],
+    ).toMatchObject({ receivesAlerts: false, canManageZones: null });
+    expect(updated.permissions).toEqual({
+      canViewLocation: true,
+      receivesAlerts: false,
+      canApproveMembers: true,
+      canManageZones: true,
+    });
+  });
+
+  it("the owner's permissions cannot be narrowed", async () => {
+    const s = setup();
+    s.repository.findMember.mockResolvedValue({
+      ...member,
+      userId: OWNER_ID,
+      canManageCare: true,
+    });
+    await expect(
+      s.service.updateMember(OWNER_ID, FAMILY_ID, MEMBER_ID, {
+        canViewLocation: false,
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('reports the main family and under-13 members', async () => {
+    const s = setup();
+    s.repository.listFamilies.mockResolvedValue({
+      memberships: [
+        {
+          ...member,
+          isPrimary: true,
+          family,
+          profile: { dateOfBirth: ADULT_DOB },
+        },
+      ],
+      total: 1,
+    });
+    const { data } = await s.service.listFamilies(USER_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(data[0]).toMatchObject({ isPrimary: true, requireApproval: true });
+    s.repository.listMembers.mockResolvedValue({
+      members: [
+        { ...member, profile: { ...member.profile, dateOfBirth: MINOR_DOB } },
+      ],
+      total: 1,
+    });
+    const members = await s.service.listMembers(OWNER_ID, FAMILY_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(members.data[0]).toMatchObject({ isUnder13: true, isMinor: true });
+  });
+
+  it('sets the main family and brings back an archived one', async () => {
+    const s = setup();
+    s.repository.setPrimaryFamily = jest.fn().mockResolvedValue(true);
+    await expect(
+      s.service.setPrimaryFamily(USER_ID, FAMILY_ID),
+    ).resolves.toEqual({ familyId: FAMILY_ID, isPrimary: true });
+    s.repository.unarchiveFamily = jest.fn().mockResolvedValue(null);
+    await expect(
+      s.service.unarchiveFamily(USER_ID, FAMILY_ID),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    s.repository.unarchiveFamily.mockResolvedValue(family);
+    await expect(
+      s.service.unarchiveFamily(OWNER_ID, FAMILY_ID),
+    ).resolves.toMatchObject({ id: FAMILY_ID, status: 'active' });
+  });
+
+  it('gives the contact an invitation was sent to', async () => {
+    const s = setup();
+    s.repository.listSentInvitations.mockResolvedValue({
+      invitations: [
+        {
+          ...member,
+          status: 'pending',
+          inviter: null,
+          profile: {
+            ...member.profile,
+            phoneNumber: '+84901234567',
+            email: null,
+          },
+        },
+      ],
+      total: 1,
+    });
+    const { data } = await s.service.listSentInvitations(OWNER_ID, FAMILY_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(data[0]).toMatchObject({ phone: '+84901234567', email: null });
   });
 });

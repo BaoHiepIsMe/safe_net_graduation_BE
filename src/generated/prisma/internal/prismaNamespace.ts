@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.9.1
- * Query Engine version: e922089b7d7502aff4249d5da3420f6fa55fc6ad
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.9.1",
-  engine: "e922089b7d7502aff4249d5da3420f6fa55fc6ad"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -417,24 +417,30 @@ export const ModelName = {
   GeofenceState: 'GeofenceState',
   Location: 'Location',
   Message: 'Message',
+  ConversationMessagePin: 'ConversationMessagePin',
+  ConversationMessageHide: 'ConversationMessageHide',
   MessageReaction: 'MessageReaction',
   Notification: 'Notification',
   NotificationDelivery: 'NotificationDelivery',
   PhoneCommand: 'PhoneCommand',
   PhoneRule: 'PhoneRule',
+  PhoneAppLimit: 'PhoneAppLimit',
   PhoneUsageLog: 'PhoneUsageLog',
   Profile: 'Profile',
   ReminderLog: 'ReminderLog',
+  ReminderResend: 'ReminderResend',
   ReminderTarget: 'ReminderTarget',
   Reminder: 'Reminder',
   SosContact: 'SosContact',
   SosEvent: 'SosEvent',
   SosRecipient: 'SosRecipient',
   SosDispatch: 'SosDispatch',
+  FamilyKinLink: 'FamilyKinLink',
   ProfileChangeRequest: 'ProfileChangeRequest',
   SimBalanceCheck: 'SimBalanceCheck',
   UserSetting: 'UserSetting',
-  LocationShareViewer: 'LocationShareViewer'
+  LocationShareViewer: 'LocationShareViewer',
+  PhoneTimeRequest: 'PhoneTimeRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -450,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1934,6 +1940,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ConversationMessagePin: {
+      payload: Prisma.$ConversationMessagePinPayload<ExtArgs>
+      fields: Prisma.ConversationMessagePinFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConversationMessagePinFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConversationMessagePinFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>
+        }
+        findFirst: {
+          args: Prisma.ConversationMessagePinFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConversationMessagePinFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>
+        }
+        findMany: {
+          args: Prisma.ConversationMessagePinFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>[]
+        }
+        create: {
+          args: Prisma.ConversationMessagePinCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>
+        }
+        createMany: {
+          args: Prisma.ConversationMessagePinCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConversationMessagePinCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>[]
+        }
+        delete: {
+          args: Prisma.ConversationMessagePinDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>
+        }
+        update: {
+          args: Prisma.ConversationMessagePinUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConversationMessagePinDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConversationMessagePinUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConversationMessagePinUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>[]
+        }
+        upsert: {
+          args: Prisma.ConversationMessagePinUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessagePinPayload>
+        }
+        aggregate: {
+          args: Prisma.ConversationMessagePinAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConversationMessagePin>
+        }
+        groupBy: {
+          args: Prisma.ConversationMessagePinGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationMessagePinGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConversationMessagePinCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationMessagePinCountAggregateOutputType> | number
+        }
+      }
+    }
+    ConversationMessageHide: {
+      payload: Prisma.$ConversationMessageHidePayload<ExtArgs>
+      fields: Prisma.ConversationMessageHideFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConversationMessageHideFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConversationMessageHideFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>
+        }
+        findFirst: {
+          args: Prisma.ConversationMessageHideFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConversationMessageHideFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>
+        }
+        findMany: {
+          args: Prisma.ConversationMessageHideFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>[]
+        }
+        create: {
+          args: Prisma.ConversationMessageHideCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>
+        }
+        createMany: {
+          args: Prisma.ConversationMessageHideCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConversationMessageHideCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>[]
+        }
+        delete: {
+          args: Prisma.ConversationMessageHideDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>
+        }
+        update: {
+          args: Prisma.ConversationMessageHideUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>
+        }
+        deleteMany: {
+          args: Prisma.ConversationMessageHideDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConversationMessageHideUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConversationMessageHideUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>[]
+        }
+        upsert: {
+          args: Prisma.ConversationMessageHideUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMessageHidePayload>
+        }
+        aggregate: {
+          args: Prisma.ConversationMessageHideAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConversationMessageHide>
+        }
+        groupBy: {
+          args: Prisma.ConversationMessageHideGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationMessageHideGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConversationMessageHideCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationMessageHideCountAggregateOutputType> | number
+        }
+      }
+    }
     MessageReaction: {
       payload: Prisma.$MessageReactionPayload<ExtArgs>
       fields: Prisma.MessageReactionFieldRefs
@@ -2304,6 +2458,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PhoneAppLimit: {
+      payload: Prisma.$PhoneAppLimitPayload<ExtArgs>
+      fields: Prisma.PhoneAppLimitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PhoneAppLimitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PhoneAppLimitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>
+        }
+        findFirst: {
+          args: Prisma.PhoneAppLimitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PhoneAppLimitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>
+        }
+        findMany: {
+          args: Prisma.PhoneAppLimitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>[]
+        }
+        create: {
+          args: Prisma.PhoneAppLimitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>
+        }
+        createMany: {
+          args: Prisma.PhoneAppLimitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PhoneAppLimitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>[]
+        }
+        delete: {
+          args: Prisma.PhoneAppLimitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>
+        }
+        update: {
+          args: Prisma.PhoneAppLimitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>
+        }
+        deleteMany: {
+          args: Prisma.PhoneAppLimitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PhoneAppLimitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PhoneAppLimitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>[]
+        }
+        upsert: {
+          args: Prisma.PhoneAppLimitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneAppLimitPayload>
+        }
+        aggregate: {
+          args: Prisma.PhoneAppLimitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePhoneAppLimit>
+        }
+        groupBy: {
+          args: Prisma.PhoneAppLimitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhoneAppLimitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PhoneAppLimitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhoneAppLimitCountAggregateOutputType> | number
+        }
+      }
+    }
     PhoneUsageLog: {
       payload: Prisma.$PhoneUsageLogPayload<ExtArgs>
       fields: Prisma.PhoneUsageLogFieldRefs
@@ -2523,6 +2751,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ReminderLogCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ReminderLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    ReminderResend: {
+      payload: Prisma.$ReminderResendPayload<ExtArgs>
+      fields: Prisma.ReminderResendFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReminderResendFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReminderResendFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>
+        }
+        findFirst: {
+          args: Prisma.ReminderResendFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReminderResendFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>
+        }
+        findMany: {
+          args: Prisma.ReminderResendFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>[]
+        }
+        create: {
+          args: Prisma.ReminderResendCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>
+        }
+        createMany: {
+          args: Prisma.ReminderResendCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReminderResendCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>[]
+        }
+        delete: {
+          args: Prisma.ReminderResendDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>
+        }
+        update: {
+          args: Prisma.ReminderResendUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReminderResendDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReminderResendUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReminderResendUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReminderResendUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderResendPayload>
+        }
+        aggregate: {
+          args: Prisma.ReminderResendAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReminderResend>
+        }
+        groupBy: {
+          args: Prisma.ReminderResendGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReminderResendGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReminderResendCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReminderResendCountAggregateOutputType> | number
         }
       }
     }
@@ -2970,6 +3272,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FamilyKinLink: {
+      payload: Prisma.$FamilyKinLinkPayload<ExtArgs>
+      fields: Prisma.FamilyKinLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FamilyKinLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FamilyKinLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.FamilyKinLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FamilyKinLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>
+        }
+        findMany: {
+          args: Prisma.FamilyKinLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>[]
+        }
+        create: {
+          args: Prisma.FamilyKinLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>
+        }
+        createMany: {
+          args: Prisma.FamilyKinLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FamilyKinLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.FamilyKinLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>
+        }
+        update: {
+          args: Prisma.FamilyKinLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.FamilyKinLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FamilyKinLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FamilyKinLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.FamilyKinLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyKinLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.FamilyKinLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFamilyKinLink>
+        }
+        groupBy: {
+          args: Prisma.FamilyKinLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FamilyKinLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FamilyKinLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FamilyKinLinkCountAggregateOutputType> | number
+        }
+      }
+    }
     ProfileChangeRequest: {
       payload: Prisma.$ProfileChangeRequestPayload<ExtArgs>
       fields: Prisma.ProfileChangeRequestFieldRefs
@@ -3266,6 +3642,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PhoneTimeRequest: {
+      payload: Prisma.$PhoneTimeRequestPayload<ExtArgs>
+      fields: Prisma.PhoneTimeRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PhoneTimeRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PhoneTimeRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.PhoneTimeRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PhoneTimeRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>
+        }
+        findMany: {
+          args: Prisma.PhoneTimeRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>[]
+        }
+        create: {
+          args: Prisma.PhoneTimeRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>
+        }
+        createMany: {
+          args: Prisma.PhoneTimeRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PhoneTimeRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.PhoneTimeRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>
+        }
+        update: {
+          args: Prisma.PhoneTimeRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.PhoneTimeRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PhoneTimeRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PhoneTimeRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.PhoneTimeRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhoneTimeRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.PhoneTimeRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePhoneTimeRequest>
+        }
+        groupBy: {
+          args: Prisma.PhoneTimeRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhoneTimeRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PhoneTimeRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhoneTimeRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3355,6 +3805,7 @@ export const CameraScalarFieldEnum = {
   locationLabel: 'locationLabel',
   connectionUrl: 'connectionUrl',
   fallDetectionEnabled: 'fallDetectionEnabled',
+  familyAlertsEnabled: 'familyAlertsEnabled',
   status: 'status',
   lastOnlineAt: 'lastOnlineAt',
   vendor: 'vendor',
@@ -3363,6 +3814,8 @@ export const CameraScalarFieldEnum = {
   model: 'model',
   connectionStatus: 'connectionStatus',
   pairingExpiresAt: 'pairingExpiresAt',
+  gatewayUsername: 'gatewayUsername',
+  gatewaySecret: 'gatewaySecret',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3386,6 +3839,12 @@ export const ConversationMemberScalarFieldEnum = {
   isActive: 'isActive',
   joinedAt: 'joinedAt',
   removedAt: 'removedAt',
+  pinnedAt: 'pinnedAt',
+  mutedUntil: 'mutedUntil',
+  hiddenAt: 'hiddenAt',
+  historyClearedAt: 'historyClearedAt',
+  hiddenMessageVersion: 'hiddenMessageVersion',
+  isGroupAdmin: 'isGroupAdmin',
   lastReadMessageId: 'lastReadMessageId',
   lastReadMessageCreatedAt: 'lastReadMessageCreatedAt',
   lastReadAt: 'lastReadAt',
@@ -3400,6 +3859,7 @@ export const ConversationScalarFieldEnum = {
   id: 'id',
   familyId: 'familyId',
   title: 'title',
+  creatorUserId: 'creatorUserId',
   type: 'type',
   directKey: 'directKey',
   createdAt: 'createdAt',
@@ -3478,6 +3938,7 @@ export const FallEventScalarFieldEnum = {
   source_type: 'source_type',
   device_id: 'device_id',
   camera_id: 'camera_id',
+  camera_alerts_muted: 'camera_alerts_muted',
   confidence_score: 'confidence_score',
   status: 'status',
   latitude: 'latitude',
@@ -3507,6 +3968,7 @@ export const FamilyScalarFieldEnum = {
   inviteCode: 'inviteCode',
   inviteCodeExpiresAt: 'inviteCodeExpiresAt',
   status: 'status',
+  requireApproval: 'requireApproval',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3528,6 +3990,15 @@ export const FamilyMemberScalarFieldEnum = {
   careRecipientSetBy: 'careRecipientSetBy',
   isHired: 'isHired',
   locationSharingEnabled: 'locationSharingEnabled',
+  joinMessage: 'joinMessage',
+  joinInviteCode: 'joinInviteCode',
+  joinRejectionReason: 'joinRejectionReason',
+  joinSource: 'joinSource',
+  isPrimary: 'isPrimary',
+  canViewLocation: 'canViewLocation',
+  receivesAlerts: 'receivesAlerts',
+  canApproveMembers: 'canApproveMembers',
+  canManageZones: 'canManageZones',
   invitedAt: 'invitedAt',
   acceptedAt: 'acceptedAt',
   removedAt: 'removedAt',
@@ -3584,6 +4055,12 @@ export const GeofenceScalarFieldEnum = {
   center_longitude: 'center_longitude',
   radius_meters: 'radius_meters',
   icon: 'icon',
+  alerts_enabled: 'alerts_enabled',
+  alert_schedule_type: 'alert_schedule_type',
+  alert_days: 'alert_days',
+  alert_start_time: 'alert_start_time',
+  alert_end_time: 'alert_end_time',
+  alert_timezone: 'alert_timezone',
   is_active: 'is_active',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -3637,11 +4114,34 @@ export const MessageScalarFieldEnum = {
   callLogId: 'callLogId',
   replyToMessageId: 'replyToMessageId',
   deletedAt: 'deletedAt',
+  editedAt: 'editedAt',
+  isForwarded: 'isForwarded',
+  locationExpiresAt: 'locationExpiresAt',
+  locationStoppedAt: 'locationStoppedAt',
   createdAt: 'createdAt',
   legacyReadAt: 'legacyReadAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const ConversationMessagePinScalarFieldEnum = {
+  conversationId: 'conversationId',
+  messageId: 'messageId',
+  slot: 'slot',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationMessagePinScalarFieldEnum = (typeof ConversationMessagePinScalarFieldEnum)[keyof typeof ConversationMessagePinScalarFieldEnum]
+
+
+export const ConversationMessageHideScalarFieldEnum = {
+  userId: 'userId',
+  messageId: 'messageId',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationMessageHideScalarFieldEnum = (typeof ConversationMessageHideScalarFieldEnum)[keyof typeof ConversationMessageHideScalarFieldEnum]
 
 
 export const MessageReactionScalarFieldEnum = {
@@ -3730,6 +4230,23 @@ export const PhoneRuleScalarFieldEnum = {
 export type PhoneRuleScalarFieldEnum = (typeof PhoneRuleScalarFieldEnum)[keyof typeof PhoneRuleScalarFieldEnum]
 
 
+export const PhoneAppLimitScalarFieldEnum = {
+  id: 'id',
+  familyId: 'familyId',
+  memberId: 'memberId',
+  creatorUserId: 'creatorUserId',
+  appPackage: 'appPackage',
+  appName: 'appName',
+  dailyLimitMinutes: 'dailyLimitMinutes',
+  lockAfter: 'lockAfter',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PhoneAppLimitScalarFieldEnum = (typeof PhoneAppLimitScalarFieldEnum)[keyof typeof PhoneAppLimitScalarFieldEnum]
+
+
 export const PhoneUsageLogScalarFieldEnum = {
   id: 'id',
   memberId: 'memberId',
@@ -3774,10 +4291,24 @@ export const ReminderLogScalarFieldEnum = {
   notificationProcessedAt: 'notificationProcessedAt',
   processedAt: 'processedAt',
   completedAt: 'completedAt',
-  note: 'note'
+  note: 'note',
+  completedByUserId: 'completedByUserId',
+  completedByName: 'completedByName'
 } as const
 
 export type ReminderLogScalarFieldEnum = (typeof ReminderLogScalarFieldEnum)[keyof typeof ReminderLogScalarFieldEnum]
+
+
+export const ReminderResendScalarFieldEnum = {
+  id: 'id',
+  logId: 'logId',
+  requestedByUserId: 'requestedByUserId',
+  createdAt: 'createdAt',
+  notificationProcessedAt: 'notificationProcessedAt',
+  sendAt: 'sendAt'
+} as const
+
+export type ReminderResendScalarFieldEnum = (typeof ReminderResendScalarFieldEnum)[keyof typeof ReminderResendScalarFieldEnum]
 
 
 export const ReminderTargetScalarFieldEnum = {
@@ -3820,6 +4351,7 @@ export const SosContactScalarFieldEnum = {
   phone: 'phone',
   priority: 'priority',
   isActive: 'isActive',
+  relationship: 'relationship',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3889,10 +4421,35 @@ export const SosDispatchScalarFieldEnum = {
 export type SosDispatchScalarFieldEnum = (typeof SosDispatchScalarFieldEnum)[keyof typeof SosDispatchScalarFieldEnum]
 
 
+export const FamilyKinLinkScalarFieldEnum = {
+  id: 'id',
+  familyId: 'familyId',
+  fromMemberId: 'fromMemberId',
+  toMemberId: 'toMemberId',
+  kind: 'kind',
+  variant: 'variant',
+  spouseStatus: 'spouseStatus',
+  olderMemberId: 'olderMemberId',
+  halfSibling: 'halfSibling',
+  declaredCode: 'declaredCode',
+  note: 'note',
+  status: 'status',
+  replacesLinkId: 'replacesLinkId',
+  createdBy: 'createdBy',
+  confirmedBy: 'confirmedBy',
+  createdAt: 'createdAt',
+  confirmedAt: 'confirmedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FamilyKinLinkScalarFieldEnum = (typeof FamilyKinLinkScalarFieldEnum)[keyof typeof FamilyKinLinkScalarFieldEnum]
+
+
 export const ProfileChangeRequestScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   field: 'field',
+  rejectionReason: 'rejectionReason',
   requestedDateOfBirth: 'requestedDateOfBirth',
   previousDateOfBirth: 'previousDateOfBirth',
   status: 'status',
@@ -3911,6 +4468,10 @@ export const SimBalanceCheckScalarFieldEnum = {
   userId: 'userId',
   deviceId: 'deviceId',
   checkedOn: 'checkedOn',
+  checkedAt: 'checkedAt',
+  simSlot: 'simSlot',
+  carrierName: 'carrierName',
+  ussdCode: 'ussdCode',
   status: 'status',
   balanceVnd: 'balanceVnd',
   source: 'source',
@@ -3937,6 +4498,7 @@ export const UserSettingScalarFieldEnum = {
   darkMode: 'darkMode',
   quietHoursStart: 'quietHoursStart',
   quietHoursEnd: 'quietHoursEnd',
+  mutedPushCategories: 'mutedPushCategories',
   updatedAt: 'updatedAt'
 } as const
 
@@ -3951,6 +4513,26 @@ export const LocationShareViewerScalarFieldEnum = {
 } as const
 
 export type LocationShareViewerScalarFieldEnum = (typeof LocationShareViewerScalarFieldEnum)[keyof typeof LocationShareViewerScalarFieldEnum]
+
+
+export const PhoneTimeRequestScalarFieldEnum = {
+  id: 'id',
+  clientRequestId: 'clientRequestId',
+  userId: 'userId',
+  familyId: 'familyId',
+  memberId: 'memberId',
+  day: 'day',
+  minutes: 'minutes',
+  status: 'status',
+  reason: 'reason',
+  expiresAt: 'expiresAt',
+  decidedAt: 'decidedAt',
+  decidedBy: 'decidedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PhoneTimeRequestScalarFieldEnum = (typeof PhoneTimeRequestScalarFieldEnum)[keyof typeof PhoneTimeRequestScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4268,24 +4850,30 @@ export type GlobalOmitConfig = {
   geofenceState?: Prisma.GeofenceStateOmit
   location?: Prisma.LocationOmit
   message?: Prisma.MessageOmit
+  conversationMessagePin?: Prisma.ConversationMessagePinOmit
+  conversationMessageHide?: Prisma.ConversationMessageHideOmit
   messageReaction?: Prisma.MessageReactionOmit
   notification?: Prisma.NotificationOmit
   notificationDelivery?: Prisma.NotificationDeliveryOmit
   phoneCommand?: Prisma.PhoneCommandOmit
   phoneRule?: Prisma.PhoneRuleOmit
+  phoneAppLimit?: Prisma.PhoneAppLimitOmit
   phoneUsageLog?: Prisma.PhoneUsageLogOmit
   profile?: Prisma.ProfileOmit
   reminderLog?: Prisma.ReminderLogOmit
+  reminderResend?: Prisma.ReminderResendOmit
   reminderTarget?: Prisma.ReminderTargetOmit
   reminder?: Prisma.ReminderOmit
   sosContact?: Prisma.SosContactOmit
   sosEvent?: Prisma.SosEventOmit
   sosRecipient?: Prisma.SosRecipientOmit
   sosDispatch?: Prisma.SosDispatchOmit
+  familyKinLink?: Prisma.FamilyKinLinkOmit
   profileChangeRequest?: Prisma.ProfileChangeRequestOmit
   simBalanceCheck?: Prisma.SimBalanceCheckOmit
   userSetting?: Prisma.UserSettingOmit
   locationShareViewer?: Prisma.LocationShareViewerOmit
+  phoneTimeRequest?: Prisma.PhoneTimeRequestOmit
 }
 
 /* Types for Logging */

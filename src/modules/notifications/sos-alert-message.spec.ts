@@ -11,6 +11,19 @@ describe('sosAlertMessage', () => {
   });
 
   it('says when a late SOS was pressed, in Vietnam time', () => {
+    expect(sosAlertMessage('An', null, triggeredAt, true)).toBe(
+      'An needs help.',
+    );
+    expect(
+      sosAlertMessage(
+        'An',
+        new Date('2026-12-04T03:05:00.000Z'),
+        triggeredAt,
+        true,
+      ),
+    ).toBe(
+      'An needs help (SOS pressed at 10:05, delayed due to loss of connection).',
+    );
     expect(
       sosAlertMessage('An', new Date('2026-12-04T03:05:00.000Z'), triggeredAt),
     ).toBe('An cần trợ giúp (bấm SOS lúc 10:05, gửi trễ do mất mạng).');

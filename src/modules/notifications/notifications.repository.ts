@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { isEffectiveCareRecipient } from '../../common/utils/age.util';
-import { Prisma } from '../../generated/prisma/client';
+import { inAlertWindow, scheduleSelect } from '../geofences/geofence-schedule';
 import {
-  effectiveCareRecipientWhere,
-  findCareManagerUserIds,
-} from '../families/care-scope.util';
+  minorBirthDateCutoff,
+  isEffectiveCareRecipient,
+} from '../../common/utils/age.util';
+import { Prisma } from '../../generated/prisma/client';
+import { findCareManagerUserIds } from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
   NotificationCursor,
@@ -23,7 +24,15 @@ import {
   NOTIFICATION_TRANSACTION_RETRY_LIMIT,
   NotificationType,
 } from './notifications.constants';
+import { authorizedSosRecipients } from '../sos/sos.repository';
+import type { KinshipCode } from '../families/kinship/kinship.codes';
+import {
+  kinshipWordsFor,
+  nameWithKinship,
+} from '../families/kinship/kinship-words';
+import { openFallRecipients } from './fall-recipients';
 import { sosAlertMessage } from './sos-alert-message';
+import { notificationSettings, recipientText } from './notification-text';
 import {
   claimDueDeliveries,
   RetryNotification,
@@ -31,6 +40,8 @@ import {
 } from './delivery-retry';
 
 import { safeNotificationSelect } from './notification-select';
+import { geofenceExitDetail } from './geofence-exit-detail';
+import { SIM_BALANCE_LOW_THRESHOLD_VND } from '../sim-balance/sim-balance.constants';
 import {
   createMemberTurningAdultNotifications,
   createProfileTurnedAdultNotification,
@@ -61,11 +72,17 @@ const pendingDeliverySelect = {
       title: true,
       message: true,
       notification_type: true,
+      recipient_user_id: true,
+      sender_user_id: true,
+      related_id: true,
       metadata: true,
       profiles_notifications_recipient_user_idToprofiles: {
         select: {
           UserSetting: {
-            select: { pushNotificationsEnabled: true },
+            select: {
+              pushNotificationsEnabled: true,
+              mutedPushCategories: true,
+            },
           },
         },
       },
@@ -78,6 +95,7 @@ const retryDeliverySelect = {
   notification: {
     select: {
       ...pendingDeliverySelect.notification.select,
+      recipient_user_id: true,
       related_table: true,
       related_id: true,
       is_read: true,
@@ -90,6 +108,61 @@ const retryDeliverySelect = {
 @Injectable()
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  // Derive priority from current roles, never from a client-supplied flag.
+  async canInterruptForCare(
+    userId: string,
+    type: string,
+    actorId?: string | null,
+    eventId?: string | null,
+  ) {
+    if (type !== 'sos_alert' && type !== 'fall_detected') return false;
+    const adult = await this.prisma.profile.findFirst({
+      where: { id: userId, dateOfBirth: { lte: minorBirthDateCutoff() } },
+      select: { id: true },
+    });
+    if (!adult) return false;
+    if (type === 'fall_detected') {
+      if (!eventId) return false;
+      const fall = await openFallRecipients(this.prisma, eventId);
+      return fall?.managerUserIds.has(userId) ?? false;
+    }
+    if (!actorId || actorId === userId) return false;
+    const memberships = await this.prisma.familyMember.findMany({
+      where: {
+        userId: actorId,
+        status: 'accepted',
+        family: { status: 'active' },
+      },
+      select: { id: true, familyId: true },
+    });
+    for (const m of memberships) {
+      const managers = await findCareManagerUserIds(this.prisma, m.familyId, {
+        memberId: m.id,
+        userId: actorId,
+      });
+      if (managers.includes(userId)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * What the subject is to each family member, read before the alert's
+   * transaction. Only a nicer name: a failure leaves the plain name and
+   * never holds an alert back.
+   */
+  private async kinshipWords(
+    subject: () => Promise<{
+      userId?: string | null;
+      memberId?: string | null;
+    }>,
+  ) {
+    try {
+      return await kinshipWordsFor(this.prisma, await subject());
+    } catch {
+      return new Map<string, KinshipCode>();
+    }
+  }
 
   /**
    * Runs [work] in a serializable transaction, retrying a serialization
@@ -122,6 +195,14 @@ export class NotificationsRepository {
   }
 
   async createFromGeofenceEvent(eventId: string) {
+    const words = await this.kinshipWords(async () => ({
+      memberId: (
+        await this.prisma.geofenceEvent.findUnique({
+          where: { id: eventId },
+          select: { member_id: true },
+        })
+      )?.member_id,
+    }));
     return this.serializable(async (tx) => {
       await tx.$queryRaw(
         Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`notification:${eventId}`}, 0))`,
@@ -143,7 +224,8 @@ export class NotificationsRepository {
           member_id: true,
           event_type: true,
           detected_at: true,
-          Geofence: { select: { id: true, name: true } },
+          Location: { select: { batteryLevel: true } },
+          Geofence: { select: { id: true, name: true, ...scheduleSelect } },
           FamilyMember: {
             select: {
               userId: true,
@@ -153,7 +235,8 @@ export class NotificationsRepository {
           },
         },
       });
-      if (!event) return [];
+      if (!event || !inAlertWindow(event.Geofence, event.detected_at))
+        return [];
 
       const assignment = await tx.geofenceMember.findFirst({
         where: {
@@ -172,10 +255,12 @@ export class NotificationsRepository {
         return [];
       }
 
-      const managerUserIds = await findCareManagerUserIds(tx, event.family_id, {
-        memberId: event.member_id,
-        userId: event.FamilyMember.userId,
-      });
+      const managerUserIds = await findCareManagerUserIds(
+        tx,
+        event.family_id,
+        { memberId: event.member_id, userId: event.FamilyMember.userId },
+        { alertsOnly: true },
+      );
       if (managerUserIds.length === 0) return [];
 
       const recipients = await tx.familyMember.findMany({
@@ -190,9 +275,7 @@ export class NotificationsRepository {
           userId: true,
           profile: {
             select: {
-              UserSetting: {
-                select: { pushNotificationsEnabled: true },
-              },
+              UserSetting: notificationSettings,
               Device: {
                 where: { isActive: true, fcmToken: { not: null } },
                 select: { id: true },
@@ -204,13 +287,20 @@ export class NotificationsRepository {
 
       const type: NotificationType =
         event.event_type === 'enter' ? 'geofence_enter' : 'geofence_exit';
-      const displayName =
-        event.FamilyMember.displayName ??
-        event.FamilyMember.profile.fullName ??
-        'Thành viên gia đình';
+      const name =
+        event.FamilyMember.displayName ?? event.FamilyMember.profile.fullName;
+      const displayName = name ?? 'Thành viên gia đình';
+      const entering = event.event_type === 'enter';
       const transitionText = event.event_type === 'enter' ? 'đã vào' : 'đã rời';
+      const battery = event.Location?.batteryLevel ?? null;
+      // "Rời lúc 16:45 · Pin 78%" after the sentence of an exit.
+      const exitDetail = (english: boolean) =>
+        entering
+          ? ''
+          : `. ${geofenceExitDetail(event.detected_at, battery, english)}`;
       const created = [];
       for (const recipient of recipients) {
+        const word = words.get(recipient.userId);
         const existing = await tx.notification.findUnique({
           where: {
             recipient_user_id_related_table_related_id: {
@@ -228,11 +318,14 @@ export class NotificationsRepository {
             recipient_user_id: recipient.userId,
             sender_user_id: event.FamilyMember.userId,
             notification_type: type,
-            title:
-              event.event_type === 'enter'
-                ? 'Đã vào vùng an toàn'
-                : 'Đã rời vùng an toàn',
-            message: `${displayName} ${transitionText} ${event.Geofence.name}`,
+            ...recipientText(recipient.profile.UserSetting?.language, {
+              title: entering ? 'Đã vào vùng an toàn' : 'Đã rời vùng an toàn',
+              message: `${name ? nameWithKinship(name, word, false) : displayName} ${transitionText} ${event.Geofence.name}${exitDetail(false)}`,
+              english: {
+                title: entering ? 'Entered a safe zone' : 'Left a safe zone',
+                message: `${name ? nameWithKinship(name, word, true) : 'A family member'} ${entering ? 'entered' : 'left'} ${event.Geofence.name}${exitDetail(true)}`,
+              },
+            }),
             related_table: NOTIFICATION_SOURCE_GEOFENCE_EVENT,
             related_id: event.id,
             metadata: {
@@ -241,6 +334,7 @@ export class NotificationsRepository {
               memberId: event.member_id,
               transition: event.event_type,
               occurredAt: event.detected_at.toISOString(),
+              ...(battery === null ? {} : { batteryLevel: battery }),
             },
           },
           select: safeNotificationSelect,
@@ -271,79 +365,22 @@ export class NotificationsRepository {
    * and fall.
    */
   async createFromFallEvent(fallEventId: string) {
+    const words = await this.kinshipWords(async () => ({
+      memberId: (
+        await this.prisma.fallEvent.findUnique({
+          where: { id: fallEventId },
+          select: { member_id: true },
+        })
+      )?.member_id,
+    }));
     return this.serializable(async (tx) => {
       await tx.$queryRaw(
         Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`notification:fall:${fallEventId}`}, 0))`,
       );
-      const event = await tx.fallEvent.findFirst({
-        where: {
-          id: fallEventId,
-          status: 'detected',
-          Family: { status: 'active' },
-          OR: [
-            {
-              source_type: 'camera',
-              OR: [
-                { member_id: null },
-                { FamilyMember: { status: 'accepted' } },
-              ],
-            },
-            {
-              source_type: { not: 'camera' },
-              FamilyMember: {
-                status: 'accepted',
-                ...effectiveCareRecipientWhere(),
-              },
-            },
-          ],
-        },
-        select: {
-          id: true,
-          family_id: true,
-          member_id: true,
-          camera_id: true,
-          source_type: true,
-          detected_at: true,
-          FamilyMember: {
-            select: {
-              userId: true,
-              displayName: true,
-              profile: { select: { fullName: true } },
-            },
-          },
-          Camera: {
-            select: {
-              name: true,
-              monitoredMembers: {
-                where: { member: { status: 'accepted' } },
-                select: {
-                  memberId: true,
-                  member: { select: { userId: true } },
-                },
-              },
-            },
-          },
-        },
-      });
-      if (!event) return [];
-
-      const targets =
-        event.member_id && event.FamilyMember
-          ? [{ memberId: event.member_id, userId: event.FamilyMember.userId }]
-          : (event.Camera?.monitoredMembers ?? []).map((m) => ({
-              memberId: m.memberId,
-              userId: m.member.userId,
-            }));
-      const managerUserIds = new Set<string>();
-      for (const target of targets) {
-        for (const id of await findCareManagerUserIds(
-          tx,
-          event.family_id,
-          target,
-        )) {
-          managerUserIds.add(id);
-        }
-      }
+      await tx.$queryRaw`SELECT 1 FROM "public"."fall_events" WHERE id = ${fallEventId}::uuid FOR SHARE`;
+      const current = await openFallRecipients(tx, fallEventId);
+      if (!current) return [];
+      const { event, managerUserIds } = current;
       if (managerUserIds.size === 0) return [];
 
       const recipients = await tx.familyMember.findMany({
@@ -358,7 +395,7 @@ export class NotificationsRepository {
           userId: true,
           profile: {
             select: {
-              UserSetting: { select: { pushNotificationsEnabled: true } },
+              UserSetting: notificationSettings,
               Device: {
                 where: { isActive: true, fcmToken: { not: null } },
                 select: { id: true },
@@ -368,20 +405,26 @@ export class NotificationsRepository {
         },
       });
 
-      const displayName = event.FamilyMember
-        ? (event.FamilyMember.displayName ??
-          event.FamilyMember.profile.fullName ??
-          'Thành viên gia đình')
-        : null;
-      const cameraName = event.Camera?.name ?? 'camera';
-      const message =
-        event.source_type !== 'camera'
-          ? `${displayName} có thể vừa bị té ngã và chưa gửi được SOS. Hãy liên lạc ngay.`
-          : displayName
-            ? `Camera ${cameraName} thấy ${displayName} có thể vừa bị té ngã. Hãy kiểm tra ngay.`
-            : `Camera ${cameraName} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay.`;
+      // A camera detects a fall, not the person's identity. Even a single
+      // monitored member is only an assignment, not a positive identification.
+      const camera = event.Camera?.name
+        ? `Camera ${event.Camera.name}`
+        : 'Camera';
+      const name =
+        event.FamilyMember?.displayName ?? event.FamilyMember?.profile.fullName;
       const created = [];
       for (const recipient of recipients) {
+        // "Hoa (Bà nội)": the word is what the fallen member is to this
+        // recipient (docs/family_kinship_plan.md, section 8).
+        const word = words.get(recipient.userId);
+        const englishMessage =
+          event.source_type === 'camera'
+            ? `${camera} detected a possible fall. Check now.`
+            : `${name ? nameWithKinship(name, word, true) : 'A family member'} may have fallen and could not send an SOS. Contact them now.`;
+        const message =
+          event.source_type === 'camera'
+            ? `${camera} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay.`
+            : `${name ? nameWithKinship(name, word, false) : 'Thành viên gia đình'} có thể vừa bị té ngã và chưa gửi được SOS. Hãy liên lạc ngay.`;
         const existing = await tx.notification.findUnique({
           where: {
             recipient_user_id_related_table_related_id: {
@@ -399,8 +442,11 @@ export class NotificationsRepository {
             recipient_user_id: recipient.userId,
             sender_user_id: event.FamilyMember?.userId ?? null,
             notification_type: 'fall_detected',
-            title: 'Phát hiện té ngã',
-            message,
+            ...recipientText(recipient.profile.UserSetting?.language, {
+              title: 'Phát hiện té ngã',
+              message,
+              english: { title: 'Fall detected', message: englishMessage },
+            }),
             related_table: NOTIFICATION_SOURCE_FALL_EVENT,
             related_id: event.id,
             metadata: {
@@ -493,10 +539,12 @@ export class NotificationsRepository {
           allowedByFamily.set(
             membership.familyId,
             new Set(
-              await findCareManagerUserIds(tx, membership.familyId, {
-                memberId: membership.id,
-                userId: input.userId,
-              }),
+              await findCareManagerUserIds(
+                tx,
+                membership.familyId,
+                { memberId: membership.id, userId: input.userId },
+                { alertsOnly: true },
+              ),
             ),
           );
         } else if (
@@ -522,7 +570,7 @@ export class NotificationsRepository {
           familyId: true,
           profile: {
             select: {
-              UserSetting: { select: { pushNotificationsEnabled: true } },
+              UserSetting: notificationSettings,
               Device: {
                 where: { isActive: true, fcmToken: { not: null } },
                 select: { id: true },
@@ -541,10 +589,10 @@ export class NotificationsRepository {
         return true;
       });
 
-      const name =
-        ownerMemberships[0].displayName ??
-        ownerMemberships[0].profile.fullName ??
-        'Thành viên gia đình';
+      const memberName =
+        ownerMemberships[0].displayName ?? ownerMemberships[0].profile.fullName;
+      const name = memberName ?? 'Thành viên gia đình';
+      const who = memberName ?? 'A family member';
       const message =
         input.reason === 'no_connection'
           ? `${name} đã khoảng ${input.silentMinutes} phút không gửi vị trí. Có thể điện thoại đã tắt, hết mạng hoặc ứng dụng bị đóng.`
@@ -571,8 +619,17 @@ export class NotificationsRepository {
             recipient_user_id: recipient.userId,
             sender_user_id: input.userId,
             notification_type: 'location_signal_lost',
-            title: 'Mất tín hiệu vị trí',
-            message,
+            ...recipientText(recipient.profile.UserSetting?.language, {
+              title: 'Mất tín hiệu vị trí',
+              message,
+              english: {
+                title: 'Location signal lost',
+                message:
+                  input.reason === 'no_connection'
+                    ? `${who} has not shared a location for about ${input.silentMinutes} min. The phone may be off or offline, or the app closed.`
+                    : `${who} has the app open but location is unavailable. GPS or location permissions may be off.`,
+              },
+            }),
             related_table: NOTIFICATION_SOURCE_LOCATION_SIGNAL,
             related_id: input.locationId,
             metadata: {
@@ -604,41 +661,50 @@ export class NotificationsRepository {
   }
 
   async createFromSosEvent(eventId: string) {
+    const words = await this.kinshipWords(async () => ({
+      userId: (
+        await this.prisma.sosEvent.findUnique({
+          where: { id: eventId },
+          select: { actorUserId: true },
+        })
+      )?.actorUserId,
+    }));
     return this.serializable(async (tx) => {
       await tx.$queryRaw(
         Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`notification:sos:${eventId}`}, 0))`,
       );
+      // Keep a concurrent resolve/cancel from overtaking the notification write.
+      await tx.$queryRaw`SELECT 1 FROM "public"."sos_events" WHERE id = ${eventId}::uuid FOR SHARE`;
       const event = await tx.sosEvent.findUnique({
         where: { id: eventId },
         select: {
           id: true,
+          status: true,
           actorUserId: true,
           triggeredAt: true,
           pressedAt: true,
           actor: { select: { fullName: true } },
-          recipients: {
+        },
+      });
+      if (event?.status !== 'active') return [];
+
+      const recipients = await tx.sosRecipient.findMany({
+        where: authorizedSosRecipients(event.id, event.actorUserId),
+        select: {
+          recipientUserId: true,
+          recipient: {
             select: {
-              recipientUserId: true,
-              recipient: {
-                select: {
-                  UserSetting: {
-                    select: { pushNotificationsEnabled: true },
-                  },
-                  Device: {
-                    where: { isActive: true, fcmToken: { not: null } },
-                    select: { id: true },
-                  },
-                },
+              UserSetting: notificationSettings,
+              Device: {
+                where: { isActive: true, fcmToken: { not: null } },
+                select: { id: true },
               },
             },
           },
         },
       });
-      if (!event) return [];
-
       const created = [];
-      for (const recipient of event.recipients) {
-        if (recipient.recipientUserId === event.actorUserId) continue;
+      for (const recipient of recipients) {
         const existing = await tx.notification.findUnique({
           where: {
             recipient_user_id_related_table_related_id: {
@@ -650,17 +716,27 @@ export class NotificationsRepository {
           select: { id: true },
         });
         if (existing) continue;
-        const displayName = event.actor.fullName ?? 'Một thành viên gia đình';
+        const english = recipient.recipient.UserSetting?.language === 'en';
+        const displayName = event.actor.fullName
+          ? nameWithKinship(
+              event.actor.fullName,
+              words.get(recipient.recipientUserId),
+              english,
+            )
+          : english
+            ? 'A family member'
+            : 'Một thành viên gia đình';
         const notification = await tx.notification.create({
           data: {
             recipient_user_id: recipient.recipientUserId,
             sender_user_id: event.actorUserId,
             notification_type: 'sos_alert',
-            title: 'SOS khẩn cấp',
+            title: english ? 'Emergency SOS' : 'SOS khẩn cấp',
             message: sosAlertMessage(
               displayName,
               event.pressedAt,
               event.triggeredAt,
+              english,
             ),
             related_table: NOTIFICATION_SOURCE_SOS_EVENT,
             related_id: event.id,
@@ -720,7 +796,7 @@ export class NotificationsRepository {
           },
           targetUser: {
             select: {
-              UserSetting: { select: { pushNotificationsEnabled: true } },
+              UserSetting: notificationSettings,
               Device: {
                 where: { isActive: true, fcmToken: { not: null } },
                 select: { id: true },
@@ -772,8 +848,14 @@ export class NotificationsRepository {
             recipient_user_id: recipientUserId,
             sender_user_id: event.actorUserId,
             notification_type: 'sos_sms_failed',
-            title: 'SMS khẩn cấp không gửi được',
-            message: `SMS báo SOS từ máy ${displayName} không gửi được tới bạn. Hãy mở SafeNet xem vị trí và đến ngay.`,
+            ...recipientText(target.UserSetting?.language, {
+              title: 'Không gửi được SMS SOS',
+              message: `SMS báo SOS từ máy ${displayName} không gửi được tới bạn. Hãy mở SafeNet xem vị trí và đến ngay.`,
+              english: {
+                title: 'SOS text message failed',
+                message: `The SOS text from ${event.actor.fullName ?? 'a family member'} could not reach you. Open SafeNet to see their location and go there now.`,
+              },
+            }),
             related_table: NOTIFICATION_SOURCE_SOS_DISPATCH,
             related_id: dispatch.id,
             metadata: { sosEventId: event.id, dispatchId: dispatch.id },
@@ -813,6 +895,11 @@ export class NotificationsRepository {
           status: true,
           balanceVnd: true,
           checkedOn: true,
+          checkedAt: true,
+          simSlot: true,
+          carrierName: true,
+          ussdCode: true,
+          device: { select: { deviceName: true } },
           user: { select: { fullName: true } },
         },
       });
@@ -855,7 +942,7 @@ export class NotificationsRepository {
         where: { id: { in: [...recipients.keys()] } },
         select: {
           id: true,
-          UserSetting: { select: { pushNotificationsEnabled: true } },
+          UserSetting: notificationSettings,
           Device: {
             where: { isActive: true, fcmToken: { not: null } },
             select: { id: true },
@@ -870,6 +957,9 @@ export class NotificationsRepository {
       for (const profile of profiles) {
         const self = profile.id === check.userId;
         const whose = self ? 'của bạn' : `của ${name}`;
+        const sim = self
+          ? 'your SIM'
+          : `the SIM for ${check.user.fullName ?? 'a family member'}`;
         const target = recipients.get(profile.id);
         const existing = await tx.notification.findUnique({
           where: {
@@ -889,17 +979,38 @@ export class NotificationsRepository {
             recipient_user_id: profile.id,
             sender_user_id: self ? null : check.userId,
             notification_type: 'sim_balance_low',
-            title: low ? 'Số dư SIM thấp' : 'Không kiểm tra được số dư SIM',
-            message: low
-              ? `Số dư SIM ${whose} còn ${balance} đ. Hãy nạp thêm để SMS và cuộc gọi khẩn cấp vẫn gửi được.`
-              : `Không kiểm tra được số dư SIM ${whose} 2 buổi sáng liền. Hãy kiểm tra giúp.`,
+            ...recipientText(profile.UserSetting?.language, {
+              title: low ? 'Số dư SIM thấp' : 'Không kiểm tra được số dư SIM',
+              message: low
+                ? `Số dư SIM ${whose} còn ${balance} đ. Hãy nạp thêm để SMS và cuộc gọi khẩn cấp vẫn gửi được.`
+                : `Không kiểm tra được số dư SIM ${whose} 2 buổi sáng liền. Hãy kiểm tra giúp.`,
+              english: {
+                title: low ? 'Low SIM balance' : 'SIM balance unavailable',
+                message: low
+                  ? `Only ${(check.balanceVnd ?? 0).toLocaleString('en-US')} VND left on ${sim}. Top up to keep emergency texts and calls working.`
+                  : `SafeNet could not check the balance on ${sim} for two mornings in a row. Please check it.`,
+              },
+            }),
             related_table: NOTIFICATION_SOURCE_SIM_BALANCE_CHECK,
             related_id: check.id,
             metadata: {
               ...(target?.memberId ? { memberId: target.memberId } : {}),
               balanceStatus: check.status,
               ...(low ? { balanceVnd: check.balanceVnd } : {}),
-              occurredAt: check.checkedOn.toISOString(),
+              ...(check.checkedAt
+                ? { occurredAt: check.checkedAt.toISOString() }
+                : {}),
+              detail: {
+                version: 1,
+                memberUserId: check.userId,
+                memberName: name,
+                checkedAt: check.checkedAt?.toISOString() ?? null,
+                deviceName: check.device?.deviceName,
+                simSlot: check.simSlot,
+                carrierName: check.carrierName,
+                ussdCode: check.ussdCode,
+                thresholdVnd: SIM_BALANCE_LOW_THRESHOLD_VND,
+              },
             },
           },
           select: safeNotificationSelect,
@@ -954,11 +1065,23 @@ export class NotificationsRepository {
     );
   }
 
-  async createFromReminderLog(logId: string) {
+  async createFromReminderLog(logId: string, resendId?: string) {
     return this.serializable(async (tx) => {
       await tx.$queryRaw(
         Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`notification:reminder:${logId}`}, 0))`,
       );
+      let resendSender: string | undefined;
+      if (resendId) {
+        const request = await tx.reminderResend.findUnique({
+          where: { id: resendId },
+        });
+        if (!request || request.logId !== logId) return [];
+        resendSender = request.requestedByUserId;
+      }
+      const source = resendId
+        ? 'reminder_resend'
+        : NOTIFICATION_SOURCE_REMINDER_LOG;
+      const sourceId = resendId ?? logId;
       const log = await tx.reminderLog.findUnique({
         where: { id: logId },
         select: {
@@ -969,6 +1092,7 @@ export class NotificationsRepository {
           reminder: {
             select: {
               id: true,
+              isActive: true,
               familyId: true,
               creatorUserId: true,
               title: true,
@@ -983,9 +1107,7 @@ export class NotificationsRepository {
               userId: true,
               profile: {
                 select: {
-                  UserSetting: {
-                    select: { pushNotificationsEnabled: true },
-                  },
+                  UserSetting: notificationSettings,
                   Device: {
                     where: { isActive: true, fcmToken: { not: null } },
                     select: { id: true },
@@ -998,6 +1120,9 @@ export class NotificationsRepository {
       });
       if (
         !log ||
+        (Boolean(resendId) &&
+          (!log.reminder.isActive ||
+            log.scheduledAt.getTime() + 60 * 60_000 <= Date.now())) ||
         log.status !== 'due' ||
         log.member.status !== 'accepted' ||
         log.member.familyId !== log.reminder.familyId ||
@@ -1011,8 +1136,8 @@ export class NotificationsRepository {
         where: {
           recipient_user_id_related_table_related_id: {
             recipient_user_id: recipientUserId,
-            related_table: NOTIFICATION_SOURCE_REMINDER_LOG,
-            related_id: log.id,
+            related_table: source,
+            related_id: sourceId,
           },
         },
         select: { id: true },
@@ -1022,12 +1147,15 @@ export class NotificationsRepository {
         data: {
           family_id: log.reminder.familyId,
           recipient_user_id: recipientUserId,
-          sender_user_id: log.reminder.creatorUserId,
+          sender_user_id: resendSender ?? log.reminder.creatorUserId,
           notification_type: 'reminder',
-          title: 'Đến giờ nhắc nhở',
+          title:
+            log.member.profile.UserSetting?.language === 'en'
+              ? 'Reminder'
+              : 'Đến giờ nhắc nhở',
           message: log.reminder.title,
-          related_table: NOTIFICATION_SOURCE_REMINDER_LOG,
-          related_id: log.id,
+          related_table: source,
+          related_id: sourceId,
           metadata: {
             reminderId: log.reminder.id,
             reminderLogId: log.id,
@@ -1051,6 +1179,14 @@ export class NotificationsRepository {
     });
   }
 
+  async createFromReminderResend(id: string) {
+    const request = await this.prisma.reminderResend.findUnique({
+      where: { id },
+      select: { logId: true },
+    });
+    return request ? this.createFromReminderLog(request.logId, id) : [];
+  }
+
   async createFromMessage(messageId: string) {
     return this.serializable(async (tx) => {
       await tx.$queryRaw(
@@ -1059,7 +1195,7 @@ export class NotificationsRepository {
       const message = await tx.message.findFirst({
         where: {
           id: messageId,
-          type: { in: ['text', 'image', 'audio', 'call'] },
+          type: { in: ['text', 'image', 'audio', 'call', 'location'] },
           // Unsent before its push was queued: nothing to announce.
           deletedAt: null,
           conversation: {
@@ -1112,6 +1248,8 @@ export class NotificationsRepository {
           conversationId: message.conversationId,
           isActive: true,
           userId: { not: message.senderUserId },
+          joinedAt: { lte: message.createdAt },
+          OR: [{ mutedUntil: null }, { mutedUntil: { lte: new Date() } }],
           profile: {
             family_members_family_members_user_idToprofiles: {
               some: {
@@ -1127,7 +1265,12 @@ export class NotificationsRepository {
           userId: true,
           profile: {
             select: {
-              UserSetting: { select: { pushNotificationsEnabled: true } },
+              UserSetting: {
+                select: {
+                  ...notificationSettings.select,
+                  mutedPushCategories: true,
+                },
+              },
               Device: {
                 where: { isActive: true, fcmToken: { not: null } },
                 select: { id: true },
@@ -1149,30 +1292,39 @@ export class NotificationsRepository {
           select: { id: true },
         });
         if (existing) continue;
+        const english = recipient.profile.UserSetting?.language === 'en';
         const displayName =
-          message.sender.fullName ?? 'Một thành viên gia đình';
+          message.sender.fullName ??
+          (english ? 'A family member' : 'Một thành viên gia đình');
         const isMissedCall = message.type === 'call';
         const isGroup =
           message.conversation.type === 'group' &&
           Boolean(message.conversation.title?.trim());
         const pushTitle = isMissedCall
-          ? 'Cuộc gọi nhỡ'
+          ? english
+            ? 'Missed call'
+            : 'Cuộc gọi nhỡ'
           : isGroup
             ? `${displayName} · ${message.conversation.title!.trim()}`
             : displayName;
         let pushBody: string;
         if (isMissedCall) {
-          pushBody = `Cuộc gọi nhỡ từ ${displayName}`;
+          pushBody = english
+            ? `Missed call from ${displayName}`
+            : `Cuộc gọi nhỡ từ ${displayName}`;
         } else if (message.type === 'image') {
-          pushBody = '📷 Ảnh';
+          pushBody = english ? '📷 Photo' : '📷 Ảnh';
         } else if (message.type === 'audio') {
-          pushBody = '🎤 Tin nhắn thoại';
+          pushBody = english ? '🎤 Voice message' : '🎤 Tin nhắn thoại';
         } else {
           const raw = (message.content ?? '').trim();
           pushBody =
             raw.length > 100
               ? raw.slice(0, 100)
-              : raw || `Tin nhắn mới từ ${displayName}`;
+              : raw ||
+                (english
+                  ? `New message from ${displayName}`
+                  : `Tin nhắn mới từ ${displayName}`);
         }
         const notification = await tx.notification.create({
           data: {
@@ -1204,7 +1356,14 @@ export class NotificationsRepository {
             skipDuplicates: true,
           });
         }
-        created.push({ notification, recipientUserId: recipient.userId });
+        const settings = recipient.profile.UserSetting;
+        created.push({
+          notification,
+          recipientUserId: recipient.userId,
+          allowMessageAlert:
+            settings?.pushNotificationsEnabled !== false &&
+            !settings?.mutedPushCategories?.includes('messages'),
+        });
       }
       return created;
     });
@@ -1229,7 +1388,7 @@ export class NotificationsRepository {
           caller: { select: { fullName: true } },
           callee: {
             select: {
-              UserSetting: { select: { pushNotificationsEnabled: true } },
+              UserSetting: notificationSettings,
               Device: {
                 where: { isActive: true, fcmToken: { not: null } },
                 select: { id: true },
@@ -1288,18 +1447,26 @@ export class NotificationsRepository {
         select: { id: true },
       });
       if (existing) return [];
-      const displayName = call.caller.fullName ?? 'Một thành viên gia đình';
+      const english = call.callee.UserSetting?.language === 'en';
+      const displayName =
+        call.caller.fullName ??
+        (english ? 'A family member' : 'Một thành viên gia đình');
       const notification = await tx.notification.create({
         data: {
           family_id: call.familyId,
           recipient_user_id: call.calleeUserId,
           sender_user_id: call.callerUserId,
           notification_type: 'call_incoming',
-          title:
-            call.callType === 'video'
+          title: english
+            ? call.callType === 'video'
+              ? 'Incoming video call'
+              : 'Incoming voice call'
+            : call.callType === 'video'
               ? 'Cuộc gọi video đến'
               : 'Cuộc gọi thoại đến',
-          message: `${displayName} đang gọi`,
+          message: english
+            ? `${displayName} is calling`
+            : `${displayName} đang gọi`,
           related_table: NOTIFICATION_SOURCE_CALL,
           related_id: call.id,
           metadata: {
@@ -1336,7 +1503,9 @@ export class NotificationsRepository {
     type: NotificationType;
     title: string;
     message: string;
+    english?: { title: string; message: string };
     metadata?: Record<string, unknown>;
+    metadataByRecipient?: Record<string, Record<string, unknown>>;
   }) {
     const uniqueRecipientIds = [...new Set(input.recipientUserIds)].filter(
       Boolean,
@@ -1348,7 +1517,7 @@ export class NotificationsRepository {
         where: { id: { in: uniqueRecipientIds } },
         select: {
           id: true,
-          UserSetting: { select: { pushNotificationsEnabled: true } },
+          UserSetting: notificationSettings,
           Device: {
             where: { isActive: true, fcmToken: { not: null } },
             select: { id: true },
@@ -1369,11 +1538,13 @@ export class NotificationsRepository {
             recipient_user_id: recipient.id,
             sender_user_id: input.senderUserId,
             notification_type: input.type,
-            title: input.title,
-            message: input.message,
+            ...recipientText(recipient.UserSetting?.language, input),
             related_table: null,
             related_id: null,
-            metadata: (input.metadata ?? {}) as Prisma.InputJsonValue,
+            metadata: {
+              ...(input.metadata ?? {}),
+              ...(input.metadataByRecipient?.[recipient.id] ?? {}),
+            } as Prisma.InputJsonValue,
           },
           select: safeNotificationSelect,
         });

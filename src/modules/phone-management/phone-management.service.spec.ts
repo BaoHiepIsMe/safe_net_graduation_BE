@@ -1,3 +1,4 @@
+import { ForbiddenError } from '../../common/errors/app.error';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { FirebaseService } from '../../infrastructure/firebase/firebase.service';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
@@ -76,6 +77,7 @@ describe('PhoneManagementService', () => {
         fcmToken: 'private-token',
       }),
       markCommandSent: jest.fn().mockResolvedValue({ count: 1 }),
+      createLocateCommands: jest.fn(),
       clearInvalidToken: jest.fn().mockResolvedValue({ count: 1 }),
       listDeviceCommands: jest
         .fn()
@@ -207,6 +209,8 @@ describe('PhoneManagementService', () => {
     expect(result.status).toBe('sent');
     expect(result.status).not.toBe('completed');
     expect(JSON.stringify(result)).not.toContain('private-token');
+    // The ringing phone shows who is looking for it.
+    expect(result.createdBy).toBe(MANAGER);
   });
 
   it('keeps a committed command pending when FCM and Socket fail', async () => {
@@ -335,5 +339,36 @@ describe('PhoneManagementService', () => {
     await expect(
       service.listMemberDevices(MEMBER, FAMILY, MEMBER),
     ).rejects.toMatchObject({ code: ErrorCode.PHONE_COMMAND_ACCESS_DENIED });
+  });
+
+  it('asks the phones for a position: saved first, then pushed silently', async () => {
+    const { repository, firebase, service } = setup();
+    repository.createLocateCommands.mockResolvedValue({
+      outcome: 'created',
+      targetUserId: MEMBER,
+      commands: [
+        {
+          command: commandRow({ commandType: 'locate' }),
+          fcmToken: 'token-1',
+        },
+        { command: commandRow({ commandType: 'locate' }), fcmToken: null },
+      ],
+    });
+    const result = await service.requestLocate(MEMBER, FAMILY, MEMBER);
+    expect(result).toMatchObject({ devices: 2, pushed: 1 });
+    expect(firebase.sendDataMessage).toHaveBeenCalledTimes(1);
+    expect(firebase.sendDataMessage.mock.calls[0][0].data).toMatchObject({
+      type: 'phone_command',
+      commandType: 'locate',
+    });
+    expect(repository.markCommandSent).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a locate the caller may not ask for', async () => {
+    const { repository, service } = setup();
+    repository.createLocateCommands.mockResolvedValue({ outcome: 'forbidden' });
+    await expect(
+      service.requestLocate(MEMBER, FAMILY, MEMBER),
+    ).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

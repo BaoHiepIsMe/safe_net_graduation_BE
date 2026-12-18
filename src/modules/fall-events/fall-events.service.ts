@@ -1,20 +1,28 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
+import { isEffectiveCareRecipient } from '../../common/utils/age.util';
 import {
   BusinessRuleError,
   ForbiddenError,
   NotFoundError,
+  ServiceUnavailableError,
   ValidationError,
 } from '../../common/errors/app.error';
-import { isEffectiveCareRecipient } from '../../common/utils/age.util';
+import {
+  hasCareHistory,
+  isWithinHiredScope,
+} from '../families/care-scope.util';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
-import { isWithinHiredScope } from '../families/care-scope.util';
+import { SupabaseService } from '../../infrastructure/supabase/supabase.service';
 import { FamilyAccessService } from '../families/family-access.service';
+import { NotificationRepairScan } from '../notifications/notification-repair-scan';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   CameraFallDto,
+  CameraFallSnapshotDto,
   FallListQueryDto,
+  FallSummaryQueryDto,
   ReportFallDto,
   ReviewFallDto,
 } from './dto/fall-event.dto';
@@ -22,6 +30,10 @@ import {
   FALL_EVENT_REPORTED_EVENT,
   FALL_EVENT_UPDATED_EVENT,
   FALL_OUTCOME_STATUS,
+  FALL_SNAPSHOT_BUCKET,
+  FALL_SNAPSHOT_MAX_BYTES,
+  FALL_SNAPSHOT_URL_TTL_SECONDS,
+  FALL_STATUSES,
 } from './fall-events.constants';
 import { FallEventRow, FallEventsRepository } from './fall-events.repository';
 
@@ -29,15 +41,25 @@ const cursorSchema = z
   .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
   .transform(([detectedAt, id]) => ({ detectedAt: new Date(detectedAt), id }));
 
+/** JPEG files start with the SOI marker followed by another marker. */
+const isJpeg = (bytes: Buffer) =>
+  bytes.length > 3 &&
+  bytes[0] === 0xff &&
+  bytes[1] === 0xd8 &&
+  bytes[2] === 0xff;
+
 @Injectable()
 export class FallEventsService {
   private readonly logger = new Logger(FallEventsService.name);
+
+  private readonly repairScan = new NotificationRepairScan();
 
   constructor(
     private readonly repository: FallEventsRepository,
     private readonly familyAccess: FamilyAccessService,
     private readonly realtime: RealtimeGateway,
     private readonly notifications: NotificationsService,
+    @Optional() private readonly supabase?: SupabaseService,
   ) {}
 
   /** The phone reports a fall once its countdown ended. */
@@ -87,13 +109,65 @@ export class FallEventsService {
   }
 
   /**
+   * The camera AI attaches the frame it saw, after the alert went out so
+   * the alert never waits for an upload. The JPEG goes to the private
+   * bucket; the app only ever gets a short-lived signed URL. Sending it
+   * again replaces the same object.
+   */
+  async attachCameraSnapshot(
+    cameraId: string,
+    fallEventId: string,
+    dto: CameraFallSnapshotDto,
+  ) {
+    const image = Buffer.from(dto.imageBase64, 'base64');
+    if (image.length > FALL_SNAPSHOT_MAX_BYTES || !isJpeg(image)) {
+      throw new ValidationError(
+        [{ path: ['imageBase64'], message: 'Expected one JPEG up to 512 KB' }],
+        'Ảnh té ngã không hợp lệ',
+      );
+    }
+    const row = await this.repository.findCameraFall(cameraId, fallEventId);
+    if (!row) this.notFound();
+    if (!this.supabase) {
+      throw new ServiceUnavailableError('Chưa cấu hình nơi lưu ảnh té ngã');
+    }
+    const path = `${row.family_id}/${row.id}.jpg`;
+    let failed = true;
+    try {
+      const { error } = await this.supabase
+        .getAdminAuthClient()
+        .storage.from(FALL_SNAPSHOT_BUCKET)
+        .upload(path, image, { contentType: 'image/jpeg', upsert: true });
+      failed = Boolean(error);
+    } catch {
+      failed = true;
+    }
+    if (failed) {
+      this.logger.warn('Fall snapshot upload failed');
+      throw new ServiceUnavailableError('Không lưu được ảnh té ngã');
+    }
+    const updated = await this.repository.setSnapshotPath(
+      row.id,
+      path,
+      new Date(),
+    );
+    const mapped = (await this.mapAll([updated])).get(updated.id);
+    await this.broadcast(FALL_EVENT_UPDATED_EVENT, updated, mapped);
+    return mapped;
+  }
+
+  /**
    * A fall with no SOS behind it would otherwise reach only open apps, so
    * the care managers also get a stored notification and an urgent push.
    * A fall that sent an SOS is already announced by that SOS; one a manager
    * already handled is skipped by the repository.
    */
   private async notifyUnanswered(row: FallEventRow) {
-    if (row.status !== FALL_OUTCOME_STATUS.sos_failed) return;
+    if (
+      row.camera_alerts_muted ||
+      row.status !== FALL_OUTCOME_STATUS.sos_failed
+    )
+      return;
     try {
       await this.notifications.processFallEvent(row.id);
     } catch {
@@ -101,21 +175,35 @@ export class FallEventsService {
     }
   }
 
+  /**
+   * Stores the fall alerts a report could not store after the fall
+   * committed, for the repair scheduler. Creation is idempotent per
+   * recipient and fall. One failure never stops the others.
+   */
+  async repairMissingNotifications(now = new Date()) {
+    const ids = this.repairScan.ids(now, (from, to, limit, after) =>
+      this.repository.listOpenIdsForRepair(from, to, limit, after),
+    );
+    let repaired = 0;
+    for await (const id of ids) {
+      try {
+        repaired += (await this.notifications.processFallEvent(id)).length;
+      } catch {
+        this.logger.warn('Fall notification repair failed');
+      }
+    }
+    return repaired;
+  }
+
   async list(userId: string, familyId: string, query: FallListQueryDto) {
     const visible = await this.visibleMemberIds(userId, familyId);
-    if (query.memberId && !visible.includes(query.memberId)) {
-      throw new ForbiddenError(
-        'Bạn không xem được lịch sử té ngã của thành viên này',
-        ErrorCode.FAMILY_ACCESS_DENIED,
-      );
-    }
+    this.requireVisible(visible, query.memberId);
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
     const rows = await this.repository.list(
       familyId,
       query.memberId ? [query.memberId] : visible,
       query,
       cursor,
-      !query.memberId,
     );
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
@@ -134,22 +222,51 @@ export class FallEventsService {
     };
   }
 
+  /**
+   * How many falls [list] shows over the period, per status, so the
+   * history counts every page and not only the loaded ones.
+   */
+  async summary(userId: string, familyId: string, query: FallSummaryQueryDto) {
+    const visible = await this.visibleMemberIds(userId, familyId);
+    this.requireVisible(visible, query.memberId);
+    const counts = await this.repository.countByStatus(
+      familyId,
+      query.memberId ? [query.memberId] : visible,
+      { since: query.since, until: query.until },
+    );
+    const byStatus = Object.fromEntries(
+      FALL_STATUSES.map((status) => [status, counts.get(status) ?? 0]),
+    ) as Record<(typeof FALL_STATUSES)[number], number>;
+    return {
+      since: query.since ?? null,
+      until: query.until ?? null,
+      total: [...counts.values()].reduce((sum, n) => sum + n, 0),
+      byStatus,
+    };
+  }
+
+  private requireVisible(visible: string[], memberId?: string) {
+    if (memberId && !visible.includes(memberId)) {
+      throw new ForbiddenError(
+        'Bạn không xem được lịch sử té ngã của thành viên này',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
+  }
+
   async detail(userId: string, familyId: string, fallEventId: string) {
     const row = await this.visibleRow(userId, familyId, fallEventId);
     return (await this.mapAll([row])).get(row.id);
   }
 
-  /**
-   * A care manager marks the fall handled or a false alarm, and for a
-   * camera fall that does not say who fell, names the member.
-   */
+  /** A care manager marks the fall handled or a false alarm. */
   async review(
     userId: string,
     familyId: string,
     fallEventId: string,
     dto: ReviewFallDto,
   ) {
-    const row = await this.visibleRow(userId, familyId, fallEventId);
+    const row = await this.visibleRow(userId, familyId, fallEventId, 'review');
     const subjects = await this.subjectMemberIds(row);
     if (!(await this.canManageAny(userId, subjects, familyId))) {
       throw new ForbiddenError(
@@ -157,27 +274,12 @@ export class FallEventsService {
         ErrorCode.FAMILY_ACCESS_DENIED,
       );
     }
-    const now = new Date();
-    if (dto.memberId !== undefined) {
-      const assigned =
-        row.member_id === null &&
-        subjects.includes(dto.memberId) &&
-        (await this.familyAccess.canManage(userId, dto.memberId, familyId)) &&
-        (await this.repository.assignMember(row.id, dto.memberId, now));
-      if (!assigned) {
-        throw new BusinessRuleError(
-          ErrorCode.FALL_EVENT_INVALID_STATE,
-          'Không đổi được người bị té ngã của cảnh báo này',
-        );
-      }
-    }
     if (
-      dto.status !== undefined &&
       !(await this.repository.review(
         row.id,
         userId,
         { status: dto.status, note: dto.note },
-        now,
+        new Date(),
       ))
     ) {
       throw new BusinessRuleError(
@@ -193,10 +295,14 @@ export class FallEventsService {
   }
 
   /**
-   * Members whose falls [userId] sees in [familyId]: themself, and the care
-   * recipients they manage (a hired caregiver only within their scope).
+   * Members whose falls [userId] sees in [familyId]: themself, and eligible family members
+   * they manage (a hired caregiver only within their scope).
    */
-  private async visibleMemberIds(userId: string, familyId: string) {
+  private async visibleMemberIds(
+    userId: string,
+    familyId: string,
+    action: 'read' | 'review' = 'read',
+  ) {
     const me = await this.familyAccess.requireAcceptedMember(userId, familyId);
     if (!me.canManageCare) return [me.id];
     const members = await this.repository.familyMembers(familyId);
@@ -205,7 +311,9 @@ export class FallEventsService {
         (m) =>
           m.id === me.id ||
           (m.userId !== userId &&
-            isEffectiveCareRecipient(m) &&
+            (action === 'read'
+              ? hasCareHistory(m)
+              : isEffectiveCareRecipient(m)) &&
             isWithinHiredScope(me, m.id)),
       )
       .map((m) => m.id);
@@ -215,8 +323,9 @@ export class FallEventsService {
     userId: string,
     familyId: string,
     fallEventId: string,
+    action: 'read' | 'review' = 'read',
   ) {
-    const visible = await this.visibleMemberIds(userId, familyId);
+    const visible = await this.visibleMemberIds(userId, familyId, action);
     const row = await this.repository.findInFamily(familyId, fallEventId);
     if (!row) this.notFound();
     const subjects = await this.subjectMemberIds(row);
@@ -225,14 +334,19 @@ export class FallEventsService {
   }
 
   /**
-   * Who the fall may concern: its member, or for a camera fall nobody named
-   * yet, every accepted member the camera watches.
+   * Who the fall may concern: its member, or for a camera fall, every
+   * accepted member the camera watches (it does not know who fell).
    */
   private async subjectMemberIds(row: FallEventRow): Promise<string[]> {
-    if (row.member_id) return [row.member_id];
-    if (!row.camera_id) return [];
+    if (row.source_type !== 'camera' || !row.camera_id) {
+      return row.member_id ? [row.member_id] : [];
+    }
     const watched = await this.repository.monitoredMemberIds([row.camera_id]);
-    return watched.get(row.camera_id) ?? [];
+    const ids = watched.get(row.camera_id) ?? [];
+    // Older camera falls may still name a member.
+    return row.member_id && !ids.includes(row.member_id)
+      ? [...ids, row.member_id]
+      : ids;
   }
 
   private async canManageAny(
@@ -261,30 +375,45 @@ export class FallEventsService {
           : [],
       ),
     );
+    const snapshots = await this.signSnapshots(rows);
     return new Map(
       rows.map((row) => [
         row.id,
         {
           id: row.id,
           familyId: row.family_id,
-          // Null only for a camera fall nobody has said who it was yet.
-          member: row.FamilyMember
-            ? {
-                memberId: row.FamilyMember.id,
-                userId: row.FamilyMember.userId,
-                displayName:
-                  row.FamilyMember.displayName ??
-                  row.FamilyMember.profile.fullName ??
-                  null,
-                avatarUrl: row.FamilyMember.profile.avatarUrl,
-              }
-            : null,
+          // Null for a camera fall: the camera does not know who fell.
+          member:
+            row.FamilyMember && row.source_type !== 'camera'
+              ? {
+                  memberId: row.FamilyMember.id,
+                  userId: row.FamilyMember.userId,
+                  displayName:
+                    row.FamilyMember.displayName ??
+                    row.FamilyMember.profile.fullName ??
+                    null,
+                  avatarUrl: row.FamilyMember.profile.avatarUrl,
+                }
+              : null,
           sourceType: row.source_type,
           deviceId: row.device_id,
+          /** The phone that felt the fall, as registered ("Đồng hồ"). */
+          deviceName: row.Device?.deviceName ?? null,
           camera: row.Camera
-            ? { id: row.Camera.id, name: row.Camera.name }
+            ? {
+                id: row.Camera.id,
+                name: row.Camera.name,
+                /** Where the camera is ("Phòng khách"); a camera fall has no GPS. */
+                locationLabel: row.Camera.locationLabel,
+              }
             : null,
           confidence: row.confidence_score,
+          /**
+           * Signed URL of the camera's frame, valid for
+           * FALL_SNAPSHOT_URL_TTL_SECONDS; null with no snapshot (or when
+           * signing failed). Ask for the fall again for a fresh URL.
+           */
+          snapshotUrl: snapshots.get(row.id) ?? null,
           status: row.status,
           location:
             row.latitude !== null && row.longitude !== null
@@ -308,8 +437,35 @@ export class FallEventsService {
     );
   }
 
+  /** Signed snapshot URLs keyed by fall id; a signing failure gives none. */
+  private async signSnapshots(rows: FallEventRow[]) {
+    const urls = new Map<string, string>();
+    const paths = new Map<string, string>();
+    for (const row of rows) {
+      if (row.source_type === 'camera' && row.image_url) {
+        paths.set(row.image_url, row.id);
+      }
+    }
+    if (paths.size === 0 || !this.supabase) return urls;
+    try {
+      const { data, error } = await this.supabase
+        .getAdminAuthClient()
+        .storage.from(FALL_SNAPSHOT_BUCKET)
+        .createSignedUrls([...paths.keys()], FALL_SNAPSHOT_URL_TTL_SECONDS);
+      if (error || !data) return urls;
+      for (const item of data) {
+        const id = item.path ? paths.get(item.path) : undefined;
+        if (id && item.signedUrl) urls.set(id, item.signedUrl);
+      }
+    } catch {
+      this.logger.warn('Failed to sign fall snapshot URLs');
+    }
+    return urls;
+  }
+
   /** Committed first; a delivery failure never undoes the record. */
   private async broadcast(event: string, row: FallEventRow, payload: unknown) {
+    if (row.camera_alerts_muted) return;
     try {
       const recipients = new Set<string>();
       if (row.FamilyMember) recipients.add(row.FamilyMember.userId);

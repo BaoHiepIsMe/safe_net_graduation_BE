@@ -165,7 +165,11 @@ export async function createMemberTurningAdultNotifications(
       familyId: true,
       userId: true,
       displayName: true,
-      profile: { select: { fullName: true, dateOfBirth: true } },
+      familyLabel: true,
+      family: { select: { familyName: true } },
+      profile: {
+        select: { fullName: true, dateOfBirth: true, avatarUrl: true },
+      },
     },
   });
   const dateOfBirth = member?.profile.dateOfBirth ?? null;
@@ -178,6 +182,8 @@ export async function createMemberTurningAdultNotifications(
   const name =
     member.displayName ?? member.profile.fullName ?? 'Thành viên gia đình';
   const birthday = adultBirthday(dateOfBirth);
+  const who =
+    member.displayName ?? member.profile.fullName ?? 'A family member';
   return createOnce(tx, managerIds, {
     familyId: member.familyId,
     senderUserId: null,
@@ -185,12 +191,29 @@ export async function createMemberTurningAdultNotifications(
     source: NOTIFICATION_SOURCE_MEMBER_TURNING_ADULT,
     sourceId: member.id,
     title: `${name} sắp đủ 18 tuổi`,
+    english: {
+      title: `${who} turns 18 soon`,
+      message: `${who} turns 18 on ${displayDate(birthday)}. From that day, SafeNet will treat them as an adult. They can leave the family on their own, and you can review their care permissions.`,
+    },
     message:
       `${name} đủ 18 tuổi vào ngày ${displayDate(birthday)}. ` +
       `Từ hôm đó SafeNet coi ${name} là người lớn: ${name} có thể tự rời ` +
       'gia đình, và bạn có thể xem lại quyền chăm sóc dành cho ' +
       `${name}.`,
-    metadata: { memberId: member.id, birthday },
+    metadata: {
+      memberId: member.id,
+      birthday,
+      detail: {
+        version: 1,
+        familyName: member.family.familyName,
+        memberId: member.id,
+        memberUserId: member.userId,
+        memberName: name,
+        memberAvatarUrl: member.profile.avatarUrl,
+        familyLabel: member.familyLabel,
+        dateOfBirth: dateOfBirth.toISOString().slice(0, 10),
+      },
+    },
   });
 }
 
@@ -212,6 +235,11 @@ export async function createProfileTurnedAdultNotification(
     source: NOTIFICATION_SOURCE_PROFILE_TURNED_ADULT,
     sourceId: profile.id,
     title: 'Chúc mừng sinh nhật 18 tuổi!',
+    english: {
+      title: 'Happy 18th birthday!',
+      message:
+        'SafeNet now treats you as an adult in your family. Have a wonderful birthday!',
+    },
     message:
       'Từ hôm nay SafeNet coi bạn là người lớn trong gia đình. ' +
       'Chúc bạn một tuổi mới thật vui.',

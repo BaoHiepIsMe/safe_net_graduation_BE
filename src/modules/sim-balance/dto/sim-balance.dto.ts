@@ -38,10 +38,32 @@ export const reportSimBalanceSchema = z
         { message: 'checkedOn phải là hôm nay' },
       ),
     deviceId: z.string().uuid().optional(),
+    checkedAt: z.iso
+      .datetime({ offset: true })
+      .transform((value) => new Date(value))
+      .refine(
+        (value) =>
+          value.getTime() <= Date.now() + 5 * 60 * 1000 &&
+          value.getTime() >= Date.now() - 2 * DAY_MS,
+        { message: 'Thời điểm kiểm tra không hợp lệ' },
+      )
+      .optional(),
+    simSlot: z.number().int().min(0).max(7).optional(),
+    carrierName: z.string().trim().min(1).max(64).optional(),
+    ussdCode: z
+      .string()
+      .regex(/^[*#0-9]{1,20}$/)
+      .optional(),
     balanceVnd: z.number().int().min(0).max(SIM_BALANCE_MAX_VND).optional(),
     ussdText: z.string().trim().min(1).max(USSD_TEXT_MAX_LENGTH).optional(),
   })
   .strict()
+  .refine(
+    (value) =>
+      !value.checkedAt ||
+      vietnamToday(value.checkedAt).getTime() === value.checkedOn.getTime(),
+    { message: 'checkedAt phải cùng ngày checkedOn theo giờ Việt Nam' },
+  )
   .refine(
     (value) => value.balanceVnd === undefined || value.ussdText === undefined,
     { message: 'Chỉ gửi balanceVnd hoặc ussdText' },

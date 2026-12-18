@@ -72,6 +72,7 @@ export interface FamilyCurrentLocationRow {
   speed: number | null;
   heading: number | null;
   battery_level: number | null;
+  device_name: string | null;
   recorded_at: Date;
   updated_at: Date;
 }
@@ -90,7 +91,8 @@ export class LocationsRepository {
           });
           if (!device) return { outcome: 'not_found' as const };
           if (!device.isActive) return { outcome: 'inactive' as const };
-          if (!device.isPrimaryTracking) return { outcome: 'not_primary' as const };
+          if (!device.isPrimaryTracking)
+            return { outcome: 'not_primary' as const };
 
           const prevCurrent = await tx.currentLocation?.findUnique?.({
             where: { userId },
@@ -204,7 +206,8 @@ export class LocationsRepository {
           });
           if (!device) return { outcome: 'not_found' as const };
           if (!device.isActive) return { outcome: 'inactive' as const };
-          if (!device.isPrimaryTracking) return { outcome: 'not_primary' as const };
+          if (!device.isPrimaryTracking)
+            return { outcome: 'not_primary' as const };
 
           const prevCurrent = await tx.currentLocation?.findUnique?.({
             where: { userId },
@@ -441,6 +444,8 @@ export class LocationsRepository {
         userId: true,
         familyId: true,
         isHired: true,
+        canManageCare: true,
+        canViewLocation: true,
         careScopes: { select: { targetMemberId: true } },
         family: { select: { ownerUserId: true } },
       },
@@ -453,6 +458,14 @@ export class LocationsRepository {
       const sender = senderByFamily.get(recipient.familyId);
       if (!sender || recipient.userId === userId) continue;
       if (!isWithinHiredScope(recipient, sender.id)) continue;
+      // A manager whose "Xem vị trí" is off (02.9) gets no live positions.
+      if (
+        recipient.canManageCare &&
+        recipient.canViewLocation === false &&
+        recipient.family?.ownerUserId !== recipient.userId
+      ) {
+        continue;
+      }
       if (
         !sender.careRecipient &&
         selectedViewers &&
@@ -536,6 +549,7 @@ export class LocationsRepository {
         c."speed",
         c."heading",
         c."battery_level",
+        d."device_name",
         c."recorded_at",
         c."updated_at"
       FROM "public"."family_members" fm
@@ -543,6 +557,7 @@ export class LocationsRepository {
       JOIN "public"."profiles" p ON p."id" = fm."user_id"
       JOIN "public"."user_settings" us ON us."user_id" = fm."user_id"
       JOIN "public"."current_locations" c ON c."user_id" = fm."user_id"
+      LEFT JOIN "public"."devices" d ON d."id" = c."device_id"
       WHERE fm."family_id" = ${familyId}::uuid
         ${extraWhere}
         AND f."status" = 'active'

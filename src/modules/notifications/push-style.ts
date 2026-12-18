@@ -1,3 +1,5 @@
+import { pushCategoryOf } from './push-categories';
+
 /**
  * Android notification channels the app creates. The id is sent as
  * `channel_id` so the app (and Android, for pushes it shows itself) puts the
@@ -22,29 +24,10 @@ export interface PushStyle {
   dataOnlyOnAndroid: boolean;
 }
 
-const EMERGENCY_TYPES = new Set([
-  'geofence_enter',
-  'geofence_exit',
-  'location_signal_lost',
-]);
-
-/**
- * Alarms the Android app draws itself as a full-screen, repeating alert over
- * the lock screen (a system-drawn notification cannot do that).
- */
-const FULL_SCREEN_ALARM_TYPES = new Set([
-  'sos_alert',
-  'fall_detected',
-  'sos_sms_failed',
-]);
-
 /** How a persisted notification of [type] is pushed. */
 export function pushStyleOf(type: string): PushStyle {
-  if (FULL_SCREEN_ALARM_TYPES.has(type)) {
+  if (pushCategoryOf(type) === 'emergency') {
     return { channelId: 'emergency', urgent: true, dataOnlyOnAndroid: true };
-  }
-  if (EMERGENCY_TYPES.has(type)) {
-    return { channelId: 'emergency', urgent: true, dataOnlyOnAndroid: false };
   }
   if (type === 'call_incoming') {
     return { channelId: 'calls', urgent: true, dataOnlyOnAndroid: true };
@@ -52,11 +35,12 @@ export function pushStyleOf(type: string): PushStyle {
   if (type === 'message') {
     return { channelId: 'messages', urgent: false, dataOnlyOnAndroid: true };
   }
-  // A due reminder (e.g. medicine) must not wait for Android Doze.
+  // A due reminder (e.g. medicine) must not wait for Android Doze. The app
+  // draws it so it can carry "Đã xong" / "Nhắc 10p".
   if (type === 'reminder') {
-    return { channelId: 'reminders', urgent: true, dataOnlyOnAndroid: false };
+    return { channelId: 'reminders', urgent: true, dataOnlyOnAndroid: true };
   }
-  return { channelId: 'reminders', urgent: false, dataOnlyOnAndroid: false };
+  return { channelId: 'reminders', urgent: false, dataOnlyOnAndroid: true };
 }
 
 /** Metadata keys that point at the thing a tapped push should open. */

@@ -11,6 +11,25 @@ const scheduleSchema = {
     {
       type: 'object',
       additionalProperties: false,
+      required: ['type', 'timeOfDay', 'timezone', 'startsOn', 'dayOfMonth'],
+      properties: {
+        type: { type: 'string', enum: ['monthly'] },
+        timeOfDay: { type: 'string' },
+        timezone,
+        startsOn: { type: 'string', format: 'date' },
+        dayOfMonth: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 31,
+          description:
+            'Clamped to last day in short months; returns to requested day next month.',
+        },
+        endsAt: { type: 'string', format: 'date-time' },
+      },
+    },
+    {
+      type: 'object',
+      additionalProperties: false,
       required: ['type', 'occurrenceAt', 'timezone'],
       properties: {
         type: { type: 'string', enum: ['once'] },
@@ -200,6 +219,8 @@ const reminderLogDataSchema = {
     status: { type: 'string', enum: ['due', 'completed', 'missed'] },
     processedAt: { type: 'string', format: 'date-time', nullable: true },
     completedAt: { type: 'string', format: 'date-time', nullable: true },
+    completedByUserId: { type: 'string', format: 'uuid', nullable: true },
+    completedByName: { type: 'string', nullable: true },
   },
 };
 
@@ -256,6 +277,7 @@ export const reminderAgendaSuccessSchema: any = {
           description: { type: 'string', nullable: true },
           reminderType: { type: 'string', nullable: true },
           priority,
+          schedule: scheduleSchema,
           scheduledAt: { type: 'string', format: 'date-time' },
           status: {
             type: 'string',
