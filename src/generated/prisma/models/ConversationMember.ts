@@ -20,8 +20,18 @@ export type ConversationMemberModel = runtime.Types.Result.DefaultSelection<Pris
 
 export type AggregateConversationMember = {
   _count: ConversationMemberCountAggregateOutputType | null
+  _avg: ConversationMemberAvgAggregateOutputType | null
+  _sum: ConversationMemberSumAggregateOutputType | null
   _min: ConversationMemberMinAggregateOutputType | null
   _max: ConversationMemberMaxAggregateOutputType | null
+}
+
+export type ConversationMemberAvgAggregateOutputType = {
+  hiddenMessageVersion: number | null
+}
+
+export type ConversationMemberSumAggregateOutputType = {
+  hiddenMessageVersion: number | null
 }
 
 export type ConversationMemberMinAggregateOutputType = {
@@ -31,6 +41,12 @@ export type ConversationMemberMinAggregateOutputType = {
   isActive: boolean | null
   joinedAt: Date | null
   removedAt: Date | null
+  pinnedAt: Date | null
+  mutedUntil: Date | null
+  hiddenAt: Date | null
+  historyClearedAt: Date | null
+  hiddenMessageVersion: number | null
+  isGroupAdmin: boolean | null
   lastReadMessageId: string | null
   lastReadMessageCreatedAt: Date | null
   lastReadAt: Date | null
@@ -45,6 +61,12 @@ export type ConversationMemberMaxAggregateOutputType = {
   isActive: boolean | null
   joinedAt: Date | null
   removedAt: Date | null
+  pinnedAt: Date | null
+  mutedUntil: Date | null
+  hiddenAt: Date | null
+  historyClearedAt: Date | null
+  hiddenMessageVersion: number | null
+  isGroupAdmin: boolean | null
   lastReadMessageId: string | null
   lastReadMessageCreatedAt: Date | null
   lastReadAt: Date | null
@@ -59,6 +81,12 @@ export type ConversationMemberCountAggregateOutputType = {
   isActive: number
   joinedAt: number
   removedAt: number
+  pinnedAt: number
+  mutedUntil: number
+  hiddenAt: number
+  historyClearedAt: number
+  hiddenMessageVersion: number
+  isGroupAdmin: number
   lastReadMessageId: number
   lastReadMessageCreatedAt: number
   lastReadAt: number
@@ -68,6 +96,14 @@ export type ConversationMemberCountAggregateOutputType = {
 }
 
 
+export type ConversationMemberAvgAggregateInputType = {
+  hiddenMessageVersion?: true
+}
+
+export type ConversationMemberSumAggregateInputType = {
+  hiddenMessageVersion?: true
+}
+
 export type ConversationMemberMinAggregateInputType = {
   id?: true
   conversationId?: true
@@ -75,6 +111,12 @@ export type ConversationMemberMinAggregateInputType = {
   isActive?: true
   joinedAt?: true
   removedAt?: true
+  pinnedAt?: true
+  mutedUntil?: true
+  hiddenAt?: true
+  historyClearedAt?: true
+  hiddenMessageVersion?: true
+  isGroupAdmin?: true
   lastReadMessageId?: true
   lastReadMessageCreatedAt?: true
   lastReadAt?: true
@@ -89,6 +131,12 @@ export type ConversationMemberMaxAggregateInputType = {
   isActive?: true
   joinedAt?: true
   removedAt?: true
+  pinnedAt?: true
+  mutedUntil?: true
+  hiddenAt?: true
+  historyClearedAt?: true
+  hiddenMessageVersion?: true
+  isGroupAdmin?: true
   lastReadMessageId?: true
   lastReadMessageCreatedAt?: true
   lastReadAt?: true
@@ -103,6 +151,12 @@ export type ConversationMemberCountAggregateInputType = {
   isActive?: true
   joinedAt?: true
   removedAt?: true
+  pinnedAt?: true
+  mutedUntil?: true
+  hiddenAt?: true
+  historyClearedAt?: true
+  hiddenMessageVersion?: true
+  isGroupAdmin?: true
   lastReadMessageId?: true
   lastReadMessageCreatedAt?: true
   lastReadAt?: true
@@ -149,6 +203,18 @@ export type ConversationMemberAggregateArgs<ExtArgs extends runtime.Types.Extens
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ConversationMemberAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ConversationMemberSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ConversationMemberMinAggregateInputType
@@ -179,6 +245,8 @@ export type ConversationMemberGroupByArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   _count?: ConversationMemberCountAggregateInputType | true
+  _avg?: ConversationMemberAvgAggregateInputType
+  _sum?: ConversationMemberSumAggregateInputType
   _min?: ConversationMemberMinAggregateInputType
   _max?: ConversationMemberMaxAggregateInputType
 }
@@ -190,12 +258,20 @@ export type ConversationMemberGroupByOutputType = {
   isActive: boolean
   joinedAt: Date
   removedAt: Date | null
+  pinnedAt: Date | null
+  mutedUntil: Date | null
+  hiddenAt: Date | null
+  historyClearedAt: Date | null
+  hiddenMessageVersion: number
+  isGroupAdmin: boolean
   lastReadMessageId: string | null
   lastReadMessageCreatedAt: Date | null
   lastReadAt: Date | null
   lastDeliveredMessageId: string | null
   lastDeliveredMessageCreatedAt: Date | null
   _count: ConversationMemberCountAggregateOutputType | null
+  _avg: ConversationMemberAvgAggregateOutputType | null
+  _sum: ConversationMemberSumAggregateOutputType | null
   _min: ConversationMemberMinAggregateOutputType | null
   _max: ConversationMemberMaxAggregateOutputType | null
 }
@@ -225,6 +301,12 @@ export type ConversationMemberWhereInput = {
   isActive?: Prisma.BoolFilter<"ConversationMember"> | boolean
   joinedAt?: Prisma.DateTimeFilter<"ConversationMember"> | Date | string
   removedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  pinnedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  mutedUntil?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  hiddenAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  historyClearedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFilter<"ConversationMember"> | number
+  isGroupAdmin?: Prisma.BoolFilter<"ConversationMember"> | boolean
   lastReadMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
@@ -243,6 +325,12 @@ export type ConversationMemberOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  pinnedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mutedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  historyClearedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenMessageVersion?: Prisma.SortOrder
+  isGroupAdmin?: Prisma.SortOrder
   lastReadMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -265,6 +353,12 @@ export type ConversationMemberWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"ConversationMember"> | boolean
   joinedAt?: Prisma.DateTimeFilter<"ConversationMember"> | Date | string
   removedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  pinnedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  mutedUntil?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  hiddenAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  historyClearedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFilter<"ConversationMember"> | number
+  isGroupAdmin?: Prisma.BoolFilter<"ConversationMember"> | boolean
   lastReadMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
@@ -283,14 +377,22 @@ export type ConversationMemberOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  pinnedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mutedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  historyClearedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenMessageVersion?: Prisma.SortOrder
+  isGroupAdmin?: Prisma.SortOrder
   lastReadMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastDeliveredMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastDeliveredMessageCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ConversationMemberCountOrderByAggregateInput
+  _avg?: Prisma.ConversationMemberAvgOrderByAggregateInput
   _max?: Prisma.ConversationMemberMaxOrderByAggregateInput
   _min?: Prisma.ConversationMemberMinOrderByAggregateInput
+  _sum?: Prisma.ConversationMemberSumOrderByAggregateInput
 }
 
 export type ConversationMemberScalarWhereWithAggregatesInput = {
@@ -303,6 +405,12 @@ export type ConversationMemberScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"ConversationMember"> | boolean
   joinedAt?: Prisma.DateTimeWithAggregatesFilter<"ConversationMember"> | Date | string
   removedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
+  pinnedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
+  mutedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
+  hiddenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
+  historyClearedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
+  hiddenMessageVersion?: Prisma.IntWithAggregatesFilter<"ConversationMember"> | number
+  isGroupAdmin?: Prisma.BoolWithAggregatesFilter<"ConversationMember"> | boolean
   lastReadMessageId?: Prisma.UuidNullableWithAggregatesFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMember"> | Date | string | null
@@ -315,6 +423,12 @@ export type ConversationMemberCreateInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageCreatedAt?: Date | string | null
@@ -331,6 +445,12 @@ export type ConversationMemberUncheckedCreateInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -343,6 +463,12 @@ export type ConversationMemberUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -359,6 +485,12 @@ export type ConversationMemberUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -373,6 +505,12 @@ export type ConversationMemberCreateManyInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -385,6 +523,12 @@ export type ConversationMemberUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -397,6 +541,12 @@ export type ConversationMemberUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -416,11 +566,21 @@ export type ConversationMemberCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
+  pinnedAt?: Prisma.SortOrder
+  mutedUntil?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  historyClearedAt?: Prisma.SortOrder
+  hiddenMessageVersion?: Prisma.SortOrder
+  isGroupAdmin?: Prisma.SortOrder
   lastReadMessageId?: Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrder
   lastReadAt?: Prisma.SortOrder
   lastDeliveredMessageId?: Prisma.SortOrder
   lastDeliveredMessageCreatedAt?: Prisma.SortOrder
+}
+
+export type ConversationMemberAvgOrderByAggregateInput = {
+  hiddenMessageVersion?: Prisma.SortOrder
 }
 
 export type ConversationMemberMaxOrderByAggregateInput = {
@@ -430,6 +590,12 @@ export type ConversationMemberMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
+  pinnedAt?: Prisma.SortOrder
+  mutedUntil?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  historyClearedAt?: Prisma.SortOrder
+  hiddenMessageVersion?: Prisma.SortOrder
+  isGroupAdmin?: Prisma.SortOrder
   lastReadMessageId?: Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrder
   lastReadAt?: Prisma.SortOrder
@@ -444,11 +610,21 @@ export type ConversationMemberMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
+  pinnedAt?: Prisma.SortOrder
+  mutedUntil?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  historyClearedAt?: Prisma.SortOrder
+  hiddenMessageVersion?: Prisma.SortOrder
+  isGroupAdmin?: Prisma.SortOrder
   lastReadMessageId?: Prisma.SortOrder
   lastReadMessageCreatedAt?: Prisma.SortOrder
   lastReadAt?: Prisma.SortOrder
   lastDeliveredMessageId?: Prisma.SortOrder
   lastDeliveredMessageCreatedAt?: Prisma.SortOrder
+}
+
+export type ConversationMemberSumOrderByAggregateInput = {
+  hiddenMessageVersion?: Prisma.SortOrder
 }
 
 export type ConversationMemberListRelationFilter = {
@@ -459,6 +635,14 @@ export type ConversationMemberListRelationFilter = {
 
 export type ConversationMemberOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type ConversationMemberCreateNestedManyWithoutConversationInput = {
@@ -634,6 +818,12 @@ export type ConversationMemberCreateWithoutConversationInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageCreatedAt?: Date | string | null
@@ -648,6 +838,12 @@ export type ConversationMemberUncheckedCreateWithoutConversationInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -691,6 +887,12 @@ export type ConversationMemberScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"ConversationMember"> | boolean
   joinedAt?: Prisma.DateTimeFilter<"ConversationMember"> | Date | string
   removedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  pinnedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  mutedUntil?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  hiddenAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  historyClearedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFilter<"ConversationMember"> | number
+  isGroupAdmin?: Prisma.BoolFilter<"ConversationMember"> | boolean
   lastReadMessageId?: Prisma.UuidNullableFilter<"ConversationMember"> | string | null
   lastReadMessageCreatedAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
   lastReadAt?: Prisma.DateTimeNullableFilter<"ConversationMember"> | Date | string | null
@@ -703,6 +905,12 @@ export type ConversationMemberCreateWithoutLastReadMessageInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageCreatedAt?: Date | string | null
@@ -718,6 +926,12 @@ export type ConversationMemberUncheckedCreateWithoutLastReadMessageInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageId?: string | null
@@ -739,6 +953,12 @@ export type ConversationMemberCreateWithoutLastDeliveredMessageInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageCreatedAt?: Date | string | null
@@ -754,6 +974,12 @@ export type ConversationMemberUncheckedCreateWithoutLastDeliveredMessageInput = 
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -807,6 +1033,12 @@ export type ConversationMemberCreateWithoutProfileInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageCreatedAt?: Date | string | null
@@ -821,6 +1053,12 @@ export type ConversationMemberUncheckedCreateWithoutProfileInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -860,6 +1098,12 @@ export type ConversationMemberCreateManyConversationInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -872,6 +1116,12 @@ export type ConversationMemberUpdateWithoutConversationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -886,6 +1136,12 @@ export type ConversationMemberUncheckedUpdateWithoutConversationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -899,6 +1155,12 @@ export type ConversationMemberUncheckedUpdateManyWithoutConversationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -913,6 +1175,12 @@ export type ConversationMemberCreateManyLastReadMessageInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
   lastDeliveredMessageId?: string | null
@@ -926,6 +1194,12 @@ export type ConversationMemberCreateManyLastDeliveredMessageInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -937,6 +1211,12 @@ export type ConversationMemberUpdateWithoutLastReadMessageInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -952,6 +1232,12 @@ export type ConversationMemberUncheckedUpdateWithoutLastReadMessageInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -965,6 +1251,12 @@ export type ConversationMemberUncheckedUpdateManyWithoutLastReadMessageInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -976,6 +1268,12 @@ export type ConversationMemberUpdateWithoutLastDeliveredMessageInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -991,6 +1289,12 @@ export type ConversationMemberUncheckedUpdateWithoutLastDeliveredMessageInput = 
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1004,6 +1308,12 @@ export type ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageInpu
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1016,6 +1326,12 @@ export type ConversationMemberCreateManyProfileInput = {
   isActive?: boolean
   joinedAt?: Date | string
   removedAt?: Date | string | null
+  pinnedAt?: Date | string | null
+  mutedUntil?: Date | string | null
+  hiddenAt?: Date | string | null
+  historyClearedAt?: Date | string | null
+  hiddenMessageVersion?: number
+  isGroupAdmin?: boolean
   lastReadMessageId?: string | null
   lastReadMessageCreatedAt?: Date | string | null
   lastReadAt?: Date | string | null
@@ -1028,6 +1344,12 @@ export type ConversationMemberUpdateWithoutProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastDeliveredMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1042,6 +1364,12 @@ export type ConversationMemberUncheckedUpdateWithoutProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1055,6 +1383,12 @@ export type ConversationMemberUncheckedUpdateManyWithoutProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pinnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mutedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  historyClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenMessageVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  isGroupAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastReadMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReadMessageCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1071,6 +1405,12 @@ export type ConversationMemberSelect<ExtArgs extends runtime.Types.Extensions.In
   isActive?: boolean
   joinedAt?: boolean
   removedAt?: boolean
+  pinnedAt?: boolean
+  mutedUntil?: boolean
+  hiddenAt?: boolean
+  historyClearedAt?: boolean
+  hiddenMessageVersion?: boolean
+  isGroupAdmin?: boolean
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
@@ -1089,6 +1429,12 @@ export type ConversationMemberSelectCreateManyAndReturn<ExtArgs extends runtime.
   isActive?: boolean
   joinedAt?: boolean
   removedAt?: boolean
+  pinnedAt?: boolean
+  mutedUntil?: boolean
+  hiddenAt?: boolean
+  historyClearedAt?: boolean
+  hiddenMessageVersion?: boolean
+  isGroupAdmin?: boolean
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
@@ -1107,6 +1453,12 @@ export type ConversationMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.
   isActive?: boolean
   joinedAt?: boolean
   removedAt?: boolean
+  pinnedAt?: boolean
+  mutedUntil?: boolean
+  hiddenAt?: boolean
+  historyClearedAt?: boolean
+  hiddenMessageVersion?: boolean
+  isGroupAdmin?: boolean
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
@@ -1125,6 +1477,12 @@ export type ConversationMemberSelectScalar = {
   isActive?: boolean
   joinedAt?: boolean
   removedAt?: boolean
+  pinnedAt?: boolean
+  mutedUntil?: boolean
+  hiddenAt?: boolean
+  historyClearedAt?: boolean
+  hiddenMessageVersion?: boolean
+  isGroupAdmin?: boolean
   lastReadMessageId?: boolean
   lastReadMessageCreatedAt?: boolean
   lastReadAt?: boolean
@@ -1132,7 +1490,7 @@ export type ConversationMemberSelectScalar = {
   lastDeliveredMessageCreatedAt?: boolean
 }
 
-export type ConversationMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "userId" | "isActive" | "joinedAt" | "removedAt" | "lastReadMessageId" | "lastReadMessageCreatedAt" | "lastReadAt" | "lastDeliveredMessageId" | "lastDeliveredMessageCreatedAt", ExtArgs["result"]["conversationMember"]>
+export type ConversationMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "userId" | "isActive" | "joinedAt" | "removedAt" | "pinnedAt" | "mutedUntil" | "hiddenAt" | "historyClearedAt" | "hiddenMessageVersion" | "isGroupAdmin" | "lastReadMessageId" | "lastReadMessageCreatedAt" | "lastReadAt" | "lastDeliveredMessageId" | "lastDeliveredMessageCreatedAt", ExtArgs["result"]["conversationMember"]>
 export type ConversationMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1167,6 +1525,12 @@ export type $ConversationMemberPayload<ExtArgs extends runtime.Types.Extensions.
     isActive: boolean
     joinedAt: Date
     removedAt: Date | null
+    pinnedAt: Date | null
+    mutedUntil: Date | null
+    hiddenAt: Date | null
+    historyClearedAt: Date | null
+    hiddenMessageVersion: number
+    isGroupAdmin: boolean
     lastReadMessageId: string | null
     lastReadMessageCreatedAt: Date | null
     lastReadAt: Date | null
@@ -1605,6 +1969,12 @@ export interface ConversationMemberFieldRefs {
   readonly isActive: Prisma.FieldRef<"ConversationMember", 'Boolean'>
   readonly joinedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
   readonly removedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
+  readonly pinnedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
+  readonly mutedUntil: Prisma.FieldRef<"ConversationMember", 'DateTime'>
+  readonly hiddenAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
+  readonly historyClearedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
+  readonly hiddenMessageVersion: Prisma.FieldRef<"ConversationMember", 'Int'>
+  readonly isGroupAdmin: Prisma.FieldRef<"ConversationMember", 'Boolean'>
   readonly lastReadMessageId: Prisma.FieldRef<"ConversationMember", 'String'>
   readonly lastReadMessageCreatedAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>
   readonly lastReadAt: Prisma.FieldRef<"ConversationMember", 'DateTime'>

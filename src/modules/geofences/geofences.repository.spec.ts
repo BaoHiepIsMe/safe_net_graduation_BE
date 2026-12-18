@@ -35,7 +35,10 @@ describe('GeofencesRepository integrity architecture', () => {
 
   it('sends realtime transitions privately to the care managers of the member', () => {
     expect(source).toContain('recipientUserIds');
-    expect(source).toContain('findCareManagerUserIds(tx, assignment.family_id');
+    expect(source).toMatch(
+      /findCareManagerUserIds\(\s*tx,\s*assignment\.family_id/,
+    );
+    expect(source).toContain('alertsOnly: true');
     expect(source).not.toContain('emitToFamily');
   });
 

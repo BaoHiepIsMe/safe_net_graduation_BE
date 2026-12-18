@@ -1,8 +1,17 @@
+import { NOTIFICATION_TYPES } from './notifications.constants';
 import { pushIdsOf, pushStyleOf } from './push-style';
 
 describe('pushStyleOf', () => {
-  it.each(['sos_alert', 'fall_detected', 'sos_sms_failed'])(
-    'lets the Android app draw %s as a full-screen alarm',
+  it('reserves the emergency channel for SOS and falls', () => {
+    expect(
+      NOTIFICATION_TYPES.filter(
+        (type) => pushStyleOf(type).channelId === 'emergency',
+      ),
+    ).toEqual(['sos_alert', 'fall_detected']);
+  });
+
+  it.each(['sos_alert', 'fall_detected'])(
+    'lets the Android app draw %s as a care alert',
     (type) => {
       expect(pushStyleOf(type)).toEqual({
         channelId: 'emergency',
@@ -12,16 +21,24 @@ describe('pushStyleOf', () => {
     },
   );
 
-  it.each(['geofence_enter', 'geofence_exit', 'location_signal_lost'])(
-    'sends %s urgently on the emergency channel',
+  it.each(['geofence_enter', 'location_signal_lost'])(
+    'keeps %s on the standard notification channel',
     (type) => {
       expect(pushStyleOf(type)).toEqual({
-        channelId: 'emergency',
-        urgent: true,
-        dataOnlyOnAndroid: false,
+        channelId: 'reminders',
+        urgent: false,
+        dataOnlyOnAndroid: true,
       });
     },
   );
+
+  it('lets the app draw a zone exit on Android, with its buttons', () => {
+    expect(pushStyleOf('geofence_exit')).toEqual({
+      channelId: 'reminders',
+      urgent: false,
+      dataOnlyOnAndroid: true,
+    });
+  });
 
   it('lets the app draw chat messages on Android', () => {
     expect(pushStyleOf('message')).toEqual({
@@ -38,16 +55,17 @@ describe('pushStyleOf', () => {
     });
   });
 
-  it('sends due reminders with high priority on the reminders channel', () => {
+  it('sends due reminders with high priority for the app to draw with buttons', () => {
     expect(pushStyleOf('reminder')).toEqual({
       channelId: 'reminders',
       urgent: true,
-      dataOnlyOnAndroid: false,
+      dataOnlyOnAndroid: true,
     });
   });
 
   it.each([
     'family_join_request',
+    'sos_sms_failed',
     'care_recipient_left',
     'sim_balance_low',
     'x',
@@ -55,7 +73,7 @@ describe('pushStyleOf', () => {
     expect(pushStyleOf(type)).toEqual({
       channelId: 'reminders',
       urgent: false,
-      dataOnlyOnAndroid: false,
+      dataOnlyOnAndroid: true,
     });
   });
 });

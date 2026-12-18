@@ -1,4 +1,7 @@
+import { kinLinkSpecDoc } from './kin-links.swagger';
+import { KINSHIP_CODES } from './kinship/kinship.codes';
 import { successSchema } from '../../common/swagger/api-docs';
+import { FAMILY_LABELS } from './families.constants';
 
 const nullableString = { type: 'string', nullable: true };
 const dateTime = { type: 'string', format: 'date-time', nullable: true };
@@ -8,21 +11,29 @@ const uuidArray = {
 };
 const label = {
   type: 'string',
-  enum: [
-    'father',
-    'mother',
-    'son',
-    'daughter',
-    'grandfather',
-    'grandmother',
-    'caregiver',
-    'other',
-    'husband',
-    'wife',
-    'brother',
-    'sister',
-    'grandchild',
+  enum: [...FAMILY_LABELS],
+  description: 'App cũ đọc nhãn chưa biết (ông nội, cô, con rể…) như "other"',
+};
+
+const permissionsDoc = {
+  type: 'object',
+  description:
+    'Quyền quản lý chi tiết (02.9), đã tính: chủ nhóm luôn đủ; người khác cần canManageCare và quyền không bị tắt',
+  required: [
+    'canViewLocation',
+    'receivesAlerts',
+    'canApproveMembers',
+    'canManageZones',
   ],
+  properties: {
+    canViewLocation: { type: 'boolean' },
+    receivesAlerts: {
+      type: 'boolean',
+      description: 'Vùng an toàn, nhắc nhở bị bỏ lỡ. SOS và té ngã luôn gửi',
+    },
+    canApproveMembers: { type: 'boolean' },
+    canManageZones: { type: 'boolean' },
+  },
 };
 
 export const familyDataSchema = {
@@ -42,8 +53,17 @@ export const familyDataSchema = {
     ownerUserId: { type: 'string', format: 'uuid' },
     avatarUrl: nullableString,
     status: { type: 'string', enum: ['active', 'archived'] },
+    requireApproval: {
+      type: 'boolean',
+      description: 'false: vào bằng mã được nhận ngay, không cần duyệt',
+    },
     createdAt: dateTime,
     updatedAt: dateTime,
+    isPrimary: {
+      type: 'boolean',
+      description: 'Gia đình chính của người gọi (mở đầu tiên)',
+    },
+    permissions: permissionsDoc,
     memberId: {
       type: 'string',
       format: 'uuid',
@@ -87,11 +107,20 @@ export const familyMemberDataSchema = {
       type: 'string',
       enum: ['pending', 'requested', 'accepted', 'rejected', 'removed'],
     },
+    kinship: {
+      type: 'string',
+      nullable: true,
+      enum: [...KINSHIP_CODES, 'conflict', 'unknown', null],
+      description:
+        'Danh xưng của thành viên này với người gọi (chỉ ở GET thành viên). null: chính người gọi, người chăm sóc thuê, hoặc chưa tính được. conflict/unknown: chỉ hiện tên',
+    },
     isOwner: { type: 'boolean' },
     canManageCare: { type: 'boolean' },
     isCareRecipient: { type: 'boolean' },
     isMinor: { type: 'boolean' },
+    isUnder13: { type: 'boolean', description: 'Dưới 13 tuổi (trẻ em nhỏ)' },
     ageGroup: { type: 'string', enum: ['child', 'adult', 'senior'] },
+    permissions: permissionsDoc,
     isHired: { type: 'boolean' },
     careScopeMemberIds: uuidArray,
     locationSharingEnabled: { type: 'boolean' },
@@ -157,7 +186,13 @@ export const pendingInvitationDataSchema = {
     },
     invitedAt: dateTime,
     expiresAt: dateTime,
-    family: familyDataSchema,
+    family: {
+      ...familyDataSchema,
+      properties: {
+        ...familyDataSchema.properties,
+        memberCount: { type: 'integer', description: 'Số thành viên hiện có' },
+      },
+    },
     invitedBy: {
       type: 'object',
       nullable: true,
@@ -214,6 +249,11 @@ export const createFamilyBodySchema = {
     avatarUrl: { type: 'string', format: 'uri', nullable: true },
     familyLabel: label,
     displayName: { type: 'string', minLength: 1, maxLength: 100 },
+    isHired: {
+      type: 'boolean',
+      description:
+        'Người chăm sóc thuê. Bỏ trống thì theo nhãn (familyLabel = caregiver), như app cũ',
+    },
   },
 };
 
@@ -224,6 +264,10 @@ export const updateFamilyBodySchema = {
   properties: {
     familyName: { type: 'string', minLength: 2, maxLength: 100 },
     avatarUrl: { type: 'string', format: 'uri', nullable: true },
+    requireApproval: {
+      type: 'boolean',
+      description: 'Cần quản lý duyệt khi vào bằng mã (mặc định true)',
+    },
   },
 };
 
@@ -242,11 +286,17 @@ export const createInvitationBodySchema = {
       description:
         'Bỏ trống để tự theo tuổi khi nhận lời mời (từ 60 tuổi -> true)',
     },
+    isHired: {
+      type: 'boolean',
+      description:
+        'Người chăm sóc thuê. Bỏ trống thì theo nhãn (familyLabel = caregiver), như app cũ',
+    },
+    kinLink: kinLinkSpecDoc,
     careScopeMemberIds: {
       type: 'array',
       items: { type: 'string', format: 'uuid' },
       minItems: 1,
-      description: 'Bắt buộc khi familyLabel = caregiver',
+      description: 'Bắt buộc khi là người chăm sóc thuê (isHired)',
     },
   },
   oneOf: [{ required: ['email'] }, { required: ['phoneNumber'] }],
@@ -261,12 +311,27 @@ export const updateFamilyMemberBodySchema = {
     displayName: { type: 'string', nullable: true, maxLength: 100 },
     canManageCare: { type: 'boolean' },
     isCareRecipient: { type: 'boolean' },
+    isHired: {
+      type: 'boolean',
+      description:
+        'Người chăm sóc thuê. Bỏ trống thì theo nhãn (familyLabel = caregiver), như app cũ',
+    },
     careScopeMemberIds: {
       type: 'array',
       items: { type: 'string', format: 'uuid' },
       minItems: 1,
     },
     locationSharingEnabled: { type: 'boolean' },
+    canViewLocation: {
+      type: 'boolean',
+      description: 'Quản lý: tắt để không xem vị trí người khác',
+    },
+    receivesAlerts: {
+      type: 'boolean',
+      description: 'Quản lý: tắt cảnh báo vùng an toàn và nhắc nhở bị bỏ lỡ',
+    },
+    canApproveMembers: { type: 'boolean' },
+    canManageZones: { type: 'boolean' },
   },
 };
 
@@ -281,11 +346,17 @@ export const approveJoinRequestBodySchema = {
       type: 'boolean',
       description: 'Bỏ trống để tự theo tuổi (từ 60 tuổi -> true)',
     },
+    isHired: {
+      type: 'boolean',
+      description:
+        'Người chăm sóc thuê. Bỏ trống thì theo nhãn (familyLabel = caregiver), như app cũ',
+    },
+    kinLink: kinLinkSpecDoc,
     careScopeMemberIds: {
       type: 'array',
       items: { type: 'string', format: 'uuid' },
       minItems: 1,
-      description: 'Bắt buộc khi familyLabel = caregiver',
+      description: 'Bắt buộc khi là người chăm sóc thuê (isHired)',
     },
   },
 };
@@ -308,6 +379,15 @@ export const joinPreviewDataSchema = {
     familyName: { type: 'string' },
     avatarUrl: nullableString,
     memberCount: { type: 'integer', minimum: 1 },
+    members: {
+      type: 'array',
+      maxItems: 5,
+      description: 'Vài thành viên đầu tiên cho dãy ảnh đại diện (01.12)',
+      items: {
+        type: 'object',
+        properties: { name: nullableString, avatarUrl: nullableString },
+      },
+    },
     owner: {
       type: 'object',
       required: ['userId', 'fullName', 'displayName', 'avatarUrl'],
@@ -337,6 +417,12 @@ export const joinRequestDataSchema = {
     'profile',
   ],
   properties: {
+    kinLink: {
+      ...kinLinkSpecDoc,
+      nullable: true,
+      description:
+        'Người xin tự chọn: họ là gì của chủ nhóm (null = để quản lý chọn)',
+    },
     id: { type: 'string', format: 'uuid' },
     familyId: { type: 'string', format: 'uuid' },
     userId: { type: 'string', format: 'uuid' },
@@ -345,6 +431,13 @@ export const joinRequestDataSchema = {
     status: { type: 'string', enum: ['requested'] },
     isMinor: { type: 'boolean' },
     isSenior: { type: 'boolean' },
+    message: { ...nullableString, description: 'Lời nhắn của người xin' },
+    source: {
+      type: 'string',
+      nullable: true,
+      enum: ['code', 'qr', null],
+      description: 'Nhập mã hay quét QR; null với yêu cầu cũ',
+    },
     requestedAt: dateTime,
     expiresAt: dateTime,
     profile: {
@@ -410,6 +503,8 @@ export const sentInvitationDataSchema = {
     ...familyMemberDataSchema.properties,
     expiresAt: dateTime,
     isExpired: { type: 'boolean' },
+    phone: { ...nullableString, description: 'SĐT của người được mời' },
+    email: { ...nullableString, description: 'Email của người được mời' },
     invitedBy: {
       type: 'object',
       nullable: true,
@@ -438,8 +533,51 @@ export const joinFamilyBodySchema = {
     },
     familyLabel: label,
     displayName: { type: 'string', minLength: 1, maxLength: 100 },
+    isHired: {
+      type: 'boolean',
+      description:
+        'Người chăm sóc thuê. Bỏ trống thì theo nhãn (familyLabel = caregiver), như app cũ',
+    },
+    kinLink: kinLinkSpecDoc,
+    message: { type: 'string', minLength: 1, maxLength: 300 },
+    source: { type: 'string', enum: ['code', 'qr'] },
   },
 };
+
+export const archivedFamilyDataSchema = {
+  ...familyDataSchema,
+  properties: {
+    ...familyDataSchema.properties,
+    memberCount: { type: 'integer' },
+    archivedAt: dateTime,
+  },
+};
+
+export const familySummaryDataSchema = {
+  type: 'object',
+  required: ['familyId', 'openAlerts', 'lowBatteryMembers'],
+  properties: {
+    familyId: { type: 'string', format: 'uuid' },
+    openAlerts: {
+      type: 'integer',
+      nullable: true,
+      description:
+        'Té ngã chưa xử lý + SOS đang mở; null khi người gọi không quản lý chăm sóc',
+    },
+    lowBatteryMembers: {
+      type: 'integer',
+      description: 'Số thành viên có pin dưới 20%',
+    },
+  },
+};
+
+export const primaryFamilySuccessSchema = successSchema({
+  type: 'object',
+  properties: {
+    familyId: { type: 'string', format: 'uuid' },
+    isPrimary: { type: 'boolean', enum: [true] },
+  },
+});
 
 export const transferOwnershipBodySchema = {
   type: 'object',

@@ -8,7 +8,7 @@ describe('Reminder Swagger contracts', () => {
   it('documents strict structured schedules and server-derived ownership', () => {
     expect(createReminderBodySchema.additionalProperties).toBe(false);
     expect(createReminderBodySchema.properties).not.toHaveProperty('createdBy');
-    expect(createReminderBodySchema.properties.schedule.oneOf).toHaveLength(3);
+    expect(createReminderBodySchema.properties.schedule.oneOf).toHaveLength(4);
     expect(updateReminderBodySchema.additionalProperties).toBe(false);
   });
 

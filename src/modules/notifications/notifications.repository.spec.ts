@@ -9,6 +9,45 @@ const RECIPIENT_ID = '55555555-5555-4555-8555-555555555555';
 const GEOFENCE_ID = '66666666-6666-4666-8666-666666666666';
 const NOTIFICATION_ID = '77777777-7777-4777-8777-777777777777';
 
+describe('Care interruption priority', () => {
+  it('requires a verified adult, a shared family and current management scope', async () => {
+    const profile = { findFirst: jest.fn().mockResolvedValue(null) };
+    const familyMember = { findMany: jest.fn() };
+    const repo = new NotificationsRepository({
+      profile,
+      familyMember,
+    } as unknown as PrismaService);
+    expect(
+      await repo.canInterruptForCare(RECIPIENT_ID, 'sos_alert', OWNER_ID),
+    ).toBe(false);
+    expect(profile.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: RECIPIENT_ID, dateOfBirth: { lte: expect.any(Date) } },
+      }),
+    );
+    expect(familyMember.findMany).not.toHaveBeenCalled();
+    profile.findFirst.mockResolvedValue({ id: RECIPIENT_ID });
+    const actor = [{ id: MEMBER_ID, familyId: FAMILY_ID }];
+    familyMember.findMany
+      .mockResolvedValueOnce(actor)
+      .mockResolvedValueOnce([
+        { userId: RECIPIENT_ID, isHired: true, careScopes: [] },
+      ]);
+    expect(
+      await repo.canInterruptForCare(RECIPIENT_ID, 'sos_alert', OWNER_ID),
+    ).toBe(false);
+    familyMember.findMany
+      .mockResolvedValueOnce(actor)
+      .mockResolvedValueOnce([{ userId: RECIPIENT_ID, isHired: false }]);
+    expect(
+      await repo.canInterruptForCare(RECIPIENT_ID, 'sos_alert', OWNER_ID),
+    ).toBe(true);
+    expect(
+      await repo.canInterruptForCare(RECIPIENT_ID, 'message', OWNER_ID),
+    ).toBe(false);
+  });
+});
+
 describe('NotificationsRepository geofence privacy and idempotency', () => {
   function setup(overrides?: {
     event?: any;
@@ -24,7 +63,12 @@ describe('NotificationsRepository geofence privacy and idempotency', () => {
             member_id: MEMBER_ID,
             event_type: 'enter',
             detected_at: new Date('2026-08-27T00:00:00.000Z'),
-            Geofence: { id: GEOFENCE_ID, name: 'Home' },
+            Geofence: {
+              id: GEOFENCE_ID,
+              name: 'Home',
+              alerts_enabled: true,
+              alert_schedule_type: 'always',
+            },
             FamilyMember: {
               userId: OWNER_ID,
               displayName: 'Owner',
@@ -85,6 +129,35 @@ describe('NotificationsRepository geofence privacy and idempotency', () => {
     };
   }
 
+  it('does not persist or push an alert outside the scheduled window', async () => {
+    const { repository, tx } = setup();
+    const event = await tx.geofenceEvent.findFirst();
+    tx.geofenceEvent.findFirst.mockResolvedValue({
+      ...event,
+      Geofence: {
+        ...event.Geofence,
+        alert_schedule_type: 'daily',
+        alert_days: [1, 2, 3, 4, 5, 6, 7],
+        alert_timezone: 'Asia/Ho_Chi_Minh',
+        alert_start_time: new Date('1970-01-01T08:00Z'),
+        alert_end_time: new Date('1970-01-01T17:00Z'),
+      },
+    });
+    expect(await repository.createFromGeofenceEvent(EVENT_ID)).toEqual([]);
+    expect(tx.notificationDelivery.createMany).not.toHaveBeenCalled();
+  });
+
+  it('names the member as the recipient calls them', async () => {
+    const { tx, repository } = setup();
+    jest
+      .spyOn(repository as any, 'kinshipWords')
+      .mockResolvedValue(new Map([[RECIPIENT_ID, 'mother']]));
+    await repository.createFromGeofenceEvent(EVENT_ID);
+    expect(tx.notification.create.mock.calls[0][0].data.message).toBe(
+      'Owner (Mẹ) đã vào Home',
+    );
+  });
+
   it('alerts for any accepted member, whatever their sharing switches', async () => {
     const { tx, repository } = setup();
     await repository.createFromGeofenceEvent(EVENT_ID);
@@ -110,6 +183,8 @@ describe('NotificationsRepository geofence privacy and idempotency', () => {
           canManageCare: true,
           userId: { not: OWNER_ID },
           family: { status: 'active' },
+          // "Nhận cảnh báo" switched off: no zone alert.
+          OR: [{ receivesAlerts: null }, { receivesAlerts: true }],
         },
       }),
     );
@@ -394,6 +469,47 @@ describe('NotificationsRepository reminder occurrence integration', () => {
 });
 
 describe('NotificationsRepository SOS integration', () => {
+  it('uses the SOS recipient language and keeps the sender name', async () => {
+    const tx = {
+      $queryRaw: jest.fn(),
+      sosEvent: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: EVENT_ID,
+          status: 'active',
+          actorUserId: OWNER_ID,
+          triggeredAt: new Date(),
+          actor: { fullName: 'Bà Hà' },
+        }),
+      },
+      sosRecipient: {
+        findMany: jest.fn().mockResolvedValue(
+          ['en', 'vi'].map((language) => ({
+            recipientUserId: language,
+            recipient: { UserSetting: { language }, Device: [] },
+          })),
+        ),
+      },
+      notification: {
+        findUnique: jest.fn(),
+        create: jest.fn().mockResolvedValue({ id: NOTIFICATION_ID }),
+      },
+    };
+    const repository = new NotificationsRepository({
+      $transaction: (work: (client: unknown) => unknown) => work(tx),
+    } as unknown as PrismaService);
+    await repository.createFromSosEvent(EVENT_ID);
+    expect(tx.notification.create.mock.calls[0][0].data).toMatchObject({
+      recipient_user_id: 'en',
+      title: 'Emergency SOS',
+      message: 'Bà Hà needs help.',
+    });
+    expect(tx.notification.create.mock.calls[1][0].data).toMatchObject({
+      recipient_user_id: 'vi',
+      title: 'SOS khẩn cấp',
+      message: 'Bà Hà cần trợ giúp.',
+    });
+  });
+
   it('creates one SOS notification per durable recipient and fans out per device', async () => {
     const sosId = crypto.randomUUID();
     const recipientId = crypto.randomUUID();
@@ -403,28 +519,24 @@ describe('NotificationsRepository SOS integration', () => {
         findUnique: jest.fn().mockResolvedValue({
           id: sosId,
           actorUserId: OWNER_ID,
+          status: 'active',
           triggeredAt: new Date('2026-08-31T00:00:00Z'),
           actor: { fullName: 'Actor' },
-          recipients: [
-            {
-              recipientUserId: OWNER_ID,
-              recipient: {
-                UserSetting: { pushNotificationsEnabled: true },
-                Device: [{ id: crypto.randomUUID() }],
-              },
-            },
-            {
-              recipientUserId: recipientId,
-              recipient: {
-                UserSetting: { pushNotificationsEnabled: true },
-                Device: [
-                  { id: crypto.randomUUID() },
-                  { id: crypto.randomUUID() },
-                ],
-              },
-            },
-          ],
         }),
+      },
+      sosRecipient: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            recipientUserId: recipientId,
+            recipient: {
+              UserSetting: { pushNotificationsEnabled: true },
+              Device: [
+                { id: crypto.randomUUID() },
+                { id: crypto.randomUUID() },
+              ],
+            },
+          },
+        ]),
       },
       notification: {
         findUnique: jest.fn().mockResolvedValue(null),
@@ -452,6 +564,21 @@ describe('NotificationsRepository SOS integration', () => {
     );
     const created = await repository.createFromSosEvent(sosId);
     expect(created).toHaveLength(1);
+    expect(tx.sosRecipient.findMany.mock.calls[0][0].where).toMatchObject({
+      sosEventId: sosId,
+      recipientUserId: { not: OWNER_ID },
+      recipient: {
+        family_members_family_members_user_idToprofiles: {
+          some: {
+            status: 'accepted',
+            family: {
+              status: 'active',
+              members: { some: { userId: OWNER_ID, status: 'accepted' } },
+            },
+          },
+        },
+      },
+    });
     expect(tx.notification.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -467,6 +594,30 @@ describe('NotificationsRepository SOS integration', () => {
     ).toHaveLength(2);
   });
 
+  it.each(['resolved', 'cancelled', 'active'])(
+    'skips %s incidents with no remaining authorized recipient',
+    async (status) => {
+      const tx = {
+        $queryRaw: jest.fn(),
+        sosEvent: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValue({ id: EVENT_ID, actorUserId: OWNER_ID, status }),
+        },
+        sosRecipient: { findMany: jest.fn().mockResolvedValue([]) },
+        notification: { create: jest.fn() },
+      };
+      const repository = new NotificationsRepository({
+        $transaction: (work: (db: unknown) => unknown) => work(tx),
+      } as unknown as PrismaService);
+      expect(await repository.createFromSosEvent(EVENT_ID)).toEqual([]);
+      expect(tx.sosRecipient.findMany).toHaveBeenCalledTimes(
+        status === 'active' ? 1 : 0,
+      );
+      expect(tx.notification.create).not.toHaveBeenCalled();
+    },
+  );
+
   it('does not duplicate an SOS notification on repeated processing', async () => {
     const tx: any = {
       $queryRaw: jest.fn(),
@@ -474,15 +625,18 @@ describe('NotificationsRepository SOS integration', () => {
         findUnique: jest.fn().mockResolvedValue({
           id: EVENT_ID,
           actorUserId: OWNER_ID,
+          status: 'active',
           triggeredAt: new Date(),
           actor: { fullName: 'Actor' },
-          recipients: [
-            {
-              recipientUserId: RECIPIENT_ID,
-              recipient: { UserSetting: null, Device: [] },
-            },
-          ],
         }),
+      },
+      sosRecipient: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            recipientUserId: RECIPIENT_ID,
+            recipient: { UserSetting: null, Device: [] },
+          },
+        ]),
       },
       notification: {
         findUnique: jest.fn().mockResolvedValue({ id: NOTIFICATION_ID }),

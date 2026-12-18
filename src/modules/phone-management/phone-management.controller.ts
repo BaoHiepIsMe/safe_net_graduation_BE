@@ -18,6 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
@@ -65,6 +66,7 @@ import {
   phoneUsageDataSchema,
   ruleSuccessSchema,
   usageSuccessSchema,
+  locateSuccessSchema,
 } from './phone-management.swagger';
 
 @ApiBearerAuth('JWT-auth')
@@ -249,6 +251,30 @@ export class PhoneManagementController {
       params.familyId,
       params.memberId,
       params.ruleId,
+    );
+  }
+
+  @Post('families/:familyId/members/:memberId/locate')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 6, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Làm mới vị trí ngay: xin điện thoại của thành viên gửi vị trí',
+    description:
+      'Lưu lệnh locate cho tối đa 3 điện thoại gần đây rồi gửi push im lặng. Điện thoại gửi vị trí qua route thường; tải lại vị trí sau vài giây. App Android mới thực hiện; app cũ bỏ qua.',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiParam({ name: 'memberId', format: 'uuid' })
+  @ApiResponse({ status: 200, schema: locateSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 429, 500)
+  requestLocate(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(familyMemberParamSchema))
+    params: FamilyMemberParam,
+  ) {
+    return this.service.requestLocate(
+      user.id,
+      params.familyId,
+      params.memberId,
     );
   }
 

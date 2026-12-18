@@ -75,7 +75,7 @@ export class CallsService {
     if (result.outcome === 'group') {
       throw new BusinessRuleError(
         ErrorCode.GROUP_CALL_NOT_SUPPORTED,
-        'Group Calls are not supported in Phase 13',
+        'Chưa hỗ trợ gọi nhóm',
       );
     }
     if (result.outcome === 'self') {

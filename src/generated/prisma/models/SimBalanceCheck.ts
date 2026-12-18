@@ -27,10 +27,12 @@ export type AggregateSimBalanceCheck = {
 }
 
 export type SimBalanceCheckAvgAggregateOutputType = {
+  simSlot: number | null
   balanceVnd: number | null
 }
 
 export type SimBalanceCheckSumAggregateOutputType = {
+  simSlot: number | null
   balanceVnd: number | null
 }
 
@@ -39,6 +41,10 @@ export type SimBalanceCheckMinAggregateOutputType = {
   userId: string | null
   deviceId: string | null
   checkedOn: Date | null
+  checkedAt: Date | null
+  simSlot: number | null
+  carrierName: string | null
+  ussdCode: string | null
   status: string | null
   balanceVnd: number | null
   source: string | null
@@ -52,6 +58,10 @@ export type SimBalanceCheckMaxAggregateOutputType = {
   userId: string | null
   deviceId: string | null
   checkedOn: Date | null
+  checkedAt: Date | null
+  simSlot: number | null
+  carrierName: string | null
+  ussdCode: string | null
   status: string | null
   balanceVnd: number | null
   source: string | null
@@ -65,6 +75,10 @@ export type SimBalanceCheckCountAggregateOutputType = {
   userId: number
   deviceId: number
   checkedOn: number
+  checkedAt: number
+  simSlot: number
+  carrierName: number
+  ussdCode: number
   status: number
   balanceVnd: number
   source: number
@@ -76,10 +90,12 @@ export type SimBalanceCheckCountAggregateOutputType = {
 
 
 export type SimBalanceCheckAvgAggregateInputType = {
+  simSlot?: true
   balanceVnd?: true
 }
 
 export type SimBalanceCheckSumAggregateInputType = {
+  simSlot?: true
   balanceVnd?: true
 }
 
@@ -88,6 +104,10 @@ export type SimBalanceCheckMinAggregateInputType = {
   userId?: true
   deviceId?: true
   checkedOn?: true
+  checkedAt?: true
+  simSlot?: true
+  carrierName?: true
+  ussdCode?: true
   status?: true
   balanceVnd?: true
   source?: true
@@ -101,6 +121,10 @@ export type SimBalanceCheckMaxAggregateInputType = {
   userId?: true
   deviceId?: true
   checkedOn?: true
+  checkedAt?: true
+  simSlot?: true
+  carrierName?: true
+  ussdCode?: true
   status?: true
   balanceVnd?: true
   source?: true
@@ -114,6 +138,10 @@ export type SimBalanceCheckCountAggregateInputType = {
   userId?: true
   deviceId?: true
   checkedOn?: true
+  checkedAt?: true
+  simSlot?: true
+  carrierName?: true
+  ussdCode?: true
   status?: true
   balanceVnd?: true
   source?: true
@@ -214,6 +242,10 @@ export type SimBalanceCheckGroupByOutputType = {
   userId: string
   deviceId: string | null
   checkedOn: Date
+  checkedAt: Date | null
+  simSlot: number | null
+  carrierName: string | null
+  ussdCode: string | null
   status: string
   balanceVnd: number | null
   source: string | null
@@ -250,6 +282,10 @@ export type SimBalanceCheckWhereInput = {
   userId?: Prisma.UuidFilter<"SimBalanceCheck"> | string
   deviceId?: Prisma.UuidNullableFilter<"SimBalanceCheck"> | string | null
   checkedOn?: Prisma.DateTimeFilter<"SimBalanceCheck"> | Date | string
+  checkedAt?: Prisma.DateTimeNullableFilter<"SimBalanceCheck"> | Date | string | null
+  simSlot?: Prisma.IntNullableFilter<"SimBalanceCheck"> | number | null
+  carrierName?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
+  ussdCode?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
   status?: Prisma.StringFilter<"SimBalanceCheck"> | string
   balanceVnd?: Prisma.IntNullableFilter<"SimBalanceCheck"> | number | null
   source?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
@@ -265,6 +301,10 @@ export type SimBalanceCheckOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   checkedOn?: Prisma.SortOrder
+  checkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  simSlot?: Prisma.SortOrderInput | Prisma.SortOrder
+  carrierName?: Prisma.SortOrderInput | Prisma.SortOrder
+  ussdCode?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -284,6 +324,10 @@ export type SimBalanceCheckWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"SimBalanceCheck"> | string
   deviceId?: Prisma.UuidNullableFilter<"SimBalanceCheck"> | string | null
   checkedOn?: Prisma.DateTimeFilter<"SimBalanceCheck"> | Date | string
+  checkedAt?: Prisma.DateTimeNullableFilter<"SimBalanceCheck"> | Date | string | null
+  simSlot?: Prisma.IntNullableFilter<"SimBalanceCheck"> | number | null
+  carrierName?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
+  ussdCode?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
   status?: Prisma.StringFilter<"SimBalanceCheck"> | string
   balanceVnd?: Prisma.IntNullableFilter<"SimBalanceCheck"> | number | null
   source?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
@@ -299,6 +343,10 @@ export type SimBalanceCheckOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   checkedOn?: Prisma.SortOrder
+  checkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  simSlot?: Prisma.SortOrderInput | Prisma.SortOrder
+  carrierName?: Prisma.SortOrderInput | Prisma.SortOrder
+  ussdCode?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +368,10 @@ export type SimBalanceCheckScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"SimBalanceCheck"> | string
   deviceId?: Prisma.UuidNullableWithAggregatesFilter<"SimBalanceCheck"> | string | null
   checkedOn?: Prisma.DateTimeWithAggregatesFilter<"SimBalanceCheck"> | Date | string
+  checkedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SimBalanceCheck"> | Date | string | null
+  simSlot?: Prisma.IntNullableWithAggregatesFilter<"SimBalanceCheck"> | number | null
+  carrierName?: Prisma.StringNullableWithAggregatesFilter<"SimBalanceCheck"> | string | null
+  ussdCode?: Prisma.StringNullableWithAggregatesFilter<"SimBalanceCheck"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"SimBalanceCheck"> | string
   balanceVnd?: Prisma.IntNullableWithAggregatesFilter<"SimBalanceCheck"> | number | null
   source?: Prisma.StringNullableWithAggregatesFilter<"SimBalanceCheck"> | string | null
@@ -331,6 +383,10 @@ export type SimBalanceCheckScalarWhereWithAggregatesInput = {
 export type SimBalanceCheckCreateInput = {
   id?: string
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -346,6 +402,10 @@ export type SimBalanceCheckUncheckedCreateInput = {
   userId: string
   deviceId?: string | null
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -357,6 +417,10 @@ export type SimBalanceCheckUncheckedCreateInput = {
 export type SimBalanceCheckUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -372,6 +436,10 @@ export type SimBalanceCheckUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -385,6 +453,10 @@ export type SimBalanceCheckCreateManyInput = {
   userId: string
   deviceId?: string | null
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -396,6 +468,10 @@ export type SimBalanceCheckCreateManyInput = {
 export type SimBalanceCheckUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -409,6 +485,10 @@ export type SimBalanceCheckUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -437,6 +517,10 @@ export type SimBalanceCheckCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   checkedOn?: Prisma.SortOrder
+  checkedAt?: Prisma.SortOrder
+  simSlot?: Prisma.SortOrder
+  carrierName?: Prisma.SortOrder
+  ussdCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -446,6 +530,7 @@ export type SimBalanceCheckCountOrderByAggregateInput = {
 }
 
 export type SimBalanceCheckAvgOrderByAggregateInput = {
+  simSlot?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrder
 }
 
@@ -454,6 +539,10 @@ export type SimBalanceCheckMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   checkedOn?: Prisma.SortOrder
+  checkedAt?: Prisma.SortOrder
+  simSlot?: Prisma.SortOrder
+  carrierName?: Prisma.SortOrder
+  ussdCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -467,6 +556,10 @@ export type SimBalanceCheckMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   checkedOn?: Prisma.SortOrder
+  checkedAt?: Prisma.SortOrder
+  simSlot?: Prisma.SortOrder
+  carrierName?: Prisma.SortOrder
+  ussdCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -476,6 +569,7 @@ export type SimBalanceCheckMinOrderByAggregateInput = {
 }
 
 export type SimBalanceCheckSumOrderByAggregateInput = {
+  simSlot?: Prisma.SortOrder
   balanceVnd?: Prisma.SortOrder
 }
 
@@ -566,6 +660,10 @@ export type SimBalanceCheckUncheckedUpdateManyWithoutUserNestedInput = {
 export type SimBalanceCheckCreateWithoutDeviceInput = {
   id?: string
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -579,6 +677,10 @@ export type SimBalanceCheckUncheckedCreateWithoutDeviceInput = {
   id?: string
   userId: string
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -621,6 +723,10 @@ export type SimBalanceCheckScalarWhereInput = {
   userId?: Prisma.UuidFilter<"SimBalanceCheck"> | string
   deviceId?: Prisma.UuidNullableFilter<"SimBalanceCheck"> | string | null
   checkedOn?: Prisma.DateTimeFilter<"SimBalanceCheck"> | Date | string
+  checkedAt?: Prisma.DateTimeNullableFilter<"SimBalanceCheck"> | Date | string | null
+  simSlot?: Prisma.IntNullableFilter<"SimBalanceCheck"> | number | null
+  carrierName?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
+  ussdCode?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
   status?: Prisma.StringFilter<"SimBalanceCheck"> | string
   balanceVnd?: Prisma.IntNullableFilter<"SimBalanceCheck"> | number | null
   source?: Prisma.StringNullableFilter<"SimBalanceCheck"> | string | null
@@ -632,6 +738,10 @@ export type SimBalanceCheckScalarWhereInput = {
 export type SimBalanceCheckCreateWithoutUserInput = {
   id?: string
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -645,6 +755,10 @@ export type SimBalanceCheckUncheckedCreateWithoutUserInput = {
   id?: string
   deviceId?: string | null
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -683,6 +797,10 @@ export type SimBalanceCheckCreateManyDeviceInput = {
   id?: string
   userId: string
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -694,6 +812,10 @@ export type SimBalanceCheckCreateManyDeviceInput = {
 export type SimBalanceCheckUpdateWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -707,6 +829,10 @@ export type SimBalanceCheckUncheckedUpdateWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -719,6 +845,10 @@ export type SimBalanceCheckUncheckedUpdateManyWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -731,6 +861,10 @@ export type SimBalanceCheckCreateManyUserInput = {
   id?: string
   deviceId?: string | null
   checkedOn: Date | string
+  checkedAt?: Date | string | null
+  simSlot?: number | null
+  carrierName?: string | null
+  ussdCode?: string | null
   status: string
   balanceVnd?: number | null
   source?: string | null
@@ -742,6 +876,10 @@ export type SimBalanceCheckCreateManyUserInput = {
 export type SimBalanceCheckUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -755,6 +893,10 @@ export type SimBalanceCheckUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -767,6 +909,10 @@ export type SimBalanceCheckUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  simSlot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  carrierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ussdCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   balanceVnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -782,6 +928,10 @@ export type SimBalanceCheckSelect<ExtArgs extends runtime.Types.Extensions.Inter
   userId?: boolean
   deviceId?: boolean
   checkedOn?: boolean
+  checkedAt?: boolean
+  simSlot?: boolean
+  carrierName?: boolean
+  ussdCode?: boolean
   status?: boolean
   balanceVnd?: boolean
   source?: boolean
@@ -797,6 +947,10 @@ export type SimBalanceCheckSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   userId?: boolean
   deviceId?: boolean
   checkedOn?: boolean
+  checkedAt?: boolean
+  simSlot?: boolean
+  carrierName?: boolean
+  ussdCode?: boolean
   status?: boolean
   balanceVnd?: boolean
   source?: boolean
@@ -812,6 +966,10 @@ export type SimBalanceCheckSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   userId?: boolean
   deviceId?: boolean
   checkedOn?: boolean
+  checkedAt?: boolean
+  simSlot?: boolean
+  carrierName?: boolean
+  ussdCode?: boolean
   status?: boolean
   balanceVnd?: boolean
   source?: boolean
@@ -827,6 +985,10 @@ export type SimBalanceCheckSelectScalar = {
   userId?: boolean
   deviceId?: boolean
   checkedOn?: boolean
+  checkedAt?: boolean
+  simSlot?: boolean
+  carrierName?: boolean
+  ussdCode?: boolean
   status?: boolean
   balanceVnd?: boolean
   source?: boolean
@@ -835,7 +997,7 @@ export type SimBalanceCheckSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SimBalanceCheckOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceId" | "checkedOn" | "status" | "balanceVnd" | "source" | "ussdShape" | "createdAt" | "updatedAt", ExtArgs["result"]["simBalanceCheck"]>
+export type SimBalanceCheckOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceId" | "checkedOn" | "checkedAt" | "simSlot" | "carrierName" | "ussdCode" | "status" | "balanceVnd" | "source" | "ussdShape" | "createdAt" | "updatedAt", ExtArgs["result"]["simBalanceCheck"]>
 export type SimBalanceCheckInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   device?: boolean | Prisma.SimBalanceCheck$deviceArgs<ExtArgs>
@@ -860,6 +1022,10 @@ export type $SimBalanceCheckPayload<ExtArgs extends runtime.Types.Extensions.Int
     userId: string
     deviceId: string | null
     checkedOn: Date
+    checkedAt: Date | null
+    simSlot: number | null
+    carrierName: string | null
+    ussdCode: string | null
     status: string
     balanceVnd: number | null
     source: string | null
@@ -1295,6 +1461,10 @@ export interface SimBalanceCheckFieldRefs {
   readonly userId: Prisma.FieldRef<"SimBalanceCheck", 'String'>
   readonly deviceId: Prisma.FieldRef<"SimBalanceCheck", 'String'>
   readonly checkedOn: Prisma.FieldRef<"SimBalanceCheck", 'DateTime'>
+  readonly checkedAt: Prisma.FieldRef<"SimBalanceCheck", 'DateTime'>
+  readonly simSlot: Prisma.FieldRef<"SimBalanceCheck", 'Int'>
+  readonly carrierName: Prisma.FieldRef<"SimBalanceCheck", 'String'>
+  readonly ussdCode: Prisma.FieldRef<"SimBalanceCheck", 'String'>
   readonly status: Prisma.FieldRef<"SimBalanceCheck", 'String'>
   readonly balanceVnd: Prisma.FieldRef<"SimBalanceCheck", 'Int'>
   readonly source: Prisma.FieldRef<"SimBalanceCheck", 'String'>

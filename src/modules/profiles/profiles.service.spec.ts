@@ -167,4 +167,22 @@ describe('ProfilesService', () => {
     });
     expect(mockRepository.updateSettings).toHaveBeenCalled();
   });
+
+  it('takes a kid out of the kid UI when an applied date makes them 13+', async () => {
+    mockRepository.findProfileById.mockResolvedValue({
+      id: 'usr-1',
+      dateOfBirth: new Date('2016-01-01T00:00:00.000Z'),
+      uiMode: 'kid',
+    });
+    mockRepository.updateProfile.mockResolvedValue({
+      id: 'usr-1',
+      dateOfBirth: new Date('2010-01-01T00:00:00.000Z'),
+      uiMode: 'adult',
+    });
+    await service.updateProfile('usr-1', { dateOfBirth: '2010-01-01' });
+    expect(mockRepository.updateProfile).toHaveBeenCalledWith('usr-1', {
+      dateOfBirth: '2010-01-01',
+      uiMode: 'adult',
+    });
+  });
 });

@@ -1,6 +1,8 @@
 import { ConfigService } from '@nestjs/config';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import { randomBytes } from 'node:crypto';
+import { sealCameraLogin } from './camera-credentials.util';
 import { verifyCameraViewToken } from './camera-view-token';
 import { CamerasRepository } from './cameras.repository';
 import { CamerasService } from './cameras.service';
@@ -25,6 +27,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   registerDeviceId: null,
   connectionStatus: null,
   pairingExpiresAt: null,
+  gatewayUsername: null,
   lastOnlineAt: null,
   model: null,
   monitoredMembers: [] as Array<{ memberId: string }>,
@@ -42,7 +45,9 @@ const gatewayRow = (overrides: Record<string, unknown> = {}) =>
     monitoredMembers: [{ memberId: MEMBER }],
     ...overrides,
   });
+const CREDENTIAL_KEY = randomBytes(32);
 const cameraConfig: Record<string, unknown> = {
+  'cameras.credentialKey': CREDENTIAL_KEY.toString('base64'),
   'cameras.gatewayHost': 'cam.example.invalid',
   'cameras.gatewayRegisterPort': 7000,
   'cameras.mediaBaseUrl': 'https://media.example.invalid/',
@@ -78,6 +83,7 @@ describe('CamerasService', () => {
         .fn()
         .mockResolvedValue({ outcome: 'updated', camera: gatewayRow() }),
       listRegistrations: jest.fn().mockResolvedValue([]),
+      saveLogin: jest.fn().mockResolvedValue({ outcome: 'saved' }),
       reportConnection: jest.fn().mockResolvedValue(null),
       findStreamable: jest
         .fn()
@@ -463,5 +469,122 @@ describe('CamerasService', () => {
         service.authorizeMedia(read('v1.a.b')),
       ).rejects.toMatchObject({ status: 401 });
     });
+  });
+
+  describe('gateway camera login', () => {
+    const login = { username: 'admin', password: 'Cam-pass.123' };
+
+    it('stores only a seal bound to the camera, never the password', async () => {
+      const { repository, service } = setup();
+      await expect(
+        service.saveLogin(USER, FAMILY, CAMERA, login),
+      ).resolves.toBeUndefined();
+      const [, , cameraId, username, seal] = repository.saveLogin.mock
+        .calls[0] as [string, string, string, string, (id: string) => string];
+      expect(cameraId).toBe(CAMERA);
+      expect(username).toBe('admin');
+      const sealed = seal(CAMERA);
+      expect(sealed.startsWith('v1.')).toBe(true);
+      expect(sealed).not.toContain('Cam-pass');
+    });
+
+    it('maps the repository outcomes to errors', async () => {
+      const { repository, service } = setup();
+      repository.saveLogin.mockResolvedValueOnce({ outcome: 'forbidden' });
+      await expect(
+        service.saveLogin(USER, FAMILY, CAMERA, login),
+      ).rejects.toMatchObject({ status: 403 });
+      repository.saveLogin.mockResolvedValueOnce({ outcome: 'not_found' });
+      await expect(
+        service.saveLogin(USER, FAMILY, CAMERA, login),
+      ).rejects.toMatchObject({ status: 404 });
+      repository.saveLogin.mockResolvedValueOnce({
+        outcome: 'invalid_configuration',
+      });
+      await expect(
+        service.saveLogin(USER, FAMILY, CAMERA, login),
+      ).rejects.toMatchObject({ code: ErrorCode.CAMERA_INACTIVE });
+    });
+
+    it('refuses to store a login without a credential key', async () => {
+      const { repository, service, values } = setup();
+      values['cameras.credentialKey'] = '';
+      await expect(
+        service.saveLogin(USER, FAMILY, CAMERA, login),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(repository.saveLogin).not.toHaveBeenCalled();
+    });
+
+    it('hands the gateway the opened login, null when absent or foreign', async () => {
+      const { repository, service } = setup();
+      const OTHER = '55555555-5555-4555-8555-555555555555';
+      repository.listRegistrations.mockResolvedValue([
+        {
+          id: CAMERA,
+          familyId: FAMILY,
+          registerDeviceId: 'sn-0123456789abcdef',
+          fallDetectionEnabled: true,
+          gatewaySecret: sealCameraLogin(CREDENTIAL_KEY, CAMERA, login),
+        },
+        {
+          id: OTHER,
+          familyId: FAMILY,
+          registerDeviceId: 'sn-fedcba9876543210',
+          fallDetectionEnabled: false,
+          // Copied from another camera: must not open here.
+          gatewaySecret: sealCameraLogin(CREDENTIAL_KEY, CAMERA, login),
+        },
+        {
+          id: '66666666-6666-4666-8666-666666666666',
+          familyId: FAMILY,
+          registerDeviceId: 'sn-00000000000000aa',
+          fallDetectionEnabled: false,
+          gatewaySecret: null,
+        },
+      ]);
+      const rows = await service.listRegistrations();
+      expect(rows.map((r) => r.login)).toEqual([login, null, null]);
+      expect(rows[0]).toEqual({
+        cameraId: CAMERA,
+        deviceId: 'sn-0123456789abcdef',
+        streamPath: CAMERA,
+        fallDetectionEnabled: true,
+        login,
+      });
+    });
+
+    it('says whether a login is on file, never the login itself', async () => {
+      const { repository, service } = setup();
+      repository.find.mockResolvedValue(
+        gatewayRow({ gatewayUsername: 'admin' }),
+      );
+      const camera = await service.detail(USER, FAMILY, CAMERA);
+      expect(camera.hasLogin).toBe(true);
+      expect(JSON.stringify(camera)).not.toContain('admin');
+      repository.find.mockResolvedValue(gatewayRow());
+      expect((await service.detail(USER, FAMILY, CAMERA)).hasLogin).toBe(false);
+    });
+  });
+
+  it('lets the AI worker read any streamable camera with the service token', async () => {
+    const { repository, service } = setup();
+    const workerRead = (password: string) => ({
+      user: 'gateway',
+      password,
+      token: '',
+      action: 'read',
+      path: CAMERA,
+      query: '',
+    });
+    await expect(
+      service.authorizeMedia(workerRead(SERVICE_TOKEN)),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.authorizeMedia(workerRead('wrong')),
+    ).rejects.toMatchObject({ status: 401 });
+    repository.findStreamable.mockResolvedValue(null);
+    await expect(
+      service.authorizeMedia(workerRead(SERVICE_TOKEN)),
+    ).rejects.toMatchObject({ status: 401 });
   });
 });

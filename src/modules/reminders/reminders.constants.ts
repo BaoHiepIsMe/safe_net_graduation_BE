@@ -6,7 +6,12 @@ export const REMINDER_SCHEDULER_INTERVAL_MS = 60_000;
 export const REMINDER_CATCH_UP_WINDOW_MS = 15 * 60_000;
 export const REMINDER_TRANSACTION_RETRIES = 3;
 
-export const REMINDER_SCHEDULE_TYPES = ['once', 'daily', 'weekly'] as const;
+export const REMINDER_SCHEDULE_TYPES = [
+  'once',
+  'daily',
+  'weekly',
+  'monthly',
+] as const;
 export type ReminderScheduleType = (typeof REMINDER_SCHEDULE_TYPES)[number];
 
 export const REMINDER_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
@@ -18,6 +23,11 @@ export const REMINDER_LOG_MISSED = 'missed';
 
 /** How long a recipient has to confirm a due occurrence before it is missed. */
 export const REMINDER_CONFIRM_WINDOW_MS = 60 * 60_000;
+
+/** "Nhắc 10p": how long the recipient may put off a due reminder. */
+export const REMINDER_SNOOZE_DEFAULT_MINUTES = 10;
+export const REMINDER_SNOOZE_MIN_MINUTES = 5;
+export const REMINDER_SNOOZE_MAX_MINUTES = 30;
 
 /** Upper bound of reminders and occurrences one agenda day may expand. */
 export const REMINDER_AGENDA_MAX_REMINDERS = 200;

@@ -17,11 +17,17 @@ import {
   CameraConnectionDto,
   CameraCursor,
   CameraListQueryDto,
+  CameraLoginDto,
   CreateCameraDto,
   MediaAuthDto,
   UpdateCameraDto,
 } from './dto/camera.dto';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
+import {
+  openCameraLogin,
+  parseCredentialKey,
+  sealCameraLogin,
+} from './camera-credentials.util';
 import {
   signCameraViewToken,
   verifyCameraViewToken,
@@ -178,15 +184,62 @@ export class CamerasService {
     };
   }
 
-  /** For the gateway: the device ids it should accept now. */
+  /**
+   * A camera admin hands over the camera's own login, typed once in the app
+   * on the home Wi-Fi, so the gateway can sign in to the camera. Stored
+   * sealed; no response or log ever carries it.
+   */
+  async saveLogin(
+    userId: string,
+    familyId: string,
+    cameraId: string,
+    dto: CameraLoginDto,
+  ) {
+    const key = this.credentialKey();
+    if (!key) {
+      throw new ServiceUnavailableError('Máy chủ camera chưa được cấu hình');
+    }
+    const result = await this.repository.saveLogin(
+      userId,
+      familyId,
+      cameraId,
+      dto.username,
+      (boundTo) => sealCameraLogin(key, boundTo, dto),
+    );
+    if (result.outcome === 'forbidden') this.denied();
+    if (result.outcome === 'not_found') this.notFound();
+    if (result.outcome === 'invalid_configuration') {
+      throw new BusinessRuleError(
+        ErrorCode.CAMERA_INACTIVE,
+        'Chỉ lưu được đăng nhập cho camera SafeNet đang hoạt động',
+      );
+    }
+  }
+
+  /**
+   * For the gateway: the device ids it should accept now, with the login
+   * to sign in to each camera (null when none is on file or it cannot be
+   * opened, e.g. after the key changed: the app has to send it again).
+   */
   async listRegistrations() {
     const rows = await this.repository.listRegistrations(new Date());
-    return rows.map((row) => ({
-      cameraId: row.id,
-      deviceId: row.registerDeviceId,
-      streamPath: row.id,
-      fallDetectionEnabled: row.fallDetectionEnabled,
-    }));
+    const key = this.credentialKey();
+    return rows.map((row) => {
+      const login =
+        key && row.gatewaySecret
+          ? openCameraLogin(key, row.id, row.gatewaySecret)
+          : null;
+      if (row.gatewaySecret && !login) {
+        this.logger.warn('A stored camera login could not be opened');
+      }
+      return {
+        cameraId: row.id,
+        deviceId: row.registerDeviceId,
+        streamPath: row.id,
+        fallDetectionEnabled: row.fallDetectionEnabled,
+        login,
+      };
+    });
   }
 
   /** For the gateway: a registered camera came online or went offline. */
@@ -227,6 +280,17 @@ export class CamerasService {
     }
 
     if (dto.action !== 'read') this.mediaDenied();
+    // The fall AI worker reads every camera with the service token.
+    if (dto.user === CAMERA_GATEWAY_MEDIA_USER) {
+      const allowed = secretMatches(
+        dto.password,
+        this.cameraConfig('serviceToken'),
+      );
+      if (!allowed || !(await this.repository.findStreamable(path))) {
+        this.mediaDenied();
+      }
+      return;
+    }
     const token =
       dto.token ||
       new URLSearchParams(dto.query).get('token') ||
@@ -278,9 +342,18 @@ export class CamerasService {
   }
 
   private cameraConfig(
-    key: 'gatewayHost' | 'mediaBaseUrl' | 'serviceToken' | 'viewTokenSecret',
+    key:
+      | 'gatewayHost'
+      | 'mediaBaseUrl'
+      | 'serviceToken'
+      | 'viewTokenSecret'
+      | 'credentialKey',
   ): string {
     return this.config.get<string>(`cameras.${key}`) ?? '';
+  }
+
+  private credentialKey() {
+    return parseCredentialKey(this.cameraConfig('credentialKey'));
   }
 
   private isCameraAdmin(access: FamilyAccess, userId: string) {
@@ -325,8 +398,11 @@ export class CamerasService {
       lastOnlineAt: row.lastOnlineAt,
       model: row.model,
       fallDetectionEnabled: row.fallDetectionEnabled,
+      familyAlertsEnabled: row.familyAlertsEnabled,
       monitoredMemberIds: row.monitoredMembers.map((m) => m.memberId),
       hasConnectionConfiguration: gateway || Boolean(row.connectionUrl),
+      /** The gateway has a login for this camera (never the login itself). */
+      hasLogin: gateway && row.gatewayUsername !== null,
       pairing:
         includePairing && pairingOpen
           ? {

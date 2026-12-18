@@ -48,6 +48,27 @@ export const createGroupSchema = z
   })
   .strict();
 export const addGroupMemberSchema = z.object({ memberId: uuid }).strict();
+export const renameGroupSchema = createGroupSchema.pick({ title: true });
+export const editMessageSchema = z
+  .object({ content: z.string().trim().min(1).max(CHAT_MAX_MESSAGE_LENGTH) })
+  .strict();
+export const forwardMessageSchema = z
+  .object({ conversationId: uuid, clientMessageId: uuid })
+  .strict();
+export const pinMessageParamSchema = conversationParamSchema.extend({
+  messageId: uuid,
+});
+export const conversationPreferenceSchema = z
+  .object({
+    pinned: z.boolean().optional(),
+    mute: z.enum(['off', 'hour', 'eightHours', 'day', 'forever']).optional(),
+    hidden: z.boolean().optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, 'A preference is required');
+export const startLocationShareSchema = z
+  .object({ clientMessageId: uuid })
+  .strict();
 
 export const createAttachmentSchema = z
   .object({
@@ -114,6 +135,9 @@ export const messageDeliveredSchema = z
   .strict();
 
 export const chatListQuerySchema = z.object({ limit, cursor }).strict();
+export const chatSearchQuerySchema = chatListQuerySchema.extend({
+  query: z.string().trim().min(1).max(150),
+});
 
 /**
  * `cursor` pages back to older messages; `after` returns the messages newer
@@ -121,11 +145,11 @@ export const chatListQuerySchema = z.object({ limit, cursor }).strict();
  * fetches what it missed.
  */
 export const messageHistoryQuerySchema = z
-  .object({ limit, cursor, after: uuid.optional() })
+  .object({ limit, cursor, after: uuid.optional(), around: uuid.optional() })
   .strict()
-  .refine((q) => !(q.cursor && q.after), {
-    message: 'Use either cursor or after',
-    path: ['after'],
+  .refine((q) => [q.cursor, q.after, q.around].filter(Boolean).length <= 1, {
+    message: 'Use only one of cursor, after or around',
+    path: ['cursor'],
   });
 
 export type FamilyParam = z.infer<typeof familyParamSchema>;
@@ -145,8 +169,13 @@ export type MessageTypingDto = z.infer<typeof messageTypingSchema>;
 export type MessageDeliveredDto = z.infer<typeof messageDeliveredSchema>;
 export type ChatListQueryDto = z.infer<typeof chatListQuerySchema>;
 export type MessageHistoryQueryDto = z.infer<typeof messageHistoryQuerySchema>;
+export type ChatSearchQueryDto = z.infer<typeof chatSearchQuerySchema>;
+export type ConversationPreferenceDto = z.infer<
+  typeof conversationPreferenceSchema
+>;
 
 export interface ChatCursor {
   createdAt: Date;
   id: string;
+  pinnedAt?: Date | null;
 }

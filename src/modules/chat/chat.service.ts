@@ -27,6 +27,8 @@ import {
 import { ChatRepository } from './chat.repository';
 import type {
   ChatListQueryDto,
+  ChatSearchQueryDto,
+  ConversationPreferenceDto,
   MessageHistoryQueryDto,
   CreateAttachmentDto,
   CreateGroupDto,
@@ -34,8 +36,16 @@ import type {
 } from './dto/chat.dto';
 
 const cursorSchema = z
-  .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
-  .transform(([createdAt, id]) => ({ createdAt: new Date(createdAt), id }));
+  .tuple([
+    z.iso.datetime({ offset: true }),
+    z.string().uuid(),
+    z.iso.datetime({ offset: true }).nullable().optional(),
+  ])
+  .transform(([createdAt, id, pinnedAt]) => ({
+    createdAt: new Date(createdAt),
+    id,
+    pinnedAt: pinnedAt ? new Date(pinnedAt) : null,
+  }));
 
 @Injectable()
 export class ChatService {
@@ -79,20 +89,34 @@ export class ChatService {
     const rows = await this.repository.listVisible(userId, query, cursor);
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
-    const last = page.at(-1)?.conversation;
+    const last = page.at(-1);
     const latestMessages = page
       .map((row) => row.conversation.messages?.[0])
       .filter(Boolean);
     const signedUrls = await this.signMediaUrls(latestMessages);
     return {
-      data: page.map((row) =>
-        this.mapConversation(row.conversation, row.unreadCount, signedUrls),
-      ),
+      data: page.map((row) => ({
+        ...this.mapConversation(row.conversation, row.unreadCount, signedUrls),
+        ...(row.historyClearedAt
+          ? { historyClearedAt: row.historyClearedAt }
+          : {}),
+        ...(row.pinnedAt ? { pinnedAt: row.pinnedAt } : {}),
+        ...(row.mutedUntil ? { mutedUntil: row.mutedUntil } : {}),
+        ...(row.hiddenMessageVersion
+          ? { hiddenMessageVersion: row.hiddenMessageVersion }
+          : {}),
+      })),
       pagination: {
         limit: query.limit,
         hasMore,
         nextCursor:
-          hasMore && last ? this.encodeCursor(last.updatedAt, last.id) : null,
+          hasMore && last
+            ? this.encodeListCursor(
+                last.conversation.updatedAt,
+                last.conversation.id,
+                last.pinnedAt ?? null,
+              )
+            : null,
       },
     };
   }
@@ -102,17 +126,344 @@ export class ChatService {
     if (!result) this.notFound();
     const latest = result.access.conversation.messages?.[0];
     const signedUrls = latest ? await this.signMediaUrls([latest]) : undefined;
-    return this.mapConversation(
-      { ...result.access.conversation, members: result.members },
-      result.unreadCount,
-      signedUrls,
-    );
+    return {
+      ...this.mapConversation(
+        { ...result.access.conversation, members: result.members },
+        result.unreadCount,
+        signedUrls,
+      ),
+      ...(result.access.pinnedAt ? { pinnedAt: result.access.pinnedAt } : {}),
+      ...(result.access.historyClearedAt
+        ? { historyClearedAt: result.access.historyClearedAt }
+        : {}),
+      ...(result.access.mutedUntil
+        ? { mutedUntil: result.access.mutedUntil }
+        : {}),
+      ...(result.access.hiddenMessageVersion
+        ? { hiddenMessageVersion: result.access.hiddenMessageVersion }
+        : {}),
+      ...(result.access.conversation.type === 'group'
+        ? {
+            canManageGroup: !!result.access.conversation.family?.members.length,
+          }
+        : {}),
+    };
   }
 
   async members(userId: string, conversationId: string) {
     const members = await this.repository.listMembers(userId, conversationId);
     if (!members) this.notFound();
     return { data: members.map((member) => this.mapMember(member)) };
+  }
+
+  async renameGroup(userId: string, conversationId: string, title: string) {
+    if (!(await this.repository.renameGroup(userId, conversationId, title)))
+      this.notFound();
+    await this.conversationChanged(conversationId);
+    return this.detail(userId, conversationId);
+  }
+
+  async leaveGroup(userId: string, conversationId: string) {
+    const message = await this.repository.leaveGroup(userId, conversationId);
+    if (!message) this.notFound();
+    await this.publishMembershipEvent(message);
+    this.emit(userId, 'conversation.changed', { conversationId });
+  }
+
+  async clearHistory(userId: string, conversationId: string) {
+    const result = await this.repository.clearHistory(userId, conversationId);
+    if (!result) this.notFound();
+    this.emit(userId, 'conversation.historyCleared', {
+      conversationId,
+      historyClearedAt: result.historyClearedAt,
+    });
+    return result;
+  }
+
+  async hideMessageForSelf(userId: string, messageId: string) {
+    const result = await this.repository.hideMessageForSelf(userId, messageId);
+    if (!result) {
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    }
+    this.emit(userId, 'message.hiddenForSelf', result);
+    return result;
+  }
+
+  async updatePreferences(
+    userId: string,
+    conversationId: string,
+    dto: ConversationPreferenceDto,
+  ) {
+    const now = Date.now();
+    const muteOptions = {
+      off: null,
+      hour: new Date(now + 3_600_000),
+      eightHours: new Date(now + 8 * 3_600_000),
+      day: new Date(now + 86_400_000),
+      forever: new Date('9999-01-01T00:00:00Z'),
+    };
+    const ok = await this.repository.setPreferences(userId, conversationId, {
+      ...(dto.pinned !== undefined
+        ? { pinnedAt: dto.pinned ? new Date(now) : null }
+        : {}),
+      ...(dto.hidden !== undefined
+        ? { hiddenAt: dto.hidden ? new Date(now) : null }
+        : {}),
+      ...(dto.mute !== undefined ? { mutedUntil: muteOptions[dto.mute] } : {}),
+    });
+    if (!ok) this.notFound();
+    this.emit(userId, 'conversation.changed', { conversationId });
+    return this.detail(userId, conversationId);
+  }
+
+  async pinnedMessages(userId: string, conversationId: string) {
+    const rows = await this.repository.pinnedMessages(userId, conversationId);
+    if (!rows) this.notFound();
+    const urls = await this.signMediaUrls(rows);
+    return { data: rows.map((row) => this.mapMessage(row, urls)) };
+  }
+
+  async pinMessage(
+    userId: string,
+    conversationId: string,
+    messageId: string,
+    pin: boolean,
+  ) {
+    const result = await this.repository.setMessagePin(
+      userId,
+      conversationId,
+      messageId,
+      pin,
+    );
+    if (result === 'forbidden') this.accessDenied();
+    if (result === 'not_found')
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    if (result === 'limit')
+      throw new ConflictError(
+        'A conversation can pin at most 3 messages',
+        ErrorCode.CHAT_PIN_LIMIT,
+      );
+    await this.conversationChanged(conversationId);
+    return this.pinnedMessages(userId, conversationId);
+  }
+
+  async editText(userId: string, messageId: string, content: string) {
+    const result = await this.repository.editText(userId, messageId, content);
+    if (result.outcome === 'forbidden') this.accessDenied();
+    if (result.outcome === 'not_found')
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    if (result.outcome === 'unsupported')
+      throw new BusinessRuleError(
+        ErrorCode.CHAT_ACTION_UNAVAILABLE,
+        'Only text messages can be edited',
+      );
+    await this.messageChanged(result.message);
+    return this.mapMessage(result.message);
+  }
+
+  async forwardMessage(
+    userId: string,
+    messageId: string,
+    conversationId: string,
+    clientMessageId: string,
+  ) {
+    const result = await this.repository.forwardMessage(
+      userId,
+      messageId,
+      conversationId,
+      clientMessageId,
+      this.actionFingerprint(['forward', messageId, conversationId]),
+    );
+    return this.finishSpecialMessage(result);
+  }
+
+  async startLocationShare(
+    userId: string,
+    conversationId: string,
+    clientMessageId: string,
+  ) {
+    const result = await this.repository.startLocationShare(
+      userId,
+      conversationId,
+      clientMessageId,
+      this.actionFingerprint(['location', conversationId]),
+    );
+    return this.finishSpecialMessage(result);
+  }
+
+  async currentLocationShare(userId: string, messageId: string) {
+    const position = await this.repository.currentSharedLocation(
+      userId,
+      messageId,
+    );
+    if (!position)
+      throw new NotFoundError(
+        'Location share not found',
+        ErrorCode.MESSAGE_NOT_FOUND,
+      );
+    return position;
+  }
+
+  async stopLocationShare(userId: string, messageId: string) {
+    const result = await this.repository.stopLocationShare(userId, messageId);
+    if (!result)
+      throw new NotFoundError(
+        'Location share not found',
+        ErrorCode.MESSAGE_NOT_FOUND,
+      );
+    await this.messageChanged(result);
+    return this.mapMessage(result);
+  }
+
+  async search(userId: string, query: ChatSearchQueryDto) {
+    const rows = await this.repository.searchMessages(
+      userId,
+      query,
+      query.cursor ? this.decodeCursor(query.cursor) : undefined,
+    );
+    const page = rows.slice(0, query.limit);
+    const last = page.at(-1);
+    const hasMore = rows.length > page.length;
+    return {
+      data: page,
+      pagination: {
+        limit: query.limit,
+        hasMore,
+        nextCursor:
+          hasMore && last ? this.encodeCursor(last.createdAt, last.id) : null,
+      },
+    };
+  }
+
+  private actionFingerprint(fields: string[]) {
+    return createHash('sha256').update(JSON.stringify(fields)).digest('hex');
+  }
+
+  private async finishSpecialMessage(
+    result: Awaited<ReturnType<ChatRepository['forwardMessage']>>,
+  ) {
+    if (result.outcome === 'forbidden') this.accessDenied();
+    if (result.outcome === 'unavailable')
+      throw new BusinessRuleError(
+        ErrorCode.CHAT_ACTION_UNAVAILABLE,
+        'The source message or location share is unavailable',
+      );
+    if (result.outcome === 'conflict')
+      throw new ConflictError(
+        'The client message ID was already used',
+        ErrorCode.MESSAGE_IDEMPOTENCY_CONFLICT,
+      );
+    const urls = await this.signMediaUrls([result.message]);
+    const message = this.mapMessage(result.message, urls);
+    if (result.outcome === 'created') {
+      await this.publishMessage(result.recipientUserIds, message);
+    }
+    return { ...message, created: result.outcome === 'created' };
+  }
+
+  private emit(
+    userId: string,
+    event: string,
+    payload: Record<string, unknown>,
+  ) {
+    try {
+      this.realtime.emitToUser(userId, event, payload);
+    } catch {
+      this.logger.warn('Chat realtime delivery failed');
+    }
+  }
+
+  private async conversationChanged(
+    conversationId: string,
+    formerMember?: string,
+  ) {
+    const users = new Set(
+      await this.repository.resolveConversationRecipients(conversationId),
+    );
+    if (formerMember) users.add(formerMember);
+    for (const user of users)
+      this.emit(user, 'conversation.changed', { conversationId });
+  }
+
+  private async messageChanged(message: {
+    id: string;
+    conversationId: string;
+    createdAt: Date;
+    content: string;
+    editedAt: Date | null;
+    locationStoppedAt: Date | null;
+  }) {
+    const users = await this.repository.resolveConversationRecipients(
+      message.conversationId,
+      undefined,
+      message.createdAt,
+      message.id,
+    );
+    for (const user of users)
+      this.emit(user, 'message.updated', {
+        conversationId: message.conversationId,
+        messageId: message.id,
+        content: message.content,
+        editedAt: message.editedAt,
+        locationStoppedAt: message.locationStoppedAt,
+      });
+  }
+
+  private async publishMembershipEvent(
+    message: NonNullable<Awaited<ReturnType<ChatRepository['leaveGroup']>>>,
+  ) {
+    try {
+      const users = await this.repository.resolveConversationRecipients(
+        message.conversationId,
+        undefined,
+        message.createdAt,
+      );
+      const payload = this.mapMessage(message);
+      for (const user of users) {
+        this.emit(user, MESSAGE_CREATED_EVENT, payload);
+        this.emit(user, 'conversation.changed', {
+          conversationId: message.conversationId,
+        });
+      }
+    } catch {
+      this.logger.warn('Chat membership event delivery failed');
+    }
+  }
+
+  private async publishMessage(
+    users: string[],
+    message: ReturnType<ChatService['mapMessage']>,
+    replyCreatedAt?: Date,
+  ) {
+    const { replyTo, ...withoutReply } = message;
+    const canSeeReply = new Set<string>();
+    if (replyTo && replyCreatedAt) {
+      try {
+        const recipients = await this.repository.resolveConversationRecipients(
+          message.conversationId,
+          undefined,
+          replyCreatedAt,
+          replyTo.id,
+        );
+        for (const user of recipients) canSeeReply.add(user);
+      } catch {
+        this.logger.warn('Could not resolve chat reply visibility');
+      }
+    }
+    for (const user of users) {
+      this.emit(
+        user,
+        MESSAGE_CREATED_EVENT,
+        canSeeReply.has(user) ? message : withoutReply,
+      );
+    }
+    void this.notifications
+      .processMessage(message.id)
+      .catch(() =>
+        this.logger.warn(
+          'Message notification delivery failed after message commit',
+        ),
+      );
   }
 
   async addMember(userId: string, conversationId: string, memberId: string) {
@@ -129,6 +480,7 @@ export class ChatService {
         ErrorCode.CONVERSATION_MEMBER_ALREADY_EXISTS,
       );
     }
+    await this.publishMembershipEvent(result.message);
     return this.members(userId, conversationId);
   }
 
@@ -234,25 +586,11 @@ export class ChatService {
     const signedUrls = await this.signMediaUrls([result.message]);
     const message = this.mapMessage(result.message, signedUrls);
     if (result.outcome === 'created') {
-      for (const recipientUserId of result.recipientUserIds) {
-        try {
-          this.realtime.emitToUser(
-            recipientUserId,
-            MESSAGE_CREATED_EVENT,
-            message,
-          );
-        } catch {
-          this.logger.warn('Realtime message delivery failed');
-        }
-      }
-      // Push delivery (FCM) is slow; don't make the sender wait for it.
-      void this.notifications
-        .processMessage(result.message.id)
-        .catch(() =>
-          this.logger.warn(
-            'Message notification delivery failed after message commit',
-          ),
-        );
+      await this.publishMessage(
+        result.recipientUserIds,
+        message,
+        result.message.replyTo?.createdAt,
+      );
     }
     return { ...message, created: result.outcome === 'created' };
   }
@@ -278,6 +616,9 @@ export class ChatService {
       cursor,
     );
     if (result.outcome === 'forbidden') this.notFound();
+    if (result.outcome === 'anchor_not_found') {
+      throw new NotFoundError('Message not found', ErrorCode.MESSAGE_NOT_FOUND);
+    }
     const hasMore = result.messages.length > query.limit;
     const page = hasMore
       ? result.messages.slice(0, query.limit)
@@ -289,6 +630,9 @@ export class ChatService {
       pagination: {
         limit: query.limit,
         hasMore,
+        ...(result.hiddenMessageVersion
+          ? { hiddenMessageVersion: result.hiddenMessageVersion }
+          : {}),
         nextCursor:
           hasMore && last ? this.encodeCursor(last.createdAt, last.id) : null,
       },
@@ -322,7 +666,14 @@ export class ChatService {
     const signedUrls = await this.signMediaUrls(page);
     return {
       data: page.map((message) => this.mapMessage(message, signedUrls)),
-      pagination: { limit, hasMore, nextCursor: null },
+      pagination: {
+        limit,
+        hasMore,
+        nextCursor: null,
+        ...(result.hiddenMessageVersion
+          ? { hiddenMessageVersion: result.hiddenMessageVersion }
+          : {}),
+      },
     };
   }
 
@@ -573,6 +924,7 @@ export class ChatService {
       familyId: row.familyId,
       type: row.type,
       title: row.title,
+      ...(row.creator ? { creator: row.creator } : {}),
       participants: (row.members ?? []).map((member: any) =>
         this.mapMember(member),
       ),
@@ -590,6 +942,7 @@ export class ChatService {
       userId: member.userId,
       fullName: member.profile.fullName,
       avatarUrl: member.profile.avatarUrl,
+      ...(member.isGroupAdmin ? { isGroupAdmin: true } : {}),
       joinedAt: member.joinedAt ?? null,
       lastReadMessageId: member.lastReadMessageId ?? null,
       lastDeliveredMessageId: member.lastDeliveredMessageId ?? null,
@@ -607,9 +960,26 @@ export class ChatService {
       id: row.id,
       conversationId: row.conversationId,
       type: row.type ?? 'text',
-      content: isDeleted ? '' : row.content,
+      content: isDeleted
+        ? ''
+        : row.type === 'system'
+          ? row.content === 'member_left'
+            ? `${row.sender.fullName} đã rời nhóm.`
+            : `${row.sender.fullName} đã được thêm vào nhóm.`
+          : row.content,
+      ...(row.type === 'system' ? { groupEvent: row.content } : {}),
       isDeleted,
       deletedAt: row.deletedAt ?? null,
+      ...(row.editedAt ? { editedAt: row.editedAt } : {}),
+      ...(row.isForwarded ? { isForwarded: true } : {}),
+      ...(!isDeleted && row.type === 'location'
+        ? {
+            locationShare: {
+              expiresAt: row.locationExpiresAt,
+              stoppedAt: row.locationStoppedAt ?? null,
+            },
+          }
+        : {}),
       sender: {
         id: row.sender.id,
         fullName: row.sender.fullName,
@@ -660,10 +1030,20 @@ export class ChatService {
     );
   }
 
+  private encodeListCursor(date: Date, id: string, pinnedAt: Date | null) {
+    if (!pinnedAt) return this.encodeCursor(date, id);
+    return Buffer.from(
+      [date.toISOString(), id, pinnedAt.toISOString()].join('|'),
+    ).toString('base64url');
+  }
+
   private decodeCursor(value: string) {
     try {
       const parsed = cursorSchema.safeParse(
-        Buffer.from(value, 'base64url').toString('utf8').split('|'),
+        Buffer.from(value, 'base64url')
+          .toString('utf8')
+          .split('|')
+          .map((part, index) => (index === 2 && part === '' ? null : part)),
       );
       if (!parsed.success) throw new Error('invalid cursor');
       return parsed.data;

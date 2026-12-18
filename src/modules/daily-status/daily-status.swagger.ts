@@ -55,6 +55,21 @@ export const dailyStatusDetailSchema = {
         dayStart: { type: 'string', format: 'date-time' },
         dayEnd: { type: 'string', format: 'date-time' },
         schemaVersion: { type: 'integer', example: 1 },
+        isLive: {
+          type: 'boolean',
+          description: 'True for a non-persisted current-day report',
+        },
+        analysis: { type: 'string', nullable: true, maxLength: 900 },
+        fallCount: { type: 'integer', nullable: true, minimum: 0 },
+        phoneUsageLimit: {
+          type: 'object',
+          nullable: true,
+          properties: {
+            dailyLimitMinutes: { type: 'integer', minimum: 1, nullable: true },
+            basis: { type: 'string', enum: ['current', 'snapshot'] },
+            asOf: { type: 'string', format: 'date-time' },
+          },
+        },
         dataAvailability: {
           type: 'object',
           additionalProperties: availabilitySchema,
@@ -96,6 +111,11 @@ export const dailyStatusDetailSchema = {
             occurrenceCount: { type: 'integer', minimum: 0 },
             notificationProcessedCount: { type: 'integer', minimum: 0 },
             missedCount: { type: 'integer', minimum: 0 },
+            onTimeCount: { type: 'integer', minimum: 0 },
+            lateCount: { type: 'integer', minimum: 0 },
+            averageDelayMinutes: { type: 'integer', minimum: 0 },
+            previousWeekCount: { type: 'integer', minimum: 0 },
+            previousWeekCompleted: { type: 'integer', minimum: 0 },
             completedCount: { type: 'integer', minimum: 0 },
           },
         },

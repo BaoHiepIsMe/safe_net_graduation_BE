@@ -1,9 +1,12 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import type {
   ChatCursor,
   ChatListQueryDto,
+  ChatSearchQueryDto,
+  MessageHistoryQueryDto,
   CreateGroupDto,
   SendMessageDto,
 } from './dto/chat.dto';
@@ -23,6 +26,10 @@ const messageSelect = {
   mediaDurationMs: true,
   replyToMessageId: true,
   deletedAt: true,
+  editedAt: true,
+  isForwarded: true,
+  locationExpiresAt: true,
+  locationStoppedAt: true,
   createdAt: true,
   sender: { select: { id: true, fullName: true, avatarUrl: true } },
   callLog: {
@@ -38,6 +45,7 @@ const messageSelect = {
       id: true,
       type: true,
       content: true,
+      createdAt: true,
       deletedAt: true,
       sender: { select: { id: true, fullName: true } },
     },
@@ -47,6 +55,37 @@ const messageSelect = {
     orderBy: { createdAt: 'asc' },
   },
 } as const;
+
+const visibleTo = (userId: string) => ({
+  privateHides: { none: { userId } },
+});
+
+const messageSelectFor = (userId: string) => ({
+  ...messageSelect,
+  replyTo: {
+    select: {
+      ...messageSelect.replyTo.select,
+      privateHides: { where: { userId }, select: { userId: true }, take: 1 },
+    },
+  },
+});
+
+type HistoryAccess = { joinedAt: Date; historyClearedAt?: Date | null };
+
+function historyStart(access: HistoryAccess): Date {
+  const clearedAt = access.historyClearedAt;
+  return clearedAt && clearedAt > access.joinedAt ? clearedAt : access.joinedAt;
+}
+
+function filterReply<
+  T extends { replyTo: { createdAt: Date; privateHides?: unknown[] } | null },
+>(message: T, access: HistoryAccess): T {
+  return message.replyTo &&
+    (message.replyTo.createdAt < historyStart(access) ||
+      message.replyTo.privateHides?.length)
+    ? { ...message, replyTo: null }
+    : message;
+}
 
 @Injectable()
 export class ChatRepository {
@@ -154,7 +193,13 @@ export class ChatRepository {
           familyId,
           title: dto.title,
           type: 'group',
-          members: { create: userIds.map((userId) => ({ userId })) },
+          creatorUserId: actorUserId,
+          members: {
+            create: userIds.map((userId) => ({
+              userId,
+              isGroupAdmin: userId === actorUserId,
+            })),
+          },
         },
         select: { id: true },
       });
@@ -171,23 +216,38 @@ export class ChatRepository {
       where: {
         userId,
         isActive: true,
+        hiddenAt: null,
+        ...(cursor
+          ? {
+              OR: [
+                ...(cursor.pinnedAt
+                  ? [{ pinnedAt: null }, { pinnedAt: { lt: cursor.pinnedAt } }]
+                  : []),
+                {
+                  pinnedAt: cursor.pinnedAt ?? null,
+                  conversation: {
+                    OR: [
+                      { updatedAt: { lt: cursor.createdAt } },
+                      { updatedAt: cursor.createdAt, id: { lt: cursor.id } },
+                    ],
+                  },
+                },
+              ],
+            }
+          : {}),
         conversation: {
           family: {
             status: 'active',
             members: { some: { userId, status: 'accepted' } },
           },
-          ...(cursor
-            ? {
-                OR: [
-                  { updatedAt: { lt: cursor.createdAt } },
-                  { updatedAt: cursor.createdAt, id: { lt: cursor.id } },
-                ],
-              }
-            : {}),
         },
       },
       select: {
         joinedAt: true,
+        historyClearedAt: true,
+        hiddenMessageVersion: true,
+        pinnedAt: true,
+        mutedUntil: true,
         lastReadMessageId: true,
         lastReadMessageCreatedAt: true,
         conversation: {
@@ -196,10 +256,12 @@ export class ChatRepository {
             familyId: true,
             type: true,
             title: true,
+            creator: { select: { id: true, fullName: true } },
             createdAt: true,
             updatedAt: true,
             messages: {
-              select: messageSelect,
+              where: visibleTo(userId),
+              select: messageSelectFor(userId),
               orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
               take: 1,
             },
@@ -207,6 +269,7 @@ export class ChatRepository {
         },
       },
       orderBy: [
+        { pinnedAt: { sort: 'desc', nulls: 'last' } },
         { conversation: { updatedAt: 'desc' } },
         { conversation: { id: 'desc' } },
       ],
@@ -221,6 +284,9 @@ export class ChatRepository {
       ...row,
       conversation: {
         ...row.conversation,
+        messages: row.conversation.messages
+          .filter((message) => message.createdAt >= historyStart(row))
+          .map((message) => filterReply(message, row)),
         members: participants.get(row.conversation.id) ?? [],
       },
       unreadCount: counts.get(row.conversation.id) ?? 0,
@@ -235,7 +301,19 @@ export class ChatRepository {
       access.conversation.familyId,
     );
     const unreadCount = await this.countUnread(userId, access);
-    return { access, members, unreadCount };
+    return {
+      access: {
+        ...access,
+        conversation: {
+          ...access.conversation,
+          messages: access.conversation.messages
+            .filter((message) => message.createdAt >= historyStart(access))
+            .map((message) => filterReply(message, access)),
+        },
+      },
+      members,
+      unreadCount,
+    };
   }
 
   async listMembers(userId: string, conversationId: string) {
@@ -247,12 +325,599 @@ export class ChatRepository {
     );
   }
 
+  renameGroup(userId: string, conversationId: string, title: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const access = await this.getAccess(userId, conversationId, tx);
+      if (!access || !(await this.getManagedGroup(userId, conversationId, tx)))
+        return false;
+      await tx.conversation.update({
+        where: { id: conversationId },
+        data: { title },
+      });
+      return true;
+    });
+  }
+
+  leaveGroup(userId: string, conversationId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockConversation(tx, conversationId);
+      const access = await this.getAccess(userId, conversationId, tx);
+      if (!access || access.conversation.type !== 'group') return null;
+      const removed = await tx.conversationMember.updateMany({
+        where: { id: access.id, isActive: true },
+        data: { isActive: false, removedAt: new Date(), isGroupAdmin: false },
+      });
+      if (!removed.count) return null;
+      if (access.isGroupAdmin) {
+        // The group role is assigned only to people who already have the
+        // family's chat-management permission.
+        const successor = await tx.conversationMember.findFirst({
+          where: {
+            conversationId,
+            isActive: true,
+            profile: {
+              family_members_family_members_user_idToprofiles: {
+                some: {
+                  familyId: access.conversation.familyId,
+                  status: 'accepted',
+                  OR: [
+                    { canManageCare: true, isHired: false },
+                    { userId: access.conversation.family.ownerUserId },
+                  ],
+                },
+              },
+            },
+          },
+          orderBy: [
+            { isGroupAdmin: 'desc' },
+            { joinedAt: 'asc' },
+            { userId: 'asc' },
+          ],
+          select: { id: true },
+        });
+        if (successor) {
+          await tx.conversationMember.updateMany({
+            where: { id: successor.id, isActive: true },
+            data: { isGroupAdmin: true },
+          });
+        }
+      }
+      return this.appendMembershipEvent(
+        tx,
+        conversationId,
+        userId,
+        'member_left',
+      );
+    });
+  }
+
+  async clearHistory(userId: string, conversationId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockConversation(tx, conversationId);
+      const access = await this.getAccess(userId, conversationId, tx);
+      if (!access) return null;
+      // Store a millisecond boundary shared by PostgreSQL and the mobile API.
+      const rows = await tx.$queryRaw<{ historyClearedAt: Date }[]>(Prisma.sql`
+        WITH boundary AS (
+          SELECT date_trunc('milliseconds', clock_timestamp()) AS at
+        )
+        UPDATE public.conversation_members cm
+        SET history_cleared_at = GREATEST(cm.history_cleared_at, boundary.at + interval '1 millisecond'),
+            hidden_at = CASE WHEN ${access.conversation.type === 'direct'}
+                             THEN boundary.at ELSE cm.hidden_at END,
+            pinned_at = CASE WHEN ${access.conversation.type === 'direct'}
+                             THEN NULL ELSE cm.pinned_at END
+        FROM boundary
+        WHERE cm.id = ${access.id}::uuid AND cm.is_active
+        RETURNING cm.history_cleared_at AS "historyClearedAt"
+      `);
+      return rows[0] ?? null;
+    });
+  }
+
+  async setPreferences(
+    userId: string,
+    conversationId: string,
+    data: {
+      pinnedAt?: Date | null;
+      mutedUntil?: Date | null;
+      hiddenAt?: Date | null;
+    },
+  ) {
+    const access = await this.getAccess(userId, conversationId);
+    if (!access) return false;
+    const result = await this.prisma.conversationMember.updateMany({
+      where: { id: access.id, isActive: true },
+      data: { ...data, ...(data.hiddenAt ? { pinnedAt: null } : {}) },
+    });
+    return result.count > 0;
+  }
+
+  async hideMessageForSelf(userId: string, messageId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const message = await tx.message.findUnique({
+        where: { id: messageId },
+        select: { conversationId: true, createdAt: true },
+      });
+      if (!message) return null;
+      await this.lockConversation(tx, message.conversationId);
+      const access = await this.getAccess(userId, message.conversationId, tx);
+      if (!access || message.createdAt < historyStart(access)) return null;
+
+      const hide = await tx.conversationMessageHide.createMany({
+        data: [{ userId, messageId }],
+        skipDuplicates: true,
+      });
+      const membership = hide.count
+        ? await tx.conversationMember.update({
+            where: { id: access.id },
+            data: { hiddenMessageVersion: { increment: 1 } },
+            select: { hiddenMessageVersion: true },
+          })
+        : access;
+      return {
+        conversationId: message.conversationId,
+        messageId,
+        hiddenMessageVersion: membership.hiddenMessageVersion,
+      };
+    });
+  }
+
+  async pinnedMessages(userId: string, conversationId: string) {
+    const access = await this.getAccess(userId, conversationId);
+    if (!access) return null;
+    const pins = await this.prisma.conversationMessagePin.findMany({
+      where: {
+        conversationId,
+        message: {
+          ...visibleTo(userId),
+          deletedAt: null,
+          createdAt: { gte: historyStart(access) },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { slot: 'desc' }],
+      select: { message: { select: messageSelectFor(userId) } },
+    });
+    return pins.map((pin) => filterReply(pin.message, access));
+  }
+
+  setMessagePin(
+    userId: string,
+    conversationId: string,
+    messageId: string,
+    pin: boolean,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      // Lock before reading slots so simultaneous requests share the same limit.
+      await this.lockConversation(tx, conversationId);
+      const access = await this.getAccess(userId, conversationId, tx);
+      if (
+        !access ||
+        (access.conversation.type === 'group' &&
+          !(await this.getManagedGroup(userId, conversationId, tx)))
+      )
+        return 'forbidden';
+      const target = await tx.message.findFirst({
+        where: {
+          id: messageId,
+          conversationId,
+          ...visibleTo(userId),
+          deletedAt: null,
+          type: { not: 'system' },
+          createdAt: { gte: historyStart(access) },
+        },
+        select: { id: true },
+      });
+      if (!target) return 'not_found';
+      if (!pin) {
+        await tx.conversationMessagePin.deleteMany({
+          where: { conversationId, messageId },
+        });
+        return 'ok';
+      }
+      // Reclaim slots whose message has since been recalled.
+      await tx.conversationMessagePin.deleteMany({
+        where: { conversationId, message: { deletedAt: { not: null } } },
+      });
+      const slots = await tx.conversationMessagePin.findMany({
+        where: { conversationId },
+      });
+      if (slots.some((item) => item.messageId === messageId)) return 'ok';
+      const free = [1, 2, 3].find(
+        (slot) => !slots.some((item) => item.slot === slot),
+      );
+      if (!free) return 'limit';
+      await tx.conversationMessagePin.create({
+        data: { conversationId, messageId, slot: free },
+      });
+      return 'ok';
+    });
+  }
+
+  async editText(userId: string, messageId: string, content: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const original = await this.visibleMessage(userId, messageId, tx);
+      if (!original) return { outcome: 'not_found' as const };
+      if (original.senderUserId !== userId)
+        return { outcome: 'forbidden' as const };
+      if (original.type !== 'text') return { outcome: 'unsupported' as const };
+      if (original.content === content)
+        return { outcome: 'updated' as const, message: original };
+      const update = await tx.message.updateMany({
+        where: {
+          id: messageId,
+          deletedAt: null,
+          senderUserId: userId,
+          type: 'text',
+        },
+        data: { content, editedAt: new Date() },
+      });
+      if (update.count === 0) return { outcome: 'not_found' as const };
+      const message = await tx.message.findUniqueOrThrow({
+        where: { id: messageId },
+        select: messageSelect,
+      });
+      return {
+        outcome: 'updated' as const,
+        message: { ...message, replyTo: original.replyTo },
+      };
+    });
+  }
+
+  private async visibleMessage(
+    userId: string,
+    messageId: string,
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
+    const message = await tx.message.findUnique({
+      where: { id: messageId, ...visibleTo(userId) },
+      select: messageSelectFor(userId),
+    });
+    if (!message || message.deletedAt) return null;
+    const access = await this.getAccess(userId, message.conversationId, tx);
+    return access && message.createdAt >= historyStart(access)
+      ? filterReply(message, access)
+      : null;
+  }
+
+  forwardMessage(
+    userId: string,
+    messageId: string,
+    conversationId: string,
+    clientMessageId: string,
+    fingerprint: string,
+  ) {
+    return this.appendSpecial(
+      userId,
+      conversationId,
+      clientMessageId,
+      fingerprint,
+      async (tx) => {
+        const source = await this.visibleMessage(userId, messageId, tx);
+        if (!source || !['text', 'image', 'audio'].includes(source.type))
+          return null;
+        return {
+          type: source.type,
+          content: source.content,
+          mediaUrl: source.mediaUrl,
+          mediaDurationMs: source.mediaDurationMs,
+          isForwarded: true,
+        };
+      },
+    );
+  }
+
+  startLocationShare(
+    userId: string,
+    conversationId: string,
+    clientMessageId: string,
+    fingerprint: string,
+  ) {
+    return this.appendSpecial(
+      userId,
+      conversationId,
+      clientMessageId,
+      fingerprint,
+      async (tx, familyId) => {
+        if (!(await this.canShareLocation(userId, familyId, tx))) return null;
+        const now = new Date();
+        return {
+          type: 'location',
+          content: 'Chia sẻ vị trí trực tiếp',
+          createdAt: now,
+          locationExpiresAt: new Date(now.getTime() + 60 * 60 * 1000),
+        };
+      },
+    );
+  }
+
+  private async appendSpecial(
+    userId: string,
+    conversationId: string,
+    clientMessageId: string,
+    fingerprint: string,
+    data: (
+      tx: Prisma.TransactionClient,
+      familyId: string,
+    ) => Promise<{
+      type: string;
+      content: string;
+      mediaUrl?: string | null;
+      mediaDurationMs?: number | null;
+      isForwarded?: boolean;
+      locationExpiresAt?: Date;
+      createdAt?: Date;
+    } | null>,
+  ) {
+    try {
+      const result = await this.withRetry(() =>
+        this.prisma.$transaction(
+          async (tx) => {
+            const access = await this.getAccess(userId, conversationId, tx);
+            if (!access) return { outcome: 'forbidden' as const };
+            const existing = await this.findClientMessage(
+              userId,
+              conversationId,
+              clientMessageId,
+              tx,
+            );
+            if (existing)
+              return this.reuseOutcome(existing, fingerprint, access);
+            const fields = await data(tx, access.conversation.familyId);
+            if (!fields) return { outcome: 'unavailable' as const };
+            const message = await tx.message.create({
+              data: {
+                ...fields,
+                conversationId,
+                senderUserId: userId,
+                clientMessageId,
+                requestFingerprint: fingerprint,
+              },
+              select: messageSelect,
+            });
+            await tx.conversation.update({
+              where: { id: conversationId },
+              data: this.newMessageUpdate(message.createdAt),
+            });
+            return {
+              outcome: 'created' as const,
+              message,
+              familyId: access.conversation.familyId,
+            };
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        ),
+      );
+      if (result.outcome !== 'created') return result;
+      return {
+        ...result,
+        recipientUserIds: await this.messageRecipientUserIds(
+          conversationId,
+          result.familyId,
+          result.message.createdAt,
+        ),
+      };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const access = await this.getAccess(userId, conversationId);
+        if (!access) return { outcome: 'forbidden' as const };
+        const existing = await this.findClientMessage(
+          userId,
+          conversationId,
+          clientMessageId,
+        );
+        if (existing) return this.reuseOutcome(existing, fingerprint, access);
+      }
+      throw error;
+    }
+  }
+
+  private async canShareLocation(
+    userId: string,
+    familyId: string,
+    db: Prisma.TransactionClient | PrismaService,
+  ) {
+    const [membership, settings] = await Promise.all([
+      db.familyMember.findFirst({
+        where: {
+          familyId,
+          userId,
+          status: 'accepted',
+          locationSharingEnabled: true,
+          family: { status: 'active' },
+        },
+        select: { id: true },
+      }),
+      db.userSetting.findUnique({
+        where: { userId },
+        select: { locationSharingEnabled: true },
+      }),
+    ]);
+    return !!membership && settings?.locationSharingEnabled === true;
+  }
+
+  async currentSharedLocation(userId: string, messageId: string) {
+    const message = await this.visibleMessage(userId, messageId);
+    if (!message || message.type !== 'location') return null;
+    if (
+      !message.locationExpiresAt ||
+      message.locationStoppedAt ||
+      message.locationExpiresAt <= new Date()
+    ) {
+      return { active: false as const };
+    }
+    const access = await this.getAccess(userId, message.conversationId);
+    if (
+      !access ||
+      !(await this.getAccess(message.senderUserId, message.conversationId)) ||
+      !(await this.canShareLocation(
+        message.senderUserId,
+        access.conversation.familyId,
+        this.prisma,
+      ))
+    )
+      return null;
+    // Re-check expiry and the stop marker in the coordinate query, so no
+    // coordinate payload can outlive the signed-in viewer's active session.
+    const rows = await this.prisma.$queryRaw<
+      {
+        latitude: number | null;
+        longitude: number | null;
+        recordedAt: Date | null;
+      }[]
+    >(Prisma.sql`
+      SELECT l.latitude::float8 AS latitude, l.longitude::float8 AS longitude, l.recorded_at AS "recordedAt"
+      FROM public.messages m
+      LEFT JOIN public.current_locations l ON l.user_id = m.sender_id
+        AND l.recorded_at >= m.created_at - INTERVAL '5 minutes'
+      JOIN public.conversations c ON c.id = m.conversation_id
+      JOIN public.families f ON f.id = c.family_id AND f.status = 'active'
+      JOIN public.conversation_members v ON v.conversation_id = c.id AND v.user_id = ${userId}::uuid AND v.is_active
+      JOIN public.family_members viewer ON viewer.family_id = f.id AND viewer.user_id = v.user_id AND viewer.status = 'accepted'
+      JOIN public.family_members author ON author.family_id = f.id AND author.user_id = m.sender_id
+        AND author.status = 'accepted' AND author.location_sharing_enabled
+      JOIN public.user_settings settings ON settings.user_id = m.sender_id AND settings.location_sharing_enabled
+      JOIN public.conversation_members sender ON sender.conversation_id = c.id AND sender.user_id = m.sender_id AND sender.is_active
+      WHERE m.id = ${messageId}::uuid AND m.message_type = 'location' AND m.created_at >= v.joined_at AND m.deleted_at IS NULL
+        AND (v.history_cleared_at IS NULL OR m.created_at >= v.history_cleared_at)
+        AND NOT EXISTS (
+          SELECT 1 FROM public.conversation_message_hides h
+          WHERE h.user_id = v.user_id AND h.message_id = m.id
+        )
+        AND m.location_expires_at > clock_timestamp() AND m.location_stopped_at IS NULL
+        AND (v.user_id = m.sender_id OR (
+          (NOT viewer.is_hired OR EXISTS (
+            SELECT 1 FROM public.family_member_care_scopes s
+            WHERE s.member_id = viewer.id AND s.target_member_id = author.id
+          ))
+          AND (NOT viewer.can_manage_care OR viewer.can_view_location IS DISTINCT FROM false OR f.owner_user_id = viewer.user_id)
+          AND (settings.location_visibility <> 'selected' OR EXISTS (
+            SELECT 1 FROM public.location_share_viewers p
+            WHERE p.owner_user_id = m.sender_id AND p.viewer_user_id = v.user_id
+          ))
+        ))
+    `);
+    const position = rows[0];
+    if (!position) return null;
+    return {
+      active: true as const,
+      expiresAt: message.locationExpiresAt,
+      position:
+        position.latitude === null || position.longitude === null
+          ? null
+          : position,
+    };
+  }
+
+  async stopLocationShare(userId: string, messageId: string) {
+    const message = await this.visibleMessage(userId, messageId);
+    if (
+      !message ||
+      message.type !== 'location' ||
+      message.senderUserId !== userId
+    )
+      return null;
+    await this.prisma.message.updateMany({
+      where: { id: messageId, senderUserId: userId, locationStoppedAt: null },
+      data: { locationStoppedAt: new Date() },
+    });
+    return this.prisma.message.findUnique({
+      where: { id: messageId },
+      select: messageSelect,
+    });
+  }
+
+  async searchMessages(
+    userId: string,
+    query: ChatSearchQueryDto,
+    cursor?: ChatCursor,
+  ) {
+    const literal = query.query.replace(/[\\%_]/g, '\\$&');
+    return this.prisma.$queryRaw<
+      {
+        id: string;
+        conversationId: string;
+        conversationTitle: string | null;
+        content: string;
+        senderName: string;
+        createdAt: Date;
+      }[]
+    >(Prisma.sql`
+      SELECT m.id, m.conversation_id AS "conversationId", c.title AS "conversationTitle",
+        m.content, p.full_name AS "senderName", m.created_at AS "createdAt"
+      FROM public.conversation_members cm
+      JOIN public.conversations c ON c.id = cm.conversation_id
+      JOIN public.families f ON f.id = c.family_id AND f.status = 'active'
+      JOIN public.family_members fm ON fm.family_id = f.id AND fm.user_id = cm.user_id AND fm.status = 'accepted'
+      JOIN public.messages m ON m.conversation_id = c.id AND m.created_at >= cm.joined_at
+      JOIN public.profiles p ON p.id = m.sender_id
+      WHERE cm.user_id = ${userId}::uuid AND cm.is_active AND cm.hidden_at IS NULL
+        AND (cm.history_cleared_at IS NULL OR m.created_at >= cm.history_cleared_at)
+        AND NOT EXISTS (
+          SELECT 1 FROM public.conversation_message_hides h
+          WHERE h.user_id = cm.user_id AND h.message_id = m.id
+        )
+        AND m.deleted_at IS NULL AND m.message_type = 'text'
+        AND m.content ILIKE ${'%' + literal + '%'}
+        ${cursor ? Prisma.sql`AND (m.created_at, m.id) < (${cursor.createdAt}, ${cursor.id}::uuid)` : Prisma.empty}
+      ORDER BY m.created_at DESC, m.id DESC LIMIT ${query.limit + 1}
+    `);
+  }
+
+  private newMessageUpdate(createdAt: Date): Prisma.ConversationUpdateInput {
+    return {
+      updatedAt: createdAt,
+      members: {
+        updateMany: {
+          where: { hiddenAt: { lt: createdAt } },
+          data: { hiddenAt: null },
+        },
+      },
+    };
+  }
+
+  private async lockConversation(tx: Prisma.TransactionClient, id: string) {
+    await tx.$queryRaw(
+      Prisma.sql`SELECT 1 FROM public.conversations WHERE id = ${id}::uuid FOR UPDATE`,
+    );
+  }
+
+  private async appendMembershipEvent(
+    tx: Prisma.TransactionClient,
+    conversationId: string,
+    memberUserId: string,
+    event: 'member_added' | 'member_left',
+    createdAt = new Date(),
+  ) {
+    const message = await tx.message.create({
+      data: {
+        conversationId,
+        senderUserId: memberUserId,
+        clientMessageId: randomUUID(),
+        requestFingerprint: createHash('sha256').update(event).digest('hex'),
+        type: 'system',
+        content: event,
+        createdAt,
+      },
+      select: messageSelect,
+    });
+    await tx.conversation.update({
+      where: { id: conversationId },
+      data: this.newMessageUpdate(message.createdAt),
+    });
+    return message;
+  }
+
   addGroupMember(
     actorUserId: string,
     conversationId: string,
     memberId: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await this.lockConversation(tx, conversationId);
       const managed = await this.getManagedGroup(
         actorUserId,
         conversationId,
@@ -313,7 +978,14 @@ export class ChatRepository {
           },
         });
       }
-      return { outcome: 'added' as const };
+      const message = await this.appendMembershipEvent(
+        tx,
+        conversationId,
+        target.userId,
+        'member_added',
+        now,
+      );
+      return { outcome: 'added' as const, message };
     });
   }
 
@@ -323,6 +995,7 @@ export class ChatRepository {
     memberId: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await this.lockConversation(tx, conversationId);
       const managed = await this.getManagedGroup(
         actorUserId,
         conversationId,
@@ -370,14 +1043,16 @@ export class ChatRepository {
       this.findClientMessage(userId, conversationId, dto.clientMessageId),
     ]);
     if (!access) return { outcome: 'forbidden' as const };
-    if (existing) return this.reuseOutcome(existing, fingerprint);
+    if (existing) return this.reuseOutcome(existing, fingerprint, access);
     if (dto.replyToMessageId) {
       // Only a live message the sender can see (sent after they joined).
       const target = await this.prisma.message.findFirst({
         where: {
           id: dto.replyToMessageId,
           conversationId,
-          createdAt: { gte: access.joinedAt },
+          ...visibleTo(userId),
+          createdAt: { gte: historyStart(access) },
+          type: { not: 'system' },
           deletedAt: null,
         },
         select: { id: true },
@@ -407,7 +1082,7 @@ export class ChatRepository {
           mediaDurationMs: type === 'audio' ? (dto.durationMs ?? null) : null,
           replyToMessageId: dto.replyToMessageId ?? null,
         },
-        select: messageSelect,
+        select: messageSelectFor(userId),
       });
     } catch (error) {
       // Lost a race with a retry of the same clientMessageId.
@@ -420,29 +1095,35 @@ export class ChatRepository {
           conversationId,
           dto.clientMessageId,
         );
-        if (raced) return this.reuseOutcome(raced, fingerprint);
+        if (raced) return this.reuseOutcome(raced, fingerprint, access);
       }
       throw error;
     }
     const [, recipientUserIds] = await Promise.all([
       this.prisma.conversation.update({
         where: { id: conversationId },
-        data: { updatedAt: message.createdAt },
+        data: this.newMessageUpdate(message.createdAt),
       }),
       this.messageRecipientUserIds(
         conversationId,
         access.conversation.familyId,
+        message.createdAt,
       ),
     ]);
-    return { outcome: 'created' as const, message, recipientUserIds };
+    return {
+      outcome: 'created' as const,
+      message: filterReply(message, access),
+      recipientUserIds,
+    };
   }
 
   private findClientMessage(
     userId: string,
     conversationId: string,
     clientMessageId: string,
+    db: PrismaService | Prisma.TransactionClient = this.prisma,
   ) {
-    return this.prisma.message.findUnique({
+    return db.message.findUnique({
       where: {
         conversationId_senderUserId_clientMessageId: {
           conversationId,
@@ -450,27 +1131,47 @@ export class ChatRepository {
           clientMessageId,
         },
       },
-      select: { ...messageSelect, requestFingerprint: true },
+      select: {
+        ...messageSelectFor(userId),
+        requestFingerprint: true,
+        privateHides: { where: { userId }, select: { userId: true }, take: 1 },
+      },
     });
   }
 
-  private reuseOutcome<T extends { requestFingerprint: string | null }>(
-    existing: T,
-    fingerprint: string,
-  ) {
-    return existing.requestFingerprint === fingerprint
-      ? { outcome: 'reused' as const, message: existing }
+  private reuseOutcome<
+    T extends {
+      requestFingerprint: string | null;
+      createdAt: Date;
+      replyTo: { createdAt: Date } | null;
+      privateHides?: unknown[];
+    },
+  >(existing: T, fingerprint: string, access: HistoryAccess) {
+    return !existing.privateHides?.length &&
+      existing.requestFingerprint === fingerprint &&
+      existing.createdAt >= historyStart(access)
+      ? { outcome: 'reused' as const, message: filterReply(existing, access) }
       : { outcome: 'conflict' as const };
   }
 
   private async messageRecipientUserIds(
     conversationId: string,
     familyId: string,
+    visibleAt?: Date,
   ) {
     const recipients = await this.prisma.conversationMember.findMany({
       where: {
         conversationId,
         isActive: true,
+        ...(visibleAt
+          ? {
+              joinedAt: { lte: visibleAt },
+              OR: [
+                { historyClearedAt: null },
+                { historyClearedAt: { lte: visibleAt } },
+              ],
+            }
+          : {}),
         profile: {
           family_members_family_members_user_idToprofiles: {
             some: {
@@ -490,6 +1191,8 @@ export class ChatRepository {
   async resolveConversationRecipients(
     conversationId: string,
     excludeUserId?: string,
+    joinedBy?: Date,
+    visibleMessageId?: string,
   ) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
@@ -500,7 +1203,19 @@ export class ChatRepository {
       where: {
         conversationId,
         isActive: true,
+        ...(joinedBy
+          ? {
+              joinedAt: { lte: joinedBy },
+              OR: [
+                { historyClearedAt: null },
+                { historyClearedAt: { lte: joinedBy } },
+              ],
+            }
+          : {}),
         profile: {
+          ...(visibleMessageId
+            ? { privateMessageHides: { none: { messageId: visibleMessageId } } }
+            : {}),
           family_members_family_members_user_idToprofiles: {
             some: {
               familyId: conversation.familyId,
@@ -521,29 +1236,51 @@ export class ChatRepository {
   async history(
     userId: string,
     conversationId: string,
-    query: ChatListQueryDto,
+    query: MessageHistoryQueryDto,
     cursor?: ChatCursor,
   ) {
     const access = await this.getAccess(userId, conversationId);
     if (!access) return { outcome: 'forbidden' as const };
+    if (query.around) {
+      const anchor = await this.prisma.message.findFirst({
+        where: {
+          id: query.around,
+          conversationId,
+          ...visibleTo(userId),
+          createdAt: { gte: historyStart(access) },
+          deletedAt: null,
+        },
+        select: { id: true, createdAt: true },
+      });
+      if (!anchor) return { outcome: 'anchor_not_found' as const };
+      cursor = anchor;
+    }
     const messages = await this.prisma.message.findMany({
       where: {
         conversationId,
-        createdAt: { gte: access.joinedAt },
+        ...visibleTo(userId),
+        createdAt: { gte: historyStart(access) },
         ...(cursor
           ? {
               OR: [
                 { createdAt: { lt: cursor.createdAt } },
-                { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+                {
+                  createdAt: cursor.createdAt,
+                  id: query.around ? { lte: cursor.id } : { lt: cursor.id },
+                },
               ],
             }
           : {}),
       },
-      select: messageSelect,
+      select: messageSelectFor(userId),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
     });
-    return { outcome: 'listed' as const, messages };
+    return {
+      outcome: 'listed' as const,
+      hiddenMessageVersion: access.hiddenMessageVersion,
+      messages: messages.map((message) => filterReply(message, access)),
+    };
   }
 
   /** Oldest first: the messages after [afterId] that the user may see. */
@@ -559,7 +1296,8 @@ export class ChatRepository {
       where: {
         id: afterId,
         conversationId,
-        createdAt: { gte: access.joinedAt },
+        ...visibleTo(userId),
+        createdAt: { gte: historyStart(access) },
       },
       select: { id: true, createdAt: true },
     });
@@ -567,17 +1305,22 @@ export class ChatRepository {
     const messages = await this.prisma.message.findMany({
       where: {
         conversationId,
-        createdAt: { gte: access.joinedAt },
+        ...visibleTo(userId),
+        createdAt: { gte: historyStart(access) },
         OR: [
           { createdAt: { gt: anchor.createdAt } },
           { createdAt: anchor.createdAt, id: { gt: anchor.id } },
         ],
       },
-      select: messageSelect,
+      select: messageSelectFor(userId),
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: limit + 1,
     });
-    return { outcome: 'listed' as const, messages };
+    return {
+      outcome: 'listed' as const,
+      hiddenMessageVersion: access.hiddenMessageVersion,
+      messages: messages.map((message) => filterReply(message, access)),
+    };
   }
 
   markRead(userId: string, conversationId: string, messageId: string) {
@@ -591,7 +1334,8 @@ export class ChatRepository {
         where: {
           id: messageId,
           conversationId,
-          createdAt: { gte: access.joinedAt },
+          ...visibleTo(userId),
+          createdAt: { gte: historyStart(access) },
         },
         select: { id: true, createdAt: true },
       });
@@ -638,7 +1382,8 @@ export class ChatRepository {
         where: {
           id: messageId,
           conversationId,
-          createdAt: { gte: access.joinedAt },
+          ...visibleTo(userId),
+          createdAt: { gte: historyStart(access) },
         },
         select: { id: true, createdAt: true },
       });
@@ -680,19 +1425,19 @@ export class ChatRepository {
 
   async setReaction(userId: string, messageId: string, emoji: string) {
     const msg = await this.prisma.message.findUnique({
-      where: { id: messageId },
+      where: { id: messageId, ...visibleTo(userId) },
       select: {
         id: true,
         conversationId: true,
         deletedAt: true,
         createdAt: true,
+        type: true,
       },
     });
     if (!msg) return { outcome: 'not_found' as const };
     const access = await this.getAccess(userId, msg.conversationId);
     if (!access) return { outcome: 'forbidden' as const };
-    // A message from before the user joined is hidden from them.
-    if (msg.createdAt < access.joinedAt) {
+    if (msg.type === 'system' || msg.createdAt < historyStart(access)) {
       return { outcome: 'not_found' as const };
     }
     if (msg.deletedAt) return { outcome: 'deleted' as const };
@@ -714,12 +1459,14 @@ export class ChatRepository {
 
   async removeReaction(userId: string, messageId: string) {
     const msg = await this.prisma.message.findUnique({
-      where: { id: messageId },
-      select: { id: true, conversationId: true },
+      where: { id: messageId, ...visibleTo(userId) },
+      select: { id: true, conversationId: true, createdAt: true, type: true },
     });
     if (!msg) return { outcome: 'not_found' as const };
     const access = await this.getAccess(userId, msg.conversationId);
     if (!access) return { outcome: 'forbidden' as const };
+    if (msg.type === 'system' || msg.createdAt < historyStart(access))
+      return { outcome: 'not_found' as const };
     await this.prisma.messageReaction.deleteMany({
       where: { messageId, userId },
     });
@@ -736,18 +1483,22 @@ export class ChatRepository {
 
   async unsendMessage(userId: string, messageId: string) {
     const msg = await this.prisma.message.findUnique({
-      where: { id: messageId },
+      where: { id: messageId, ...visibleTo(userId) },
       select: {
         id: true,
         conversationId: true,
         senderUserId: true,
         mediaUrl: true,
         deletedAt: true,
+        createdAt: true,
+        type: true,
       },
     });
     if (!msg) return { outcome: 'not_found' as const };
     const access = await this.getAccess(userId, msg.conversationId);
     if (!access) return { outcome: 'forbidden' as const };
+    if (msg.type === 'system' || msg.createdAt < historyStart(access))
+      return { outcome: 'not_found' as const };
     if (msg.senderUserId !== userId) return { outcome: 'not_sender' as const };
     if (msg.deletedAt) {
       return {
@@ -811,6 +1562,11 @@ export class ChatRepository {
       select: {
         id: true,
         joinedAt: true,
+        historyClearedAt: true,
+        isGroupAdmin: true,
+        hiddenMessageVersion: true,
+        pinnedAt: true,
+        mutedUntil: true,
         lastReadMessageId: true,
         lastReadMessageCreatedAt: true,
         lastReadAt: true,
@@ -822,10 +1578,29 @@ export class ChatRepository {
             familyId: true,
             type: true,
             title: true,
+            creator: { select: { id: true, fullName: true } },
+            family: {
+              select: {
+                ownerUserId: true,
+                members: {
+                  where: {
+                    userId,
+                    status: 'accepted',
+                    OR: [
+                      { canManageCare: true, isHired: false },
+                      { family: { ownerUserId: userId } },
+                    ],
+                  },
+                  select: { id: true },
+                  take: 1,
+                },
+              },
+            },
             createdAt: true,
             updatedAt: true,
             messages: {
-              select: messageSelect,
+              where: visibleTo(userId),
+              select: messageSelectFor(userId),
               orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
               take: 1,
             },
@@ -835,7 +1610,7 @@ export class ChatRepository {
     });
   }
 
-  private async getManagedGroup(
+  async getManagedGroup(
     actorUserId: string,
     conversationId: string,
     tx: Prisma.TransactionClient | PrismaService,
@@ -880,6 +1655,7 @@ export class ChatRepository {
       },
       select: {
         userId: true,
+        isGroupAdmin: true,
         joinedAt: true,
         lastReadMessageId: true,
         lastDeliveredMessageId: true,
@@ -895,7 +1671,8 @@ export class ChatRepository {
       where: {
         conversationId: access.conversation.id,
         senderUserId: { not: userId },
-        createdAt: { gte: access.joinedAt },
+        ...visibleTo(userId),
+        createdAt: { gte: historyStart(access) },
         // An unsent message no longer waits to be read.
         deletedAt: null,
         AND: [
@@ -936,7 +1713,12 @@ export class ChatRepository {
         )})
         AND m.sender_id <> ${userId}::uuid
         AND m.created_at >= cm.joined_at
+        AND (cm.history_cleared_at IS NULL OR m.created_at >= cm.history_cleared_at)
         AND m.deleted_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM public.conversation_message_hides h
+          WHERE h.user_id = cm.user_id AND h.message_id = m.id
+        )
         AND (m.message_type <> 'call' OR cl.status = 'missed')
         AND (
           cm.last_read_message_id IS NULL

@@ -669,14 +669,6 @@ export type DailyStatusReportOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type DailyStatusReportCreateNestedManyWithoutFamilyInput = {
   create?: Prisma.XOR<Prisma.DailyStatusReportCreateWithoutFamilyInput, Prisma.DailyStatusReportUncheckedCreateWithoutFamilyInput> | Prisma.DailyStatusReportCreateWithoutFamilyInput[] | Prisma.DailyStatusReportUncheckedCreateWithoutFamilyInput[]
   connectOrCreate?: Prisma.DailyStatusReportCreateOrConnectWithoutFamilyInput | Prisma.DailyStatusReportCreateOrConnectWithoutFamilyInput[]

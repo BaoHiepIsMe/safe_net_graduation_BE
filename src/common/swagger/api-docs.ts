@@ -183,6 +183,18 @@ export const profileDataSchema = {
   },
 };
 
+/** Push types the user turned off; the app's notification switches. */
+export const mutedPushCategoriesSchema = {
+  type: 'array',
+  uniqueItems: true,
+  items: {
+    type: 'string',
+    enum: ['emergency', 'location', 'reminders', 'messages', 'system'],
+  },
+  description:
+    'Loại push người dùng đã tắt. Thông báo vẫn có trong ứng dụng, chỉ không gửi push. SOS, té ngã, cuộc gọi và yêu cầu cần xử lý luôn được gửi.',
+};
+
 export const settingsDataSchema = {
   type: 'object',
   required: [
@@ -200,10 +212,12 @@ export const settingsDataSchema = {
     'theme',
     'quietHoursStart',
     'quietHoursEnd',
+    'mutedPushCategories',
     'updatedAt',
   ],
   properties: {
     userId: { type: 'string', format: 'uuid' },
+    mutedPushCategories: mutedPushCategoriesSchema,
     language: { type: 'string', enum: ['vi', 'en'] },
     pushNotificationsEnabled: { type: 'boolean' },
     smsNotificationsEnabled: { type: 'boolean' },

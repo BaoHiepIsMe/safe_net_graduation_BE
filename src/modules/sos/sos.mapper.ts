@@ -29,6 +29,9 @@ export function mapSosEvent(row: any, viewerUserId: string) {
       row.actorUserId === viewerUserId ? row.clientRequestId : null,
     status: row.status,
     actor: row.actor,
+    sourceDevice: row.device
+      ? { id: row.device.id, name: row.device.deviceName }
+      : null,
     message: row.note,
     location: {
       available: location !== null,
@@ -44,6 +47,24 @@ export function mapSosEvent(row: any, viewerUserId: string) {
     handledBy: row.handler ?? null,
     handledAt: row.handledAt ?? null,
   };
+}
+
+/**
+ * People an SOS alerted: family members who got it in the app, plus contacts
+ * outside the app texted by the sender's phone. Each person counts once.
+ */
+export function sosRecipientCount(row: {
+  actorUserId: string;
+  recipients?: Array<{ recipientUserId: string }>;
+  dispatches?: Array<{ phone: string }>;
+}) {
+  const users = new Set(
+    (row.recipients ?? [])
+      .map((r) => r.recipientUserId)
+      .filter((id) => id !== row.actorUserId),
+  );
+  const phones = new Set((row.dispatches ?? []).map((d) => d.phone));
+  return users.size + phones.size;
 }
 
 export interface SosDispatchRow {

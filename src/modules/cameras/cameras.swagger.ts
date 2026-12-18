@@ -14,8 +14,10 @@ export const cameraDataSchema = {
     'lastOnlineAt',
     'model',
     'fallDetectionEnabled',
+    'familyAlertsEnabled',
     'monitoredMemberIds',
     'hasConnectionConfiguration',
+    'hasLogin',
     'pairing',
     'createdAt',
     'updatedAt',
@@ -40,12 +42,18 @@ export const cameraDataSchema = {
     lastOnlineAt: { type: 'string', format: 'date-time', nullable: true },
     model: { type: 'string', maxLength: 64, nullable: true },
     fallDetectionEnabled: { type: 'boolean' },
+    familyAlertsEnabled: { type: 'boolean' },
     monitoredMemberIds: {
       type: 'array',
       maxItems: 5,
       items: { type: 'string', format: 'uuid' },
     },
     hasConnectionConfiguration: { type: 'boolean' },
+    hasLogin: {
+      type: 'boolean',
+      description:
+        'The gateway has a login for this gateway camera (never the login itself)',
+    },
     pairing: {
       type: 'object',
       nullable: true,
@@ -107,6 +115,11 @@ export const updateCameraBodySchema = {
   minProperties: 1,
   properties: {
     ...updatableProperties,
+    familyAlertsEnabled: {
+      type: 'boolean',
+      description:
+        'Send camera fall alerts to authorized recipients. Detection and history are independent.',
+    },
     connectionUrl: {
       ...createCameraBodySchema.properties.connectionUrl,
       nullable: true,
@@ -145,12 +158,37 @@ export const cameraConnectionBodySchema = {
 
 export const cameraRegistrationSchema = {
   type: 'object',
-  required: ['cameraId', 'streamPath', 'fallDetectionEnabled'],
+  required: ['cameraId', 'streamPath', 'fallDetectionEnabled', 'login'],
   properties: {
     cameraId: { type: 'string', format: 'uuid' },
     deviceId: { type: 'string' },
     streamPath: { type: 'string' },
     fallDetectionEnabled: { type: 'boolean' },
+    login: {
+      type: 'object',
+      nullable: true,
+      description: 'Camera login for the gateway; internal route only',
+      required: ['username', 'password'],
+      properties: {
+        username: { type: 'string' },
+        password: { type: 'string' },
+      },
+    },
+  },
+};
+
+export const cameraLoginBodySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['username', 'password'],
+  properties: {
+    username: { type: 'string', minLength: 1, maxLength: 64, example: 'admin' },
+    password: {
+      type: 'string',
+      minLength: 1,
+      maxLength: 128,
+      format: 'password',
+    },
   },
 };
 

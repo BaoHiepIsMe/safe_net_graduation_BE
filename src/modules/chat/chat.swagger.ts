@@ -20,7 +20,11 @@ export const chatMessageSchema = {
   properties: {
     id: { type: 'string', format: 'uuid' },
     conversationId: { type: 'string', format: 'uuid' },
-    type: { type: 'string', enum: ['text'] },
+    type: {
+      type: 'string',
+      enum: ['text', 'call', 'image', 'audio', 'location', 'system'],
+    },
+    groupEvent: { type: 'string', enum: ['member_added', 'member_left'] },
     content: { type: 'string' },
     sender: {
       type: 'object',
@@ -58,6 +62,8 @@ export const chatObjectSchema = {
     participants: { type: 'array', items: chatMemberSchema },
     latestMessage: { ...chatMessageSchema, nullable: true },
     unreadCount: { type: 'integer', minimum: 0 },
+    historyClearedAt: { type: 'string', format: 'date-time' },
+    hiddenMessageVersion: { type: 'integer', minimum: 0 },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' },
   },
@@ -118,6 +124,13 @@ export const messagePageSuccessSchema = {
   properties: {
     ...conversationPageSuccessSchema.properties,
     data: { type: 'array', items: chatMessageSchema },
+    pagination: {
+      ...cursorPaginationSchema,
+      properties: {
+        ...cursorPaginationSchema.properties,
+        hiddenMessageVersion: { type: 'integer', minimum: 0 },
+      },
+    },
   },
 };
 export const readCursorSuccessSchema = successSchema({

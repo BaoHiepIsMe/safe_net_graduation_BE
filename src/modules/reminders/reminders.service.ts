@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.service';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
@@ -18,6 +19,7 @@ import {
   ReminderListQueryDto,
   ReminderLogQueryDto,
   ReminderScheduleDto,
+  SnoozeReminderLogDto,
   UpdateReminderDto,
   UpcomingReminderQueryDto,
 } from './dto/reminder.dto';
@@ -53,9 +55,11 @@ const logCursorSchema = z
 
 @Injectable()
 export class RemindersService {
+  private readonly logger = new Logger(RemindersService.name);
   constructor(
     private readonly repository: RemindersRepository,
     private readonly events: ReminderEventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(userId: string, dto: CreateReminderDto) {
@@ -68,6 +72,7 @@ export class RemindersService {
       );
     }
     if (result.outcome === 'invalid_target') this.invalidTarget();
+    void this.events.emitAgendaChanged(result.reminder);
     return mapReminder(result.reminder);
   }
 
@@ -138,6 +143,7 @@ export class RemindersService {
     if (result.outcome === 'not_found') this.notFound();
     if (result.outcome === 'forbidden') this.outOfScope();
     if (result.outcome === 'invalid_target') this.invalidTarget();
+    void this.events.emitAgendaChanged(visible, result.reminder);
     return mapReminder(result.reminder);
   }
 
@@ -145,6 +151,8 @@ export class RemindersService {
     const result = await this.repository.deactivate(userId, reminderId);
     if (result.outcome === 'not_found') this.notFound();
     if (result.outcome === 'forbidden') this.outOfScope();
+    if (result.outcome === 'updated')
+      void this.events.emitAgendaChanged(result.reminder);
   }
 
   async logs(userId: string, reminderId: string, query: ReminderLogQueryDto) {
@@ -175,6 +183,44 @@ export class RemindersService {
     };
   }
 
+  async careAction(
+    userId: string,
+    logId: string,
+    action: 'resend' | 'complete',
+  ) {
+    const now = new Date();
+    const result = await this.repository.careAction(userId, logId, action, now);
+    if (result.outcome === 'not_found') this.notFound();
+    if (result.outcome === 'forbidden') this.outOfScope();
+    if (result.outcome === 'missed')
+      throw new BusinessRuleError(
+        ErrorCode.REMINDER_OCCURRENCE_CONFLICT,
+        'The occurrence is no longer awaiting confirmation',
+      );
+    if (result.outcome === 'cooldown')
+      throw new BusinessRuleError(
+        ErrorCode.REMINDER_RESEND_COOLDOWN,
+        'Wait one minute before sending another reminder',
+      );
+    if (result.outcome === 'resent') {
+      try {
+        await this.notifications.processReminderResend(result.request.id);
+        await this.repository.markResendProcessed(result.request.id);
+      } catch {
+        this.logger.warn('Reminder resend queued for retry');
+      }
+      return { requestedAt: result.request.createdAt };
+    }
+    if (result.outcome === 'completed') {
+      if (result.changed) await this.events.emitLogsUpdated([logId], now);
+      return mapReminderLog(result.log);
+    }
+    throw new NotFoundError(
+      'Reminder occurrence not found',
+      ErrorCode.REMINDER_LOG_NOT_FOUND,
+    );
+  }
+
   async complete(userId: string, logId: string, dto: CompleteReminderLogDto) {
     const now = new Date();
     const result = await this.repository.completeLog(
@@ -197,6 +243,26 @@ export class RemindersService {
     }
     if (result.changed) await this.events.emitLogsUpdated([logId], now);
     return mapReminderLog(result.log);
+  }
+
+  /** The recipient puts off a due reminder; it is pushed again later. */
+  async snooze(userId: string, logId: string, dto: SnoozeReminderLogDto) {
+    const now = new Date();
+    const sendAt = new Date(now.getTime() + dto.minutes * 60_000);
+    const result = await this.repository.snoozeLog(userId, logId, sendAt, now);
+    if (result.outcome === 'not_found') {
+      throw new NotFoundError(
+        'Reminder occurrence not found',
+        ErrorCode.REMINDER_LOG_NOT_FOUND,
+      );
+    }
+    if (result.outcome === 'missed') {
+      throw new BusinessRuleError(
+        ErrorCode.REMINDER_OCCURRENCE_CONFLICT,
+        'The occurrence is no longer awaiting confirmation',
+      );
+    }
+    return { remindAt: result.request.sendAt };
   }
 
   /**
@@ -290,6 +356,11 @@ export class RemindersService {
       description: string | null;
       reminderType: string | null;
       priority: string;
+      scheduleType: string;
+      timezone: string;
+      startAt: Date;
+      endAt: Date | null;
+      scheduleRule: unknown;
     },
     member: {
       id: string;
@@ -311,6 +382,7 @@ export class RemindersService {
       description: reminder.description,
       reminderType: reminder.reminderType,
       priority: reminder.priority,
+      schedule: storedScheduleToDto(reminder),
       scheduledAt,
       status: state.status,
       completedAt: state.completedAt,

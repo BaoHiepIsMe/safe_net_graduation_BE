@@ -94,6 +94,43 @@ describe('NotificationsRepository message integration', () => {
     ).toHaveLength(2);
   });
 
+  it.each([
+    ['image', '📷 Photo', '📷 Ảnh'],
+    ['audio', '🎤 Voice message', '🎤 Tin nhắn thoại'],
+    ['text', 'Mẹ về rồi', 'Mẹ về rồi'],
+  ])(
+    'localizes %s labels per recipient and preserves names and text',
+    async (type, en, vi) => {
+      const { repository, tx } = setup({
+        recipients: ['en', 'vi'].map((language) => ({
+          userId: language,
+          profile: { UserSetting: { language }, Device: [] },
+        })),
+      });
+      tx.message.findFirst.mockResolvedValue({
+        id: MESSAGE,
+        conversationId: CONVERSATION,
+        senderUserId: SENDER,
+        type,
+        content: 'Mẹ về rồi',
+        createdAt: new Date(),
+        sender: { fullName: 'Mẹ' },
+        conversation: { familyId: FAMILY, type: 'group', title: 'Nhà mình' },
+      });
+      await repository.createFromMessage(MESSAGE);
+      expect(tx.notification.create.mock.calls[0][0].data).toMatchObject({
+        recipient_user_id: 'en',
+        title: 'Mẹ · Nhà mình',
+        message: en,
+      });
+      expect(tx.notification.create.mock.calls[1][0].data).toMatchObject({
+        recipient_user_id: 'vi',
+        title: 'Mẹ · Nhà mình',
+        message: vi,
+      });
+    },
+  );
+
   it('never pushes a message that was already unsent', async () => {
     const { repository, tx } = setup();
     tx.message.findFirst.mockResolvedValue(null);

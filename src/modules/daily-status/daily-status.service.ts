@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { DailyStatusAiService } from './daily-status-ai.service';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
@@ -10,11 +11,13 @@ import {
 } from '../../common/errors/app.error';
 import { isEffectiveCareRecipient, isMinor } from '../../common/utils/age.util';
 import {
+  hasCareHistory,
   HiredScopeActor,
   isWithinHiredScope,
 } from '../families/care-scope.util';
 import { DailyStatusRepository } from './daily-status.repository';
 import { dailyStatusWindow } from './daily-status-window';
+import { formatLocalDate, localPartsAt } from '../reminders/reminder-schedule';
 import type {
   DailyStatusHistoryQueryDto,
   DailyStatusSummary,
@@ -30,7 +33,11 @@ const cursorSchema = z
 
 @Injectable()
 export class DailyStatusService {
-  constructor(private readonly repository: DailyStatusRepository) {}
+  private readonly logger = new Logger(DailyStatusService.name);
+  constructor(
+    private readonly repository: DailyStatusRepository,
+    private readonly ai?: DailyStatusAiService,
+  ) {}
 
   async generate(
     familyId: string,
@@ -56,7 +63,52 @@ export class DailyStatusService {
       window.dayStart,
       window.dayEnd,
     );
+    // Run only once, outside the serializable transaction and after persistence.
+    if (result.outcome === 'created' && this.ai) {
+      const summary = dailyStatusSummarySchema.parse(result.report.summary);
+      const analysis = await this.ai.summarize({
+        reminders: summary.reminders,
+        live: false,
+        usageSeconds:
+          summary.availability.phoneUsage === 'available'
+            ? summary.phoneUsage.totalUsageSeconds
+            : null,
+        limitMinutes: summary.limitMinutes ?? null,
+      });
+      if (analysis) {
+        try {
+          await this.repository.saveAnalysis(
+            result.report.id,
+            summary,
+            analysis,
+          );
+        } catch {
+          this.logger.warn('Daily report saved without optional analysis');
+        }
+      }
+    }
     return result;
+  }
+
+  async analyzeToday(
+    userId: string,
+    familyId: string,
+    memberId: string,
+    timezone: string,
+  ) {
+    const report = await this.today(userId, familyId, memberId, timezone);
+    const analysis = report.reminderSummary
+      ? await this.ai?.summarize({
+          reminders: report.reminderSummary,
+          live: true,
+          usageSeconds:
+            report.dataAvailability.phoneUsage === 'available'
+              ? (report.phoneUsageSummary?.totalUsageSeconds ?? null)
+              : null,
+          limitMinutes: report.phoneUsageLimit?.dailyLimitMinutes ?? null,
+        })
+      : null;
+    return { ...report, analysis: analysis ?? null };
   }
 
   async ownHistory(userId: string, query: DailyStatusHistoryQueryDto) {
@@ -77,13 +129,7 @@ export class DailyStatusService {
       memberId,
       familyId,
     );
-    if (
-      !subject ||
-      !isEffectiveCareRecipient({
-        isCareRecipient: subject.isCareRecipient,
-        dateOfBirth: subject.profile?.dateOfBirth,
-      })
-    ) {
+    if (!subject || !hasCareHistory(subject)) {
       this.denied();
     }
     if (subject.userId !== userId) {
@@ -103,6 +149,43 @@ export class DailyStatusService {
   async detail(userId: string, reportId: string) {
     const report = await this.repository.findAccessReport(reportId);
     if (!report) this.notFound();
+    return this.authorizedDetail(userId, report);
+  }
+
+  async today(
+    userId: string,
+    familyId: string,
+    memberId: string,
+    timezone: string,
+    now = new Date(),
+  ) {
+    const subject = await this.repository.findCurrentSubject(
+      memberId,
+      familyId,
+    );
+    if (!subject) this.denied();
+    if (subject.userId !== userId) {
+      const viewer = await this.repository.findCurrentMembership(
+        userId,
+        familyId,
+      );
+      if (!this.canViewerManage(viewer, memberId)) this.denied();
+    }
+    const reportDate = formatLocalDate(localPartsAt(now, timezone));
+    const { dayStart } = dailyStatusWindow(reportDate, timezone);
+    const report = await this.repository.currentDay(
+      familyId,
+      memberId,
+      timezone,
+      reportDate,
+      dayStart,
+      now,
+    );
+    if (!report) this.denied();
+    return this.authorizedDetail(userId, report);
+  }
+
+  private async authorizedDetail(userId: string, report: any) {
     const parsed = dailyStatusSummarySchema.safeParse(report.summary);
     if (!parsed.success) {
       throw new AppError(
@@ -129,17 +212,22 @@ export class DailyStatusService {
       !this.canViewerManage(viewer, report.member.id) ||
       report.family.status !== 'active' ||
       report.member.status !== 'accepted' ||
-      !isEffectiveCareRecipient({
-        isCareRecipient: report.member.isCareRecipient,
-        dateOfBirth: report.member.profile?.dateOfBirth,
-      })
+      !hasCareHistory(report.member)
     ) {
       this.denied();
     }
 
-    // The subject is a care recipient the viewer canManage: their own sharing
-    // switches cannot hide location parts from the report.
-    const locationAllowed = viewer.locationSharingEnabled !== false;
+    // A peer manager's location still follows their own sharing settings.
+    const locationAllowed =
+      viewer.locationSharingEnabled !== false &&
+      (viewer.canViewLocation !== false ||
+        viewer.family?.ownerUserId === userId) &&
+      (isEffectiveCareRecipient(report.member) ||
+        (await this.repository.peerSharesLocation(
+          report.familyId,
+          report.member.id,
+          userId,
+        )));
     const sosAllowed =
       (await this.repository.countSosNotAuthorizedForViewer(report, userId)) ===
       0;
@@ -191,7 +279,7 @@ export class DailyStatusService {
     };
   }
 
-  private mapDetail(
+  private async mapDetail(
     report: any,
     summary: DailyStatusSummary,
     access: Record<
@@ -214,6 +302,30 @@ export class DailyStatusService {
       dayStart: report.dayStart,
       dayEnd: report.dayEnd,
       schemaVersion: report.schemaVersion,
+      isLive: report.isLive === true,
+      analysis:
+        access.reminders &&
+        (access.phoneUsage ||
+          summary.availability.phoneUsage === 'not_applicable')
+          ? (summary.analysis ?? null)
+          : null,
+      fallCount: summary.fallCount ?? null,
+      phoneUsageLimit:
+        access.phoneUsage &&
+        isMinor(report.member?.profile?.dateOfBirth) &&
+        (report.isLive || summary.limitMinutes !== undefined)
+          ? {
+              dailyLimitMinutes:
+                summary.limitMinutes !== undefined
+                  ? summary.limitMinutes
+                  : await this.repository.currentPhoneLimit(
+                      report.familyId,
+                      report.memberId,
+                    ),
+              basis: report.isLive ? 'current' : 'snapshot',
+              asOf: report.dayEnd.toISOString(),
+            }
+          : null,
       dataAvailability: availability,
       locationSummary: access.location ? summary.location : null,
       geofenceSummary: access.geofence ? summary.geofence : null,

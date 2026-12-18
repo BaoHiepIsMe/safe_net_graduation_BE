@@ -11,6 +11,7 @@ export const sosContactDataSchema = {
     'phone',
     'priority',
     'isActive',
+    'relationship',
     'linkedUser',
     'createdAt',
     'updatedAt',
@@ -21,6 +22,11 @@ export const sosContactDataSchema = {
     phone: { type: 'string', maxLength: 16 },
     priority: { type: 'integer', minimum: 1, maximum: 100 },
     isActive: { type: 'boolean' },
+    relationship: {
+      type: 'string',
+      enum: ['family', 'doctor', 'neighbor', 'other'],
+      nullable: true,
+    },
     linkedUser: {
       type: 'object',
       nullable: true,
@@ -55,6 +61,15 @@ export const sosEventDataSchema = {
   properties: {
     id: { type: 'string', format: 'uuid' },
     clientRequestId: nullableUuid,
+    sourceDevice: {
+      type: 'object',
+      nullable: true,
+      description: 'Chỉ định danh và tên hiển thị của thiết bị phát SOS.',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        name: { type: 'string', nullable: true },
+      },
+    },
     status: { type: 'string', enum: ['active', 'resolved', 'cancelled'] },
     actor: {
       type: 'object',
@@ -152,6 +167,11 @@ export const createSosContactBodySchema = {
     phone: { type: 'string', minLength: 8, maxLength: 30 },
     contactUserId: nullableUuid,
     priority: { type: 'integer', minimum: 1, maximum: 100, default: 1 },
+    relationship: {
+      type: 'string',
+      enum: ['family', 'doctor', 'neighbor', 'other'],
+      nullable: true,
+    },
   },
 };
 
@@ -221,7 +241,27 @@ export const sosHistorySuccessSchema = {
   required: ['success', 'data', 'pagination'],
   properties: {
     success: { type: 'boolean' },
-    data: { type: 'array', items: sosEventDataSchema },
+    data: {
+      type: 'array',
+      items: {
+        allOf: [
+          sosEventDataSchema,
+          {
+            type: 'object',
+            required: ['recipientCount'],
+            properties: {
+              recipientCount: {
+                type: 'integer',
+                minimum: 0,
+                description:
+                  'Số người được báo: thành viên nhận trong app và liên hệ ' +
+                  'ngoài app được nhắn SMS. Mỗi người tính một lần.',
+              },
+            },
+          },
+        ],
+      },
+    },
     pagination: {
       type: 'object',
       required: ['limit', 'nextCursor', 'hasMore'],
@@ -229,6 +269,18 @@ export const sosHistorySuccessSchema = {
         limit: { type: 'integer', minimum: 1, maximum: 100 },
         nextCursor: { type: 'string', nullable: true },
         hasMore: { type: 'boolean' },
+      },
+    },
+    summary: {
+      type: 'object',
+      description:
+        'Chỉ có ở trang đầu (không có cursor). Đếm theo scope, bỏ qua status.',
+      required: ['total', 'active', 'resolved', 'cancelled'],
+      properties: {
+        total: { type: 'integer', minimum: 0 },
+        active: { type: 'integer', minimum: 0 },
+        resolved: { type: 'integer', minimum: 0 },
+        cancelled: { type: 'integer', minimum: 0 },
       },
     },
   },
@@ -362,10 +414,31 @@ export const reportSosDispatchesBodySchema = {
     'alert-targets hiện tại bị bỏ qua và đếm vào ignored.',
 };
 
-export const sosDispatchListSuccessSchema = successSchema({
-  type: 'array',
-  items: sosDispatchSchema,
-});
+export const sosDispatchListSuccessSchema = {
+  type: 'object',
+  required: ['success', 'data', 'pushDeliveries'],
+  properties: {
+    success: { type: 'boolean' },
+    data: { type: 'array', items: sosDispatchSchema },
+    pushDeliveries: {
+      type: 'array',
+      description:
+        'Kết quả audit FCM của người nhận còn quyền truy cập. sent nghĩa là FCM chấp nhận, không phải đã đọc.',
+      items: {
+        type: 'object',
+        properties: {
+          targetUserId: { type: 'string', format: 'uuid' },
+          targetName: { type: 'string', nullable: true },
+          status: {
+            type: 'string',
+            enum: ['sent', 'pending', 'failed', 'unavailable'],
+          },
+          attemptedAt: { type: 'string', format: 'date-time' },
+        },
+      },
+    },
+  },
+};
 
 export const sosDispatchReportSuccessSchema = {
   type: 'object',

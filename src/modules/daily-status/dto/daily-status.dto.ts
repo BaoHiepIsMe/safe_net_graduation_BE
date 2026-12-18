@@ -37,12 +37,37 @@ export const dailyStatusHistoryQuerySchema = z
   })
   .strict();
 
+export const dailyStatusTodayQuerySchema = z
+  .object({
+    timezone: z
+      .string()
+      .trim()
+      .min(1)
+      .max(100)
+      .refine((value) => {
+        try {
+          new Intl.DateTimeFormat('en-US', { timeZone: value }).format();
+          return true;
+        } catch {
+          return false;
+        }
+      }, 'Invalid IANA timezone')
+      .default('UTC'),
+  })
+  .strict();
+export type DailyStatusTodayQueryDto = z.infer<
+  typeof dailyStatusTodayQuerySchema
+>;
+
 const availabilitySchema = z.enum(['available', 'no_data']);
 const nonnegativeInteger = z.number().int().nonnegative();
 
 export const dailyStatusSummarySchema = z
   .object({
     schemaVersion: z.literal(1),
+    limitMinutes: nonnegativeInteger.nullable().optional(),
+    analysis: z.string().trim().min(1).max(900).optional(),
+    fallCount: nonnegativeInteger.optional(),
     availability: z
       .object({
         location: availabilitySchema,
@@ -76,6 +101,11 @@ export const dailyStatusSummarySchema = z
         missedCount: nonnegativeInteger,
         // Absent in summaries stored before reminders could be completed.
         completedCount: nonnegativeInteger.optional(),
+        onTimeCount: nonnegativeInteger.optional(),
+        lateCount: nonnegativeInteger.optional(),
+        averageDelayMinutes: nonnegativeInteger.optional(),
+        previousWeekCount: nonnegativeInteger.optional(),
+        previousWeekCompleted: nonnegativeInteger.optional(),
       })
       .strict(),
     phoneUsage: z

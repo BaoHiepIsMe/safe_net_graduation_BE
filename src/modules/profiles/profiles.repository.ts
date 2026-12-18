@@ -102,6 +102,7 @@ export class ProfilesRepository {
       darkMode: theme === undefined ? undefined : theme === 'dark',
       quietHoursStart: this.toDatabaseTime(dto.quietHoursStart),
       quietHoursEnd: this.toDatabaseTime(dto.quietHoursEnd),
+      mutedPushCategories: dto.mutedPushCategories,
     };
 
     return this.prisma.userSetting.upsert({

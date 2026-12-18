@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { isMinor, isUnder13 } from '../../../common/utils/age.util';
+import { isMinor, uiModeAfterDobChange } from '../../../common/utils/age.util';
 import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { DOB_CHANGE_TRANSACTION_RETRY_LIMIT } from './dob-change.constants';
@@ -11,10 +11,11 @@ export const safeDobRequestSelect = {
   status: true,
   requestedDateOfBirth: true,
   previousDateOfBirth: true,
+  rejectionReason: true,
   expiresAt: true,
   decidedAt: true,
   createdAt: true,
-  user: { select: { fullName: true } },
+  user: { select: { fullName: true, avatarUrl: true, gender: true } },
   decider: { select: { fullName: true } },
 } as const;
 
@@ -31,6 +32,46 @@ export type DecideOutcome =
 export class DobChangeRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * The oldest active family [viewerId] and [userId] are both accepted in:
+   * the requester's membership there and the viewer's member id.
+   */
+  async sharedFamily(viewerId: string, userId: string) {
+    const row = await this.prisma.familyMember.findFirst({
+      where: {
+        userId,
+        status: 'accepted',
+        family: {
+          status: 'active',
+          members: { some: { userId: viewerId, status: 'accepted' } },
+        },
+      },
+      select: {
+        id: true,
+        familyId: true,
+        familyLabel: true,
+        family: {
+          select: {
+            members: {
+              where: { userId: viewerId, status: 'accepted' },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        },
+      },
+      orderBy: [{ acceptedAt: 'asc' }, { id: 'asc' }],
+    });
+    const viewerMemberId = row?.family.members[0]?.id;
+    if (!row || !viewerMemberId) return null;
+    return {
+      familyId: row.familyId,
+      memberId: row.id,
+      familyLabel: row.familyLabel,
+      viewerMemberId,
+    };
+  }
+
   async reviewerIds(userId: string): Promise<string[]> {
     return (await findDobReviewers(this.prisma, userId)).reviewerIds;
   }
@@ -39,10 +80,32 @@ export class DobChangeRepository {
   async otherAdultsByFamily(userId: string, now: Date) {
     const memberships = await this.prisma.familyMember.findMany({
       where: { userId, status: 'accepted', family: { status: 'active' } },
-      select: { familyId: true },
+      select: {
+        id: true,
+        familyId: true,
+        familyLabel: true,
+        displayName: true,
+        profile: { select: { fullName: true, avatarUrl: true } },
+        family: { select: { familyName: true } },
+      },
     });
-    const result: Array<{ familyId: string; userIds: string[] }> = [];
-    for (const { familyId } of memberships) {
+    const result: Array<{
+      familyId: string;
+      memberId: string;
+      familyName: string;
+      familyLabel: string;
+      memberName: string | null;
+      memberAvatarUrl: string | null;
+      userIds: string[];
+    }> = [];
+    for (const {
+      id,
+      familyId,
+      family,
+      familyLabel,
+      displayName,
+      profile,
+    } of memberships) {
       const members = await this.prisma.familyMember.findMany({
         where: { familyId, status: 'accepted', userId: { not: userId } },
         select: { userId: true, profile: { select: { dateOfBirth: true } } },
@@ -50,7 +113,16 @@ export class DobChangeRepository {
       const userIds = members
         .filter((m) => !isMinor(m.profile.dateOfBirth, now))
         .map((m) => m.userId);
-      if (userIds.length > 0) result.push({ familyId, userIds });
+      if (userIds.length > 0)
+        result.push({
+          familyId,
+          memberId: id,
+          familyName: family.familyName,
+          familyLabel,
+          memberName: displayName ?? profile.fullName,
+          memberAvatarUrl: profile.avatarUrl,
+          userIds,
+        });
     }
     return result;
   }
@@ -111,6 +183,7 @@ export class DobChangeRepository {
     reviewerId: string,
     approve: boolean,
     now: Date,
+    reason?: string,
   ): Promise<DecideOutcome> {
     return this.serializable(async (tx) => {
       const request = await tx.profileChangeRequest.findUnique({
@@ -132,13 +205,21 @@ export class DobChangeRepository {
         return { outcome: 'closed' as const };
       }
       if (approve) {
+        const current = await tx.profile.findUnique({
+          where: { id: request.userId },
+          select: { uiMode: true },
+        });
+        // Under 13 uses the kid interface; 13 or older leaves it.
+        const uiMode = uiModeAfterDobChange(
+          current?.uiMode,
+          request.requestedDateOfBirth,
+          now,
+        );
         await tx.profile.update({
           where: { id: request.userId },
           data: {
             dateOfBirth: request.requestedDateOfBirth,
-            ...(isUnder13(request.requestedDateOfBirth, now)
-              ? { uiMode: 'kid' }
-              : {}),
+            ...(uiMode ? { uiMode } : {}),
           },
         });
       }
@@ -146,6 +227,7 @@ export class DobChangeRepository {
         where: { id },
         data: {
           status: approve ? 'approved' : 'rejected',
+          rejectionReason: approve ? null : reason?.trim() || null,
           decidedBy: reviewerId,
           decidedAt: now,
           updatedAt: now,

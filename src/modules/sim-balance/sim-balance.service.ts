@@ -38,6 +38,10 @@ export class SimBalanceService {
     const result = await this.repository.recordCheck(userId, {
       checkedOn: dto.checkedOn,
       deviceId: dto.deviceId,
+      checkedAt: dto.checkedAt,
+      simSlot: dto.simSlot,
+      carrierName: dto.carrierName,
+      ussdCode: dto.ussdCode,
       status,
       balanceVnd: reading?.balanceVnd ?? null,
       source: reading?.source ?? null,

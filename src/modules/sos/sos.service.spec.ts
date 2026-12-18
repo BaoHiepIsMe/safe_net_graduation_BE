@@ -45,10 +45,18 @@ describe('SosService', () => {
         .fn()
         .mockResolvedValue({ outcome: 'created', event: event() }),
       listHistory: jest.fn().mockResolvedValue([]),
+      countHistory: jest.fn().mockResolvedValue({
+        total: 0,
+        active: 0,
+        resolved: 0,
+        cancelled: 0,
+      }),
       findAuthorized: jest.fn().mockResolvedValue(event()),
       transition: jest.fn(),
       updateLocation: jest.fn(),
       listAuthorizedRecipientIds: jest.fn().mockResolvedValue([RECIPIENT]),
+      listEventIdsMissingNotifications: jest.fn().mockResolvedValue([]),
+      findForRealtime: jest.fn().mockResolvedValue(event()),
     };
     let createdNotifications: Array<{ recipientUserId: string }> = [];
     const notifications = {
@@ -86,7 +94,14 @@ describe('SosService', () => {
   }
 
   it('derives the actor from authentication, persists first, then notifies private recipients', async () => {
-    const { repository, notifications, realtime, service } = setup();
+    const {
+      repository,
+      notifications,
+      realtime,
+      service,
+      setCreatedNotifications,
+    } = setup();
+    setCreatedNotifications([{ recipientUserId: RECIPIENT }]);
     const result = await service.trigger(ACTOR, {
       clientRequestId: REQUEST,
       message: 'Please help',
@@ -107,6 +122,17 @@ describe('SosService', () => {
     );
     expect(realtime.emitToUser.mock.calls[0][2]).not.toHaveProperty('location');
     expect(result.location).toMatchObject({ available: true, latitude: 10.7 });
+  });
+
+  it('does not broadcast to someone who lost access before the notification write', async () => {
+    const { realtime, service } = setup();
+    await service.trigger(ACTOR, { clientRequestId: REQUEST });
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      ACTOR,
+      'sos.created',
+      expect.objectContaining({ id: EVENT }),
+    );
   });
 
   it('keeps the idempotency fingerprint independent of the GPS fix', async () => {
@@ -153,7 +179,8 @@ describe('SosService', () => {
   });
 
   it('exposes pressedAt and the acknowledgement on the incident', async () => {
-    const { repository, realtime, service } = setup();
+    const { repository, realtime, service, setCreatedNotifications } = setup();
+    setCreatedNotifications([{ recipientUserId: RECIPIENT }]);
     const pressedAt = new Date('2026-08-30T23:50:00.000Z');
     const handler = { id: RECIPIENT, fullName: 'Recipient', avatarUrl: null };
     repository.trigger.mockResolvedValue({
@@ -367,16 +394,53 @@ describe('SosService', () => {
   it('uses bounded owner history with opaque cursor validation', async () => {
     const { repository, service } = setup();
     repository.listHistory.mockResolvedValue([event()]);
-    const result = await service.history(ACTOR, { limit: 20 });
+    const result = await service.history(ACTOR, { limit: 20, scope: 'mine' });
     expect(repository.listHistory).toHaveBeenCalledWith(
       ACTOR,
-      { limit: 20 },
+      { limit: 20, scope: 'mine' },
       undefined,
     );
     expect(result.data).toHaveLength(1);
     await expect(
-      service.history(ACTOR, { limit: 20, cursor: 'bad' }),
+      service.history(ACTOR, { limit: 20, scope: 'mine', cursor: 'bad' }),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('counts the scope on the first page only and who each SOS alerted', async () => {
+    const { repository, service } = setup();
+    const summary = { total: 3, active: 0, resolved: 2, cancelled: 1 };
+    repository.countHistory.mockResolvedValue(summary);
+    repository.listHistory.mockResolvedValue([
+      event({
+        recipients: [
+          { recipientUserId: ACTOR },
+          { recipientUserId: RECIPIENT },
+        ],
+        // Two texts to one phone (round 2) are one person.
+        dispatches: [
+          { phone: '+84912345678' },
+          { phone: '+84912345678' },
+          { phone: '+84903778889' },
+        ],
+      }),
+      event({ id: 'other', triggeredAt: new Date(at.getTime() - 1000) }),
+    ]);
+
+    const first = await service.history(ACTOR, { limit: 1, scope: 'all' });
+
+    expect(repository.countHistory).toHaveBeenCalledWith(ACTOR, 'all');
+    expect(first.summary).toEqual(summary);
+    expect(first.data[0].recipientCount).toBe(3);
+    expect(first.pagination.hasMore).toBe(true);
+
+    repository.countHistory.mockClear();
+    const next = await service.history(ACTOR, {
+      limit: 1,
+      scope: 'all',
+      cursor: first.pagination.nextCursor!,
+    });
+    expect(repository.countHistory).not.toHaveBeenCalled();
+    expect(next).not.toHaveProperty('summary');
   });
 
   it('keeps emergency contact operations owner-scoped with stable errors', async () => {
@@ -400,5 +464,89 @@ describe('SosService', () => {
     await expect(
       service.deleteContact(RECIPIENT, CONTACT),
     ).rejects.toBeInstanceOf(AppError);
+  });
+
+  describe('repairMissingNotifications', () => {
+    const now = new Date('2026-12-14T10:00:00.000Z');
+
+    it('checks the last 30 minutes first, leaving 30 seconds for the request', async () => {
+      const { repository, service } = setup();
+      await service.repairMissingNotifications(now);
+      expect(repository.listEventIdsMissingNotifications).toHaveBeenCalledWith(
+        new Date('2026-12-14T09:30:00.000Z'),
+        new Date('2026-12-14T09:59:30.000Z'),
+        20,
+        undefined,
+      );
+    });
+
+    it.each(['resolved', 'cancelled'])(
+      'skips SOS already %s after the scan',
+      async (status) => {
+        const { repository, service, notifications, realtime } = setup();
+        repository.listEventIdsMissingNotifications.mockResolvedValue([EVENT]);
+        repository.findForRealtime.mockResolvedValue(event({ status }));
+        expect(await service.repairMissingNotifications(now)).toBe(0);
+        expect(notifications.processSosEvent).not.toHaveBeenCalled();
+        expect(realtime.emitToUser).not.toHaveBeenCalled();
+      },
+    );
+
+    it('stores the missing notifications and sends sos.created only to the recipients stored now', async () => {
+      const {
+        repository,
+        notifications,
+        realtime,
+        setCreatedNotifications,
+        service,
+      } = setup();
+      repository.listEventIdsMissingNotifications.mockResolvedValue([EVENT]);
+      setCreatedNotifications([{ recipientUserId: RECIPIENT }]);
+
+      await expect(service.repairMissingNotifications(now)).resolves.toBe(1);
+
+      expect(notifications.processSosEvent).toHaveBeenCalledWith(
+        EVENT,
+        expect.any(Function),
+      );
+      expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+      expect(realtime.emitToUser).toHaveBeenCalledWith(
+        RECIPIENT,
+        'sos.created',
+        expect.objectContaining({ id: EVENT, status: 'active' }),
+      );
+    });
+
+    it('sends no realtime event when another instance already stored them', async () => {
+      const { repository, realtime, service } = setup();
+      repository.listEventIdsMissingNotifications.mockResolvedValue([EVENT]);
+
+      await expect(service.repairMissingNotifications(now)).resolves.toBe(0);
+      expect(realtime.emitToUser).not.toHaveBeenCalled();
+    });
+
+    it('keeps going after one incident fails and skips a deleted one', async () => {
+      const { repository, notifications, setCreatedNotifications, service } =
+        setup();
+      const other = '66666666-6666-4666-8666-666666666666';
+      const gone = '77777777-7777-4777-8777-777777777777';
+      repository.listEventIdsMissingNotifications.mockResolvedValue([
+        EVENT,
+        gone,
+        other,
+      ]);
+      repository.findForRealtime.mockImplementation((id: string) =>
+        Promise.resolve(id === gone ? null : event({ id })),
+      );
+      setCreatedNotifications([{ recipientUserId: RECIPIENT }]);
+      notifications.processSosEvent.mockRejectedValueOnce(new Error('db down'));
+
+      await expect(service.repairMissingNotifications(now)).resolves.toBe(1);
+      expect(notifications.processSosEvent).toHaveBeenCalledTimes(2);
+      expect(notifications.processSosEvent).not.toHaveBeenCalledWith(
+        gone,
+        expect.anything(),
+      );
+    });
   });
 });

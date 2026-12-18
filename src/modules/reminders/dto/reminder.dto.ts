@@ -3,6 +3,9 @@ import {
   REMINDER_DEFAULT_LIMIT,
   REMINDER_MAX_LIMIT,
   REMINDER_PRIORITIES,
+  REMINDER_SNOOZE_DEFAULT_MINUTES,
+  REMINDER_SNOOZE_MAX_MINUTES,
+  REMINDER_SNOOZE_MIN_MINUTES,
   REMINDER_UPCOMING_MAX_DAYS,
 } from '../reminders.constants';
 
@@ -78,10 +81,22 @@ const weeklyScheduleSchema = z
     }
   });
 
+const monthlyScheduleSchema = z
+  .object({
+    type: z.literal('monthly'),
+    timeOfDay,
+    timezone,
+    startsOn: localDate,
+    dayOfMonth: z.number().int().min(1).max(31),
+    endsAt: offsetDateTime.optional(),
+  })
+  .strict();
+
 export const reminderScheduleSchema = z.discriminatedUnion('type', [
   onceScheduleSchema,
   dailyScheduleSchema,
   weeklyScheduleSchema,
+  monthlyScheduleSchema,
 ]);
 
 export const createReminderSchema = z
@@ -141,6 +156,17 @@ export const reminderLogParamSchema = z.object({ logId: uuid }).strict();
 
 export const completeReminderLogSchema = z
   .object({ note: z.string().trim().max(500).nullable().optional() })
+  .strict();
+
+export const snoozeReminderLogSchema = z
+  .object({
+    minutes: z
+      .number()
+      .int()
+      .min(REMINDER_SNOOZE_MIN_MINUTES)
+      .max(REMINDER_SNOOZE_MAX_MINUTES)
+      .default(REMINDER_SNOOZE_DEFAULT_MINUTES),
+  })
   .strict();
 
 export const reminderAgendaQuerySchema = z
@@ -203,6 +229,7 @@ export type UpdateReminderDto = z.infer<typeof updateReminderSchema>;
 export type ReminderParam = z.infer<typeof reminderParamSchema>;
 export type ReminderLogParam = z.infer<typeof reminderLogParamSchema>;
 export type CompleteReminderLogDto = z.infer<typeof completeReminderLogSchema>;
+export type SnoozeReminderLogDto = z.infer<typeof snoozeReminderLogSchema>;
 export type ReminderAgendaQueryDto = z.infer<typeof reminderAgendaQuerySchema>;
 export type ReminderListQueryDto = z.infer<typeof reminderListQuerySchema>;
 export type ReminderLogQueryDto = z.infer<typeof reminderLogQuerySchema>;

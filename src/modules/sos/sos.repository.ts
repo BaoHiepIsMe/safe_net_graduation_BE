@@ -10,6 +10,7 @@ import {
   UpdateSosContactDto,
   UpdateSosLocationDto,
 } from './dto/sos.dto';
+import { NOTIFICATION_SOURCE_SOS_EVENT } from '../notifications/notifications.constants';
 import { SOS_TRANSACTION_RETRY_LIMIT, SosStatus } from './sos.constants';
 
 const safeContactSelect = {
@@ -18,6 +19,7 @@ const safeContactSelect = {
   phone: true,
   priority: true,
   isActive: true,
+  relationship: true,
   createdAt: true,
   updatedAt: true,
   linkedUser: { select: { id: true, fullName: true, avatarUrl: true } },
@@ -43,6 +45,7 @@ export const safeSosSelect = {
   cancelledAt: true,
   handledAt: true,
   actor: { select: { id: true, fullName: true, avatarUrl: true } },
+  device: { select: { id: true, deviceName: true } },
   handler: { select: { id: true, fullName: true, avatarUrl: true } },
   recipients: { select: { recipientUserId: true } },
 } as const;
@@ -64,6 +67,34 @@ export function sharesActiveFamilyWith(userId: string) {
       },
     },
   } satisfies Prisma.ProfileWhereInput;
+}
+
+export function authorizedSosRecipients(eventId: string, actorUserId: string) {
+  return {
+    sosEventId: eventId,
+    recipientUserId: { not: actorUserId },
+    recipient: sharesActiveFamilyWith(actorUserId),
+  } satisfies Prisma.SosRecipientWhereInput;
+}
+
+/**
+ * SOS history rows the user may list: the SOS they sent, and the SOS that
+ * alerted them from someone they still share an active family with (the same
+ * rule as opening the SOS detail).
+ */
+export function sosHistoryScope(
+  userId: string,
+  scope: 'mine' | 'family' | 'all',
+): Prisma.SosEventWhereInput {
+  const mine = { actorUserId: userId } satisfies Prisma.SosEventWhereInput;
+  const family = {
+    actorUserId: { not: userId },
+    recipients: { some: { recipientUserId: userId } },
+    actor: sharesActiveFamilyWith(userId),
+  } satisfies Prisma.SosEventWhereInput;
+  if (scope === 'mine') return mine;
+  if (scope === 'family') return family;
+  return { OR: [mine, family] };
 }
 
 /** Retries a serializable SOS transaction that lost a write conflict. */
@@ -121,6 +152,7 @@ export class SosRepository {
           contactName: dto.contactName,
           phone: dto.phone,
           priority: dto.priority,
+          relationship: dto.relationship ?? null,
         },
         select: safeContactSelect,
       });
@@ -191,6 +223,7 @@ export class SosRepository {
           memberId,
           priority: dto.priority,
           isActive: dto.isActive,
+          relationship: dto.relationship,
           updatedAt: new Date(),
         },
         select: safeContactSelect,
@@ -359,13 +392,13 @@ export class SosRepository {
   }
 
   listHistory(
-    actorUserId: string,
+    userId: string,
     query: SosHistoryQueryDto,
     cursor?: SosHistoryCursor,
   ) {
     return this.prisma.sosEvent.findMany({
       where: {
-        actorUserId,
+        ...sosHistoryScope(userId, query.scope),
         ...(query.status ? { status: query.status } : {}),
         ...(cursor
           ? {
@@ -376,10 +409,35 @@ export class SosRepository {
             }
           : {}),
       },
-      select: safeSosSelect,
+      select: {
+        ...safeSosSelect,
+        // People texted who are not app users, for the "N người nhận" count.
+        dispatches: {
+          where: { channel: 'sms', kind: 'alert', targetUserId: null },
+          select: { phone: true },
+        },
+      },
       orderBy: [{ triggeredAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
     });
+  }
+
+  /** How many SOS of each status the history scope holds, all pages. */
+  async countHistory(userId: string, scope: SosHistoryQueryDto['scope']) {
+    const groups = await this.prisma.sosEvent.groupBy({
+      by: ['status'],
+      where: sosHistoryScope(userId, scope),
+      _count: { _all: true },
+    });
+    const counts = { total: 0, active: 0, resolved: 0, cancelled: 0 };
+    for (const group of groups) {
+      const n = group._count._all;
+      counts.total += n;
+      if (group.status === 'active') counts.active += n;
+      if (group.status === 'resolved') counts.resolved += n;
+      if (group.status === 'cancelled') counts.cancelled += n;
+    }
+    return counts;
   }
 
   findAuthorized(userId: string, eventId: string) {
@@ -400,17 +458,55 @@ export class SosRepository {
     });
   }
 
+  /** Recheck status after the scan. Recipient access is checked at write time. */
+  findForRealtime(eventId: string) {
+    return this.prisma.sosEvent.findUnique({
+      where: { id: eventId, status: 'active' },
+      select: safeSosSelect,
+    });
+  }
+
+  /**
+   * Active incidents triggered in [from, to) with a recipient (other than
+   * the actor) who has no stored notification: the write after the
+   * incident committed failed. The active-incident partial index and the
+   * notification source key keep this cheap.
+   */
+  async listEventIdsMissingNotifications(
+    from: Date,
+    to: Date,
+    limit: number,
+    after?: string,
+  ) {
+    const rows = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT e."id" FROM "public"."sos_events" AS e
+      WHERE e."status" = 'active'
+        AND e."triggered_at" >= ${from} AND e."triggered_at" < ${to}
+        ${after ? Prisma.sql`AND e."id" > ${after}::uuid` : Prisma.empty}
+        AND EXISTS (
+          SELECT 1 FROM "public"."sos_recipients" AS r
+          WHERE r."sos_event_id" = e."id"
+            AND r."recipient_user_id" <> e."actor_user_id"
+            AND NOT EXISTS (
+              SELECT 1 FROM "public"."notifications" AS n
+              WHERE n."recipient_user_id" = r."recipient_user_id"
+                AND n."related_table" = ${NOTIFICATION_SOURCE_SOS_EVENT}
+                AND n."related_id" = e."id"
+            )
+        )
+      ORDER BY e."id"
+      LIMIT ${limit}
+    `;
+    return rows.map((row) => row.id);
+  }
+
   /**
    * Recipients (other than the actor) who may still see the incident,
    * resolved fresh so a removed member gets no further realtime events.
    */
   async listAuthorizedRecipientIds(eventId: string, actorUserId: string) {
     const rows = await this.prisma.sosRecipient.findMany({
-      where: {
-        sosEventId: eventId,
-        recipientUserId: { not: actorUserId },
-        recipient: sharesActiveFamilyWith(actorUserId),
-      },
+      where: authorizedSosRecipients(eventId, actorUserId),
       select: { recipientUserId: true },
     });
     return rows.map((row) => row.recipientUserId);

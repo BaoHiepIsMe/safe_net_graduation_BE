@@ -47,6 +47,10 @@ export type MessageMinAggregateOutputType = {
   callLogId: string | null
   replyToMessageId: string | null
   deletedAt: Date | null
+  editedAt: Date | null
+  isForwarded: boolean | null
+  locationExpiresAt: Date | null
+  locationStoppedAt: Date | null
   createdAt: Date | null
   legacyReadAt: Date | null
 }
@@ -64,6 +68,10 @@ export type MessageMaxAggregateOutputType = {
   callLogId: string | null
   replyToMessageId: string | null
   deletedAt: Date | null
+  editedAt: Date | null
+  isForwarded: boolean | null
+  locationExpiresAt: Date | null
+  locationStoppedAt: Date | null
   createdAt: Date | null
   legacyReadAt: Date | null
 }
@@ -81,6 +89,10 @@ export type MessageCountAggregateOutputType = {
   callLogId: number
   replyToMessageId: number
   deletedAt: number
+  editedAt: number
+  isForwarded: number
+  locationExpiresAt: number
+  locationStoppedAt: number
   createdAt: number
   legacyReadAt: number
   _all: number
@@ -108,6 +120,10 @@ export type MessageMinAggregateInputType = {
   callLogId?: true
   replyToMessageId?: true
   deletedAt?: true
+  editedAt?: true
+  isForwarded?: true
+  locationExpiresAt?: true
+  locationStoppedAt?: true
   createdAt?: true
   legacyReadAt?: true
 }
@@ -125,6 +141,10 @@ export type MessageMaxAggregateInputType = {
   callLogId?: true
   replyToMessageId?: true
   deletedAt?: true
+  editedAt?: true
+  isForwarded?: true
+  locationExpiresAt?: true
+  locationStoppedAt?: true
   createdAt?: true
   legacyReadAt?: true
 }
@@ -142,6 +162,10 @@ export type MessageCountAggregateInputType = {
   callLogId?: true
   replyToMessageId?: true
   deletedAt?: true
+  editedAt?: true
+  isForwarded?: true
+  locationExpiresAt?: true
+  locationStoppedAt?: true
   createdAt?: true
   legacyReadAt?: true
   _all?: true
@@ -246,6 +270,10 @@ export type MessageGroupByOutputType = {
   callLogId: string | null
   replyToMessageId: string | null
   deletedAt: Date | null
+  editedAt: Date | null
+  isForwarded: boolean
+  locationExpiresAt: Date | null
+  locationStoppedAt: Date | null
   createdAt: Date
   legacyReadAt: Date | null
   _count: MessageCountAggregateOutputType | null
@@ -286,6 +314,10 @@ export type MessageWhereInput = {
   callLogId?: Prisma.UuidNullableFilter<"Message"> | string | null
   replyToMessageId?: Prisma.UuidNullableFilter<"Message"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  editedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  isForwarded?: Prisma.BoolFilter<"Message"> | boolean
+  locationExpiresAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  locationStoppedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
@@ -296,6 +328,8 @@ export type MessageWhereInput = {
   reactions?: Prisma.MessageReactionListRelationFilter
   readCursors?: Prisma.ConversationMemberListRelationFilter
   deliveredCursors?: Prisma.ConversationMemberListRelationFilter
+  pin?: Prisma.XOR<Prisma.ConversationMessagePinNullableScalarRelationFilter, Prisma.ConversationMessagePinWhereInput> | null
+  privateHides?: Prisma.ConversationMessageHideListRelationFilter
 }
 
 export type MessageOrderByWithRelationInput = {
@@ -311,6 +345,10 @@ export type MessageOrderByWithRelationInput = {
   callLogId?: Prisma.SortOrderInput | Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  editedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  isForwarded?: Prisma.SortOrder
+  locationExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationStoppedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
@@ -321,12 +359,15 @@ export type MessageOrderByWithRelationInput = {
   reactions?: Prisma.MessageReactionOrderByRelationAggregateInput
   readCursors?: Prisma.ConversationMemberOrderByRelationAggregateInput
   deliveredCursors?: Prisma.ConversationMemberOrderByRelationAggregateInput
+  pin?: Prisma.ConversationMessagePinOrderByWithRelationInput
+  privateHides?: Prisma.ConversationMessageHideOrderByRelationAggregateInput
 }
 
 export type MessageWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   callLogId?: string
   conversationId_senderUserId_clientMessageId?: Prisma.MessageConversationIdSenderUserIdClientMessageIdCompoundUniqueInput
+  id_conversationId?: Prisma.MessageIdConversationIdCompoundUniqueInput
   AND?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
@@ -340,6 +381,10 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   mediaDurationMs?: Prisma.IntNullableFilter<"Message"> | number | null
   replyToMessageId?: Prisma.UuidNullableFilter<"Message"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  editedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  isForwarded?: Prisma.BoolFilter<"Message"> | boolean
+  locationExpiresAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  locationStoppedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
@@ -350,7 +395,9 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   reactions?: Prisma.MessageReactionListRelationFilter
   readCursors?: Prisma.ConversationMemberListRelationFilter
   deliveredCursors?: Prisma.ConversationMemberListRelationFilter
-}, "id" | "callLogId" | "conversationId_senderUserId_clientMessageId">
+  pin?: Prisma.XOR<Prisma.ConversationMessagePinNullableScalarRelationFilter, Prisma.ConversationMessagePinWhereInput> | null
+  privateHides?: Prisma.ConversationMessageHideListRelationFilter
+}, "id" | "callLogId" | "conversationId_senderUserId_clientMessageId" | "id_conversationId">
 
 export type MessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -365,6 +412,10 @@ export type MessageOrderByWithAggregationInput = {
   callLogId?: Prisma.SortOrderInput | Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  editedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  isForwarded?: Prisma.SortOrder
+  locationExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationStoppedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
@@ -390,6 +441,10 @@ export type MessageScalarWhereWithAggregatesInput = {
   callLogId?: Prisma.UuidNullableWithAggregatesFilter<"Message"> | string | null
   replyToMessageId?: Prisma.UuidNullableWithAggregatesFilter<"Message"> | string | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
+  editedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
+  isForwarded?: Prisma.BoolWithAggregatesFilter<"Message"> | boolean
+  locationExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
+  locationStoppedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
 }
@@ -403,6 +458,10 @@ export type MessageCreateInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -413,6 +472,8 @@ export type MessageCreateInput = {
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateInput = {
@@ -428,12 +489,18 @@ export type MessageUncheckedCreateInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUpdateInput = {
@@ -445,6 +512,10 @@ export type MessageUpdateInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -455,6 +526,8 @@ export type MessageUpdateInput = {
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateInput = {
@@ -470,12 +543,18 @@ export type MessageUncheckedUpdateInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageCreateManyInput = {
@@ -491,6 +570,10 @@ export type MessageCreateManyInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -504,6 +587,10 @@ export type MessageUpdateManyMutationInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -521,6 +608,10 @@ export type MessageUncheckedUpdateManyInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -546,6 +637,11 @@ export type MessageConversationIdSenderUserIdClientMessageIdCompoundUniqueInput 
   clientMessageId: string
 }
 
+export type MessageIdConversationIdCompoundUniqueInput = {
+  id: string
+  conversationId: string
+}
+
 export type MessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
@@ -559,6 +655,10 @@ export type MessageCountOrderByAggregateInput = {
   callLogId?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  editedAt?: Prisma.SortOrder
+  isForwarded?: Prisma.SortOrder
+  locationExpiresAt?: Prisma.SortOrder
+  locationStoppedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrder
 }
@@ -580,6 +680,10 @@ export type MessageMaxOrderByAggregateInput = {
   callLogId?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  editedAt?: Prisma.SortOrder
+  isForwarded?: Prisma.SortOrder
+  locationExpiresAt?: Prisma.SortOrder
+  locationStoppedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrder
 }
@@ -597,6 +701,10 @@ export type MessageMinOrderByAggregateInput = {
   callLogId?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  editedAt?: Prisma.SortOrder
+  isForwarded?: Prisma.SortOrder
+  locationExpiresAt?: Prisma.SortOrder
+  locationStoppedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   legacyReadAt?: Prisma.SortOrder
 }
@@ -774,6 +882,34 @@ export type MessageUncheckedUpdateManyWithoutReplyToNestedInput = {
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
+export type MessageCreateNestedOneWithoutPinInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutPinInput, Prisma.MessageUncheckedCreateWithoutPinInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPinInput
+  connect?: Prisma.MessageWhereUniqueInput
+}
+
+export type MessageUpdateOneRequiredWithoutPinNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutPinInput, Prisma.MessageUncheckedCreateWithoutPinInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPinInput
+  upsert?: Prisma.MessageUpsertWithoutPinInput
+  connect?: Prisma.MessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MessageUpdateToOneWithWhereWithoutPinInput, Prisma.MessageUpdateWithoutPinInput>, Prisma.MessageUncheckedUpdateWithoutPinInput>
+}
+
+export type MessageCreateNestedOneWithoutPrivateHidesInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutPrivateHidesInput, Prisma.MessageUncheckedCreateWithoutPrivateHidesInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPrivateHidesInput
+  connect?: Prisma.MessageWhereUniqueInput
+}
+
+export type MessageUpdateOneRequiredWithoutPrivateHidesNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutPrivateHidesInput, Prisma.MessageUncheckedCreateWithoutPrivateHidesInput>
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPrivateHidesInput
+  upsert?: Prisma.MessageUpsertWithoutPrivateHidesInput
+  connect?: Prisma.MessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MessageUpdateToOneWithWhereWithoutPrivateHidesInput, Prisma.MessageUpdateWithoutPrivateHidesInput>, Prisma.MessageUncheckedUpdateWithoutPrivateHidesInput>
+}
+
 export type MessageCreateNestedOneWithoutReactionsInput = {
   create?: Prisma.XOR<Prisma.MessageCreateWithoutReactionsInput, Prisma.MessageUncheckedCreateWithoutReactionsInput>
   connectOrCreate?: Prisma.MessageCreateOrConnectWithoutReactionsInput
@@ -839,6 +975,10 @@ export type MessageCreateWithoutCallLogInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -848,6 +988,8 @@ export type MessageCreateWithoutCallLogInput = {
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutCallLogInput = {
@@ -862,12 +1004,18 @@ export type MessageUncheckedCreateWithoutCallLogInput = {
   mediaDurationMs?: number | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutCallLogInput = {
@@ -895,6 +1043,10 @@ export type MessageUpdateWithoutCallLogInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -904,6 +1056,8 @@ export type MessageUpdateWithoutCallLogInput = {
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutCallLogInput = {
@@ -918,12 +1072,18 @@ export type MessageUncheckedUpdateWithoutCallLogInput = {
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageCreateWithoutReadCursorsInput = {
@@ -935,6 +1095,10 @@ export type MessageCreateWithoutReadCursorsInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -944,6 +1108,8 @@ export type MessageCreateWithoutReadCursorsInput = {
   replies?: Prisma.MessageCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutReadCursorsInput = {
@@ -959,11 +1125,17 @@ export type MessageUncheckedCreateWithoutReadCursorsInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutReadCursorsInput = {
@@ -980,6 +1152,10 @@ export type MessageCreateWithoutDeliveredCursorsInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -989,6 +1165,8 @@ export type MessageCreateWithoutDeliveredCursorsInput = {
   replies?: Prisma.MessageCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutDeliveredCursorsInput = {
@@ -1004,11 +1182,17 @@ export type MessageUncheckedCreateWithoutDeliveredCursorsInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutDeliveredCursorsInput = {
@@ -1036,6 +1220,10 @@ export type MessageUpdateWithoutReadCursorsInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -1045,6 +1233,8 @@ export type MessageUpdateWithoutReadCursorsInput = {
   replies?: Prisma.MessageUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutReadCursorsInput = {
@@ -1060,11 +1250,17 @@ export type MessageUncheckedUpdateWithoutReadCursorsInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUpsertWithoutDeliveredCursorsInput = {
@@ -1087,6 +1283,10 @@ export type MessageUpdateWithoutDeliveredCursorsInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -1096,6 +1296,8 @@ export type MessageUpdateWithoutDeliveredCursorsInput = {
   replies?: Prisma.MessageUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutDeliveredCursorsInput = {
@@ -1111,11 +1313,17 @@ export type MessageUncheckedUpdateWithoutDeliveredCursorsInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageCreateWithoutConversationInput = {
@@ -1127,6 +1335,10 @@ export type MessageCreateWithoutConversationInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
@@ -1136,6 +1348,8 @@ export type MessageCreateWithoutConversationInput = {
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutConversationInput = {
@@ -1150,12 +1364,18 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutConversationInput = {
@@ -1200,6 +1420,10 @@ export type MessageScalarWhereInput = {
   callLogId?: Prisma.UuidNullableFilter<"Message"> | string | null
   replyToMessageId?: Prisma.UuidNullableFilter<"Message"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  editedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  isForwarded?: Prisma.BoolFilter<"Message"> | boolean
+  locationExpiresAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  locationStoppedAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   legacyReadAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
 }
@@ -1213,6 +1437,10 @@ export type MessageCreateWithoutRepliesInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -1222,6 +1450,8 @@ export type MessageCreateWithoutRepliesInput = {
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutRepliesInput = {
@@ -1237,11 +1467,17 @@ export type MessageUncheckedCreateWithoutRepliesInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutRepliesInput = {
@@ -1258,6 +1494,10 @@ export type MessageCreateWithoutReplyToInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -1267,6 +1507,8 @@ export type MessageCreateWithoutReplyToInput = {
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutReplyToInput = {
@@ -1281,12 +1523,18 @@ export type MessageUncheckedCreateWithoutReplyToInput = {
   mediaDurationMs?: number | null
   callLogId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutReplyToInput = {
@@ -1319,6 +1567,10 @@ export type MessageUpdateWithoutRepliesInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -1328,6 +1580,8 @@ export type MessageUpdateWithoutRepliesInput = {
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutRepliesInput = {
@@ -1343,11 +1597,17 @@ export type MessageUncheckedUpdateWithoutRepliesInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUpsertWithWhereUniqueWithoutReplyToInput = {
@@ -1366,6 +1626,246 @@ export type MessageUpdateManyWithWhereWithoutReplyToInput = {
   data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutReplyToInput>
 }
 
+export type MessageCreateWithoutPinInput = {
+  id?: string
+  clientMessageId: string
+  requestFingerprint: string
+  type?: string
+  content: string
+  mediaUrl?: string | null
+  mediaDurationMs?: number | null
+  deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
+  createdAt?: Date | string
+  legacyReadAt?: Date | string | null
+  conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
+  sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
+  callLog?: Prisma.CallLogCreateNestedOneWithoutMessageInput
+  replyTo?: Prisma.MessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.MessageCreateNestedManyWithoutReplyToInput
+  reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
+  readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
+  deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
+}
+
+export type MessageUncheckedCreateWithoutPinInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  clientMessageId: string
+  requestFingerprint: string
+  type?: string
+  content: string
+  mediaUrl?: string | null
+  mediaDurationMs?: number | null
+  callLogId?: string | null
+  replyToMessageId?: string | null
+  deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
+  createdAt?: Date | string
+  legacyReadAt?: Date | string | null
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
+  reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
+  deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
+}
+
+export type MessageCreateOrConnectWithoutPinInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutPinInput, Prisma.MessageUncheckedCreateWithoutPinInput>
+}
+
+export type MessageUpsertWithoutPinInput = {
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutPinInput, Prisma.MessageUncheckedUpdateWithoutPinInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutPinInput, Prisma.MessageUncheckedCreateWithoutPinInput>
+  where?: Prisma.MessageWhereInput
+}
+
+export type MessageUpdateToOneWithWhereWithoutPinInput = {
+  where?: Prisma.MessageWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutPinInput, Prisma.MessageUncheckedUpdateWithoutPinInput>
+}
+
+export type MessageUpdateWithoutPinInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
+  sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
+  callLog?: Prisma.CallLogUpdateOneWithoutMessageNestedInput
+  replyTo?: Prisma.MessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutReplyToNestedInput
+  reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
+  readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
+  deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutPinInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
+  reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
+}
+
+export type MessageCreateWithoutPrivateHidesInput = {
+  id?: string
+  clientMessageId: string
+  requestFingerprint: string
+  type?: string
+  content: string
+  mediaUrl?: string | null
+  mediaDurationMs?: number | null
+  deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
+  createdAt?: Date | string
+  legacyReadAt?: Date | string | null
+  conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
+  sender: Prisma.ProfileCreateNestedOneWithoutMessageInput
+  callLog?: Prisma.CallLogCreateNestedOneWithoutMessageInput
+  replyTo?: Prisma.MessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.MessageCreateNestedManyWithoutReplyToInput
+  reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
+  readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
+  deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+}
+
+export type MessageUncheckedCreateWithoutPrivateHidesInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  clientMessageId: string
+  requestFingerprint: string
+  type?: string
+  content: string
+  mediaUrl?: string | null
+  mediaDurationMs?: number | null
+  callLogId?: string | null
+  replyToMessageId?: string | null
+  deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
+  createdAt?: Date | string
+  legacyReadAt?: Date | string | null
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
+  reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
+  deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+}
+
+export type MessageCreateOrConnectWithoutPrivateHidesInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutPrivateHidesInput, Prisma.MessageUncheckedCreateWithoutPrivateHidesInput>
+}
+
+export type MessageUpsertWithoutPrivateHidesInput = {
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutPrivateHidesInput, Prisma.MessageUncheckedUpdateWithoutPrivateHidesInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutPrivateHidesInput, Prisma.MessageUncheckedCreateWithoutPrivateHidesInput>
+  where?: Prisma.MessageWhereInput
+}
+
+export type MessageUpdateToOneWithWhereWithoutPrivateHidesInput = {
+  where?: Prisma.MessageWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutPrivateHidesInput, Prisma.MessageUncheckedUpdateWithoutPrivateHidesInput>
+}
+
+export type MessageUpdateWithoutPrivateHidesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
+  sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
+  callLog?: Prisma.CallLogUpdateOneWithoutMessageNestedInput
+  replyTo?: Prisma.MessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutReplyToNestedInput
+  reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
+  readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
+  deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutPrivateHidesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
+  reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+}
+
 export type MessageCreateWithoutReactionsInput = {
   id?: string
   clientMessageId: string
@@ -1375,6 +1875,10 @@ export type MessageCreateWithoutReactionsInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -1384,6 +1888,8 @@ export type MessageCreateWithoutReactionsInput = {
   replies?: Prisma.MessageCreateNestedManyWithoutReplyToInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutReactionsInput = {
@@ -1399,11 +1905,17 @@ export type MessageUncheckedCreateWithoutReactionsInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutReactionsInput = {
@@ -1431,6 +1943,10 @@ export type MessageUpdateWithoutReactionsInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -1440,6 +1956,8 @@ export type MessageUpdateWithoutReactionsInput = {
   replies?: Prisma.MessageUpdateManyWithoutReplyToNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutReactionsInput = {
@@ -1455,11 +1973,17 @@ export type MessageUncheckedUpdateWithoutReactionsInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageCreateWithoutSenderInput = {
@@ -1471,6 +1995,10 @@ export type MessageCreateWithoutSenderInput = {
   mediaUrl?: string | null
   mediaDurationMs?: number | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -1480,6 +2008,8 @@ export type MessageCreateWithoutSenderInput = {
   reactions?: Prisma.MessageReactionCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideCreateNestedManyWithoutMessageInput
 }
 
 export type MessageUncheckedCreateWithoutSenderInput = {
@@ -1494,12 +2024,18 @@ export type MessageUncheckedCreateWithoutSenderInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   reactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutMessageInput
   readCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastReadMessageInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutLastDeliveredMessageInput
+  pin?: Prisma.ConversationMessagePinUncheckedCreateNestedOneWithoutMessageInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type MessageCreateOrConnectWithoutSenderInput = {
@@ -1540,6 +2076,10 @@ export type MessageCreateManyConversationInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -1553,6 +2093,10 @@ export type MessageUpdateWithoutConversationInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sender?: Prisma.ProfileUpdateOneRequiredWithoutMessageNestedInput
@@ -1562,6 +2106,8 @@ export type MessageUpdateWithoutConversationInput = {
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutConversationInput = {
@@ -1576,12 +2122,18 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateManyWithoutConversationInput = {
@@ -1596,6 +2148,10 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -1612,6 +2168,10 @@ export type MessageCreateManyReplyToInput = {
   mediaDurationMs?: number | null
   callLogId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -1625,6 +2185,10 @@ export type MessageUpdateWithoutReplyToInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -1634,6 +2198,8 @@ export type MessageUpdateWithoutReplyToInput = {
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutReplyToInput = {
@@ -1648,12 +2214,18 @@ export type MessageUncheckedUpdateWithoutReplyToInput = {
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateManyWithoutReplyToInput = {
@@ -1668,6 +2240,10 @@ export type MessageUncheckedUpdateManyWithoutReplyToInput = {
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -1684,6 +2260,10 @@ export type MessageCreateManySenderInput = {
   callLogId?: string | null
   replyToMessageId?: string | null
   deletedAt?: Date | string | null
+  editedAt?: Date | string | null
+  isForwarded?: boolean
+  locationExpiresAt?: Date | string | null
+  locationStoppedAt?: Date | string | null
   createdAt?: Date | string
   legacyReadAt?: Date | string | null
 }
@@ -1697,6 +2277,10 @@ export type MessageUpdateWithoutSenderInput = {
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -1706,6 +2290,8 @@ export type MessageUpdateWithoutSenderInput = {
   reactions?: Prisma.MessageReactionUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutSenderInput = {
@@ -1720,12 +2306,18 @@ export type MessageUncheckedUpdateWithoutSenderInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   reactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   readCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastReadMessageNestedInput
   deliveredCursors?: Prisma.ConversationMemberUncheckedUpdateManyWithoutLastDeliveredMessageNestedInput
+  pin?: Prisma.ConversationMessagePinUncheckedUpdateOneWithoutMessageNestedInput
+  privateHides?: Prisma.ConversationMessageHideUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type MessageUncheckedUpdateManyWithoutSenderInput = {
@@ -1740,6 +2332,10 @@ export type MessageUncheckedUpdateManyWithoutSenderInput = {
   callLogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isForwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationStoppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   legacyReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -1754,6 +2350,7 @@ export type MessageCountOutputType = {
   reactions: number
   readCursors: number
   deliveredCursors: number
+  privateHides: number
 }
 
 export type MessageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1761,6 +2358,7 @@ export type MessageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   reactions?: boolean | MessageCountOutputTypeCountReactionsArgs
   readCursors?: boolean | MessageCountOutputTypeCountReadCursorsArgs
   deliveredCursors?: boolean | MessageCountOutputTypeCountDeliveredCursorsArgs
+  privateHides?: boolean | MessageCountOutputTypeCountPrivateHidesArgs
 }
 
 /**
@@ -1801,6 +2399,13 @@ export type MessageCountOutputTypeCountDeliveredCursorsArgs<ExtArgs extends runt
   where?: Prisma.ConversationMemberWhereInput
 }
 
+/**
+ * MessageCountOutputType without action
+ */
+export type MessageCountOutputTypeCountPrivateHidesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationMessageHideWhereInput
+}
+
 
 export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1815,6 +2420,10 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   callLogId?: boolean
   replyToMessageId?: boolean
   deletedAt?: boolean
+  editedAt?: boolean
+  isForwarded?: boolean
+  locationExpiresAt?: boolean
+  locationStoppedAt?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -1825,6 +2434,8 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   reactions?: boolean | Prisma.Message$reactionsArgs<ExtArgs>
   readCursors?: boolean | Prisma.Message$readCursorsArgs<ExtArgs>
   deliveredCursors?: boolean | Prisma.Message$deliveredCursorsArgs<ExtArgs>
+  pin?: boolean | Prisma.Message$pinArgs<ExtArgs>
+  privateHides?: boolean | Prisma.Message$privateHidesArgs<ExtArgs>
   _count?: boolean | Prisma.MessageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
@@ -1841,6 +2452,10 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   callLogId?: boolean
   replyToMessageId?: boolean
   deletedAt?: boolean
+  editedAt?: boolean
+  isForwarded?: boolean
+  locationExpiresAt?: boolean
+  locationStoppedAt?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -1862,6 +2477,10 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   callLogId?: boolean
   replyToMessageId?: boolean
   deletedAt?: boolean
+  editedAt?: boolean
+  isForwarded?: boolean
+  locationExpiresAt?: boolean
+  locationStoppedAt?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -1883,11 +2502,15 @@ export type MessageSelectScalar = {
   callLogId?: boolean
   replyToMessageId?: boolean
   deletedAt?: boolean
+  editedAt?: boolean
+  isForwarded?: boolean
+  locationExpiresAt?: boolean
+  locationStoppedAt?: boolean
   createdAt?: boolean
   legacyReadAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderUserId" | "clientMessageId" | "requestFingerprint" | "type" | "content" | "mediaUrl" | "mediaDurationMs" | "callLogId" | "replyToMessageId" | "deletedAt" | "createdAt" | "legacyReadAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderUserId" | "clientMessageId" | "requestFingerprint" | "type" | "content" | "mediaUrl" | "mediaDurationMs" | "callLogId" | "replyToMessageId" | "deletedAt" | "editedAt" | "isForwarded" | "locationExpiresAt" | "locationStoppedAt" | "createdAt" | "legacyReadAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1897,6 +2520,8 @@ export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reactions?: boolean | Prisma.Message$reactionsArgs<ExtArgs>
   readCursors?: boolean | Prisma.Message$readCursorsArgs<ExtArgs>
   deliveredCursors?: boolean | Prisma.Message$deliveredCursorsArgs<ExtArgs>
+  pin?: boolean | Prisma.Message$pinArgs<ExtArgs>
+  privateHides?: boolean | Prisma.Message$privateHidesArgs<ExtArgs>
   _count?: boolean | Prisma.MessageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1923,6 +2548,8 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     reactions: Prisma.$MessageReactionPayload<ExtArgs>[]
     readCursors: Prisma.$ConversationMemberPayload<ExtArgs>[]
     deliveredCursors: Prisma.$ConversationMemberPayload<ExtArgs>[]
+    pin: Prisma.$ConversationMessagePinPayload<ExtArgs> | null
+    privateHides: Prisma.$ConversationMessageHidePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1937,6 +2564,10 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     callLogId: string | null
     replyToMessageId: string | null
     deletedAt: Date | null
+    editedAt: Date | null
+    isForwarded: boolean
+    locationExpiresAt: Date | null
+    locationStoppedAt: Date | null
     createdAt: Date
     legacyReadAt: Date | null
   }, ExtArgs["result"]["message"]>
@@ -2341,6 +2972,8 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
   reactions<T extends Prisma.Message$reactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$reactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   readCursors<T extends Prisma.Message$readCursorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$readCursorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   deliveredCursors<T extends Prisma.Message$deliveredCursorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$deliveredCursorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pin<T extends Prisma.Message$pinArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$pinArgs<ExtArgs>>): Prisma.Prisma__ConversationMessagePinClient<runtime.Types.Result.GetResult<Prisma.$ConversationMessagePinPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  privateHides<T extends Prisma.Message$privateHidesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$privateHidesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMessageHidePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2382,6 +3015,10 @@ export interface MessageFieldRefs {
   readonly callLogId: Prisma.FieldRef<"Message", 'String'>
   readonly replyToMessageId: Prisma.FieldRef<"Message", 'String'>
   readonly deletedAt: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly editedAt: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly isForwarded: Prisma.FieldRef<"Message", 'Boolean'>
+  readonly locationExpiresAt: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly locationStoppedAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly legacyReadAt: Prisma.FieldRef<"Message", 'DateTime'>
 }
@@ -2916,6 +3553,49 @@ export type Message$deliveredCursorsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.ConversationMemberScalarFieldEnum | Prisma.ConversationMemberScalarFieldEnum[]
+}
+
+/**
+ * Message.pin
+ */
+export type Message$pinArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationMessagePin
+   */
+  select?: Prisma.ConversationMessagePinSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationMessagePin
+   */
+  omit?: Prisma.ConversationMessagePinOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationMessagePinInclude<ExtArgs> | null
+  where?: Prisma.ConversationMessagePinWhereInput
+}
+
+/**
+ * Message.privateHides
+ */
+export type Message$privateHidesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationMessageHide
+   */
+  select?: Prisma.ConversationMessageHideSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationMessageHide
+   */
+  omit?: Prisma.ConversationMessageHideOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationMessageHideInclude<ExtArgs> | null
+  where?: Prisma.ConversationMessageHideWhereInput
+  orderBy?: Prisma.ConversationMessageHideOrderByWithRelationInput | Prisma.ConversationMessageHideOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationMessageHideWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationMessageHideScalarFieldEnum | Prisma.ConversationMessageHideScalarFieldEnum[]
 }
 
 /**

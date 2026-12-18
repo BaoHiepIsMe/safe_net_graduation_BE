@@ -10,6 +10,8 @@ const now = new Date('2030-01-01T08:05:00Z');
 describe('ReminderSchedulerService', () => {
   const setup = () => {
     const repository = {
+      pendingResends: jest.fn().mockResolvedValue([]),
+      markResendProcessed: jest.fn(),
       listDue: jest.fn().mockResolvedValue([]),
       claimOccurrence: jest
         .fn()
@@ -19,9 +21,11 @@ describe('ReminderSchedulerService', () => {
       markUnconfirmedMissed: jest.fn().mockResolvedValue([]),
       findLogsForBroadcast: jest.fn().mockResolvedValue([]),
       managerUserIds: jest.fn().mockResolvedValue([]),
+      kinshipWords: jest.fn().mockResolvedValue(new Map()),
     };
     const events = { emitLogsUpdated: jest.fn().mockResolvedValue(undefined) };
     const notifications = {
+      processReminderResend: jest.fn().mockResolvedValue([]),
       processReminderLog: jest.fn().mockResolvedValue([]),
       notifyFamilyEvent: jest.fn().mockResolvedValue([]),
     };
@@ -141,6 +145,40 @@ describe('ReminderSchedulerService', () => {
         },
       }),
     );
+  });
+
+  it('names the member as each recipient calls them', async () => {
+    const { repository, notifications, service } = setup();
+    repository.markUnconfirmedMissed.mockResolvedValue([LOG]);
+    repository.findLogsForBroadcast.mockResolvedValue([
+      {
+        id: LOG,
+        reminderId: REMINDER,
+        memberId: 'member-grandma',
+        scheduledAt: new Date('2030-01-01T01:00:00Z'),
+        member: { userId: 'user-grandma', displayName: 'Hoa', profile: null },
+        reminder: { familyId: 'f', creatorUserId: 'user-son', title: 'Thuốc' },
+      },
+    ]);
+    repository.managerUserIds.mockResolvedValue(['user-dad', 'user-kid']);
+    repository.kinshipWords.mockResolvedValue(
+      new Map([
+        ['user-dad', 'mother'],
+        ['user-kid', 'paternal_grandmother'],
+      ]),
+    );
+    await service.runDue(now);
+    const calls = notifications.notifyFamilyEvent.mock.calls.map(
+      ([event]: [{ recipientUserIds: string[]; title: string }]) => [
+        event.recipientUserIds,
+        event.title,
+      ],
+    );
+    expect(calls).toEqual([
+      [['user-dad'], 'Hoa (Mẹ) đã bỏ lỡ nhắc nhở'],
+      [['user-kid'], 'Hoa (Bà nội) đã bỏ lỡ nhắc nhở'],
+      [['user-son'], 'Hoa đã bỏ lỡ nhắc nhở'],
+    ]);
   });
 
   it('sends nothing when only the member would hear about it', async () => {

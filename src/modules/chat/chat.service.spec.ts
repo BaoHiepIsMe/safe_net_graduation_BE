@@ -49,7 +49,22 @@ describe('ChatService', () => {
         unreadCount: 0,
       }),
       listMembers: jest.fn().mockResolvedValue([]),
-      addGroupMember: jest.fn().mockResolvedValue({ outcome: 'added' }),
+      addGroupMember: jest.fn().mockResolvedValue({
+        outcome: 'added',
+        message: { ...message, type: 'system', content: 'member_added' },
+      }),
+      leaveGroup: jest.fn().mockResolvedValue({
+        ...message,
+        type: 'system',
+        content: 'member_left',
+      }),
+      clearHistory: jest.fn().mockResolvedValue({ historyClearedAt: now }),
+      hideMessageForSelf: jest.fn().mockResolvedValue({
+        conversationId: CONVERSATION,
+        messageId: MESSAGE,
+        hiddenMessageVersion: 1,
+      }),
+      setPreferences: jest.fn().mockResolvedValue(true),
       removeGroupMember: jest.fn().mockResolvedValue({ outcome: 'removed' }),
       sendMessage: jest.fn().mockResolvedValue({
         outcome: 'created',
@@ -132,6 +147,83 @@ describe('ChatService', () => {
       USER,
       FAMILY,
       OTHER,
+    );
+  });
+
+  it('only reports a history clear to the same account', async () => {
+    const { service, repository, realtime } = setup();
+    await expect(service.clearHistory(USER, CONVERSATION)).resolves.toEqual({
+      historyClearedAt: now,
+    });
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      USER,
+      'conversation.historyCleared',
+      {
+        conversationId: CONVERSATION,
+        historyClearedAt: now,
+      },
+    );
+    expect(repository.resolveConversationRecipients).not.toHaveBeenCalled();
+  });
+
+  it('publishes a private message hide to the actor without notifying peers', async () => {
+    const { repository, service, realtime, notifications } = setup();
+    const payload = {
+      conversationId: CONVERSATION,
+      messageId: MESSAGE,
+      hiddenMessageVersion: 1,
+    };
+    await expect(service.hideMessageForSelf(USER, MESSAGE)).resolves.toEqual(
+      payload,
+    );
+    expect(repository.hideMessageForSelf).toHaveBeenCalledWith(USER, MESSAGE);
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      USER,
+      'message.hiddenForSelf',
+      payload,
+    );
+    expect(notifications.processMessage).not.toHaveBeenCalled();
+    repository.hideMessageForSelf.mockResolvedValueOnce(null);
+    await expect(
+      service.hideMessageForSelf(OTHER, MESSAGE),
+    ).rejects.toMatchObject({
+      code: ErrorCode.MESSAGE_NOT_FOUND,
+    });
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('publishes join and leave as system messages without push notifications', async () => {
+    const { service, realtime, notifications } = setup();
+    await service.addMember(USER, CONVERSATION, OTHER);
+    await service.leaveGroup(USER, CONVERSATION);
+    for (const groupEvent of ['member_added', 'member_left']) {
+      expect(realtime.emitToUser).toHaveBeenCalledWith(
+        OTHER,
+        'message.created',
+        expect.objectContaining({ type: 'system', groupEvent }),
+      );
+    }
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      USER,
+      'conversation.changed',
+      {
+        conversationId: CONVERSATION,
+      },
+    );
+    expect(notifications.processMessage).not.toHaveBeenCalled();
+  });
+
+  it('stores an eight-hour mute using the existing expiration timestamp', async () => {
+    const { service, repository } = setup();
+    const start = Date.now();
+    await service.updatePreferences(USER, CONVERSATION, { mute: 'eightHours' });
+    const expiration = repository.setPreferences.mock.calls[0][2]
+      .mutedUntil as Date;
+    expect(expiration.getTime()).toBeGreaterThanOrEqual(start + 8 * 3_600_000);
+    expect(expiration.getTime()).toBeLessThanOrEqual(
+      Date.now() + 8 * 3_600_000,
     );
   });
 

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { isMinor } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
 import { isWithinHiredScope } from '../families/care-scope.util';
+import { holdsPermission } from '../families/families.constants';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import type {
   CommandAckDto,
@@ -11,7 +12,11 @@ import type {
   PhoneUsageDto,
   UsageListQueryDto,
 } from './dto/phone-management.dto';
-import { PHONE_TRANSACTION_RETRY_LIMIT } from './phone-management.constants';
+import {
+  LOCATE_MAX_DEVICES,
+  PHONE_APP_LIMIT_MAX,
+  PHONE_TRANSACTION_RETRY_LIMIT,
+} from './phone-management.constants';
 
 const usageSelect = {
   id: true,
@@ -53,6 +58,25 @@ const commandSelect = {
   acknowledgedAt: true,
   updatedAt: true,
 } as const;
+
+const appLimitSelect = {
+  id: true,
+  familyId: true,
+  memberId: true,
+  appPackage: true,
+  appName: true,
+  dailyLimitMinutes: true,
+  lockAfter: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+export interface AppLimitWrite {
+  appName?: string | null;
+  dailyLimitMinutes: number | null;
+  lockAfter: Date | null;
+}
 
 interface RuleWrite {
   dailyLimitMinutes?: number | null;
@@ -342,6 +366,109 @@ export class PhoneManagementRepository {
     });
   }
 
+  async listAppLimits(actorUserId: string, familyId: string, memberId: string) {
+    if (!(await this.hasManagerTarget(actorUserId, familyId, memberId))) {
+      return { outcome: 'forbidden' as const };
+    }
+    const limits = await this.prisma.phoneAppLimit.findMany({
+      where: { familyId, memberId, isActive: true },
+      select: appLimitSelect,
+      orderBy: [{ appPackage: 'asc' }],
+      take: PHONE_APP_LIMIT_MAX,
+    });
+    return { outcome: 'listed' as const, limits };
+  }
+
+  /** Creates, replaces or revives the one limit for [appPackage]. */
+  upsertAppLimit(
+    actorUserId: string,
+    familyId: string,
+    memberId: string,
+    appPackage: string,
+    data: AppLimitWrite,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw(
+        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`phone-app-limit:${familyId}:${memberId}`}, 0))`,
+      );
+      if (!(await this.hasManagerTarget(actorUserId, familyId, memberId, tx))) {
+        return { outcome: 'forbidden' as const };
+      }
+      const existing = await tx.phoneAppLimit.findUnique({
+        where: {
+          familyId_memberId_appPackage: { familyId, memberId, appPackage },
+        },
+        select: { id: true, isActive: true },
+      });
+      if (!existing?.isActive) {
+        const active = await tx.phoneAppLimit.count({
+          where: { familyId, memberId, isActive: true },
+        });
+        if (active >= PHONE_APP_LIMIT_MAX) {
+          return { outcome: 'too_many' as const };
+        }
+      }
+      const fields = {
+        dailyLimitMinutes: data.dailyLimitMinutes,
+        lockAfter: data.lockAfter,
+        isActive: true,
+        ...(data.appName === undefined ? {} : { appName: data.appName }),
+      };
+      const limit = existing
+        ? await tx.phoneAppLimit.update({
+            where: { id: existing.id },
+            data: { ...fields, updatedAt: new Date() },
+            select: appLimitSelect,
+          })
+        : await tx.phoneAppLimit.create({
+            data: {
+              familyId,
+              memberId,
+              appPackage,
+              creatorUserId: actorUserId,
+              ...fields,
+            },
+            select: appLimitSelect,
+          });
+      return { outcome: 'saved' as const, limit };
+    });
+  }
+
+  async deactivateAppLimit(
+    actorUserId: string,
+    familyId: string,
+    memberId: string,
+    appPackage: string,
+  ) {
+    if (!(await this.hasManagerTarget(actorUserId, familyId, memberId))) {
+      return { outcome: 'forbidden' as const };
+    }
+    const result = await this.prisma.phoneAppLimit.updateMany({
+      where: { familyId, memberId, appPackage, isActive: true },
+      data: { isActive: false, updatedAt: new Date() },
+    });
+    return result.count
+      ? { outcome: 'deactivated' as const }
+      : { outcome: 'not_found' as const };
+  }
+
+  /** Active per-app limits for every family where [userId] is the child. */
+  listOwnAppLimits(userId: string) {
+    return this.prisma.phoneAppLimit.findMany({
+      where: {
+        isActive: true,
+        member: {
+          userId,
+          status: 'accepted',
+          family: { status: 'active' },
+        },
+      },
+      select: appLimitSelect,
+      orderBy: [{ appPackage: 'asc' }, { id: 'asc' }],
+      take: PHONE_APP_LIMIT_MAX * 4,
+    });
+  }
+
   createCommand(
     actorUserId: string,
     familyId: string,
@@ -528,7 +655,90 @@ export class PhoneManagementRepository {
     });
   }
 
-  private async hasManagerTarget(
+  /**
+   * "Làm mới vị trí ngay" (02.8b): a `locate` command for each recently
+   * seen phone of [memberId]. Any member a care manager may manage, of any
+   * age, as long as the manager may see positions. The phone only sends a
+   * fix; who sees it still follows that member's sharing.
+   */
+  createLocateCommands(
+    actorUserId: string,
+    familyId: string,
+    memberId: string,
+    newRequestId: () => string,
+    fingerprint: (deviceId: string) => string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const [manager, target] = await Promise.all([
+        tx.familyMember.findFirst({
+          where: {
+            familyId,
+            userId: actorUserId,
+            canManageCare: true,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: {
+            id: true,
+            userId: true,
+            canManageCare: true,
+            canViewLocation: true,
+            isHired: true,
+            careScopes: { select: { targetMemberId: true } },
+            family: { select: { ownerUserId: true } },
+          },
+        }),
+        tx.familyMember.findFirst({
+          where: {
+            id: memberId,
+            familyId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: { id: true, userId: true },
+        }),
+      ]);
+      if (
+        !manager ||
+        !target ||
+        target.userId === actorUserId ||
+        !isWithinHiredScope(manager, target.id) ||
+        !holdsPermission(manager, 'canViewLocation')
+      ) {
+        return { outcome: 'forbidden' as const };
+      }
+      const devices = await tx.device.findMany({
+        where: { userId: target.userId, isActive: true },
+        select: { id: true, fcmToken: true },
+        orderBy: { lastSeenAt: 'desc' },
+        take: LOCATE_MAX_DEVICES,
+      });
+      const commands = [];
+      for (const device of devices) {
+        const command = await tx.phoneCommand.create({
+          data: {
+            familyId,
+            memberId,
+            targetDeviceId: device.id,
+            creatorUserId: actorUserId,
+            clientRequestId: newRequestId(),
+            requestFingerprint: fingerprint(device.id),
+            commandType: 'locate',
+            commandPayload: Prisma.JsonNull,
+          },
+          select: commandSelect,
+        });
+        commands.push({ command, fcmToken: device.fcmToken });
+      }
+      return {
+        outcome: 'created' as const,
+        targetUserId: target.userId,
+        commands,
+      };
+    });
+  }
+
+  async hasManagerTarget(
     actorUserId: string,
     familyId: string,
     memberId: string,

@@ -71,24 +71,30 @@ export const ModelName = {
   GeofenceState: 'GeofenceState',
   Location: 'Location',
   Message: 'Message',
+  ConversationMessagePin: 'ConversationMessagePin',
+  ConversationMessageHide: 'ConversationMessageHide',
   MessageReaction: 'MessageReaction',
   Notification: 'Notification',
   NotificationDelivery: 'NotificationDelivery',
   PhoneCommand: 'PhoneCommand',
   PhoneRule: 'PhoneRule',
+  PhoneAppLimit: 'PhoneAppLimit',
   PhoneUsageLog: 'PhoneUsageLog',
   Profile: 'Profile',
   ReminderLog: 'ReminderLog',
+  ReminderResend: 'ReminderResend',
   ReminderTarget: 'ReminderTarget',
   Reminder: 'Reminder',
   SosContact: 'SosContact',
   SosEvent: 'SosEvent',
   SosRecipient: 'SosRecipient',
   SosDispatch: 'SosDispatch',
+  FamilyKinLink: 'FamilyKinLink',
   ProfileChangeRequest: 'ProfileChangeRequest',
   SimBalanceCheck: 'SimBalanceCheck',
   UserSetting: 'UserSetting',
-  LocationShareViewer: 'LocationShareViewer'
+  LocationShareViewer: 'LocationShareViewer',
+  PhoneTimeRequest: 'PhoneTimeRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -157,6 +163,7 @@ export const CameraScalarFieldEnum = {
   locationLabel: 'locationLabel',
   connectionUrl: 'connectionUrl',
   fallDetectionEnabled: 'fallDetectionEnabled',
+  familyAlertsEnabled: 'familyAlertsEnabled',
   status: 'status',
   lastOnlineAt: 'lastOnlineAt',
   vendor: 'vendor',
@@ -165,6 +172,8 @@ export const CameraScalarFieldEnum = {
   model: 'model',
   connectionStatus: 'connectionStatus',
   pairingExpiresAt: 'pairingExpiresAt',
+  gatewayUsername: 'gatewayUsername',
+  gatewaySecret: 'gatewaySecret',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -188,6 +197,12 @@ export const ConversationMemberScalarFieldEnum = {
   isActive: 'isActive',
   joinedAt: 'joinedAt',
   removedAt: 'removedAt',
+  pinnedAt: 'pinnedAt',
+  mutedUntil: 'mutedUntil',
+  hiddenAt: 'hiddenAt',
+  historyClearedAt: 'historyClearedAt',
+  hiddenMessageVersion: 'hiddenMessageVersion',
+  isGroupAdmin: 'isGroupAdmin',
   lastReadMessageId: 'lastReadMessageId',
   lastReadMessageCreatedAt: 'lastReadMessageCreatedAt',
   lastReadAt: 'lastReadAt',
@@ -202,6 +217,7 @@ export const ConversationScalarFieldEnum = {
   id: 'id',
   familyId: 'familyId',
   title: 'title',
+  creatorUserId: 'creatorUserId',
   type: 'type',
   directKey: 'directKey',
   createdAt: 'createdAt',
@@ -277,6 +293,7 @@ export const FallEventScalarFieldEnum = {
   source_type: 'source_type',
   device_id: 'device_id',
   camera_id: 'camera_id',
+  camera_alerts_muted: 'camera_alerts_muted',
   confidence_score: 'confidence_score',
   status: 'status',
   latitude: 'latitude',
@@ -306,6 +323,7 @@ export const FamilyScalarFieldEnum = {
   inviteCode: 'inviteCode',
   inviteCodeExpiresAt: 'inviteCodeExpiresAt',
   status: 'status',
+  requireApproval: 'requireApproval',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -327,6 +345,15 @@ export const FamilyMemberScalarFieldEnum = {
   careRecipientSetBy: 'careRecipientSetBy',
   isHired: 'isHired',
   locationSharingEnabled: 'locationSharingEnabled',
+  joinMessage: 'joinMessage',
+  joinInviteCode: 'joinInviteCode',
+  joinRejectionReason: 'joinRejectionReason',
+  joinSource: 'joinSource',
+  isPrimary: 'isPrimary',
+  canViewLocation: 'canViewLocation',
+  receivesAlerts: 'receivesAlerts',
+  canApproveMembers: 'canApproveMembers',
+  canManageZones: 'canManageZones',
   invitedAt: 'invitedAt',
   acceptedAt: 'acceptedAt',
   removedAt: 'removedAt',
@@ -383,6 +410,12 @@ export const GeofenceScalarFieldEnum = {
   center_longitude: 'center_longitude',
   radius_meters: 'radius_meters',
   icon: 'icon',
+  alerts_enabled: 'alerts_enabled',
+  alert_schedule_type: 'alert_schedule_type',
+  alert_days: 'alert_days',
+  alert_start_time: 'alert_start_time',
+  alert_end_time: 'alert_end_time',
+  alert_timezone: 'alert_timezone',
   is_active: 'is_active',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -436,11 +469,34 @@ export const MessageScalarFieldEnum = {
   callLogId: 'callLogId',
   replyToMessageId: 'replyToMessageId',
   deletedAt: 'deletedAt',
+  editedAt: 'editedAt',
+  isForwarded: 'isForwarded',
+  locationExpiresAt: 'locationExpiresAt',
+  locationStoppedAt: 'locationStoppedAt',
   createdAt: 'createdAt',
   legacyReadAt: 'legacyReadAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const ConversationMessagePinScalarFieldEnum = {
+  conversationId: 'conversationId',
+  messageId: 'messageId',
+  slot: 'slot',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationMessagePinScalarFieldEnum = (typeof ConversationMessagePinScalarFieldEnum)[keyof typeof ConversationMessagePinScalarFieldEnum]
+
+
+export const ConversationMessageHideScalarFieldEnum = {
+  userId: 'userId',
+  messageId: 'messageId',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationMessageHideScalarFieldEnum = (typeof ConversationMessageHideScalarFieldEnum)[keyof typeof ConversationMessageHideScalarFieldEnum]
 
 
 export const MessageReactionScalarFieldEnum = {
@@ -529,6 +585,23 @@ export const PhoneRuleScalarFieldEnum = {
 export type PhoneRuleScalarFieldEnum = (typeof PhoneRuleScalarFieldEnum)[keyof typeof PhoneRuleScalarFieldEnum]
 
 
+export const PhoneAppLimitScalarFieldEnum = {
+  id: 'id',
+  familyId: 'familyId',
+  memberId: 'memberId',
+  creatorUserId: 'creatorUserId',
+  appPackage: 'appPackage',
+  appName: 'appName',
+  dailyLimitMinutes: 'dailyLimitMinutes',
+  lockAfter: 'lockAfter',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PhoneAppLimitScalarFieldEnum = (typeof PhoneAppLimitScalarFieldEnum)[keyof typeof PhoneAppLimitScalarFieldEnum]
+
+
 export const PhoneUsageLogScalarFieldEnum = {
   id: 'id',
   memberId: 'memberId',
@@ -573,10 +646,24 @@ export const ReminderLogScalarFieldEnum = {
   notificationProcessedAt: 'notificationProcessedAt',
   processedAt: 'processedAt',
   completedAt: 'completedAt',
-  note: 'note'
+  note: 'note',
+  completedByUserId: 'completedByUserId',
+  completedByName: 'completedByName'
 } as const
 
 export type ReminderLogScalarFieldEnum = (typeof ReminderLogScalarFieldEnum)[keyof typeof ReminderLogScalarFieldEnum]
+
+
+export const ReminderResendScalarFieldEnum = {
+  id: 'id',
+  logId: 'logId',
+  requestedByUserId: 'requestedByUserId',
+  createdAt: 'createdAt',
+  notificationProcessedAt: 'notificationProcessedAt',
+  sendAt: 'sendAt'
+} as const
+
+export type ReminderResendScalarFieldEnum = (typeof ReminderResendScalarFieldEnum)[keyof typeof ReminderResendScalarFieldEnum]
 
 
 export const ReminderTargetScalarFieldEnum = {
@@ -619,6 +706,7 @@ export const SosContactScalarFieldEnum = {
   phone: 'phone',
   priority: 'priority',
   isActive: 'isActive',
+  relationship: 'relationship',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -688,10 +776,35 @@ export const SosDispatchScalarFieldEnum = {
 export type SosDispatchScalarFieldEnum = (typeof SosDispatchScalarFieldEnum)[keyof typeof SosDispatchScalarFieldEnum]
 
 
+export const FamilyKinLinkScalarFieldEnum = {
+  id: 'id',
+  familyId: 'familyId',
+  fromMemberId: 'fromMemberId',
+  toMemberId: 'toMemberId',
+  kind: 'kind',
+  variant: 'variant',
+  spouseStatus: 'spouseStatus',
+  olderMemberId: 'olderMemberId',
+  halfSibling: 'halfSibling',
+  declaredCode: 'declaredCode',
+  note: 'note',
+  status: 'status',
+  replacesLinkId: 'replacesLinkId',
+  createdBy: 'createdBy',
+  confirmedBy: 'confirmedBy',
+  createdAt: 'createdAt',
+  confirmedAt: 'confirmedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FamilyKinLinkScalarFieldEnum = (typeof FamilyKinLinkScalarFieldEnum)[keyof typeof FamilyKinLinkScalarFieldEnum]
+
+
 export const ProfileChangeRequestScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   field: 'field',
+  rejectionReason: 'rejectionReason',
   requestedDateOfBirth: 'requestedDateOfBirth',
   previousDateOfBirth: 'previousDateOfBirth',
   status: 'status',
@@ -710,6 +823,10 @@ export const SimBalanceCheckScalarFieldEnum = {
   userId: 'userId',
   deviceId: 'deviceId',
   checkedOn: 'checkedOn',
+  checkedAt: 'checkedAt',
+  simSlot: 'simSlot',
+  carrierName: 'carrierName',
+  ussdCode: 'ussdCode',
   status: 'status',
   balanceVnd: 'balanceVnd',
   source: 'source',
@@ -736,6 +853,7 @@ export const UserSettingScalarFieldEnum = {
   darkMode: 'darkMode',
   quietHoursStart: 'quietHoursStart',
   quietHoursEnd: 'quietHoursEnd',
+  mutedPushCategories: 'mutedPushCategories',
   updatedAt: 'updatedAt'
 } as const
 
@@ -750,6 +868,26 @@ export const LocationShareViewerScalarFieldEnum = {
 } as const
 
 export type LocationShareViewerScalarFieldEnum = (typeof LocationShareViewerScalarFieldEnum)[keyof typeof LocationShareViewerScalarFieldEnum]
+
+
+export const PhoneTimeRequestScalarFieldEnum = {
+  id: 'id',
+  clientRequestId: 'clientRequestId',
+  userId: 'userId',
+  familyId: 'familyId',
+  memberId: 'memberId',
+  day: 'day',
+  minutes: 'minutes',
+  status: 'status',
+  reason: 'reason',
+  expiresAt: 'expiresAt',
+  decidedAt: 'decidedAt',
+  decidedBy: 'decidedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PhoneTimeRequestScalarFieldEnum = (typeof PhoneTimeRequestScalarFieldEnum)[keyof typeof PhoneTimeRequestScalarFieldEnum]
 
 
 export const SortOrder = {

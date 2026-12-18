@@ -1,4 +1,5 @@
 import { successSchema } from '../../common/swagger/api-docs';
+import { notificationDetailDoc } from './notification-detail';
 
 export const notificationDataSchema = {
   type: 'object',
@@ -40,10 +41,23 @@ export const notificationDataSchema = {
         'dob_changed',
         'family_invitation',
         'reminder_missed',
+        'family_kin_link',
+        'phone_time_limit',
+        'phone_time_request',
+        'phone_time_decided',
       ],
     },
-    title: { type: 'string', maxLength: 150 },
-    message: { type: 'string' },
+    title: {
+      type: 'string',
+      maxLength: 150,
+      description:
+        'Generated in the recipient’s language when created (vi by default, or en).',
+    },
+    message: {
+      type: 'string',
+      description:
+        'The text used for delivery. Names and user-written content are preserved.',
+    },
     metadata: {
       type: 'object',
       additionalProperties: false,
@@ -58,7 +72,21 @@ export const notificationDataSchema = {
         'reminderLogId',
       ],
       properties: {
+        detail: notificationDetailDoc,
         geofenceId: { type: 'string', format: 'uuid', nullable: true },
+        requestId: { type: 'string', format: 'uuid' },
+        invitationId: { type: 'string', format: 'uuid' },
+        cameraId: { type: 'string', format: 'uuid' },
+        linkId: { type: 'string', format: 'uuid' },
+        decision: { type: 'string' },
+        action: { type: 'string' },
+        news: { type: 'string' },
+        birthday: { type: 'string' },
+        reason: { type: 'string' },
+        lastLocationAt: { type: 'string', format: 'date-time' },
+        lastSeenAt: { type: 'string', format: 'date-time' },
+        latitude: { type: 'number' },
+        longitude: { type: 'number' },
         geofenceName: { type: 'string', nullable: true },
         memberId: { type: 'string', format: 'uuid', nullable: true },
         transition: {

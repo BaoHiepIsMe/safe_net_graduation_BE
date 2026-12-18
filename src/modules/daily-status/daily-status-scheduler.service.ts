@@ -44,7 +44,8 @@ export class DailyStatusSchedulerService
     this.running = true;
     try {
       const timezone =
-        this.config.get<string>('dailyStatus.defaultTimezone') ?? 'UTC';
+        this.config.get<string>('dailyStatus.defaultTimezone') ??
+        'Asia/Ho_Chi_Minh';
       const graceMinutes =
         this.config.get<number>('dailyStatus.generationGraceMinutes') ?? 60;
       const reportDate = dueReportDate(now, timezone, graceMinutes);

@@ -41,6 +41,15 @@ function setup(reviewers: string[] = ['mom']) {
     findOpen: jest.fn().mockResolvedValue(null),
     findById: jest.fn().mockResolvedValue(request()),
     decide: jest.fn(),
+    sharedFamily: jest.fn().mockResolvedValue({
+      familyId: 'f1',
+      memberId: 'm-teen',
+      familyLabel: 'son',
+      viewerMemberId: 'm-mom',
+    }),
+  };
+  const kinLinks = {
+    kinshipFor: jest.fn().mockResolvedValue(new Map([['m-teen', 'child']])),
   };
   const notifications = {
     processDobChangeRequest: jest.fn().mockResolvedValue([]),
@@ -50,8 +59,9 @@ function setup(reviewers: string[] = ['mom']) {
   const service = new DobChangeService(
     repository as unknown as DobChangeRepository,
     notifications as any,
+    kinLinks as any,
   );
-  return { repository, notifications, service };
+  return { repository, notifications, service, kinLinks };
 }
 
 describe('DobChangeService.plan', () => {
@@ -152,6 +162,28 @@ describe('DobChangeService.get and decide', () => {
     });
   });
 
+  it('a reviewer sees what the requester is to them; the requester does not', async () => {
+    const { service, kinLinks, repository } = setup(['mom']);
+    await expect(service.get('mom', 'req-1', NOW)).resolves.toMatchObject({
+      relation: { kinship: 'child', familyLabel: 'son' },
+    });
+    expect(kinLinks.kinshipFor).toHaveBeenCalledWith('f1', 'm-mom');
+    await expect(service.get('teen', 'req-1', NOW)).resolves.toMatchObject({
+      relation: null,
+    });
+
+    kinLinks.kinshipFor.mockRejectedValueOnce(new Error('db'));
+    await expect(service.get('mom', 'req-1', NOW)).resolves.toMatchObject({
+      relation: null,
+      canDecide: true,
+    });
+
+    repository.sharedFamily.mockResolvedValueOnce(null);
+    await expect(service.get('mom', 'req-1', NOW)).resolves.toMatchObject({
+      relation: null,
+    });
+  });
+
   it('an expired request reads as expired and cannot be decided', async () => {
     const { service, repository } = setup(['mom']);
     repository.findById.mockResolvedValue(
@@ -183,7 +215,13 @@ describe('DobChangeService.get and decide', () => {
     await expect(
       service.decide('mom', 'req-1', true, NOW),
     ).resolves.toMatchObject({ status: 'approved', decidedByName: 'Mẹ' });
-    expect(repository.decide).toHaveBeenCalledWith('req-1', 'mom', true, NOW);
+    expect(repository.decide).toHaveBeenCalledWith(
+      'req-1',
+      'mom',
+      true,
+      NOW,
+      undefined,
+    );
     expect(notifications.processDobChangeDecision).toHaveBeenCalledWith(
       'req-1',
     );
@@ -204,6 +242,7 @@ describe('DobChangeRepository.decide', () => {
     status?: string;
     reviewers?: string[];
     requested?: Date | null;
+    uiMode?: string;
   }) {
     const profileUpdate = jest.fn().mockResolvedValue({});
     const requestUpdate = jest.fn(({ data }: any) =>
@@ -235,7 +274,12 @@ describe('DobChangeRepository.decide', () => {
           ),
         ),
       },
-      profile: { update: profileUpdate },
+      profile: {
+        update: profileUpdate,
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ uiMode: options.uiMode ?? 'adult' }),
+      },
     };
     const prisma: any = {
       $transaction: jest.fn((work: any) => work(db)),
@@ -270,10 +314,31 @@ describe('DobChangeRepository.decide', () => {
     });
   });
 
+  it('approving 13 or older takes a kid out of the kid UI', async () => {
+    const { repository, profileUpdate } = tx({
+      requested: utc('2012-01-01'),
+      uiMode: 'kid',
+    });
+    await repository.decide('req-1', 'mom', true, NOW);
+    expect(profileUpdate.mock.calls[0][0].data).toEqual({
+      dateOfBirth: utc('2012-01-01'),
+      uiMode: 'adult',
+    });
+  });
+
   it('rejection keeps the profile; non-reviewers and closed requests are refused', async () => {
     const rejected = tx({});
-    await rejected.repository.decide('req-1', 'mom', false, NOW);
+    await rejected.repository.decide(
+      'req-1',
+      'mom',
+      false,
+      NOW,
+      'Ngày sinh chưa chính xác',
+    );
     expect(rejected.profileUpdate).not.toHaveBeenCalled();
+    expect(rejected.requestUpdate.mock.calls[0][0].data).toMatchObject({
+      rejectionReason: 'Ngày sinh chưa chính xác',
+    });
 
     const stranger = tx({});
     await expect(

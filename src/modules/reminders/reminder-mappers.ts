@@ -44,6 +44,8 @@ export function mapReminderLog(row: {
   status: string;
   processedAt: Date | null;
   completedAt: Date | null;
+  completedByUserId?: string | null;
+  completedByName?: string | null;
   member: MemberRow;
 }) {
   return {
@@ -58,5 +60,7 @@ export function mapReminderLog(row: {
     status: row.status,
     processedAt: row.processedAt,
     completedAt: row.completedAt,
+    completedByUserId: row.completedByUserId ?? null,
+    completedByName: row.completedByName ?? null,
   };
 }

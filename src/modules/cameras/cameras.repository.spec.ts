@@ -191,6 +191,24 @@ describe('CamerasRepository', () => {
       expect(tx.camera.create).not.toHaveBeenCalled();
     });
 
+    it('mutes a gateway camera without changing detection or its assignments', async () => {
+      const { tx, repository } = setup();
+      tx.camera.findFirst.mockResolvedValue({
+        id: CAMERA,
+        status: 'active',
+        vendor: 'dahua',
+        fallDetectionEnabled: true,
+        _count: { monitoredMembers: 1 },
+      });
+      await repository.update(USER, FAMILY, CAMERA, {
+        familyAlertsEnabled: false,
+      });
+      const data = tx.camera.update.mock.calls[0][0].data;
+      expect(data.familyAlertsEnabled).toBe(false);
+      expect(data).not.toHaveProperty('fallDetectionEnabled');
+      expect(tx.cameraMonitoredMember.deleteMany).not.toHaveBeenCalled();
+    });
+
     it('turns fall detection on only for a gateway camera with members', async () => {
       const { tx, repository } = setup();
       await expect(

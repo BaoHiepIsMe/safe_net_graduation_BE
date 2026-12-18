@@ -7,7 +7,7 @@ export interface LocalDateParts {
 }
 
 export interface StoredReminderSchedule {
-  scheduleType: 'once' | 'daily' | 'weekly';
+  scheduleType: 'once' | 'daily' | 'weekly' | 'monthly';
   timezone: string;
   startAt: Date;
   endAt: Date | null;
@@ -108,7 +108,10 @@ const weekday = (date: LocalDateParts) =>
   new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
 
 const recurringOccurrence = (
-  schedule: Extract<ReminderScheduleDto, { type: 'daily' | 'weekly' }>,
+  schedule: Extract<
+    ReminderScheduleDto,
+    { type: 'daily' | 'weekly' | 'monthly' }
+  >,
   after: Date,
 ) => {
   const startsOn = parseLocalDate(schedule.startsOn);
@@ -125,6 +128,10 @@ const recurringOccurrence = (
   for (let offset = 0; offset < 3700; offset++) {
     const date = addLocalDays(candidateDate, offset);
     if (allowed && !allowed.has(weekday(date))) continue;
+    if (schedule.type === 'monthly') {
+      const lastDay = new Date(Date.UTC(date.year, date.month, 0)).getUTCDate();
+      if (date.day !== Math.min(schedule.dayOfMonth, lastDay)) continue;
+    }
     let occurrence: Date;
     try {
       occurrence = zonedDateTimeToUtc(
@@ -173,6 +180,16 @@ export const normalizeReminderSchedule = (
 
   const startDate = parseLocalDate(schedule.startsOn);
   let firstDate = startDate;
+  if (schedule.type === 'monthly') {
+    for (let offset = 0; offset < 62; offset++) {
+      const date = addLocalDays(startDate, offset);
+      const last = new Date(Date.UTC(date.year, date.month, 0)).getUTCDate();
+      if (date.day === Math.min(schedule.dayOfMonth, last)) {
+        firstDate = date;
+        break;
+      }
+    }
+  }
   if (schedule.type === 'weekly') {
     const allowed = new Set(schedule.weekdays);
     for (let offset = 0; offset < 7; offset++) {
@@ -203,6 +220,9 @@ export const normalizeReminderSchedule = (
     scheduleRule: {
       timeOfDay: schedule.timeOfDay,
       startsOn: schedule.startsOn,
+      ...(schedule.type === 'monthly'
+        ? { dayOfMonth: schedule.dayOfMonth }
+        : {}),
       ...(schedule.type === 'weekly'
         ? { weekdays: [...schedule.weekdays].sort((a, b) => a - b) }
         : {}),
@@ -229,7 +249,18 @@ export const storedScheduleToDto = (reminder: {
     timeOfDay: string;
     startsOn: string;
     weekdays?: number[];
+    dayOfMonth?: number;
   };
+  if (reminder.scheduleType === 'monthly') {
+    return {
+      type: 'monthly',
+      timeOfDay: rule.timeOfDay,
+      startsOn: rule.startsOn,
+      dayOfMonth: rule.dayOfMonth ?? parseLocalDate(rule.startsOn).day,
+      timezone: reminder.timezone,
+      ...(reminder.endAt ? { endsAt: reminder.endAt.toISOString() } : {}),
+    };
+  }
   if (reminder.scheduleType === 'weekly') {
     return {
       type: 'weekly',

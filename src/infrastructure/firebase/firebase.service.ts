@@ -71,6 +71,10 @@ export class FirebaseService implements OnModuleInit {
   private firebaseApp: App | null = null;
   private isInitialized = false;
 
+  get available(): boolean {
+    return this.isInitialized && this.firebaseApp !== null;
+  }
+
   constructor(private readonly configService: ConfigService) {}
 
   onModuleInit() {
@@ -211,8 +215,8 @@ export function buildPushMessage(payload: PushNotificationPayload): Message {
     ...(dataOnly ? { title: payload.title, body: payload.body } : {}),
   };
   const android: AndroidConfig = {
-    // A data-only push must wake a closed app to be shown at all.
-    priority: payload.urgent || dataOnly ? 'high' : 'normal',
+    // Delivery urgency and Android channel importance are independent.
+    priority: payload.urgent || data.type === 'message' ? 'high' : 'normal',
   };
   if (payload.collapseKey) android.collapseKey = payload.collapseKey;
   if (!dataOnly && (payload.channelId || payload.collapseKey)) {

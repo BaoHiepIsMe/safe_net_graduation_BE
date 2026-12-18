@@ -4,7 +4,11 @@ export const dobChangeRequestParamSchema = z
   .object({ requestId: z.string().uuid() })
   .strict();
 
-/** Approve and reject take no body. */
+export const rejectDobDecisionSchema = z
+  .object({ reason: z.string().trim().max(500).optional() })
+  .strict()
+  .default({});
+/** Approval takes no body; rejection optionally records a reason. */
 export const emptyDobDecisionSchema = z.object({}).strict();
 
 export type DobChangeRequestParam = z.infer<typeof dobChangeRequestParamSchema>;

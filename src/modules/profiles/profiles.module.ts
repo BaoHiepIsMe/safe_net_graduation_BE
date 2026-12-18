@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FamiliesModule } from '../families/families.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { DobChangeController } from './dob-change/dob-change.controller';
 import { DobChangeRepository } from './dob-change/dob-change.repository';
@@ -8,7 +9,7 @@ import { ProfilesService } from './profiles.service';
 import { ProfilesRepository } from './profiles.repository';
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [NotificationsModule, FamiliesModule],
   controllers: [ProfilesController, DobChangeController],
   providers: [
     ProfilesService,

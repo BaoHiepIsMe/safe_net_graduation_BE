@@ -1,5 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
 import { safeNotificationSelect } from './notification-select';
+import { notificationSettings, recipientText } from './notification-text';
 import type { NotificationType } from './notifications.constants';
 
 type Db = Prisma.TransactionClient;
@@ -26,6 +27,7 @@ export async function createOnce(
     sourceId: string;
     title: string;
     message: string;
+    english: { title: string; message: string };
     metadata: Record<string, unknown>;
   },
 ): Promise<CreatedNotifications> {
@@ -34,7 +36,7 @@ export async function createOnce(
     where: { id: { in: recipientIds } },
     select: {
       id: true,
-      UserSetting: { select: { pushNotificationsEnabled: true } },
+      UserSetting: notificationSettings,
       Device: {
         where: { isActive: true, fcmToken: { not: null } },
         select: { id: true },
@@ -61,8 +63,7 @@ export async function createOnce(
         recipient_user_id: profile.id,
         sender_user_id: input.senderUserId,
         notification_type: input.type,
-        title: input.title,
-        message: input.message,
+        ...recipientText(profile.UserSetting?.language, input),
         related_table: input.source,
         related_id: input.sourceId,
         metadata: input.metadata as Prisma.InputJsonValue,

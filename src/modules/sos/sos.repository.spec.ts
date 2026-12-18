@@ -292,3 +292,57 @@ describe('SosRepository critical persistence', () => {
     });
   });
 });
+
+describe('SOS history scope', () => {
+  // Imported lazily so this block stays independent of the setup above.
+  const { sosHistoryScope } = jest.requireActual('./sos.repository');
+
+  it('mine lists only the SOS the user sent', () => {
+    expect(sosHistoryScope(ACTOR, 'mine')).toEqual({ actorUserId: ACTOR });
+  });
+
+  it('family lists SOS from others that alerted the user, while still in an active family', () => {
+    const where = sosHistoryScope(ACTOR, 'family');
+    expect(where.actorUserId).toEqual({ not: ACTOR });
+    expect(where.recipients).toEqual({ some: { recipientUserId: ACTOR } });
+    expect(
+      where.actor.family_members_family_members_user_idToprofiles.some,
+    ).toMatchObject({
+      status: 'accepted',
+      family: {
+        status: 'active',
+        members: { some: { userId: ACTOR, status: 'accepted' } },
+      },
+    });
+  });
+
+  it('all is either of the two', () => {
+    expect(sosHistoryScope(ACTOR, 'all')).toEqual({
+      OR: [sosHistoryScope(ACTOR, 'mine'), sosHistoryScope(ACTOR, 'family')],
+    });
+  });
+
+  it('counts every status of the scope', async () => {
+    const prisma: any = {
+      sosEvent: {
+        groupBy: jest.fn().mockResolvedValue([
+          { status: 'resolved', _count: { _all: 2 } },
+          { status: 'cancelled', _count: { _all: 1 } },
+        ]),
+      },
+    };
+    const repository = new SosRepository(prisma as PrismaService);
+
+    await expect(repository.countHistory(ACTOR, 'mine')).resolves.toEqual({
+      total: 3,
+      active: 0,
+      resolved: 2,
+      cancelled: 1,
+    });
+    expect(prisma.sosEvent.groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: { actorUserId: ACTOR },
+      _count: { _all: true },
+    });
+  });
+});

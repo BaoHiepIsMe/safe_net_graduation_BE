@@ -328,6 +328,75 @@ describe('RemindersRepository', () => {
     ).resolves.toMatchObject({ outcome: 'updated' });
   });
 
+  describe('the "zones & reminders" right (screen 02.9)', () => {
+    const managerWithoutRight = {
+      id: 'manager-member',
+      userId: USER,
+      canManageCare: true,
+      canManageZones: false,
+      isHired: false,
+      careScopes: [],
+      family: { ownerUserId: 'owner-user' },
+    };
+
+    it('a manager without it cannot remind someone else', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue(managerWithoutRight);
+      await expect(repository.create(USER, dto, schedule)).resolves.toEqual({
+        outcome: 'invalid_target',
+      });
+      expect(tx.reminder.create).not.toHaveBeenCalled();
+    });
+
+    it('a manager without it still reminds themself', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue({
+        ...managerWithoutRight,
+        id: MEMBER,
+      });
+      tx.familyMember.findMany.mockResolvedValue([
+        {
+          id: MEMBER,
+          userId: USER,
+          isCareRecipient: false,
+          profile: { dateOfBirth: new Date('1990-01-01') },
+        },
+      ]);
+      await expect(
+        repository.create(USER, dto, schedule),
+      ).resolves.toMatchObject({ outcome: 'created' });
+    });
+
+    it('a manager without it cannot change or stop a reminder for someone else', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue(managerWithoutRight);
+      await expect(
+        repository.update(
+          USER,
+          REMINDER,
+          { title: 'Changed' },
+          undefined,
+          undefined,
+        ),
+      ).resolves.toEqual({ outcome: 'forbidden' });
+      await expect(repository.deactivate(USER, REMINDER)).resolves.toEqual({
+        outcome: 'forbidden',
+      });
+      expect(tx.reminder.update).not.toHaveBeenCalled();
+    });
+
+    it('the owner holds it even when it is stored off', async () => {
+      const { tx, repository } = setup();
+      tx.familyMember.findFirst.mockResolvedValue({
+        ...managerWithoutRight,
+        family: { ownerUserId: USER },
+      });
+      await expect(
+        repository.create(USER, dto, schedule),
+      ).resolves.toMatchObject({ outcome: 'created' });
+    });
+  });
+
   it('claims one durable occurrence and advances schedule inside one serializable transaction', async () => {
     const { tx, repository } = setup();
     tx.reminder.findFirst.mockResolvedValue({

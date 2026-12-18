@@ -1,5 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
-import { FALL_OPEN_STATUSES } from '../fall-events/fall-events.constants';
+import { authorizedSosRecipients } from '../sos/sos.repository';
+import { openFallRecipients } from './fall-recipients';
 import {
   NOTIFICATION_DELIVERY_BACKOFF_MS,
   NOTIFICATION_DELIVERY_MAX_AGE_MS,
@@ -49,6 +50,7 @@ export async function claimDueDeliveries(
 }
 
 export interface RetryNotification {
+  recipient_user_id: string;
   notification_type: string;
   related_table: string | null;
   related_id: string | null;
@@ -81,19 +83,27 @@ export async function staleReason(
     case NOTIFICATION_SOURCE_SOS_EVENT: {
       const sos = await db.sosEvent.findUnique({
         where: { id },
-        select: { status: true },
+        select: { status: true, actorUserId: true },
       });
-      return sos?.status === 'active' ? null : 'source_closed';
+      if (sos?.status !== 'active') return 'source_closed';
+      const allowed = await db.sosRecipient.findFirst({
+        where: {
+          ...authorizedSosRecipients(id, sos.actorUserId),
+          recipientUserId: {
+            equals: notification.recipient_user_id,
+            not: sos.actorUserId,
+          },
+        },
+        select: { id: true },
+      });
+      return allowed ? null : 'access_revoked';
     }
     case NOTIFICATION_SOURCE_FALL_EVENT: {
-      const fall = await db.fallEvent.findUnique({
-        where: { id },
-        select: { status: true },
-      });
-      const open = (FALL_OPEN_STATUSES as readonly string[]).includes(
-        fall?.status ?? '',
-      );
-      return open ? null : 'source_closed';
+      const current = await openFallRecipients(db, id);
+      if (!current) return 'source_closed';
+      return current.managerUserIds.has(notification.recipient_user_id)
+        ? null
+        : 'access_revoked';
     }
     case NOTIFICATION_SOURCE_MESSAGE: {
       const message = await db.message.findUnique({

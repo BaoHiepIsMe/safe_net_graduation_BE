@@ -109,6 +109,8 @@ const teen = {
   familyId: 'family-1',
   userId: 'teen-user',
   displayName: 'Bé Na',
+  familyLabel: 'daughter',
+  family: { familyName: 'Nhà Na' },
   profile: { fullName: 'Nguyễn Na', dateOfBirth: utc('2008-12-20') },
 };
 

@@ -47,6 +47,7 @@ describe('NotificationsService', () => {
       createFromSosDispatchFailures: jest.fn().mockResolvedValue([]),
     };
     const firebase = {
+      available: true,
       sendPushNotification: jest.fn(),
       sendDataMessage: jest.fn(),
     };
@@ -73,9 +74,43 @@ describe('NotificationsService', () => {
       message: row.message,
       notification_type: row.notification_type,
       profiles_notifications_recipient_user_idToprofiles: {
-        UserSetting: { pushNotificationsEnabled: true as boolean },
+        UserSetting: {
+          pushNotificationsEnabled: true as boolean,
+          mutedPushCategories: [] as string[],
+        },
       },
     },
+  });
+
+  it('returns only whitelisted event identifiers and location snapshots', async () => {
+    const { repository, service } = setup();
+    repository.findOwned.mockResolvedValue({
+      ...row,
+      metadata: {
+        requestId: 'r',
+        invitationId: 'i',
+        cameraId: 'c',
+        linkId: 'l',
+        news: 'proposed',
+        birthday: '2026-12-30',
+        reason: 'no_connection',
+        lastLocationAt: now.toISOString(),
+        lastSeenAt: now.toISOString(),
+        latitude: 10.5,
+        longitude: 106.5,
+        secret: 'do-not-expose',
+      },
+    });
+    const result = await service.getOne(USER_ID, NOTIFICATION_ID);
+    expect(result.metadata).toMatchObject({
+      requestId: 'r',
+      invitationId: 'i',
+      cameraId: 'c',
+      linkId: 'l',
+      latitude: 10.5,
+      longitude: 106.5,
+    });
+    expect(result.metadata).not.toHaveProperty('secret');
   });
 
   it('emits only after durable creation and only to the private recipient room', async () => {
@@ -191,9 +226,9 @@ describe('NotificationsService', () => {
         type: 'geofence_enter',
         id: NOTIFICATION_ID,
       },
-      channelId: 'emergency',
-      urgent: true,
-      dataOnlyOnAndroid: false,
+      channelId: 'reminders',
+      urgent: false,
+      dataOnlyOnAndroid: true,
       threadId: undefined,
       collapseKey: NOTIFICATION_ID,
     });
@@ -201,6 +236,32 @@ describe('NotificationsService', () => {
       status: 'sent',
       errorCategory: undefined,
     });
+  });
+
+  it('falls back to a single socket alert for an unmuted recipient without Firebase', async () => {
+    const { repository, firebase, realtime, service } = setup();
+    firebase.available = false;
+    const conversationId = crypto.randomUUID();
+    const notification = {
+      ...row,
+      notification_type: 'message',
+      metadata: { conversationId },
+    };
+    repository.createFromMessage.mockResolvedValue([
+      { notification, recipientUserId: USER_ID, allowMessageAlert: true },
+      { notification, recipientUserId: 'muted', allowMessageAlert: false },
+    ]);
+    await service.processMessage(crypto.randomUUID());
+    expect(realtime.emitToUser).toHaveBeenCalledTimes(1);
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      USER_ID,
+      'message.alert',
+      expect.objectContaining({
+        type: 'message',
+        conversationId,
+        channel_id: 'messages',
+      }),
+    );
   });
 
   it('pushes chat messages with their conversation but keeps them out of the in-app feed', async () => {
@@ -366,6 +427,35 @@ describe('NotificationsService', () => {
       status: 'failed',
       errorCategory: 'preference_disabled',
     });
+  });
+
+  it('skips the push of a muted type but sends other types', async () => {
+    const { repository, firebase, service } = setup();
+    repository.createFromGeofenceEvent.mockResolvedValue([
+      { notification: row, recipientUserId: USER_ID },
+    ]);
+    const muted = delivery();
+    muted.notification.profiles_notifications_recipient_user_idToprofiles.UserSetting.mutedPushCategories =
+      ['location'];
+    repository.listPendingDeliveries.mockResolvedValue([muted]);
+    await service.processGeofenceEvent(crypto.randomUUID());
+    expect(firebase.sendPushNotification).not.toHaveBeenCalled();
+    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(DELIVERY_ID, {
+      status: 'failed',
+      errorCategory: 'preference_disabled',
+    });
+
+    const other = delivery();
+    other.notification.profiles_notifications_recipient_user_idToprofiles.UserSetting.mutedPushCategories =
+      ['messages', 'system'];
+    repository.listPendingDeliveries.mockResolvedValue([other]);
+    firebase.sendPushNotification.mockResolvedValue({
+      status: 'success',
+      successCount: 1,
+      failureCount: 0,
+    });
+    await service.processGeofenceEvent(crypto.randomUUID());
+    expect(firebase.sendPushNotification).toHaveBeenCalledTimes(1);
   });
 
   it('keeps all REST reads and read mutations owner-scoped', async () => {

@@ -5,6 +5,9 @@ import {
   isWithinHiredScope,
 } from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { holdsPermission } from '../families/families.constants';
+import type { KinshipCode } from '../families/kinship/kinship.codes';
+import { kinshipWordsFor } from '../families/kinship/kinship-words';
 import {
   CreateReminderDto,
   ReminderCursor,
@@ -20,6 +23,7 @@ import {
 } from './reminder-schedule';
 import {
   REMINDER_AGENDA_MAX_REMINDERS,
+  REMINDER_CONFIRM_WINDOW_MS,
   REMINDER_LOG_COMPLETED,
   REMINDER_LOG_DUE,
   REMINDER_LOG_MISSED,
@@ -130,6 +134,8 @@ export const safeReminderLogSelect = {
   status: true,
   processedAt: true,
   completedAt: true,
+  completedByUserId: true,
+  completedByName: true,
   member: {
     select: {
       userId: true,
@@ -171,6 +177,7 @@ export class RemindersRepository {
           id: true,
           userId: true,
           canManageCare: true,
+          canManageZones: true,
           isHired: true,
           careScopes: { select: { targetMemberId: true } },
           family: { select: { ownerUserId: true } },
@@ -297,6 +304,7 @@ export class RemindersRepository {
             id: true,
             userId: true,
             canManageCare: true,
+            canManageZones: true,
             isHired: true,
             careScopes: { select: { targetMemberId: true } },
             family: { select: { ownerUserId: true } },
@@ -315,6 +323,11 @@ export class RemindersRepository {
           current.every(({ memberId }) => memberId === manager.id);
         if (!manager.canManageCare && !ownOnly) {
           return { outcome: 'not_found' as const };
+        }
+        // A manager whose "zones & reminders" right is off still sees the
+        // reminder but no longer changes one that reaches anyone else.
+        if (!ownOnly && !holdsPermission(manager, 'canManageZones')) {
+          return { outcome: 'forbidden' as const };
         }
         // A hired caregiver changes a reminder only when every current
         // recipient is in their care scope (or is themself).
@@ -595,6 +608,183 @@ export class RemindersRepository {
     });
   }
 
+  /** Current membership and hired scope are checked inside the transaction. */
+  async careAction(
+    userId: string,
+    logId: string,
+    action: 'resend' | 'complete',
+    now: Date,
+  ) {
+    return this.withSerializableRetry(() =>
+      this.prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw(
+            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${'reminder-care:' + logId}, 0))`,
+          );
+          const log = await tx.reminderLog.findFirst({
+            where: {
+              id: logId,
+              member: { status: 'accepted' },
+              reminder: { family: { status: 'active' } },
+            },
+            select: {
+              ...safeReminderLogSelect,
+              reminder: {
+                select: {
+                  familyId: true,
+                  isActive: true,
+                  targets: { select: { memberId: true } },
+                },
+              },
+            },
+          });
+          if (!log) return { outcome: 'not_found' as const };
+          const actor = await tx.familyMember.findFirst({
+            where: {
+              familyId: log.reminder.familyId,
+              userId,
+              status: 'accepted',
+              canManageCare: true,
+              family: { status: 'active' },
+            },
+            select: {
+              id: true,
+              userId: true,
+              isHired: true,
+              careScopes: { select: { targetMemberId: true } },
+              displayName: true,
+              profile: { select: { fullName: true } },
+              family: { select: { ownerUserId: true } },
+            },
+          });
+          if (!actor || !isWithinHiredScope(actor, log.memberId))
+            return { outcome: 'forbidden' as const };
+          if (action === 'complete' && log.status === REMINDER_LOG_COMPLETED)
+            return { outcome: 'completed' as const, changed: false, log };
+          if (
+            log.status !== REMINDER_LOG_DUE ||
+            log.scheduledAt.getTime() + REMINDER_CONFIRM_WINDOW_MS <=
+              now.getTime()
+          )
+            return { outcome: 'missed' as const };
+          if (action === 'resend') {
+            if (
+              !log.reminder.isActive ||
+              !log.reminder.targets.some((t) => t.memberId === log.memberId)
+            )
+              return { outcome: 'missed' as const };
+            const recent = await tx.reminderResend.findFirst({
+              where: {
+                logId,
+                createdAt: { gt: new Date(now.getTime() - 60_000) },
+              },
+              select: { id: true },
+            });
+            if (recent) return { outcome: 'cooldown' as const };
+            const request = await tx.reminderResend.create({
+              data: { logId, requestedByUserId: userId, createdAt: now },
+            });
+            return { outcome: 'resent' as const, request };
+          }
+          const changed = await tx.reminderLog.updateMany({
+            where: { id: logId, status: REMINDER_LOG_DUE },
+            data: {
+              status: REMINDER_LOG_COMPLETED,
+              completedAt: now,
+              completedByUserId: userId,
+              completedByName:
+                actor.displayName?.trim() ||
+                actor.profile.fullName?.trim() ||
+                'Thành viên',
+            },
+          });
+          const updated = await tx.reminderLog.findUniqueOrThrow({
+            where: { id: logId },
+            select: safeReminderLogSelect,
+          });
+          if (updated.status !== REMINDER_LOG_COMPLETED)
+            return { outcome: 'missed' as const };
+          return {
+            outcome: 'completed' as const,
+            changed: changed.count > 0,
+            log: updated,
+          };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      ),
+    );
+  }
+  /**
+   * The recipient asks to be reminded again at [sendAt] ("Nhắc 10p"). One
+   * snooze per occurrence is pending at a time: a new one moves it.
+   */
+  async snoozeLog(userId: string, logId: string, sendAt: Date, now: Date) {
+    return this.withSerializableRetry(() =>
+      this.prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw(
+            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${'reminder-care:' + logId}, 0))`,
+          );
+          const log = await tx.reminderLog.findFirst({
+            where: {
+              id: logId,
+              member: { userId, status: 'accepted' },
+              reminder: { isActive: true, family: { status: 'active' } },
+            },
+            select: { id: true, status: true, scheduledAt: true },
+          });
+          if (!log) return { outcome: 'not_found' as const };
+          const deadline =
+            log.scheduledAt.getTime() + REMINDER_CONFIRM_WINDOW_MS;
+          if (
+            log.status !== REMINDER_LOG_DUE ||
+            deadline <= now.getTime() ||
+            deadline <= sendAt.getTime()
+          )
+            return { outcome: 'missed' as const };
+          const pending = await tx.reminderResend.findFirst({
+            where: {
+              logId,
+              requestedByUserId: userId,
+              notificationProcessedAt: null,
+              sendAt: { gt: now },
+            },
+            select: { id: true },
+          });
+          const request = pending
+            ? await tx.reminderResend.update({
+                where: { id: pending.id },
+                data: { sendAt },
+              })
+            : await tx.reminderResend.create({
+                data: {
+                  logId,
+                  requestedByUserId: userId,
+                  createdAt: now,
+                  sendAt,
+                },
+              });
+          return { outcome: 'snoozed' as const, request };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      ),
+    );
+  }
+  /** Resends due now; a snooze waits until its send_at. */
+  pendingResends(limit: number, now: Date = new Date()) {
+    return this.prisma.reminderResend.findMany({
+      where: { notificationProcessedAt: null, sendAt: { lte: now } },
+      select: { id: true },
+      take: limit,
+      orderBy: { sendAt: 'asc' },
+    });
+  }
+  markResendProcessed(id: string) {
+    return this.prisma.reminderResend.updateMany({
+      where: { id, notificationProcessedAt: null },
+      data: { notificationProcessedAt: new Date() },
+    });
+  }
   /** Due occurrences nobody confirmed before [cutoff] become missed. */
   async markUnconfirmedMissed(cutoff: Date, limit: number) {
     const stale = await this.prisma.reminderLog.findMany({
@@ -637,12 +827,20 @@ export class RemindersRepository {
    * Users who see a member's reminder occurrences: managers of the family
    * (hired ones only within their care scope).
    */
-  async managerUserIds(familyId: string, memberId: string) {
+  async managerUserIds(
+    familyId: string,
+    memberId: string,
+    options: { alertsOnly?: boolean } = {},
+  ) {
     const rows = await this.prisma.familyMember.findMany({
       where: {
         familyId,
         status: 'accepted',
         canManageCare: true,
+        // "Nhận cảnh báo" off (02.9): no missed-reminder alert.
+        ...(options.alertsOnly
+          ? { OR: [{ receivesAlerts: null }, { receivesAlerts: true }] }
+          : {}),
       },
       select: {
         userId: true,
@@ -654,6 +852,18 @@ export class RemindersRepository {
     return rows
       .filter((row) => isWithinHiredScope(row, memberId))
       .map((row) => row.userId);
+  }
+
+  /**
+   * What the member is to each family member, by user id ("Bà nội"). Only
+   * a nicer name: a failure gives no words.
+   */
+  async kinshipWords(memberId: string): Promise<Map<string, KinshipCode>> {
+    try {
+      return await kinshipWordsFor(this.prisma, { memberId });
+    } catch {
+      return new Map();
+    }
   }
 
   /** Reminders and their logs that can appear on one agenda day. */
@@ -714,10 +924,17 @@ export class RemindersRepository {
   }
 
   /** Same rule as FamilyAccessService.canManage, on rows already loaded in the transaction. */
-  /** Oneself always; anyone else only as their manager. */
+  /**
+   * Oneself always; anyone else only as their manager holding the
+   * "zones & reminders" right (screen 02.9; the owner always holds it).
+   */
   private canTarget(
     actorUserId: string,
-    actor: HiredScopeActor & { id: string; canManageCare: boolean | null },
+    actor: HiredScopeActor & {
+      id: string;
+      canManageCare: boolean | null;
+      canManageZones: boolean | null;
+    },
     target: {
       id: string;
       userId: string;
@@ -727,7 +944,7 @@ export class RemindersRepository {
   ): boolean {
     if (target.id === actor.id) return true;
     return (
-      Boolean(actor.canManageCare) &&
+      holdsPermission(actor, 'canManageZones') &&
       this.canManageTarget(actorUserId, actor, target)
     );
   }

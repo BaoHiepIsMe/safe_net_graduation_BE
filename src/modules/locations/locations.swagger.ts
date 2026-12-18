@@ -108,7 +108,17 @@ export const familyCurrentLocationDataSchema = {
         avatarUrl: { type: 'string', nullable: true },
       },
     },
-    location: currentLocationDataSchema,
+    location: {
+      ...currentLocationDataSchema,
+      properties: {
+        ...currentLocationDataSchema.properties,
+        deviceName: {
+          type: 'string',
+          nullable: true,
+          description: 'Tên điện thoại gửi vị trí ("Galaxy A14")',
+        },
+      },
+    },
   },
 };
 

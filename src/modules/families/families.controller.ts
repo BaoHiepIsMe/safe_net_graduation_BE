@@ -26,6 +26,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ApiStandardErrors } from '../../common/swagger/api-docs';
 import {
   approveJoinRequestSchema,
+  rejectJoinRequestSchema,
   createFamilySchema,
   createInvitationSchema,
   familyIdParamSchema,
@@ -57,12 +58,14 @@ import type {
 import { FamiliesService } from './families.service';
 import {
   approveJoinRequestBodySchema,
+  archivedFamilyDataSchema,
   createFamilyBodySchema,
   createFamilySuccessSchema,
   createInvitationBodySchema,
   familyDataSchema,
   familyMemberSuccessSchema,
   familySuccessSchema,
+  familySummaryDataSchema,
   inviteCodeSuccessSchema,
   joinFamilyBodySchema,
   joinPreviewSuccessSchema,
@@ -70,6 +73,7 @@ import {
   ownJoinRequestDataSchema,
   paginatedSuccessSchema,
   pendingInvitationDataSchema,
+  primaryFamilySuccessSchema,
   sentInvitationDataSchema,
   sentInvitationSuccessSchema,
   transferOwnershipBodySchema,
@@ -115,6 +119,46 @@ export class FamiliesController {
     pagination: FamilyPaginationDto,
   ) {
     return this.familiesService.listFamilies(user.id, pagination);
+  }
+
+  @Get('archived')
+  @ApiOperation({
+    summary: 'Các nhóm người gọi làm chủ và đã lưu trữ (khôi phục được)',
+  })
+  @ApiResponse({
+    status: 200,
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        message: { type: 'string' },
+        data: { type: 'array', items: archivedFamilyDataSchema },
+      },
+    },
+  })
+  @ApiStandardErrors(401, 429, 500)
+  listArchivedFamilies(@CurrentUser() user: AuthUser) {
+    return this.familiesService.listArchivedFamilies(user.id);
+  }
+
+  @Get('summary')
+  @ApiOperation({
+    summary: 'Số cảnh báo và pin yếu theo từng gia đình (sheet chuyển nhóm)',
+  })
+  @ApiResponse({
+    status: 200,
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        message: { type: 'string' },
+        data: { type: 'array', items: familySummaryDataSchema },
+      },
+    },
+  })
+  @ApiStandardErrors(401, 429, 500)
+  familySummaries(@CurrentUser() user: AuthUser) {
+    return this.familiesService.familySummaries(user.id);
   }
 
   @Get('invitations/pending')
@@ -313,6 +357,14 @@ export class FamiliesController {
 
   @Post(':familyId/join-requests/:memberId/reject')
   @HttpCode(HttpStatus.OK)
+  @ApiBody({
+    required: false,
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { reason: { type: 'string', maxLength: 500 } },
+    },
+  })
   @ApiOperation({
     summary: 'Chủ nhóm hoặc Quản lý chính thức từ chối yêu cầu xin vào',
   })
@@ -324,11 +376,14 @@ export class FamiliesController {
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(familyMemberParamSchema))
     params: FamilyMemberParam,
+    @Body(new ZodValidationPipe(rejectJoinRequestSchema))
+    body: { reason?: string },
   ) {
     return this.familiesService.rejectJoinRequest(
       user.id,
       params.familyId,
       params.memberId,
+      body.reason,
     );
   }
 
@@ -426,6 +481,34 @@ export class FamiliesController {
     @Param(new ZodValidationPipe(familyIdParamSchema)) params: FamilyIdParam,
   ) {
     return this.familiesService.regenerateInviteCode(user.id, params.familyId);
+  }
+
+  @Post(':familyId/unarchive')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Chủ nhóm khôi phục nhóm đã lưu trữ' })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiResponse({ status: 200, schema: familySuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  unarchiveFamily(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(familyIdParamSchema)) params: FamilyIdParam,
+  ) {
+    return this.familiesService.unarchiveFamily(user.id, params.familyId);
+  }
+
+  @Post(':familyId/primary')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Đặt làm gia đình chính của người gọi (bỏ chọn nhóm khác)',
+  })
+  @ApiParam({ name: 'familyId', format: 'uuid' })
+  @ApiResponse({ status: 200, schema: primaryFamilySuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 429, 500)
+  setPrimaryFamily(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(familyIdParamSchema)) params: FamilyIdParam,
+  ) {
+    return this.familiesService.setPrimaryFamily(user.id, params.familyId);
   }
 
   @Post(':familyId/leave')

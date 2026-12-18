@@ -1,4 +1,7 @@
-import { minorBirthDateCutoff } from '../../common/utils/age.util';
+import {
+  isEffectiveCareRecipient,
+  minorBirthDateCutoff,
+} from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
 
 /**
@@ -46,6 +49,19 @@ export function effectiveCareRecipientWhere(
   };
 }
 
+/** Eligibility for reading family history, independent of write permissions. */
+export function hasCareHistory(
+  member: Parameters<typeof isEffectiveCareRecipient>[0] & {
+    canManageCare?: boolean | null;
+    isHired?: boolean | null;
+  },
+) {
+  return (
+    isEffectiveCareRecipient(member) ||
+    (member.canManageCare === true && !member.isHired)
+  );
+}
+
 /**
  * User ids of accepted care managers in [familyId] who may manage the target
  * member (not the target themselves, hired caregivers only within scope).
@@ -55,6 +71,7 @@ export async function findCareManagerUserIds(
   db: Prisma.TransactionClient,
   familyId: string,
   target: { memberId: string; userId: string },
+  options: { alertsOnly?: boolean } = {},
 ): Promise<string[]> {
   const managers = await db.familyMember.findMany({
     where: {
@@ -63,6 +80,11 @@ export async function findCareManagerUserIds(
       canManageCare: true,
       userId: { not: target.userId },
       family: { status: 'active' },
+      // "Nhận cảnh báo" off (02.9) silences routine alerts (safe zones,
+      // lost signal, missed reminders); SOS and falls always go out.
+      ...(options.alertsOnly
+        ? { OR: [{ receivesAlerts: null }, { receivesAlerts: true }] }
+        : {}),
     },
     select: {
       userId: true,

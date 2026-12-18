@@ -15,6 +15,7 @@ const requestSelect = {
   status: true,
   requestedDateOfBirth: true,
   previousDateOfBirth: true,
+  rejectionReason: true,
   expiresAt: true,
   user: { select: { fullName: true } },
   decider: { select: { fullName: true } },
@@ -38,6 +39,7 @@ export async function createDobChangeRequestedNotifications(
     request.userId,
   );
   const name = request.user.fullName ?? 'Một thành viên';
+  const who = request.user.fullName ?? 'A family member';
   const becomesAdult = !isMinor(request.requestedDateOfBirth, now);
   return createOnce(tx, reviewerIds, {
     familyId: memberships[0]?.familyId ?? null,
@@ -46,6 +48,10 @@ export async function createDobChangeRequestedNotifications(
     source: NOTIFICATION_SOURCE_PROFILE_CHANGE_REQUEST,
     sourceId: request.id,
     title: `${name} muốn sửa ngày sinh`,
+    english: {
+      title: `${who} requested a date of birth change`,
+      message: `${who} wants to change their date of birth from ${request.previousDateOfBirth ? displayDob(request.previousDateOfBirth) : 'unspecified'} to ${displayDob(request.requestedDateOfBirth)}. This requires your approval because SafeNet would treat them as ${becomesAdult ? 'an adult' : 'a child'}.`,
+    },
     message:
       `${name} muốn đổi ngày sinh từ ${displayDob(request.previousDateOfBirth)} ` +
       `thành ${displayDob(request.requestedDateOfBirth)}. Khi đó SafeNet sẽ ` +
@@ -74,10 +80,19 @@ export async function createDobChangeDecidedNotifications(
   }
   const approved = request.status === 'approved';
   const by = request.decider?.fullName ?? 'Người quản lý';
+  const reviewer = request.decider?.fullName ?? 'A manager';
   return createOnce(tx, [request.userId], {
     familyId: null,
     senderUserId: null,
     type: 'dob_change_decided',
+    english: {
+      title: approved
+        ? 'Date of birth change approved'
+        : 'Date of birth change declined',
+      message: approved
+        ? `${reviewer} approved the change. Your new date of birth is ${displayDob(request.requestedDateOfBirth)}.`
+        : `${reviewer} declined the change to ${displayDob(request.requestedDateOfBirth)}. Your date of birth remains unchanged.`,
+    },
     source: NOTIFICATION_SOURCE_PROFILE_CHANGE_REQUEST,
     sourceId: request.id,
     title: approved
@@ -86,6 +101,10 @@ export async function createDobChangeDecidedNotifications(
     message: approved
       ? `${by} đã duyệt. Ngày sinh mới của bạn là ${displayDob(request.requestedDateOfBirth)}.`
       : `${by} không duyệt đổi ngày sinh thành ${displayDob(request.requestedDateOfBirth)}. Ngày sinh của bạn giữ nguyên.`,
-    metadata: { requestId: request.id, decision: request.status },
+    metadata: {
+      requestId: request.id,
+      decision: request.status,
+      reason: approved ? null : request.rejectionReason,
+    },
   });
 }

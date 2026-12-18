@@ -39,6 +39,23 @@ const cursorPayloadSchema = z
     id,
   }));
 
+/**
+ * Seeing other members' positions: everyone, except a care manager whose
+ * "Xem vị trí" was switched off (the owner always may).
+ */
+function holdsLocationPermission(viewer: {
+  userId: string;
+  canManageCare?: boolean | null;
+  canViewLocation?: boolean | null;
+  family?: { ownerUserId: string } | null;
+}) {
+  return (
+    !viewer.canManageCare ||
+    viewer.canViewLocation !== false ||
+    viewer.family?.ownerUserId === viewer.userId
+  );
+}
+
 @Injectable()
 export class LocationsService {
   private readonly logger = new Logger(LocationsService.name);
@@ -131,7 +148,10 @@ export class LocationsService {
     memberId: string,
     query: LocationHistoryQueryDto,
   ) {
-    await this.familyAccess.requireAcceptedMember(viewerId, familyId);
+    const viewer = await this.familyAccess.requireAcceptedMember(
+      viewerId,
+      familyId,
+    );
     const target = await this.locationsRepository.findHistoryTarget(
       familyId,
       memberId,
@@ -143,6 +163,7 @@ export class LocationsService {
     // care recipient (flag or under 18) cannot hide it; any other adult is
     // visible only while their sharing settings show them to this viewer.
     if (target.userId !== viewerId) {
+      this.requireLocationPermission(viewer);
       const context = await this.familyAccess.evaluateCanManage(
         viewerId,
         memberId,
@@ -200,12 +221,18 @@ export class LocationsService {
   }
 
   async getFamilyCurrent(userId: string, familyId: string) {
-    await this.familyAccess.requireAcceptedMember(userId, familyId);
+    const viewer = await this.familyAccess.requireAcceptedMember(
+      userId,
+      familyId,
+    );
     const rows = await this.locationsRepository.findFamilyCurrentLocations(
       familyId,
       userId,
     );
-    return rows.map((row) => this.mapFamilyCurrent(row));
+    const blind = !holdsLocationPermission(viewer);
+    return rows
+      .filter((row) => !blind || row.user_id === userId)
+      .map((row) => this.mapFamilyCurrent(row));
   }
 
   async getFamilyMemberCurrent(
@@ -213,13 +240,17 @@ export class LocationsService {
     familyId: string,
     memberId: string,
   ) {
-    await this.familyAccess.requireAcceptedMember(userId, familyId);
+    const viewer = await this.familyAccess.requireAcceptedMember(
+      userId,
+      familyId,
+    );
     const row = await this.locationsRepository.findFamilyMemberCurrentLocation(
       familyId,
       memberId,
       userId,
     );
     if (!row) this.throwLocationNotFound();
+    if (row.user_id !== userId) this.requireLocationPermission(viewer);
     return this.mapFamilyCurrent(row);
   }
 
@@ -242,6 +273,18 @@ export class LocationsService {
     }
     await this.locationsRepository.replaceViewers(userId, viewerUserIds);
     return { viewerUserIds };
+  }
+
+  /** A manager whose "Xem vị trí" is off (02.9) sees only their own place. */
+  private requireLocationPermission(
+    viewer: Parameters<typeof holdsLocationPermission>[0],
+  ) {
+    if (!holdsLocationPermission(viewer)) {
+      throw new ForbiddenError(
+        'Bạn không có quyền xem vị trí thành viên khác',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
   }
 
   private encodeCursor(row: { id: string; recordedAt: Date }): string {
@@ -332,6 +375,8 @@ export class LocationsService {
         longitude: Number(row.longitude),
         accuracy: row.accuracy,
         batteryLevel: row.battery_level,
+        /** The phone that sent it, as named at registration ("Galaxy A14"). */
+        deviceName: row.device_name ?? null,
         recordedAt: row.recorded_at,
         updatedAt: row.updated_at,
       },

@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { scheduleData } from '../src/modules/geofences/geofence-schedule';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../src/generated/prisma/client';
 import request from 'supertest';
@@ -63,6 +64,16 @@ class InMemoryGeofencesRepository {
       ),
       radius_meters: dto.radiusMeters ?? this.zone?.radius_meters ?? 100,
       is_active: dto.isActive ?? this.zone?.is_active ?? true,
+      alerts_enabled: dto.alertsEnabled ?? this.zone?.alerts_enabled ?? true,
+      ...scheduleData(
+        dto.alertSchedule ?? {
+          type: 'always',
+          days: [1, 2, 3, 4, 5, 6, 7],
+          start: '00:00',
+          end: '23:59',
+          timezone: 'Asia/Ho_Chi_Minh',
+        },
+      ),
       created_at: this.zone?.created_at ?? now,
       updated_at: now,
       GeofenceMember: dto.members?.length === 0 ? [] : [this.assignment()],
@@ -129,8 +140,8 @@ class InMemoryGeofencesRepository {
       !this.memberSharing ||
       this.memberStatus !== 'accepted'
     )
-      return Promise.resolve([]);
-    return Promise.resolve(this.events.slice(0, query.limit + 1));
+      return Promise.resolve({ rows: [] });
+    return Promise.resolve({ rows: this.events.slice(0, query.limit + 1) });
   }
 
   evaluateCommittedLocation(location: any) {
@@ -270,6 +281,11 @@ describe('Phase 5 Geofences (e2e)', () => {
         });
       }),
       requireCareManager: jest.fn((userId: string, familyId: string) => {
+        if (familyId !== FAMILY || userId !== MANAGER)
+          return Promise.reject(new ForbiddenError());
+        return Promise.resolve({ canManageCare: true });
+      }),
+      requireManagerPermission: jest.fn((userId: string, familyId: string) => {
         if (familyId !== FAMILY || userId !== MANAGER)
           return Promise.reject(new ForbiddenError());
         return Promise.resolve({ canManageCare: true });

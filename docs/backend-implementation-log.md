@@ -1152,3 +1152,33 @@ This log tracks the chronological implementation progress across all development
     - Migration hands minor-owned legacy families to an adult before the owner invariant changes.
     - Daily-status eligibility is filtered in SQL again; `uiMode = kid` is refused from age 13.
     - Shared the hired-scope rule in `families/care-scope.util.ts`; removed mock-tolerant permission guards and `any` in the new code; rewrote the contract's family roles section to match the code.
+
+## [SOS & Fall Notification Repair] - Alerts that failed to store
+
+- **Date**: 2026-12-14
+- **Status**: Implemented; no migration.
+- **Summary of Changes**:
+  - An SOS trigger or fall report commits the event first, then stores the notifications. If that second write failed, it was only logged, and nothing filled it in later unless the phone retried with the same request ID.
+  - Every 30 seconds, both schedulers check incidents from the previous 30 minutes. They allow 30 seconds for the original request. On startup and every half hour, a separate cursor also checks older incidents up to the existing 24-hour push timeout. Each pass reads at most 20 recent and 20 older events.
+  - SOS recovery rechecks active status and current shared family membership. Only recipients with newly stored notifications get the recovered `sos.created` event.
+  - For each detected fall, the repository rechecks care permissions and fills gaps per recipient, including partially delivered events. Delayed push retries also check eligibility.
+  - Per-event advisory locks and the unique notification source key protect against duplicate creation. Event row locks serialize notification writes with closing an incident.
+  - `POST /conversations/{id}/calls` on a group now answers `GROUP_CALL_NOT_SUPPORTED` with a Vietnamese message; the app no longer shows call buttons in group chats.
+
+## Notification workflow completion · 2026-12-17
+
+- Completed historical join-result display data and persisted optional refusal
+  reasons for family joins and DOB change requests. Connected Flutter inputs and
+  result views through the existing architecture.
+- Added bounded/idempotent extra phone-time requests, fresh scoped authorization,
+  atomic approve/refuse decisions, per-family expiring allowances, and persisted
+  usage-limit/request/decision notifications. No new dependency or SOS change.
+- Applied only `20261217150000_notification_workflows` after a rollback dry run.
+  Verified nullable fields, table, RLS, client privilege revocation, unique pending
+  index and migration ledger. New repository also passed a read-only query using
+  an unknown random account ID; no live user/test business record was created.
+- BE build/typecheck and changed-file lint passed. Regression evidence is in
+  `../output/notification-workflows/verification.json`: 572 unit and 38 HTTP tests
+  (including SOS). FE results and current screenshots are in the same report.
+- Camera evidence/UI deferred in the existing technical-debt register. Remote
+  server deployment and physical-device enforcement/FCM verification remain.

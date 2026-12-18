@@ -5,6 +5,7 @@ import {
   genderSchema,
   uiModeSchema,
 } from '../../../common/schemas/profile.schema';
+import { PUSH_CATEGORIES } from '../../notifications/push-categories';
 
 const timeSchema = z
   .string()
@@ -42,6 +43,12 @@ export const updateUserSettingsSchema = z
     theme: z.enum(['light', 'dark', 'system']).optional(),
     quietHoursStart: timeSchema.nullable().optional(),
     quietHoursEnd: timeSchema.nullable().optional(),
+    /** Push types turned off; the whole list replaces the saved one. */
+    mutedPushCategories: z
+      .array(z.enum(PUSH_CATEGORIES))
+      .max(PUSH_CATEGORIES.length)
+      .transform((list) => [...new Set(list)])
+      .optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

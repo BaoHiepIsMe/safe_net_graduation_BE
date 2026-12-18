@@ -84,6 +84,10 @@ export const NOTIFICATION_TYPES = [
   'dob_change_decided',
   'dob_changed',
   'reminder_missed',
+  'family_kin_link',
+  'phone_time_limit',
+  'phone_time_request',
+  'phone_time_decided',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

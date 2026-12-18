@@ -63,7 +63,14 @@ function transactionFixture() {
         .fn()
         .mockResolvedValue([{ status: 'resolved', _count: { _all: 1 } }]),
     },
+    fallEvent: { count: jest.fn().mockResolvedValue(1) },
     reminderLog: {
+      findMany: jest.fn().mockResolvedValue(
+        [600000, 600001].map((ms) => ({
+          scheduledAt: START,
+          completedAt: new Date(START.getTime() + ms),
+        })),
+      ),
       groupBy: jest
         .fn()
         .mockResolvedValue([{ status: 'due', _count: { _all: 3 } }]),
@@ -83,7 +90,14 @@ function transactionFixture() {
         },
       ]),
     },
-    phoneRule: { count: jest.fn().mockResolvedValue(1) },
+    phoneRule: {
+      count: jest.fn().mockResolvedValue(1),
+      findFirst: jest.fn().mockResolvedValue({
+        dailyLimitMinutes: 120,
+        isActive: true,
+        updatedAt: START,
+      }),
+    },
   };
   let tail = Promise.resolve();
   const prisma = {
@@ -100,6 +114,57 @@ function transactionFixture() {
 }
 
 describe('DailyStatusRepository generation', () => {
+  it('reads current sources through now and never writes a final snapshot', async () => {
+    const { repository, tx } = transactionFixture();
+    const now = new Date('2026-09-01T09:00:00.000Z');
+    const first = await repository.currentDay(
+      FAMILY,
+      MEMBER,
+      'UTC',
+      '2026-09-01',
+      START,
+      now,
+    );
+    expect(first?.isLive).toBe(true);
+    expect(tx.location.aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: USER, recordedAt: { gte: START, lt: now } },
+      }),
+    );
+    tx.location.aggregate.mockResolvedValue({
+      _count: { _all: 7 },
+      _max: { recordedAt: now },
+    });
+    const second = await repository.currentDay(
+      FAMILY,
+      MEMBER,
+      'UTC',
+      '2026-09-01',
+      START,
+      now,
+    );
+    expect(second?.summary.location.recordCount).toBe(7);
+    expect(tx.dailyStatusReport.findUnique).not.toHaveBeenCalled();
+    expect(tx.dailyStatusReport.create).not.toHaveBeenCalled();
+  });
+
+  it('only reads an active phone rule for a current member', async () => {
+    const { tx } = transactionFixture();
+    const prisma: any = { phoneRule: tx.phoneRule };
+    const direct = new DailyStatusRepository(prisma);
+    expect(await direct.currentPhoneLimit(FAMILY, MEMBER)).toBe(120);
+    expect(tx.phoneRule.findFirst).toHaveBeenCalledWith({
+      where: {
+        familyId: FAMILY,
+        memberId: MEMBER,
+        isActive: true,
+        member: { status: 'accepted', family: { status: 'active' } },
+      },
+      select: { dailyLimitMinutes: true },
+    });
+    tx.phoneRule.findFirst.mockResolvedValue(null);
+    expect(await direct.currentPhoneLimit(FAMILY, MEMBER)).toBeNull();
+  });
   it('aggregates exact factual metrics with one shared half-open window', async () => {
     const { repository, tx } = transactionFixture();
     const result: any = await repository.generate(
@@ -116,9 +181,14 @@ describe('DailyStatusRepository generation', () => {
       geofence: { enterCount: 2, exitCount: 1 },
       sos: { totalCount: 1, resolvedCount: 1 },
       reminders: {
+        onTimeCount: 1,
+        lateCount: 1,
+        averageDelayMinutes: 10,
         occurrenceCount: 3,
         notificationProcessedCount: 2,
       },
+      limitMinutes: 120,
+      fallCount: 1,
       phoneUsage: { totalUsageSeconds: 300 },
     });
     expect(tx.location.aggregate).toHaveBeenCalledWith(

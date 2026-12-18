@@ -48,6 +48,31 @@ describe('family request validation', () => {
     ).toBe(false);
   });
 
+  it('requires a care scope when isHired is sent, whatever the label', () => {
+    expect(
+      createInvitationSchema.safeParse({
+        email: 'a@example.com',
+        familyLabel: 'other',
+        isHired: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      createInvitationSchema.safeParse({
+        email: 'a@example.com',
+        familyLabel: 'other',
+        isHired: true,
+        careScopeMemberIds: ['55555555-5555-4555-8555-555555555555'],
+      }).success,
+    ).toBe(true);
+    expect(
+      createInvitationSchema.safeParse({
+        email: 'a@example.com',
+        familyLabel: 'caregiver',
+        isHired: false,
+      }).success,
+    ).toBe(true);
+  });
+
   it('requires exactly one invitation lookup field', () => {
     expect(
       createInvitationSchema.safeParse({

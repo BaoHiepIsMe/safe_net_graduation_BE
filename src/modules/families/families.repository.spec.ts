@@ -1,6 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
-import { INVITE_CODE_ALPHABET } from './families.constants';
+import { INVITE_CODE_ALPHABET, INVITE_CODE_LENGTH } from './families.constants';
 import { FamiliesRepository } from './families.repository';
 
 const ADULT_DOB = new Date('1990-01-15T00:00:00.000Z');
@@ -91,6 +91,27 @@ describe('FamiliesRepository family creation transaction', () => {
     await expect(
       repoMinor.createFamilyWithOwner('user-1', dto),
     ).resolves.toEqual({ outcome: 'minor_forbidden' });
+  });
+
+  it('lets a new app create the family as a non-hired caregiver label', async () => {
+    const memberCreate = jest.fn().mockResolvedValue({ id: 'member-1' });
+    const tx = {
+      profile: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ id: 'user-1', dateOfBirth: ADULT_DOB }),
+      },
+      family: { create: jest.fn().mockResolvedValue({ id: 'family-1' }) },
+      familyMember: { create: memberCreate },
+    };
+    const prisma = {
+      $transaction: jest.fn((callback) => callback(tx)),
+    } as unknown as PrismaService;
+    await new FamiliesRepository(prisma).createFamilyWithOwner('user-1', {
+      ...dto,
+      isHired: false,
+    });
+    expect(memberCreate.mock.calls[0][0].data.isHired).toBe(false);
   });
 
   it('rejects the transaction when manager membership creation fails', async () => {
@@ -374,7 +395,9 @@ describe('FamiliesRepository invite codes', () => {
   ])('creates a new code when it is %s', async (_n, inviteCode, exp) => {
     const { repo } = familyPrisma({ inviteCode, inviteCodeExpiresAt: exp });
     const created = await repo.getOrCreateInviteCode('f');
-    expect(created.code).toMatch(new RegExp(`^[${INVITE_CODE_ALPHABET}]{8}$`));
+    expect(created.code).toMatch(
+      new RegExp(`^[${INVITE_CODE_ALPHABET}]{${INVITE_CODE_LENGTH}}$`),
+    );
     expect(created.code).not.toBe('ABCD2345');
     const days = (created.expiresAt.getTime() - Date.now()) / DAY;
     expect(days).toBeGreaterThan(6.99);
@@ -409,7 +432,9 @@ describe('FamiliesRepository invite codes', () => {
       const before = state.inviteCode;
       const { code } = await repo.regenerateInviteCode('f');
       expect(code).not.toBe(before);
-      expect(code).toMatch(new RegExp(`^[${INVITE_CODE_ALPHABET}]{8}$`));
+      expect(code).toMatch(
+        new RegExp(`^[${INVITE_CODE_ALPHABET}]{${INVITE_CODE_LENGTH}}$`),
+      );
       seen.add(code);
     }
     expect(seen.size).toBeGreaterThan(10);
@@ -534,6 +559,31 @@ describe('FamiliesRepository joinByInviteCode (join request flow)', () => {
       invitedByUserId: null,
       removedAt: null,
     });
+  });
+
+  it('marks a join request as hired from isHired, or from the label for old apps', async () => {
+    const a = joinTx(null);
+    await a.repo.joinByInviteCode('user-1', 'ABCD2345', {
+      ...dto,
+      familyLabel: 'other',
+      isHired: true,
+    });
+    expect(a.create.mock.calls[0][0].data.isHired).toBe(true);
+
+    const b = joinTx(null);
+    await b.repo.joinByInviteCode('user-1', 'ABCD2345', {
+      ...dto,
+      familyLabel: 'caregiver',
+    });
+    expect(b.create.mock.calls[0][0].data.isHired).toBe(true);
+
+    const c = joinTx(null);
+    await c.repo.joinByInviteCode('user-1', 'ABCD2345', {
+      ...dto,
+      familyLabel: 'caregiver',
+      isHired: false,
+    });
+    expect(c.create.mock.calls[0][0].data.isHired).toBe(false);
   });
 
   it('is idempotent when an unexpired requested row already exists', async () => {
@@ -671,5 +721,132 @@ describe('FamiliesRepository transferOwnership', () => {
       outcome: 'not_owner',
     });
     expect(familyUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('FamiliesRepository approveJoinRequest isHired', () => {
+  function approveTx(target: { familyLabel: string; isHired: boolean }) {
+    const update = jest.fn().mockResolvedValue({ id: 'm1' });
+    const tx = {
+      familyMember: {
+        count: jest.fn().mockResolvedValue(4),
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'm1',
+          userId: 'user-1',
+          familyId: 'family-1',
+          displayName: null,
+          status: 'requested',
+          invitedAt: new Date(),
+          profile: { dateOfBirth: ADULT_DOB },
+          family: { status: 'active' },
+          ...target,
+        }),
+        findMany: jest
+          .fn()
+          .mockResolvedValue([{ id: 'care-target', isHired: false }]),
+        update,
+      },
+      familyMemberCareScope: {
+        deleteMany: jest.fn(),
+        createMany: jest.fn(),
+      },
+    };
+    return { repo: repoWithTx(tx), update };
+  }
+
+  it('hires from the admin isHired, whatever the label', async () => {
+    const { repo, update } = approveTx({
+      familyLabel: 'other',
+      isHired: false,
+    });
+    await repo.approveJoinRequest('family-1', 'm1', 'owner', {
+      isHired: true,
+      careScopeMemberIds: ['care-target'],
+    });
+    expect(update.mock.calls[0][0].data).toMatchObject({
+      isHired: true,
+      canManageCare: true,
+    });
+  });
+
+  it('keeps the old caregiver rule when an old app changes the label', async () => {
+    const { repo, update } = approveTx({
+      familyLabel: 'caregiver',
+      isHired: true,
+    });
+    await repo.approveJoinRequest('family-1', 'm1', 'owner', {
+      familyLabel: 'other',
+    });
+    expect(update.mock.calls[0][0].data).toMatchObject({
+      familyLabel: 'other',
+      isHired: false,
+    });
+  });
+
+  it('keeps what the requester asked for when nothing changes', async () => {
+    const { repo, update } = approveTx({ familyLabel: 'other', isHired: true });
+    await repo.approveJoinRequest('family-1', 'm1', 'owner', {
+      careScopeMemberIds: ['care-target'],
+    });
+    expect(update.mock.calls[0][0].data.isHired).toBe(true);
+  });
+});
+
+describe('FamiliesRepository updateFamily', () => {
+  it('passes requireApproval, familyName and avatarUrl to prisma.family.update', async () => {
+    const update = jest.fn().mockResolvedValue({
+      id: 'family-1',
+      familyName: 'Nhà mới',
+      avatarUrl: 'https://example.com/a.jpg',
+      requireApproval: false,
+    });
+    const prisma = {
+      family: { update },
+    } as unknown as PrismaService;
+
+    await new FamiliesRepository(prisma).updateFamily('family-1', {
+      familyName: 'Nhà mới',
+      avatarUrl: 'https://example.com/a.jpg',
+      requireApproval: false,
+    });
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'family-1' },
+        data: expect.objectContaining({
+          familyName: 'Nhà mới',
+          avatarUrl: 'https://example.com/a.jpg',
+          requireApproval: false,
+        }),
+      }),
+    );
+  });
+});
+
+describe('join refusal reason persistence', () => {
+  it('records the reason with the membership decision in the transaction', async () => {
+    const update = jest
+      .fn()
+      .mockResolvedValue({ id: 'member', status: 'rejected' });
+    const tx = {
+      familyMember: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'member',
+          status: 'requested',
+          family: { status: 'active' },
+        }),
+        update,
+      },
+      familyMemberCareScope: { deleteMany: jest.fn() },
+    };
+    await repoWithTx(tx).rejectJoinRequest(
+      'family',
+      'member',
+      '  Không đúng nhóm  ',
+    );
+    expect(update.mock.calls[0][0].data).toMatchObject({
+      status: 'rejected',
+      joinRejectionReason: 'Không đúng nhóm',
+    });
   });
 });

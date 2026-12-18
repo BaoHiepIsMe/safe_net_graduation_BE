@@ -219,6 +219,28 @@ describe('LocationsService', () => {
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
+  it('a manager with "Xem vị trí" off sees only their own place', async () => {
+    const { service, repository, access } = setup();
+    access.requireAcceptedMember.mockResolvedValue({
+      userId: USER_A,
+      canManageCare: true,
+      canViewLocation: false,
+      family: { ownerUserId: USER_B },
+    });
+    repository.findFamilyCurrentLocations.mockResolvedValue([
+      { user_id: USER_A, member_id: 'a' },
+      { user_id: USER_B, member_id: 'b' },
+    ]);
+    const rows = await service.getFamilyCurrent(USER_A, FAMILY_ID);
+    expect(rows.map((row) => row.userId)).toEqual([USER_A]);
+    repository.findFamilyMemberCurrentLocation.mockResolvedValue({
+      user_id: USER_B,
+    });
+    await expect(
+      service.getFamilyMemberCurrent(USER_A, FAMILY_ID, 'b'),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
   it('passes both family and member IDs to the scoped member-location query', async () => {
     const { service, repository } = setup();
     repository.findFamilyMemberCurrentLocation.mockResolvedValue(null);

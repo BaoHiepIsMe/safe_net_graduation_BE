@@ -7,6 +7,7 @@ import {
   isUnder13,
   minorBirthDateCutoff,
   resolveUiMode,
+  uiModeAfterDobChange,
 } from './age.util';
 
 describe('age.util (Asia/Ho_Chi_Minh)', () => {
@@ -115,5 +116,24 @@ describe('age.util (Asia/Ho_Chi_Minh)', () => {
     expect(ageGroupOf('1966-11-20', now)).toBe('senior');
     expect(ageGroupOf('1966-11-21', now)).toBe('adult');
     expect(ageGroupOf(null, now)).toBe('adult');
+  });
+});
+
+describe('uiModeAfterDobChange', () => {
+  const now = new Date('2026-12-18T03:00:00.000Z');
+
+  it('moves anyone under 13 to the kid interface', () => {
+    expect(uiModeAfterDobChange('adult', '2016-01-01', now)).toBe('kid');
+    expect(uiModeAfterDobChange('kid', '2016-01-01', now)).toBeUndefined();
+  });
+
+  it('takes a kid of 13 or older out of the kid interface', () => {
+    expect(uiModeAfterDobChange('kid', '2012-01-01', now)).toBe('adult');
+    expect(uiModeAfterDobChange('kid', '1950-01-01', now)).toBe('assisted');
+  });
+
+  it('keeps an adult or assisted choice', () => {
+    expect(uiModeAfterDobChange('adult', '1950-01-01', now)).toBeUndefined();
+    expect(uiModeAfterDobChange('assisted', '2000-01-01', now)).toBeUndefined();
   });
 });

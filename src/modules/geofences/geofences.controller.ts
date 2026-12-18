@@ -95,6 +95,11 @@ export class GeofencesController {
   @ApiParam({ name: 'familyId', format: 'uuid' })
   @ApiQuery({ name: 'limit', required: false, minimum: 1, maximum: 100 })
   @ApiQuery({ name: 'cursor', required: false })
+  @ApiQuery({
+    name: 'from',
+    required: false,
+    description: 'Inclusive ISO 8601 timestamp',
+  })
   @ApiQuery({ name: 'geofenceId', required: false, format: 'uuid' })
   @ApiQuery({ name: 'memberId', required: false, format: 'uuid' })
   @ApiQuery({ name: 'eventType', required: false, enum: ['enter', 'exit'] })

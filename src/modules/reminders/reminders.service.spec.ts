@@ -1,3 +1,4 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { ReminderEventsService } from './reminder-events.service';
 import { RemindersRepository } from './reminders.repository';
@@ -60,22 +61,33 @@ describe('RemindersService', () => {
       canView: jest.fn().mockResolvedValue(true),
       listLogs: jest.fn().mockResolvedValue([]),
       completeLog: jest.fn(),
+      careAction: jest.fn(),
+      snoozeLog: jest.fn(),
+      markResendProcessed: jest.fn(),
       listAgendaReminders: jest.fn().mockResolvedValue([]),
       viewerMemberships: jest.fn().mockResolvedValue([]),
     };
-    const events = { emitLogsUpdated: jest.fn().mockResolvedValue(undefined) };
+    const events = {
+      emitAgendaChanged: jest.fn().mockResolvedValue(undefined),
+      emitLogsUpdated: jest.fn().mockResolvedValue(undefined),
+    };
+    const notifications = {
+      processReminderResend: jest.fn().mockResolvedValue([]),
+    };
     return {
       repository,
       events,
+      notifications,
       service: new RemindersService(
         repository as unknown as RemindersRepository,
         events as unknown as ReminderEventsService,
+        notifications as unknown as NotificationsService,
       ),
     };
   };
 
   it('derives creator from auth and passes an atomic normalized schedule', async () => {
-    const { repository, service } = setup();
+    const { repository, service, events } = setup();
     await service.create(USER, {
       familyId: FAMILY,
       title: 'Medicine',
@@ -86,6 +98,9 @@ describe('RemindersService', () => {
       },
       targetMemberIds: [MEMBER],
     });
+    expect(events.emitAgendaChanged).toHaveBeenCalledWith(
+      expect.objectContaining({ familyId: FAMILY }),
+    );
     expect(repository.create).toHaveBeenCalledWith(
       USER,
       expect.not.objectContaining({ createdBy: expect.anything() }),
@@ -373,5 +388,85 @@ describe('RemindersService', () => {
       });
       expect(result.data.map((item) => item.member.userId)).toEqual([USER]);
     });
+  });
+  it('persists resend intent before attempting delivery and leaves failed intent pending', async () => {
+    const { repository, notifications, service } = setup();
+    repository.careAction.mockResolvedValue({
+      outcome: 'resent',
+      request: { id: 'request', createdAt: at },
+    });
+    notifications.processReminderResend.mockRejectedValueOnce(
+      new Error('offline'),
+    );
+    await expect(service.careAction(USER, LOG, 'resend')).resolves.toEqual({
+      requestedAt: at,
+    });
+    expect(repository.markResendProcessed).not.toHaveBeenCalled();
+    await service.careAction(USER, LOG, 'resend');
+    expect(repository.markResendProcessed).toHaveBeenCalledWith('request');
+  });
+  it('snoozes a due reminder for the requested minutes without pushing now', async () => {
+    const { repository, notifications, service } = setup();
+    const remindAt = new Date(at.getTime() + 10 * 60_000);
+    repository.snoozeLog.mockResolvedValue({
+      outcome: 'snoozed',
+      request: { id: 'request', sendAt: remindAt },
+    });
+    const before = Date.now();
+    await expect(service.snooze(USER, LOG, { minutes: 10 })).resolves.toEqual({
+      remindAt,
+    });
+    const [user, log, sendAt, now] = repository.snoozeLog.mock.calls[0] as [
+      string,
+      string,
+      Date,
+      Date,
+    ];
+    expect([user, log]).toEqual([USER, LOG]);
+    expect(sendAt.getTime() - now.getTime()).toBe(10 * 60_000);
+    expect(now.getTime()).toBeGreaterThanOrEqual(before);
+    expect(notifications.processReminderResend).not.toHaveBeenCalled();
+  });
+  it('rejects a snooze once the occurrence no longer awaits confirmation', async () => {
+    const { repository, service } = setup();
+    repository.snoozeLog.mockResolvedValue({ outcome: 'missed' });
+    await expect(
+      service.snooze(USER, LOG, { minutes: 10 }),
+    ).rejects.toMatchObject({ code: 'REMINDER_OCCURRENCE_CONFLICT' });
+    repository.snoozeLog.mockResolvedValue({ outcome: 'not_found' });
+    await expect(
+      service.snooze(USER, LOG, { minutes: 10 }),
+    ).rejects.toMatchObject({ code: 'REMINDER_LOG_NOT_FOUND' });
+  });
+  it('broadcasts proxy completion only when a row actually changed', async () => {
+    const { repository, events, service } = setup();
+    const log = {
+      id: LOG,
+      reminderId: REMINDER,
+      memberId: MEMBER,
+      scheduledAt: at,
+      status: 'completed',
+      processedAt: null,
+      completedAt: at,
+      member: { userId: USER, displayName: 'Ba', profile: { fullName: 'Ba' } },
+      completedByUserId: USER,
+      completedByName: 'Văn Huy',
+    };
+    repository.careAction.mockResolvedValue({
+      outcome: 'completed',
+      changed: true,
+      log,
+    });
+    await expect(
+      service.careAction(USER, LOG, 'complete'),
+    ).resolves.toMatchObject({ completedByName: 'Văn Huy' });
+    expect(events.emitLogsUpdated).toHaveBeenCalledTimes(1);
+    repository.careAction.mockResolvedValue({
+      outcome: 'completed',
+      changed: false,
+      log,
+    });
+    await service.careAction(USER, LOG, 'complete');
+    expect(events.emitLogsUpdated).toHaveBeenCalledTimes(1);
   });
 });

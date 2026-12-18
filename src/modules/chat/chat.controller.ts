@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Param,
   Patch,
@@ -22,11 +23,16 @@ import {
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { ApiStandardErrors } from '../../common/swagger/api-docs';
+import {
+  ApiStandardErrors,
+  successSchema,
+} from '../../common/swagger/api-docs';
 import { ChatService } from './chat.service';
 import {
   addGroupMemberSchema,
   chatListQuerySchema,
+  chatSearchQuerySchema,
+  conversationPreferenceSchema,
   messageHistoryQuerySchema,
   conversationMemberParamSchema,
   conversationParamSchema,
@@ -35,13 +41,20 @@ import {
   createGroupSchema,
   familyParamSchema,
   markReadSchema,
+  editMessageSchema,
+  forwardMessageSchema,
   messageParamSchema,
   reactionSchema,
+  renameGroupSchema,
   sendMessageSchema,
+  pinMessageParamSchema,
+  startLocationShareSchema,
 } from './dto/chat.dto';
 import type {
   AddGroupMemberDto,
   ChatListQueryDto,
+  ChatSearchQueryDto,
+  ConversationPreferenceDto,
   MessageHistoryQueryDto,
   ConversationMemberParam,
   ConversationParam,
@@ -157,6 +170,156 @@ export class ConversationsController {
     @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
   ) {
     return this.service.detail(user.id, p.conversationId);
+  }
+
+  @Patch(':conversationId/title')
+  @ApiOperation({
+    summary: 'Rename a group as a manager and current participant',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['title'],
+      properties: { title: { type: 'string', minLength: 1, maxLength: 100 } },
+    },
+  })
+  @ApiResponse({ status: 200, schema: conversationSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  rename(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+    @Body(new ZodValidationPipe(renameGroupSchema)) dto: { title: string },
+  ) {
+    return this.service.renameGroup(user.id, p.conversationId, dto.title);
+  }
+
+  @Delete(':conversationId/membership')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Leave a group as the signed-in participant' })
+  @ApiResponse({ status: 204, description: 'Left the group' })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  async leave(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+  ) {
+    await this.service.leaveGroup(user.id, p.conversationId);
+  }
+
+  @Delete(':conversationId/history')
+  @ApiOperation({
+    summary: 'Clear conversation history for the current account',
+  })
+  @ApiResponse({
+    status: 200,
+    schema: successSchema({
+      type: 'object',
+      required: ['historyClearedAt'],
+      properties: { historyClearedAt: { type: 'string', format: 'date-time' } },
+    }),
+  })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  clearHistory(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+  ) {
+    return this.service.clearHistory(user.id, p.conversationId);
+  }
+
+  @Patch(':conversationId/preferences')
+  @ApiOperation({
+    summary: 'Set personal conversation pins, mute or hidden state',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        pinned: { type: 'boolean' },
+        hidden: { type: 'boolean' },
+        mute: {
+          type: 'string',
+          enum: ['off', 'hour', 'eightHours', 'day', 'forever'],
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, schema: conversationSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  preferences(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+    @Body(new ZodValidationPipe(conversationPreferenceSchema))
+    dto: ConversationPreferenceDto,
+  ) {
+    return this.service.updatePreferences(user.id, p.conversationId, dto);
+  }
+
+  @Get(':conversationId/pins')
+  @ApiOperation({ summary: 'List up to three visible pinned messages' })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  pins(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+  ) {
+    return this.service.pinnedMessages(user.id, p.conversationId);
+  }
+
+  @Put(':conversationId/pins/:messageId')
+  @ApiOperation({
+    summary: 'Pin a visible message, up to three per conversation',
+  })
+  @ApiStandardErrors(400, 401, 403, 404, 409, 429, 500)
+  pin(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(pinMessageParamSchema))
+    p: ConversationParam & MessageParam,
+  ) {
+    return this.service.pinMessage(
+      user.id,
+      p.conversationId,
+      p.messageId,
+      true,
+    );
+  }
+
+  @Delete(':conversationId/pins/:messageId')
+  @ApiOperation({ summary: 'Remove a shared message pin' })
+  @ApiStandardErrors(400, 401, 403, 404, 429, 500)
+  unpin(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(pinMessageParamSchema))
+    p: ConversationParam & MessageParam,
+  ) {
+    return this.service.pinMessage(
+      user.id,
+      p.conversationId,
+      p.messageId,
+      false,
+    );
+  }
+
+  @Post(':conversationId/location-shares')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Share the sender’s live location for one hour' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['clientMessageId'],
+      properties: { clientMessageId: { type: 'string', format: 'uuid' } },
+    },
+  })
+  @ApiResponse({ status: 200, schema: messageSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 409, 422, 429, 500)
+  startLocationShare(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(conversationParamSchema)) p: ConversationParam,
+    @Body(new ZodValidationPipe(startLocationShareSchema))
+    dto: { clientMessageId: string },
+  ) {
+    return this.service.startLocationShare(
+      user.id,
+      p.conversationId,
+      dto.clientMessageId,
+    );
   }
 
   @Get(':conversationId/members')
@@ -325,6 +488,99 @@ export class ConversationsController {
 export class MessagesController {
   constructor(private readonly service: ChatService) {}
 
+  @Get('search')
+  @ApiOperation({
+    summary: 'Search visible text history across current conversations',
+  })
+  @ApiQuery({ name: 'query', required: true, minLength: 1, maxLength: 150 })
+  @ApiQuery({ name: 'limit', required: false, minimum: 1, maximum: 100 })
+  @ApiQuery({ name: 'cursor', required: false })
+  @ApiStandardErrors(400, 401, 429, 500)
+  search(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(chatSearchQuerySchema))
+    query: ChatSearchQueryDto,
+  ) {
+    return this.service.search(user.id, query);
+  }
+
+  @Patch(':messageId')
+  @ApiOperation({ summary: 'Edit a text message sent by the signed-in user' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['content'],
+      properties: {
+        content: { type: 'string', minLength: 1, maxLength: 4000 },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, schema: messageSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500)
+  edit(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+    @Body(new ZodValidationPipe(editMessageSchema)) dto: { content: string },
+  ) {
+    return this.service.editText(user.id, p.messageId, dto.content);
+  }
+
+  @Post(':messageId/forward')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Forward an accessible text, image or audio message to an accessible conversation',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['conversationId', 'clientMessageId'],
+      properties: {
+        conversationId: { type: 'string', format: 'uuid' },
+        clientMessageId: { type: 'string', format: 'uuid' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, schema: messageSuccessSchema })
+  @ApiStandardErrors(400, 401, 403, 409, 422, 429, 500)
+  forward(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+    @Body(new ZodValidationPipe(forwardMessageSchema))
+    dto: { conversationId: string; clientMessageId: string },
+  ) {
+    return this.service.forwardMessage(
+      user.id,
+      p.messageId,
+      dto.conversationId,
+      dto.clientMessageId,
+    );
+  }
+
+  @Get(':messageId/location-share')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: 'Read an active live location share as an authorized viewer',
+  })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  currentLocationShare(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+  ) {
+    return this.service.currentLocationShare(user.id, p.messageId);
+  }
+
+  @Delete(':messageId/location-share')
+  @ApiOperation({ summary: 'Stop a live location share as its sender' })
+  @ApiResponse({ status: 200, schema: messageSuccessSchema })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  stopLocationShare(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+  ) {
+    return this.service.stopLocationShare(user.id, p.messageId);
+  }
+
   @Put(':messageId/reaction')
   @ApiOperation({ summary: 'Add or change a reaction emoji on a message' })
   @ApiParam({ name: 'messageId', format: 'uuid' })
@@ -351,6 +607,28 @@ export class MessagesController {
     @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
   ) {
     await this.service.removeReaction(user.id, p.messageId);
+  }
+
+  @Delete(':messageId/for-me')
+  @ApiOperation({ summary: 'Hide one message for the current account' })
+  @ApiResponse({
+    status: 200,
+    schema: successSchema({
+      type: 'object',
+      required: ['conversationId', 'messageId', 'hiddenMessageVersion'],
+      properties: {
+        conversationId: { type: 'string', format: 'uuid' },
+        messageId: { type: 'string', format: 'uuid' },
+        hiddenMessageVersion: { type: 'integer', minimum: 1 },
+      },
+    }),
+  })
+  @ApiStandardErrors(400, 401, 404, 429, 500)
+  hideForSelf(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(messageParamSchema)) p: MessageParam,
+  ) {
+    return this.service.hideMessageForSelf(user.id, p.messageId);
   }
 
   @Delete(':messageId')

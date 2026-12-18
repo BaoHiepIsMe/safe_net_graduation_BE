@@ -44,6 +44,7 @@ function setup() {
     listAlertTargets: jest.fn().mockResolvedValue([]),
     recordDispatches: jest.fn(),
     listDispatches: jest.fn().mockResolvedValue([dispatch]),
+    listPushDeliveries: jest.fn().mockResolvedValue([]),
     acknowledge: jest.fn(),
   };
   const sos = {
@@ -69,6 +70,35 @@ function setup() {
 }
 
 describe('SosAlertsService', () => {
+  it('reports actual Push independently from a failed SIM SMS without sending again', async () => {
+    const { alerts, sos, service } = setup();
+    alerts.listPushDeliveries.mockResolvedValue([
+      {
+        recipient_user_id: RECIPIENT,
+        created_at: at,
+        profiles_notifications_recipient_user_idToprofiles: {
+          fullName: 'Recipient',
+        },
+        deliveries: [
+          { status: 'failed', lastAttemptAt: at, sentAt: null },
+          { status: 'sent', sentAt: at, lastAttemptAt: at },
+        ],
+      },
+    ]);
+    const result = await service.listDispatches(RECIPIENT, EVENT);
+    expect(result.data[0].status).toBe('failed');
+    expect(result.pushDeliveries).toEqual([
+      {
+        targetUserId: RECIPIENT,
+        targetName: 'Recipient',
+        status: 'sent',
+        attemptedAt: at,
+      },
+    ]);
+    expect(sos.listAuthorizedRecipientIds).toHaveBeenCalledWith(EVENT, ACTOR);
+    expect(alerts.listPushDeliveries).toHaveBeenCalledWith(EVENT, [RECIPIENT]);
+    expect(alerts.recordDispatches).not.toHaveBeenCalled();
+  });
   it('stores a report and pushes the SMS failures it newly found', async () => {
     const { alerts, notifications, service } = setup();
     alerts.recordDispatches.mockResolvedValue({

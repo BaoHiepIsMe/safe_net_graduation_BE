@@ -7,7 +7,7 @@ import {
 } from './dto/profile.dto';
 import { ForbiddenError, NotFoundError } from '../../common/errors/app.error';
 import { ErrorCode } from '../../common/constants/error-codes';
-import { isUnder13 } from '../../common/utils/age.util';
+import { isUnder13, uiModeAfterDobChange } from '../../common/utils/age.util';
 import { DobChangeService } from './dob-change/dob-change.service';
 
 @Injectable()
@@ -83,11 +83,14 @@ export class ProfilesService {
     }
 
     const { dateOfBirth: _dateOfBirth, ...otherFields } = dto;
+    // An applied date moves the interface: kid under 13, out of kid from 13.
+    const dobUiMode =
+      dto.dateOfBirth !== undefined && !deferDob && dto.uiMode === undefined
+        ? uiModeAfterDobChange(profile.uiMode, effectiveDob, now)
+        : undefined;
     const writeDto: UpdateProfileDto = {
       ...(deferDob ? otherFields : dto),
-      ...(dto.dateOfBirth !== undefined && !deferDob && isUnder13(effectiveDob)
-        ? { uiMode: 'kid' }
-        : {}),
+      ...(dobUiMode ? { uiMode: dobUiMode } : {}),
     };
 
     const updated = await this.profilesRepository.updateProfile(
@@ -106,9 +109,14 @@ export class ProfilesService {
         await this.dobChange.applied(
           userId,
           dobPlan,
-          updated.fullName ?? 'Một thành viên',
+          updated.fullName,
           requestedDob,
           now,
+          {
+            previousDateOfBirth: profile.dateOfBirth,
+            previousUiMode: profile.uiMode,
+            nextUiMode: updated.uiMode,
+          },
         );
       }
     }
@@ -223,6 +231,7 @@ export class ProfilesService {
       darkMode: theme === 'dark',
       quietHoursStart: this.formatTime(settings.quietHoursStart),
       quietHoursEnd: this.formatTime(settings.quietHoursEnd),
+      mutedPushCategories: settings.mutedPushCategories ?? [],
       updatedAt: settings.updatedAt,
     };
   }

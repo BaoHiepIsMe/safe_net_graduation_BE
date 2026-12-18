@@ -118,6 +118,16 @@ export type Location = Prisma.LocationModel
  */
 export type Message = Prisma.MessageModel
 /**
+ * Model ConversationMessagePin
+ * 
+ */
+export type ConversationMessagePin = Prisma.ConversationMessagePinModel
+/**
+ * Model ConversationMessageHide
+ * 
+ */
+export type ConversationMessageHide = Prisma.ConversationMessageHideModel
+/**
  * Model MessageReaction
  * 
  */
@@ -143,6 +153,12 @@ export type PhoneCommand = Prisma.PhoneCommandModel
  */
 export type PhoneRule = Prisma.PhoneRuleModel
 /**
+ * Model PhoneAppLimit
+ * A parent's limit for one app on a managed child's phone: minutes a day,
+ * and/or no use after a local time until midnight. The phone enforces it.
+ */
+export type PhoneAppLimit = Prisma.PhoneAppLimitModel
+/**
  * Model PhoneUsageLog
  * 
  */
@@ -157,6 +173,11 @@ export type Profile = Prisma.ProfileModel
  * 
  */
 export type ReminderLog = Prisma.ReminderLogModel
+/**
+ * Model ReminderResend
+ * 
+ */
+export type ReminderResend = Prisma.ReminderResendModel
 /**
  * Model ReminderTarget
  * 
@@ -189,10 +210,18 @@ export type SosRecipient = Prisma.SosRecipientModel
  */
 export type SosDispatch = Prisma.SosDispatchModel
 /**
- * Model ProfileChangeRequest
+ * Model FamilyKinLink
  * The daily morning prepaid SIM balance read on the user's phone.
  * A date-of-birth change that would move a family member across the
  * 18-year line; it waits for one of their care managers.
+ * Kinship link between two members of one family. Two-way kinds (spouse,
+ * sibling) are stored smaller id first. Partial unique indexes (one confirmed
+ * and one pending per pair) live in the migration SQL.
+ */
+export type FamilyKinLink = Prisma.FamilyKinLinkModel
+/**
+ * Model ProfileChangeRequest
+ * 
  */
 export type ProfileChangeRequest = Prisma.ProfileChangeRequestModel
 /**
@@ -210,3 +239,8 @@ export type UserSetting = Prisma.UserSettingModel
  * 
  */
 export type LocationShareViewer = Prisma.LocationShareViewerModel
+/**
+ * Model PhoneTimeRequest
+ * 
+ */
+export type PhoneTimeRequest = Prisma.PhoneTimeRequestModel
