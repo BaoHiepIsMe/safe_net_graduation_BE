@@ -1,3 +1,4 @@
+import { ConflictError } from '../../common/errors/app.error';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { LocationsRepository } from './locations.repository';
@@ -339,4 +340,31 @@ describe('LocationsRepository', () => {
       repository.findHistoryTarget(FAMILY_ID, MEMBER_ID),
     ).resolves.toBeNull();
   });
+});
+
+it('acknowledges a lost GPS response without creating another point or projecting it twice', async () => {
+  const { repository, tx } = setupTransaction();
+  const keyed = { ...dto, clientLocationId: LOCATION_ID };
+  let row: unknown = null;
+  Object.assign(tx.location, {
+    findUnique: jest.fn(() => row),
+    findMany: jest.fn(() => (row ? [row] : [])),
+  });
+  tx.location.create.mockImplementation(
+    ({ data }: { data: object }) => (row = { ...data, ...history }),
+  );
+  await repository.ingest(USER_A, DEVICE_ID, keyed);
+  await expect(
+    repository.ingest(USER_A, DEVICE_ID, keyed),
+  ).resolves.toMatchObject({
+    currentUpdated: false,
+    history: { id: LOCATION_ID },
+  });
+  await expect(
+    repository.ingestBatch(USER_A, DEVICE_ID, { locations: [keyed, keyed] }),
+  ).resolves.toMatchObject({ acceptedForGeofence: [], currentUpdated: false });
+  await expect(
+    repository.ingest(USER_A, DEVICE_ID, { ...keyed, latitude: 1 }),
+  ).rejects.toThrow(ConflictError);
+  expect(tx.location.create).toHaveBeenCalledTimes(1);
 });

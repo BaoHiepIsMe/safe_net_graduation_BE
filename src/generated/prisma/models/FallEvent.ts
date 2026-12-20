@@ -39,6 +39,7 @@ export type FallEventSumAggregateOutputType = {
 }
 
 export type FallEventMinAggregateOutputType = {
+  request_fingerprint: string | null
   id: string | null
   family_id: string | null
   member_id: string | null
@@ -63,6 +64,7 @@ export type FallEventMinAggregateOutputType = {
 }
 
 export type FallEventMaxAggregateOutputType = {
+  request_fingerprint: string | null
   id: string | null
   family_id: string | null
   member_id: string | null
@@ -87,6 +89,7 @@ export type FallEventMaxAggregateOutputType = {
 }
 
 export type FallEventCountAggregateOutputType = {
+  request_fingerprint: number
   id: number
   family_id: number
   member_id: number
@@ -127,6 +130,7 @@ export type FallEventSumAggregateInputType = {
 }
 
 export type FallEventMinAggregateInputType = {
+  request_fingerprint?: true
   id?: true
   family_id?: true
   member_id?: true
@@ -151,6 +155,7 @@ export type FallEventMinAggregateInputType = {
 }
 
 export type FallEventMaxAggregateInputType = {
+  request_fingerprint?: true
   id?: true
   family_id?: true
   member_id?: true
@@ -175,6 +180,7 @@ export type FallEventMaxAggregateInputType = {
 }
 
 export type FallEventCountAggregateInputType = {
+  request_fingerprint?: true
   id?: true
   family_id?: true
   member_id?: true
@@ -288,6 +294,7 @@ export type FallEventGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 export type FallEventGroupByOutputType = {
+  request_fingerprint: string | null
   id: string
   family_id: string
   member_id: string | null
@@ -337,6 +344,7 @@ export type FallEventWhereInput = {
   AND?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
   OR?: Prisma.FallEventWhereInput[]
   NOT?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
+  request_fingerprint?: Prisma.StringNullableFilter<"FallEvent"> | string | null
   id?: Prisma.UuidFilter<"FallEvent"> | string
   family_id?: Prisma.UuidFilter<"FallEvent"> | string
   member_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
@@ -368,6 +376,7 @@ export type FallEventWhereInput = {
 }
 
 export type FallEventOrderByWithRelationInput = {
+  request_fingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   member_id?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -405,6 +414,7 @@ export type FallEventWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
   OR?: Prisma.FallEventWhereInput[]
   NOT?: Prisma.FallEventWhereInput | Prisma.FallEventWhereInput[]
+  request_fingerprint?: Prisma.StringNullableFilter<"FallEvent"> | string | null
   family_id?: Prisma.UuidFilter<"FallEvent"> | string
   member_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
   source_type?: Prisma.StringFilter<"FallEvent"> | string
@@ -435,6 +445,7 @@ export type FallEventWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "member_id_client_request_id" | "camera_id_client_request_id">
 
 export type FallEventOrderByWithAggregationInput = {
+  request_fingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   member_id?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -469,6 +480,7 @@ export type FallEventScalarWhereWithAggregatesInput = {
   AND?: Prisma.FallEventScalarWhereWithAggregatesInput | Prisma.FallEventScalarWhereWithAggregatesInput[]
   OR?: Prisma.FallEventScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FallEventScalarWhereWithAggregatesInput | Prisma.FallEventScalarWhereWithAggregatesInput[]
+  request_fingerprint?: Prisma.StringNullableWithAggregatesFilter<"FallEvent"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"FallEvent"> | string
   family_id?: Prisma.UuidWithAggregatesFilter<"FallEvent"> | string
   member_id?: Prisma.UuidNullableWithAggregatesFilter<"FallEvent"> | string | null
@@ -495,6 +507,7 @@ export type FallEventScalarWhereWithAggregatesInput = {
 }
 
 export type FallEventCreateInput = {
+  request_fingerprint?: string | null
   id?: string
   source_type: string
   camera_alerts_muted?: boolean
@@ -521,6 +534,7 @@ export type FallEventCreateInput = {
 }
 
 export type FallEventUncheckedCreateInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -547,6 +561,7 @@ export type FallEventUncheckedCreateInput = {
 }
 
 export type FallEventUpdateInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -573,6 +588,7 @@ export type FallEventUpdateInput = {
 }
 
 export type FallEventUncheckedUpdateInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -599,6 +615,7 @@ export type FallEventUncheckedUpdateInput = {
 }
 
 export type FallEventCreateManyInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -625,6 +642,7 @@ export type FallEventCreateManyInput = {
 }
 
 export type FallEventUpdateManyMutationInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -646,6 +664,7 @@ export type FallEventUpdateManyMutationInput = {
 }
 
 export type FallEventUncheckedUpdateManyInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -692,6 +711,7 @@ export type FallEventCamera_idClient_request_idCompoundUniqueInput = {
 }
 
 export type FallEventCountOrderByAggregateInput = {
+  request_fingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   member_id?: Prisma.SortOrder
@@ -724,6 +744,7 @@ export type FallEventAvgOrderByAggregateInput = {
 }
 
 export type FallEventMaxOrderByAggregateInput = {
+  request_fingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   member_id?: Prisma.SortOrder
@@ -748,6 +769,7 @@ export type FallEventMaxOrderByAggregateInput = {
 }
 
 export type FallEventMinOrderByAggregateInput = {
+  request_fingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   member_id?: Prisma.SortOrder
@@ -996,6 +1018,7 @@ export type FallEventUncheckedUpdateManyWithoutProfileNestedInput = {
 }
 
 export type FallEventCreateWithoutCameraInput = {
+  request_fingerprint?: string | null
   id?: string
   source_type: string
   camera_alerts_muted?: boolean
@@ -1021,6 +1044,7 @@ export type FallEventCreateWithoutCameraInput = {
 }
 
 export type FallEventUncheckedCreateWithoutCameraInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -1075,6 +1099,7 @@ export type FallEventScalarWhereInput = {
   AND?: Prisma.FallEventScalarWhereInput | Prisma.FallEventScalarWhereInput[]
   OR?: Prisma.FallEventScalarWhereInput[]
   NOT?: Prisma.FallEventScalarWhereInput | Prisma.FallEventScalarWhereInput[]
+  request_fingerprint?: Prisma.StringNullableFilter<"FallEvent"> | string | null
   id?: Prisma.UuidFilter<"FallEvent"> | string
   family_id?: Prisma.UuidFilter<"FallEvent"> | string
   member_id?: Prisma.UuidNullableFilter<"FallEvent"> | string | null
@@ -1101,6 +1126,7 @@ export type FallEventScalarWhereInput = {
 }
 
 export type FallEventCreateWithoutDeviceInput = {
+  request_fingerprint?: string | null
   id?: string
   source_type: string
   camera_alerts_muted?: boolean
@@ -1126,6 +1152,7 @@ export type FallEventCreateWithoutDeviceInput = {
 }
 
 export type FallEventUncheckedCreateWithoutDeviceInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -1177,6 +1204,7 @@ export type FallEventUpdateManyWithWhereWithoutDeviceInput = {
 }
 
 export type FallEventCreateWithoutFamilyInput = {
+  request_fingerprint?: string | null
   id?: string
   source_type: string
   camera_alerts_muted?: boolean
@@ -1202,6 +1230,7 @@ export type FallEventCreateWithoutFamilyInput = {
 }
 
 export type FallEventUncheckedCreateWithoutFamilyInput = {
+  request_fingerprint?: string | null
   id?: string
   member_id?: string | null
   source_type: string
@@ -1253,6 +1282,7 @@ export type FallEventUpdateManyWithWhereWithoutFamilyInput = {
 }
 
 export type FallEventCreateWithoutFamilyMemberInput = {
+  request_fingerprint?: string | null
   id?: string
   source_type: string
   camera_alerts_muted?: boolean
@@ -1278,6 +1308,7 @@ export type FallEventCreateWithoutFamilyMemberInput = {
 }
 
 export type FallEventUncheckedCreateWithoutFamilyMemberInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   source_type: string
@@ -1329,6 +1360,7 @@ export type FallEventUpdateManyWithWhereWithoutFamilyMemberInput = {
 }
 
 export type FallEventCreateWithoutProfileInput = {
+  request_fingerprint?: string | null
   id?: string
   source_type: string
   camera_alerts_muted?: boolean
@@ -1354,6 +1386,7 @@ export type FallEventCreateWithoutProfileInput = {
 }
 
 export type FallEventUncheckedCreateWithoutProfileInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -1405,6 +1438,7 @@ export type FallEventUpdateManyWithWhereWithoutProfileInput = {
 }
 
 export type FallEventCreateManyCameraInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -1430,6 +1464,7 @@ export type FallEventCreateManyCameraInput = {
 }
 
 export type FallEventUpdateWithoutCameraInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1455,6 +1490,7 @@ export type FallEventUpdateWithoutCameraInput = {
 }
 
 export type FallEventUncheckedUpdateWithoutCameraInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1480,6 +1516,7 @@ export type FallEventUncheckedUpdateWithoutCameraInput = {
 }
 
 export type FallEventUncheckedUpdateManyWithoutCameraInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1505,6 +1542,7 @@ export type FallEventUncheckedUpdateManyWithoutCameraInput = {
 }
 
 export type FallEventCreateManyDeviceInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -1530,6 +1568,7 @@ export type FallEventCreateManyDeviceInput = {
 }
 
 export type FallEventUpdateWithoutDeviceInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1555,6 +1594,7 @@ export type FallEventUpdateWithoutDeviceInput = {
 }
 
 export type FallEventUncheckedUpdateWithoutDeviceInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1580,6 +1620,7 @@ export type FallEventUncheckedUpdateWithoutDeviceInput = {
 }
 
 export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1605,6 +1646,7 @@ export type FallEventUncheckedUpdateManyWithoutDeviceInput = {
 }
 
 export type FallEventCreateManyFamilyInput = {
+  request_fingerprint?: string | null
   id?: string
   member_id?: string | null
   source_type: string
@@ -1630,6 +1672,7 @@ export type FallEventCreateManyFamilyInput = {
 }
 
 export type FallEventUpdateWithoutFamilyInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1655,6 +1698,7 @@ export type FallEventUpdateWithoutFamilyInput = {
 }
 
 export type FallEventUncheckedUpdateWithoutFamilyInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1680,6 +1724,7 @@ export type FallEventUncheckedUpdateWithoutFamilyInput = {
 }
 
 export type FallEventUncheckedUpdateManyWithoutFamilyInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1705,6 +1750,7 @@ export type FallEventUncheckedUpdateManyWithoutFamilyInput = {
 }
 
 export type FallEventCreateManyFamilyMemberInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   source_type: string
@@ -1730,6 +1776,7 @@ export type FallEventCreateManyFamilyMemberInput = {
 }
 
 export type FallEventUpdateWithoutFamilyMemberInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1755,6 +1802,7 @@ export type FallEventUpdateWithoutFamilyMemberInput = {
 }
 
 export type FallEventUncheckedUpdateWithoutFamilyMemberInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1780,6 +1828,7 @@ export type FallEventUncheckedUpdateWithoutFamilyMemberInput = {
 }
 
 export type FallEventUncheckedUpdateManyWithoutFamilyMemberInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1805,6 +1854,7 @@ export type FallEventUncheckedUpdateManyWithoutFamilyMemberInput = {
 }
 
 export type FallEventCreateManyProfileInput = {
+  request_fingerprint?: string | null
   id?: string
   family_id: string
   member_id?: string | null
@@ -1830,6 +1880,7 @@ export type FallEventCreateManyProfileInput = {
 }
 
 export type FallEventUpdateWithoutProfileInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source_type?: Prisma.StringFieldUpdateOperationsInput | string
   camera_alerts_muted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1855,6 +1906,7 @@ export type FallEventUpdateWithoutProfileInput = {
 }
 
 export type FallEventUncheckedUpdateWithoutProfileInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1880,6 +1932,7 @@ export type FallEventUncheckedUpdateWithoutProfileInput = {
 }
 
 export type FallEventUncheckedUpdateManyWithoutProfileInput = {
+  request_fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1907,6 +1960,7 @@ export type FallEventUncheckedUpdateManyWithoutProfileInput = {
 
 
 export type FallEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  request_fingerprint?: boolean
   id?: boolean
   family_id?: boolean
   member_id?: boolean
@@ -1938,6 +1992,7 @@ export type FallEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 }, ExtArgs["result"]["fallEvent"]>
 
 export type FallEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  request_fingerprint?: boolean
   id?: boolean
   family_id?: boolean
   member_id?: boolean
@@ -1969,6 +2024,7 @@ export type FallEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 }, ExtArgs["result"]["fallEvent"]>
 
 export type FallEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  request_fingerprint?: boolean
   id?: boolean
   family_id?: boolean
   member_id?: boolean
@@ -2000,6 +2056,7 @@ export type FallEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 }, ExtArgs["result"]["fallEvent"]>
 
 export type FallEventSelectScalar = {
+  request_fingerprint?: boolean
   id?: boolean
   family_id?: boolean
   member_id?: boolean
@@ -2025,7 +2082,7 @@ export type FallEventSelectScalar = {
   updated_at?: boolean
 }
 
-export type FallEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "member_id" | "source_type" | "device_id" | "camera_id" | "camera_alerts_muted" | "confidence_score" | "status" | "latitude" | "longitude" | "image_url" | "video_url" | "sensor_data" | "ai_result" | "detected_at" | "resolved_by" | "resolved_at" | "note" | "client_request_id" | "sos_client_request_id" | "false_alarm_reported_at" | "updated_at", ExtArgs["result"]["fallEvent"]>
+export type FallEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"request_fingerprint" | "id" | "family_id" | "member_id" | "source_type" | "device_id" | "camera_id" | "camera_alerts_muted" | "confidence_score" | "status" | "latitude" | "longitude" | "image_url" | "video_url" | "sensor_data" | "ai_result" | "detected_at" | "resolved_by" | "resolved_at" | "note" | "client_request_id" | "sos_client_request_id" | "false_alarm_reported_at" | "updated_at", ExtArgs["result"]["fallEvent"]>
 export type FallEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Camera?: boolean | Prisma.FallEvent$CameraArgs<ExtArgs>
   Device?: boolean | Prisma.FallEvent$DeviceArgs<ExtArgs>
@@ -2058,6 +2115,7 @@ export type $FallEventPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     Profile: Prisma.$ProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    request_fingerprint: string | null
     id: string
     family_id: string
     /**
@@ -2170,8 +2228,8 @@ export interface FallEventDelegate<ExtArgs extends runtime.Types.Extensions.Inte
    * // Get first 10 FallEvents
    * const fallEvents = await prisma.fallEvent.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const fallEventWithIdOnly = await prisma.fallEvent.findMany({ select: { id: true } })
+   * // Only select the `request_fingerprint`
+   * const fallEventWithRequest_fingerprintOnly = await prisma.fallEvent.findMany({ select: { request_fingerprint: true } })
    * 
    */
   findMany<T extends FallEventFindManyArgs>(args?: Prisma.SelectSubset<T, FallEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FallEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -2215,9 +2273,9 @@ export interface FallEventDelegate<ExtArgs extends runtime.Types.Extensions.Inte
    *   ]
    * })
    * 
-   * // Create many FallEvents and only return the `id`
-   * const fallEventWithIdOnly = await prisma.fallEvent.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many FallEvents and only return the `request_fingerprint`
+   * const fallEventWithRequest_fingerprintOnly = await prisma.fallEvent.createManyAndReturn({
+   *   select: { request_fingerprint: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -2306,9 +2364,9 @@ export interface FallEventDelegate<ExtArgs extends runtime.Types.Extensions.Inte
    *   ]
    * })
    * 
-   * // Update zero or more FallEvents and only return the `id`
-   * const fallEventWithIdOnly = await prisma.fallEvent.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more FallEvents and only return the `request_fingerprint`
+   * const fallEventWithRequest_fingerprintOnly = await prisma.fallEvent.updateManyAndReturn({
+   *   select: { request_fingerprint: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2515,6 +2573,7 @@ export interface Prisma__FallEventClient<T, Null = never, ExtArgs extends runtim
  * Fields of the FallEvent model
  */
 export interface FallEventFieldRefs {
+  readonly request_fingerprint: Prisma.FieldRef<"FallEvent", 'String'>
   readonly id: Prisma.FieldRef<"FallEvent", 'String'>
   readonly family_id: Prisma.FieldRef<"FallEvent", 'String'>
   readonly member_id: Prisma.FieldRef<"FallEvent", 'String'>

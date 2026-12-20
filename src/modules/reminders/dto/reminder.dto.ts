@@ -101,6 +101,7 @@ export const reminderScheduleSchema = z.discriminatedUnion('type', [
 
 export const createReminderSchema = z
   .object({
+    clientRequestId: z.string().uuid().toLowerCase().optional(),
     familyId: uuid,
     title: trimmed(150),
     description: z.string().trim().max(2000).nullable().optional(),

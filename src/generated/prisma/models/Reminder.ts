@@ -25,6 +25,8 @@ export type AggregateReminder = {
 }
 
 export type ReminderMinAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyId: string | null
   creatorUserId: string | null
@@ -43,6 +45,8 @@ export type ReminderMinAggregateOutputType = {
 }
 
 export type ReminderMaxAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyId: string | null
   creatorUserId: string | null
@@ -61,6 +65,8 @@ export type ReminderMaxAggregateOutputType = {
 }
 
 export type ReminderCountAggregateOutputType = {
+  clientRequestId: number
+  requestFingerprint: number
   id: number
   familyId: number
   creatorUserId: number
@@ -82,6 +88,8 @@ export type ReminderCountAggregateOutputType = {
 
 
 export type ReminderMinAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   creatorUserId?: true
@@ -100,6 +108,8 @@ export type ReminderMinAggregateInputType = {
 }
 
 export type ReminderMaxAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   creatorUserId?: true
@@ -118,6 +128,8 @@ export type ReminderMaxAggregateInputType = {
 }
 
 export type ReminderCountAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   creatorUserId?: true
@@ -210,6 +222,8 @@ export type ReminderGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 export type ReminderGroupByOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string
   familyId: string
   creatorUserId: string
@@ -250,6 +264,8 @@ export type ReminderWhereInput = {
   AND?: Prisma.ReminderWhereInput | Prisma.ReminderWhereInput[]
   OR?: Prisma.ReminderWhereInput[]
   NOT?: Prisma.ReminderWhereInput | Prisma.ReminderWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Reminder"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Reminder"> | string | null
   id?: Prisma.UuidFilter<"Reminder"> | string
   familyId?: Prisma.UuidFilter<"Reminder"> | string
   creatorUserId?: Prisma.UuidFilter<"Reminder"> | string
@@ -273,6 +289,8 @@ export type ReminderWhereInput = {
 }
 
 export type ReminderOrderByWithRelationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -297,9 +315,12 @@ export type ReminderOrderByWithRelationInput = {
 
 export type ReminderWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  creatorUserId_clientRequestId?: Prisma.ReminderCreatorUserIdClientRequestIdCompoundUniqueInput
   AND?: Prisma.ReminderWhereInput | Prisma.ReminderWhereInput[]
   OR?: Prisma.ReminderWhereInput[]
   NOT?: Prisma.ReminderWhereInput | Prisma.ReminderWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Reminder"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Reminder"> | string | null
   familyId?: Prisma.UuidFilter<"Reminder"> | string
   creatorUserId?: Prisma.UuidFilter<"Reminder"> | string
   title?: Prisma.StringFilter<"Reminder"> | string
@@ -319,9 +340,11 @@ export type ReminderWhereUniqueInput = Prisma.AtLeast<{
   targets?: Prisma.ReminderTargetListRelationFilter
   creator?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
-}, "id">
+}, "id" | "creatorUserId_clientRequestId">
 
 export type ReminderOrderByWithAggregationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -347,6 +370,8 @@ export type ReminderScalarWhereWithAggregatesInput = {
   AND?: Prisma.ReminderScalarWhereWithAggregatesInput | Prisma.ReminderScalarWhereWithAggregatesInput[]
   OR?: Prisma.ReminderScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ReminderScalarWhereWithAggregatesInput | Prisma.ReminderScalarWhereWithAggregatesInput[]
+  clientRequestId?: Prisma.UuidNullableWithAggregatesFilter<"Reminder"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Reminder"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Reminder"> | string
   familyId?: Prisma.UuidWithAggregatesFilter<"Reminder"> | string
   creatorUserId?: Prisma.UuidWithAggregatesFilter<"Reminder"> | string
@@ -366,6 +391,8 @@ export type ReminderScalarWhereWithAggregatesInput = {
 }
 
 export type ReminderCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title: string
   description?: string | null
@@ -387,6 +414,8 @@ export type ReminderCreateInput = {
 }
 
 export type ReminderUncheckedCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -408,6 +437,8 @@ export type ReminderUncheckedCreateInput = {
 }
 
 export type ReminderUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -429,6 +460,8 @@ export type ReminderUpdateInput = {
 }
 
 export type ReminderUncheckedUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -450,6 +483,8 @@ export type ReminderUncheckedUpdateInput = {
 }
 
 export type ReminderCreateManyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -469,6 +504,8 @@ export type ReminderCreateManyInput = {
 }
 
 export type ReminderUpdateManyMutationInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -486,6 +523,8 @@ export type ReminderUpdateManyMutationInput = {
 }
 
 export type ReminderUncheckedUpdateManyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -519,7 +558,14 @@ export type ReminderScalarRelationFilter = {
   isNot?: Prisma.ReminderWhereInput
 }
 
+export type ReminderCreatorUserIdClientRequestIdCompoundUniqueInput = {
+  creatorUserId: string
+  clientRequestId: string
+}
+
 export type ReminderCountOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -539,6 +585,8 @@ export type ReminderCountOrderByAggregateInput = {
 }
 
 export type ReminderMaxOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -557,6 +605,8 @@ export type ReminderMaxOrderByAggregateInput = {
 }
 
 export type ReminderMinOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -687,6 +737,8 @@ export type ReminderUpdateOneRequiredWithoutTargetsNestedInput = {
 }
 
 export type ReminderCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title: string
   description?: string | null
@@ -707,6 +759,8 @@ export type ReminderCreateWithoutFamilyInput = {
 }
 
 export type ReminderUncheckedCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   creatorUserId: string
   title: string
@@ -756,6 +810,8 @@ export type ReminderScalarWhereInput = {
   AND?: Prisma.ReminderScalarWhereInput | Prisma.ReminderScalarWhereInput[]
   OR?: Prisma.ReminderScalarWhereInput[]
   NOT?: Prisma.ReminderScalarWhereInput | Prisma.ReminderScalarWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Reminder"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Reminder"> | string | null
   id?: Prisma.UuidFilter<"Reminder"> | string
   familyId?: Prisma.UuidFilter<"Reminder"> | string
   creatorUserId?: Prisma.UuidFilter<"Reminder"> | string
@@ -775,6 +831,8 @@ export type ReminderScalarWhereInput = {
 }
 
 export type ReminderCreateWithoutCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title: string
   description?: string | null
@@ -795,6 +853,8 @@ export type ReminderCreateWithoutCreatorInput = {
 }
 
 export type ReminderUncheckedCreateWithoutCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title: string
@@ -841,6 +901,8 @@ export type ReminderUpdateManyWithWhereWithoutCreatorInput = {
 }
 
 export type ReminderCreateWithoutLogsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title: string
   description?: string | null
@@ -861,6 +923,8 @@ export type ReminderCreateWithoutLogsInput = {
 }
 
 export type ReminderUncheckedCreateWithoutLogsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -897,6 +961,8 @@ export type ReminderUpdateToOneWithWhereWithoutLogsInput = {
 }
 
 export type ReminderUpdateWithoutLogsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -917,6 +983,8 @@ export type ReminderUpdateWithoutLogsInput = {
 }
 
 export type ReminderUncheckedUpdateWithoutLogsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -937,6 +1005,8 @@ export type ReminderUncheckedUpdateWithoutLogsInput = {
 }
 
 export type ReminderCreateWithoutTargetsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title: string
   description?: string | null
@@ -957,6 +1027,8 @@ export type ReminderCreateWithoutTargetsInput = {
 }
 
 export type ReminderUncheckedCreateWithoutTargetsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -993,6 +1065,8 @@ export type ReminderUpdateToOneWithWhereWithoutTargetsInput = {
 }
 
 export type ReminderUpdateWithoutTargetsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1013,6 +1087,8 @@ export type ReminderUpdateWithoutTargetsInput = {
 }
 
 export type ReminderUncheckedUpdateWithoutTargetsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1033,6 +1109,8 @@ export type ReminderUncheckedUpdateWithoutTargetsInput = {
 }
 
 export type ReminderCreateManyFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   creatorUserId: string
   title: string
@@ -1051,6 +1129,8 @@ export type ReminderCreateManyFamilyInput = {
 }
 
 export type ReminderUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1071,6 +1151,8 @@ export type ReminderUpdateWithoutFamilyInput = {
 }
 
 export type ReminderUncheckedUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1091,6 +1173,8 @@ export type ReminderUncheckedUpdateWithoutFamilyInput = {
 }
 
 export type ReminderUncheckedUpdateManyWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1109,6 +1193,8 @@ export type ReminderUncheckedUpdateManyWithoutFamilyInput = {
 }
 
 export type ReminderCreateManyCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title: string
@@ -1127,6 +1213,8 @@ export type ReminderCreateManyCreatorInput = {
 }
 
 export type ReminderUpdateWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1147,6 +1235,8 @@ export type ReminderUpdateWithoutCreatorInput = {
 }
 
 export type ReminderUncheckedUpdateWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1167,6 +1257,8 @@ export type ReminderUncheckedUpdateWithoutCreatorInput = {
 }
 
 export type ReminderUncheckedUpdateManyWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1225,6 +1317,8 @@ export type ReminderCountOutputTypeCountTargetsArgs<ExtArgs extends runtime.Type
 
 
 export type ReminderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1249,6 +1343,8 @@ export type ReminderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }, ExtArgs["result"]["reminder"]>
 
 export type ReminderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1270,6 +1366,8 @@ export type ReminderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["reminder"]>
 
 export type ReminderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1291,6 +1389,8 @@ export type ReminderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["reminder"]>
 
 export type ReminderSelectScalar = {
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1309,7 +1409,7 @@ export type ReminderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ReminderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "creatorUserId" | "title" | "description" | "reminderType" | "priority" | "startAt" | "scheduleType" | "scheduleRule" | "timezone" | "endAt" | "nextOccurrenceAt" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["reminder"]>
+export type ReminderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"clientRequestId" | "requestFingerprint" | "id" | "familyId" | "creatorUserId" | "title" | "description" | "reminderType" | "priority" | "startAt" | "scheduleType" | "scheduleRule" | "timezone" | "endAt" | "nextOccurrenceAt" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["reminder"]>
 export type ReminderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   logs?: boolean | Prisma.Reminder$logsArgs<ExtArgs>
   targets?: boolean | Prisma.Reminder$targetsArgs<ExtArgs>
@@ -1335,6 +1435,8 @@ export type $ReminderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     family: Prisma.$FamilyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    clientRequestId: string | null
+    requestFingerprint: string | null
     id: string
     familyId: string
     creatorUserId: string
@@ -1434,8 +1536,8 @@ export interface ReminderDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * // Get first 10 Reminders
    * const reminders = await prisma.reminder.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const reminderWithIdOnly = await prisma.reminder.findMany({ select: { id: true } })
+   * // Only select the `clientRequestId`
+   * const reminderWithClientRequestIdOnly = await prisma.reminder.findMany({ select: { clientRequestId: true } })
    * 
    */
   findMany<T extends ReminderFindManyArgs>(args?: Prisma.SelectSubset<T, ReminderFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1479,9 +1581,9 @@ export interface ReminderDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Create many Reminders and only return the `id`
-   * const reminderWithIdOnly = await prisma.reminder.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Reminders and only return the `clientRequestId`
+   * const reminderWithClientRequestIdOnly = await prisma.reminder.createManyAndReturn({
+   *   select: { clientRequestId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1570,9 +1672,9 @@ export interface ReminderDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Update zero or more Reminders and only return the `id`
-   * const reminderWithIdOnly = await prisma.reminder.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Reminders and only return the `clientRequestId`
+   * const reminderWithClientRequestIdOnly = await prisma.reminder.updateManyAndReturn({
+   *   select: { clientRequestId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1778,6 +1880,8 @@ export interface Prisma__ReminderClient<T, Null = never, ExtArgs extends runtime
  * Fields of the Reminder model
  */
 export interface ReminderFieldRefs {
+  readonly clientRequestId: Prisma.FieldRef<"Reminder", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Reminder", 'String'>
   readonly id: Prisma.FieldRef<"Reminder", 'String'>
   readonly familyId: Prisma.FieldRef<"Reminder", 'String'>
   readonly creatorUserId: Prisma.FieldRef<"Reminder", 'String'>

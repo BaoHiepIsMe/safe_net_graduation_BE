@@ -46,6 +46,7 @@ export const ingestLocationSchema = z.preprocess(
   },
   z
     .object({
+      clientLocationId: z.string().uuid().toLowerCase().optional(),
       latitude: finiteNumber.min(-90).max(90),
       longitude: finiteNumber.min(-180).max(180),
       accuracy: finiteNumber.min(0).nullable().optional(),

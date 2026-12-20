@@ -29,8 +29,8 @@ export function mapSosEvent(row: any, viewerUserId: string) {
       row.actorUserId === viewerUserId ? row.clientRequestId : null,
     status: row.status,
     actor: row.actor,
-    sourceDevice: row.device
-      ? { id: row.device.id, name: row.device.deviceName }
+    sourceDevice: row.sourceDevice
+      ? { id: row.sourceDevice.id, name: row.sourceDevice.deviceName }
       : null,
     message: row.note,
     location: {

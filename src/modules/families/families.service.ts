@@ -645,6 +645,7 @@ export class FamiliesService {
         'Vui lòng cập nhật ngày sinh trước khi nhận lời mời',
       );
     }
+    if (result.outcome === 'reused') return this.mapMember(result.membership);
     const { id: memberId, familyId } = result.membership;
     await this.safeKin('settle invitation link', () =>
       status === 'accepted' && !result.membership.isHired

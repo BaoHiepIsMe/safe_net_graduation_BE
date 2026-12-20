@@ -11,6 +11,7 @@ import {
   ConflictError,
   AppError,
   ForbiddenError,
+  ServiceUnavailableError,
 } from '../../common/errors/app.error';
 import { ErrorCode } from '../../common/constants/error-codes';
 import { resolveUiMode } from '../../common/utils/age.util';
@@ -182,11 +183,15 @@ export class AuthService {
       refresh_token: refreshToken,
     });
 
-    if (error || !data.session) {
+    // Only an explicit rejection may cause the mobile app to drop its tokens.
+    if (error && [400, 401, 403, 422].includes(error.status ?? 0)) {
       throw new UnauthorizedError(
         'Refresh token không hợp lệ hoặc đã hết hạn',
         ErrorCode.TOKEN_EXPIRED,
       );
+    }
+    if (error || !data.session) {
+      throw new ServiceUnavailableError();
     }
 
     return {

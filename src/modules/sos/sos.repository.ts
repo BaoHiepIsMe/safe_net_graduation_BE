@@ -45,7 +45,7 @@ export const safeSosSelect = {
   cancelledAt: true,
   handledAt: true,
   actor: { select: { id: true, fullName: true, avatarUrl: true } },
-  device: { select: { id: true, deviceName: true } },
+  sourceDevice: { select: { id: true, deviceName: true } },
   handler: { select: { id: true, fullName: true, avatarUrl: true } },
   recipients: { select: { recipientUserId: true } },
 } as const;

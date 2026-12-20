@@ -187,7 +187,17 @@ class InMemoryFamiliesRepository {
       .filter((item) => item.userId === userId && item.status === 'pending')
       .map((item) => ({
         ...item,
-        family: { ...this.family, members: [] },
+        family: {
+          ...this.family,
+          members: [],
+          _count: {
+            members: this.members.filter(
+              (member) =>
+                member.familyId === item.familyId &&
+                member.status === 'accepted',
+            ).length,
+          },
+        },
         inviter: profiles[USER_A],
       }));
     return Promise.resolve({ invitations, total: invitations.length });

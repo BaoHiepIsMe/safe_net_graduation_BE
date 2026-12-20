@@ -25,6 +25,10 @@ const message = {
 describe('ChatService', () => {
   const setup = () => {
     const repository = {
+      claimDueMessageNotifications: jest
+        .fn()
+        .mockResolvedValue([{ id: MESSAGE }]),
+      completeMessageNotification: jest.fn(),
       getOrCreateDirect: jest.fn().mockResolvedValue({
         outcome: 'created',
         conversationId: CONVERSATION,
@@ -738,5 +742,18 @@ describe('ChatService', () => {
     expect(hist.data[0].content).toBe('');
     expect(hist.data[0].isDeleted).toBe(true);
     expect((hist.data[0] as any).media).toBeUndefined();
+  });
+
+  it('keeps a failed notification due and acknowledges the successful retry', async () => {
+    const { repository, service, notifications } = setup();
+    notifications.processMessage.mockRejectedValueOnce(
+      new Error('temporary failure'),
+    );
+    await service.repairNotifications();
+    expect(repository.completeMessageNotification).not.toHaveBeenCalled();
+    await service.repairNotifications();
+    expect(repository.completeMessageNotification).toHaveBeenCalledWith(
+      MESSAGE,
+    );
   });
 });

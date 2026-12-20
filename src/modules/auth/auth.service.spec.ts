@@ -4,6 +4,7 @@ import { SupabaseService } from '../../infrastructure/supabase/supabase.service'
 import {
   AppError,
   ConflictError,
+  ServiceUnavailableError,
   UnauthorizedError,
 } from '../../common/errors/app.error';
 import { ErrorCode } from '../../common/constants/error-codes';
@@ -77,6 +78,31 @@ describe('AuthService', () => {
       ],
     }).compile();
     service = module.get(AuthService);
+  });
+
+  it.each([0, 408, 429, 500, 503])(
+    'does not expire the session for temporary refresh failure %i',
+    async (status) => {
+      authClient.auth.refreshSession.mockResolvedValue({
+        data: { session: null },
+        error: { status },
+      });
+
+      await expect(service.refreshSession('refresh')).rejects.toBeInstanceOf(
+        ServiceUnavailableError,
+      );
+    },
+  );
+
+  it('reports an invalid refresh token as expired', async () => {
+    authClient.auth.refreshSession.mockResolvedValue({
+      data: { session: null },
+      error: { status: 400, code: 'refresh_token_not_found' },
+    });
+
+    await expect(service.refreshSession('refresh')).rejects.toMatchObject({
+      code: ErrorCode.TOKEN_EXPIRED,
+    });
   });
 
   it('registers through Supabase Auth and relies on the database trigger', async () => {

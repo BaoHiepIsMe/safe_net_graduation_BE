@@ -1,3 +1,4 @@
+import { ConflictError } from '../../common/errors/app.error';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { RemindersRepository } from './reminders.repository';
@@ -82,6 +83,24 @@ describe('RemindersRepository', () => {
     },
     targetMemberIds: [MEMBER],
   };
+
+  it('reuses the same reminder and rejects key reuse with another title', async () => {
+    const { repository, tx } = setup();
+    const keyed = { ...dto, clientRequestId: REMINDER };
+    tx.reminder.findUnique.mockResolvedValueOnce(null);
+    await repository.create(USER, keyed, schedule);
+    tx.reminder.findUnique.mockResolvedValue({
+      ...tx.reminder.create.mock.calls[0][0].data,
+      id: REMINDER,
+    });
+    await expect(
+      repository.create(USER, keyed, schedule),
+    ).resolves.toMatchObject({ outcome: 'reused' });
+    await expect(
+      repository.create(USER, { ...keyed, title: 'other' }, schedule),
+    ).rejects.toThrow(ConflictError);
+    expect(tx.reminder.create).toHaveBeenCalledTimes(1);
+  });
 
   it('creates reminder and validated targets in one transaction', async () => {
     const { prisma, tx, repository } = setup();

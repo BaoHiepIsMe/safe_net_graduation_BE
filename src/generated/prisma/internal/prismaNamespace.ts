@@ -3932,6 +3932,7 @@ export type DeviceScalarFieldEnum = (typeof DeviceScalarFieldEnum)[keyof typeof 
 
 
 export const FallEventScalarFieldEnum = {
+  request_fingerprint: 'request_fingerprint',
   id: 'id',
   family_id: 'family_id',
   member_id: 'member_id',
@@ -3961,6 +3962,9 @@ export type FallEventScalarFieldEnum = (typeof FallEventScalarFieldEnum)[keyof t
 
 
 export const FamilyScalarFieldEnum = {
+  requestActorId: 'requestActorId',
+  clientRequestId: 'clientRequestId',
+  requestFingerprint: 'requestFingerprint',
   id: 'id',
   familyName: 'familyName',
   ownerUserId: 'ownerUserId',
@@ -4084,6 +4088,8 @@ export type GeofenceStateScalarFieldEnum = (typeof GeofenceStateScalarFieldEnum)
 
 
 export const LocationScalarFieldEnum = {
+  clientLocationId: 'clientLocationId',
+  requestFingerprint: 'requestFingerprint',
   id: 'id',
   userId: 'userId',
   memberId: 'memberId',
@@ -4102,6 +4108,7 @@ export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typ
 
 
 export const MessageScalarFieldEnum = {
+  notificationDueAt: 'notificationDueAt',
   id: 'id',
   conversationId: 'conversationId',
   senderUserId: 'senderUserId',
@@ -4321,6 +4328,8 @@ export type ReminderTargetScalarFieldEnum = (typeof ReminderTargetScalarFieldEnu
 
 
 export const ReminderScalarFieldEnum = {
+  clientRequestId: 'clientRequestId',
+  requestFingerprint: 'requestFingerprint',
   id: 'id',
   familyId: 'familyId',
   creatorUserId: 'creatorUserId',

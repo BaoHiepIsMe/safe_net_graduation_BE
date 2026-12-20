@@ -1,3 +1,4 @@
+import { ConflictError } from '../../common/errors/app.error';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { INVITE_CODE_ALPHABET, INVITE_CODE_LENGTH } from './families.constants';
@@ -12,6 +13,45 @@ describe('FamiliesRepository family creation transaction', () => {
     familyName: 'Gia đình An',
     familyLabel: 'caregiver' as const,
   };
+
+  it('retries serialization conflicts and reuses only a matching family creation', async () => {
+    const tx = {
+      profile: {
+        findUnique: jest.fn().mockResolvedValue({ dateOfBirth: ADULT_DOB }),
+      },
+      family: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockResolvedValue({ id: 'family' }),
+      },
+      familyMember: {
+        create: jest.fn(),
+        findFirst: jest.fn().mockResolvedValue({ id: 'member' }),
+      },
+    };
+    const run = jest
+      .fn((work: (client: typeof tx) => Promise<unknown>) => work(tx))
+      .mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('retry', {
+          code: 'P2034',
+          clientVersion: 'test',
+        }),
+      );
+    const repo = new FamiliesRepository({
+      $transaction: run,
+    } as unknown as PrismaService);
+    const keyed = { ...dto, clientRequestId: 'id' };
+    await repo.createFamilyWithOwner('actor', keyed);
+    const saved = tx.family.create.mock.calls[0][0].data;
+    tx.family.findUnique.mockResolvedValue({ ...saved, id: 'family' });
+    await expect(
+      repo.createFamilyWithOwner('actor', keyed),
+    ).resolves.toMatchObject({ outcome: 'reused' });
+    await expect(
+      repo.createFamilyWithOwner('actor', { ...keyed, familyName: 'other' }),
+    ).rejects.toThrow(ConflictError);
+    expect(tx.family.create).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledTimes(4);
+  });
 
   it('creates the family and accepted care manager in one transaction for adult >= 18', async () => {
     const memberCreate = jest.fn().mockResolvedValue({
