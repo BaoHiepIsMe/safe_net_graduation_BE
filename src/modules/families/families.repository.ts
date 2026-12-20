@@ -1,3 +1,9 @@
+import { ConflictError } from '../../common/errors/app.error';
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
+import { serializableWrite } from '../../infrastructure/database/serializable-write';
 import { Injectable } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
 import { isMinor, isSenior } from '../../common/utils/age.util';
@@ -159,47 +165,86 @@ export class FamiliesRepository {
   }
 
   createFamilyWithOwner(actorUserId: string, dto: CreateFamilyDto) {
-    return this.prisma.$transaction(async (tx) => {
-      const actorProfile = await tx.profile.findUnique({
-        where: { id: actorUserId },
-        select: { id: true, dateOfBirth: true },
-      });
-      if (!actorProfile?.dateOfBirth) {
-        return { outcome: 'dob_required' as const };
-      }
-      if (isMinor(actorProfile.dateOfBirth)) {
-        return { outcome: 'minor_forbidden' as const };
-      }
+    const requestId = dto.clientRequestId;
+    const fingerprint = requestFingerprint(dto);
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        if (requestId) {
+          const previous = await tx.family.findUnique({
+            where: {
+              requestActorId_clientRequestId: {
+                requestActorId: actorUserId,
+                clientRequestId: requestId,
+              },
+            },
+            select: { ...familySelect, requestFingerprint: true },
+          });
+          if (previous) {
+            verifyFingerprint(previous.requestFingerprint, fingerprint);
+            const membership = await tx.familyMember.findFirst({
+              where: {
+                familyId: previous.id,
+                userId: actorUserId,
+                status: 'accepted',
+                family: { status: ACTIVE_FAMILY_STATUS },
+              },
+              select: memberSelect,
+            });
+            if (!membership)
+              throw new ConflictError('Family request is no longer available');
+            return { outcome: 'reused' as const, family: previous, membership };
+          }
+        }
+        const actorProfile = await tx.profile.findUnique({
+          where: { id: actorUserId },
+          select: { id: true, dateOfBirth: true },
+        });
+        if (!actorProfile?.dateOfBirth) {
+          return { outcome: 'dob_required' as const };
+        }
+        if (isMinor(actorProfile.dateOfBirth)) {
+          return { outcome: 'minor_forbidden' as const };
+        }
 
-      const family = await tx.family.create({
-        data: {
-          familyName: dto.familyName,
-          avatarUrl: dto.avatarUrl,
-          ownerUserId: actorUserId,
-          status: ACTIVE_FAMILY_STATUS,
-        },
-        select: familySelect,
-      });
+        const family = await tx.family.create({
+          data: {
+            ...(requestId
+              ? {
+                  requestActorId: actorUserId,
+                  clientRequestId: requestId,
+                  requestFingerprint: fingerprint,
+                }
+              : {}),
+            familyName: dto.familyName,
+            avatarUrl: dto.avatarUrl,
+            ownerUserId: actorUserId,
+            status: ACTIVE_FAMILY_STATUS,
+          },
+          select: familySelect,
+        });
 
-      const membership = await tx.familyMember.create({
-        data: {
-          familyId: family.id,
-          userId: actorUserId,
-          familyLabel: dto.familyLabel,
-          displayName: dto.displayName,
-          status: 'accepted',
-          canManageCare: true,
-          careGrantedBy: actorUserId,
-          isCareRecipient: false,
-          isHired: resolveIsHired(dto.familyLabel, dto.isHired),
-          locationSharingEnabled: true,
-          acceptedAt: new Date(),
-        },
-        select: memberSelect,
-      });
+        const membership = await tx.familyMember.create({
+          data: {
+            familyId: family.id,
+            userId: actorUserId,
+            familyLabel: dto.familyLabel,
+            displayName: dto.displayName,
+            status: 'accepted',
+            canManageCare: true,
+            careGrantedBy: actorUserId,
+            isCareRecipient: false,
+            isHired: resolveIsHired(dto.familyLabel, dto.isHired),
+            locationSharingEnabled: true,
+            acceptedAt: new Date(),
+          },
+          select: memberSelect,
+        });
 
-      return { outcome: 'created' as const, family, membership };
-    });
+        return { outcome: 'created' as const, family, membership };
+      },
+      !!requestId,
+    );
   }
 
   async listFamilies(userId: string, pagination: FamilyPaginationDto) {
@@ -699,111 +744,119 @@ export class FamiliesRepository {
     actorUserId: string,
     nextStatus: 'accepted' | 'rejected',
   ) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const invitation = await tx.familyMember.findUnique({
+    return serializableWrite(this.prisma, async (tx) => {
+      const invitation = await tx.familyMember.findUnique({
+        where: { id: invitationId },
+        select: {
+          id: true,
+          userId: true,
+          status: true,
+          invitedAt: true,
+          invitedByUserId: true,
+          familyId: true,
+          familyLabel: true,
+          canManageCare: true,
+          careGrantedBy: true,
+          isCareRecipient: true,
+          careRecipientSetBy: true,
+          isHired: true,
+          profile: { select: { dateOfBirth: true } },
+          family: { select: { status: true } },
+        },
+      });
+      if (!invitation) return { outcome: 'not_found' as const };
+      if (invitation.userId !== actorUserId) {
+        return { outcome: 'forbidden' as const };
+      }
+      if (
+        invitation.status === nextStatus &&
+        invitation.invitedAt &&
+        invitation.family.status === ACTIVE_FAMILY_STATUS
+      ) {
+        const membership = await tx.familyMember.findUnique({
           where: { id: invitationId },
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            invitedAt: true,
-            invitedByUserId: true,
-            familyId: true,
-            familyLabel: true,
-            canManageCare: true,
-            careGrantedBy: true,
-            isCareRecipient: true,
-            careRecipientSetBy: true,
-            isHired: true,
-            profile: { select: { dateOfBirth: true } },
-            family: { select: { status: true } },
-          },
+          select: memberSelect,
         });
-        if (!invitation) return { outcome: 'not_found' as const };
-        if (invitation.userId !== actorUserId) {
-          return { outcome: 'forbidden' as const };
-        }
+        if (membership) return { outcome: 'reused' as const, membership };
+      }
+      if (
+        invitation.status !== 'pending' ||
+        invitation.family.status !== ACTIVE_FAMILY_STATUS
+      ) {
+        return { outcome: 'invalid_state' as const };
+      }
+      if (nextStatus === 'accepted') {
         if (
-          invitation.status !== 'pending' ||
-          invitation.family.status !== ACTIVE_FAMILY_STATUS
+          !invitation.invitedAt ||
+          invitation.invitedAt < invitationCutoff(new Date())
         ) {
-          return { outcome: 'invalid_state' as const };
+          return { outcome: 'expired' as const };
         }
-        if (nextStatus === 'accepted') {
-          if (
-            !invitation.invitedAt ||
-            invitation.invitedAt < invitationCutoff(new Date())
-          ) {
-            return { outcome: 'expired' as const };
-          }
-          if (!invitation.profile?.dateOfBirth) {
-            return { outcome: 'dob_required' as const };
-          }
-          const minor = isMinor(invitation.profile.dateOfBirth);
-          const senior = isSenior(invitation.profile.dateOfBirth);
-          const isHired = !minor && Boolean(invitation.isHired);
-          const canManageCare = minor
-            ? false
-            : isHired
-              ? true
-              : Boolean(invitation.canManageCare);
-          const careGrantedBy = canManageCare
-            ? (invitation.careGrantedBy ?? invitation.invitedByUserId)
-            : null;
-          const isCareRecipient = minor
-            ? false
-            : invitation.careRecipientSetBy === null
-              ? senior
-              : Boolean(invitation.isCareRecipient);
-          const careRecipientSetBy = isCareRecipient
-            ? (invitation.careRecipientSetBy ?? invitation.invitedByUserId)
-            : null;
+        if (!invitation.profile?.dateOfBirth) {
+          return { outcome: 'dob_required' as const };
+        }
+        const minor = isMinor(invitation.profile.dateOfBirth);
+        const senior = isSenior(invitation.profile.dateOfBirth);
+        const isHired = !minor && Boolean(invitation.isHired);
+        const canManageCare = minor
+          ? false
+          : isHired
+            ? true
+            : Boolean(invitation.canManageCare);
+        const careGrantedBy = canManageCare
+          ? (invitation.careGrantedBy ?? invitation.invitedByUserId)
+          : null;
+        const isCareRecipient = minor
+          ? false
+          : invitation.careRecipientSetBy === null
+            ? senior
+            : Boolean(invitation.isCareRecipient);
+        const careRecipientSetBy = isCareRecipient
+          ? (invitation.careRecipientSetBy ?? invitation.invitedByUserId)
+          : null;
 
-          if (!isHired) {
-            await tx.familyMemberCareScope.deleteMany({
-              where: { memberId: invitationId },
-            });
-          }
-
-          const membership = await tx.familyMember.update({
-            where: { id: invitationId },
-            data: {
-              status: 'accepted',
-              canManageCare,
-              careGrantedBy,
-              isCareRecipient,
-              careRecipientSetBy,
-              isHired,
-              locationSharingEnabled: true,
-              acceptedAt: new Date(),
-              updatedAt: new Date(),
-            },
-            select: memberSelect,
+        if (!isHired) {
+          await tx.familyMemberCareScope.deleteMany({
+            where: { memberId: invitationId },
           });
-          return { outcome: 'updated' as const, membership };
         }
 
-        await tx.familyMemberCareScope.deleteMany({
-          where: { memberId: invitationId },
-        });
         const membership = await tx.familyMember.update({
           where: { id: invitationId },
           data: {
-            status: 'rejected',
-            canManageCare: false,
-            careGrantedBy: null,
-            isCareRecipient: false,
-            careRecipientSetBy: null,
-            acceptedAt: null,
+            status: 'accepted',
+            canManageCare,
+            careGrantedBy,
+            isCareRecipient,
+            careRecipientSetBy,
+            isHired,
+            locationSharingEnabled: true,
+            acceptedAt: new Date(),
             updatedAt: new Date(),
           },
           select: memberSelect,
         });
         return { outcome: 'updated' as const, membership };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+      }
+
+      await tx.familyMemberCareScope.deleteMany({
+        where: { memberId: invitationId },
+      });
+      const membership = await tx.familyMember.update({
+        where: { id: invitationId },
+        data: {
+          status: 'rejected',
+          canManageCare: false,
+          careGrantedBy: null,
+          isCareRecipient: false,
+          careRecipientSetBy: null,
+          acceptedAt: null,
+          updatedAt: new Date(),
+        },
+        select: memberSelect,
+      });
+      return { outcome: 'updated' as const, membership };
+    });
   }
 
   updateMemberWithManagerInvariant(
@@ -811,138 +864,132 @@ export class FamiliesRepository {
     memberId: string,
     dto: ResolvedMemberUpdateData,
   ) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const target = await tx.familyMember.findFirst({
-          where: { id: memberId, familyId },
-          select: memberSelect,
-        });
-        if (!target) return { outcome: 'not_found' as const };
+    return serializableWrite(this.prisma, async (tx) => {
+      const target = await tx.familyMember.findFirst({
+        where: { id: memberId, familyId },
+        select: memberSelect,
+      });
+      if (!target) return { outcome: 'not_found' as const };
 
-        if (
-          dto.canManageCare === false &&
-          target.canManageCare &&
-          target.status === 'accepted'
-        ) {
-          const managerCount = await tx.familyMember.count({
-            where: {
-              familyId,
-              canManageCare: true,
-              status: 'accepted',
-            },
-          });
-          if (managerCount <= 1) return { outcome: 'last_manager' as const };
-        }
-
-        if (dto.careScopeMemberIds !== undefined) {
-          if (dto.careScopeMemberIds.length > 0) {
-            const validScopes = await this.areValidCareScopeTargets(
-              tx,
-              familyId,
-              dto.careScopeMemberIds,
-              memberId,
-            );
-            if (!validScopes) {
-              return { outcome: 'invalid_care_scope' as const };
-            }
-          }
-          await tx.familyMemberCareScope.deleteMany({
-            where: { memberId },
-          });
-          if (dto.careScopeMemberIds.length > 0) {
-            await tx.familyMemberCareScope.createMany({
-              data: dto.careScopeMemberIds.map((targetMemberId) => ({
-                memberId,
-                targetMemberId,
-              })),
-              skipDuplicates: true,
-            });
-          }
-        }
-
-        const member = await tx.familyMember.update({
-          where: { id: memberId },
-          data: {
-            familyLabel: dto.familyLabel,
-            displayName: dto.displayName,
-            canManageCare: dto.canManageCare,
-            careGrantedBy: dto.careGrantedBy,
-            isCareRecipient: dto.isCareRecipient,
-            careRecipientSetBy: dto.careRecipientSetBy,
-            isHired: dto.isHired,
-            locationSharingEnabled: dto.locationSharingEnabled,
-            canViewLocation: dto.canViewLocation,
-            receivesAlerts: dto.receivesAlerts,
-            canApproveMembers: dto.canApproveMembers,
-            canManageZones: dto.canManageZones,
-            updatedAt: new Date(),
+      if (
+        dto.canManageCare === false &&
+        target.canManageCare &&
+        target.status === 'accepted'
+      ) {
+        const managerCount = await tx.familyMember.count({
+          where: {
+            familyId,
+            canManageCare: true,
+            status: 'accepted',
           },
-          select: memberSelect,
         });
-        return { outcome: 'updated' as const, member, previous: target };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+        if (managerCount <= 1) return { outcome: 'last_manager' as const };
+      }
+
+      if (dto.careScopeMemberIds !== undefined) {
+        if (dto.careScopeMemberIds.length > 0) {
+          const validScopes = await this.areValidCareScopeTargets(
+            tx,
+            familyId,
+            dto.careScopeMemberIds,
+            memberId,
+          );
+          if (!validScopes) {
+            return { outcome: 'invalid_care_scope' as const };
+          }
+        }
+        await tx.familyMemberCareScope.deleteMany({
+          where: { memberId },
+        });
+        if (dto.careScopeMemberIds.length > 0) {
+          await tx.familyMemberCareScope.createMany({
+            data: dto.careScopeMemberIds.map((targetMemberId) => ({
+              memberId,
+              targetMemberId,
+            })),
+            skipDuplicates: true,
+          });
+        }
+      }
+
+      const member = await tx.familyMember.update({
+        where: { id: memberId },
+        data: {
+          familyLabel: dto.familyLabel,
+          displayName: dto.displayName,
+          canManageCare: dto.canManageCare,
+          careGrantedBy: dto.careGrantedBy,
+          isCareRecipient: dto.isCareRecipient,
+          careRecipientSetBy: dto.careRecipientSetBy,
+          isHired: dto.isHired,
+          locationSharingEnabled: dto.locationSharingEnabled,
+          canViewLocation: dto.canViewLocation,
+          receivesAlerts: dto.receivesAlerts,
+          canApproveMembers: dto.canApproveMembers,
+          canManageZones: dto.canManageZones,
+          updatedAt: new Date(),
+        },
+        select: memberSelect,
+      });
+      return { outcome: 'updated' as const, member, previous: target };
+    });
   }
 
   removeMemberWithManagerInvariant(familyId: string, memberId: string) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const target = await tx.familyMember.findFirst({
-          where: { id: memberId, familyId },
-          select: memberSelect,
-        });
-        if (!target) return { outcome: 'not_found' as const };
+    return serializableWrite(this.prisma, async (tx) => {
+      const target = await tx.familyMember.findFirst({
+        where: { id: memberId, familyId },
+        select: memberSelect,
+      });
+      if (!target) return { outcome: 'not_found' as const };
 
-        if (target.canManageCare && target.status === 'accepted') {
-          const managerCount = await tx.familyMember.count({
-            where: {
-              familyId,
-              canManageCare: true,
-              status: 'accepted',
-            },
-          });
-          if (managerCount <= 1) return { outcome: 'last_manager' as const };
-        }
-
-        await tx.familyMemberCareScope.deleteMany({
-          where: {
-            OR: [{ memberId }, { targetMemberId: memberId }],
-          },
-        });
-        // Kinship links belong to this family only; they go with the member.
-        await tx.familyKinLink.deleteMany({
+      if (target.canManageCare && target.status === 'accepted') {
+        const managerCount = await tx.familyMember.count({
           where: {
             familyId,
-            OR: [{ fromMemberId: memberId }, { toMemberId: memberId }],
+            canManageCare: true,
+            status: 'accepted',
           },
         });
+        if (managerCount <= 1) return { outcome: 'last_manager' as const };
+      }
 
-        await tx.familyMember.update({
-          where: { id: memberId },
-          data: {
-            status: 'removed',
-            canManageCare: false,
-            careGrantedBy: null,
-            isCareRecipient: false,
-            careRecipientSetBy: null,
-            isHired: false,
-            removedAt: new Date(),
-            updatedAt: new Date(),
-          },
-          select: { id: true },
-        });
-        return {
-          outcome: 'removed' as const,
-          member: target,
-          occurredAt: new Date(),
-          remainingMembers: await tx.familyMember.count({
-            where: { familyId, status: 'accepted' },
-          }),
-        };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+      await tx.familyMemberCareScope.deleteMany({
+        where: {
+          OR: [{ memberId }, { targetMemberId: memberId }],
+        },
+      });
+      // Kinship links belong to this family only; they go with the member.
+      await tx.familyKinLink.deleteMany({
+        where: {
+          familyId,
+          OR: [{ fromMemberId: memberId }, { toMemberId: memberId }],
+        },
+      });
+
+      await tx.familyMember.update({
+        where: { id: memberId },
+        data: {
+          status: 'removed',
+          canManageCare: false,
+          careGrantedBy: null,
+          isCareRecipient: false,
+          careRecipientSetBy: null,
+          isHired: false,
+          removedAt: new Date(),
+          updatedAt: new Date(),
+        },
+        select: { id: true },
+      });
+      return {
+        outcome: 'removed' as const,
+        member: target,
+        occurredAt: new Date(),
+        remainingMembers: await tx.familyMember.count({
+          where: { familyId, status: 'accepted' },
+        }),
+      };
+    });
   }
 
   async listSentInvitations(familyId: string, pagination: FamilyPaginationDto) {
@@ -976,37 +1023,34 @@ export class FamiliesRepository {
 
   /** Only a `pending` invitation of this family can be cancelled. */
   cancelInvitation(familyId: string, invitationId: string) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const invitation = await tx.familyMember.findFirst({
-          where: { id: invitationId, familyId },
-          select: { id: true, status: true },
-        });
-        if (!invitation) return { outcome: 'not_found' as const };
-        if (invitation.status !== 'pending') {
-          return { outcome: 'invalid_state' as const };
-        }
-        await tx.familyMemberCareScope.deleteMany({
-          where: { memberId: invitationId },
-        });
-        await tx.familyMember.update({
-          where: { id: invitationId },
-          data: {
-            status: 'removed',
-            canManageCare: false,
-            careGrantedBy: null,
-            isCareRecipient: false,
-            careRecipientSetBy: null,
-            isHired: false,
-            removedAt: new Date(),
-            updatedAt: new Date(),
-          },
-          select: { id: true },
-        });
-        return { outcome: 'cancelled' as const };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+    return serializableWrite(this.prisma, async (tx) => {
+      const invitation = await tx.familyMember.findFirst({
+        where: { id: invitationId, familyId },
+        select: { id: true, status: true },
+      });
+      if (!invitation) return { outcome: 'not_found' as const };
+      if (invitation.status !== 'pending') {
+        return { outcome: 'invalid_state' as const };
+      }
+      await tx.familyMemberCareScope.deleteMany({
+        where: { memberId: invitationId },
+      });
+      await tx.familyMember.update({
+        where: { id: invitationId },
+        data: {
+          status: 'removed',
+          canManageCare: false,
+          careGrantedBy: null,
+          isCareRecipient: false,
+          careRecipientSetBy: null,
+          isHired: false,
+          removedAt: new Date(),
+          updatedAt: new Date(),
+        },
+        select: { id: true },
+      });
+      return { outcome: 'cancelled' as const };
+    });
   }
 
   /** Resending restarts the 7-day window by resetting `invitedAt`. */
@@ -1015,29 +1059,26 @@ export class FamiliesRepository {
     invitationId: string,
     actorUserId: string,
   ) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const invitation = await tx.familyMember.findFirst({
-          where: { id: invitationId, familyId },
-          select: { id: true, status: true },
-        });
-        if (!invitation) return { outcome: 'not_found' as const };
-        if (invitation.status !== 'pending') {
-          return { outcome: 'invalid_state' as const };
-        }
-        const member = await tx.familyMember.update({
-          where: { id: invitationId },
-          data: {
-            invitedAt: new Date(),
-            invitedByUserId: actorUserId,
-            updatedAt: new Date(),
-          },
-          select: memberSelect,
-        });
-        return { outcome: 'resent' as const, member };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+    return serializableWrite(this.prisma, async (tx) => {
+      const invitation = await tx.familyMember.findFirst({
+        where: { id: invitationId, familyId },
+        select: { id: true, status: true },
+      });
+      if (!invitation) return { outcome: 'not_found' as const };
+      if (invitation.status !== 'pending') {
+        return { outcome: 'invalid_state' as const };
+      }
+      const member = await tx.familyMember.update({
+        where: { id: invitationId },
+        data: {
+          invitedAt: new Date(),
+          invitedByUserId: actorUserId,
+          updatedAt: new Date(),
+        },
+        select: memberSelect,
+      });
+      return { outcome: 'resent' as const, member };
+    });
   }
 
   /**
@@ -1168,111 +1209,108 @@ export class FamiliesRepository {
    * Idempotent if an unexpired join request already exists for `(family, user)`.
    */
   joinByInviteCode(userId: string, code: string, dto: JoinFamilyDto) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const now = new Date();
-        const actorProfile = await tx.profile.findUnique({
-          where: { id: userId },
-          select: { id: true, dateOfBirth: true },
-        });
-        if (!actorProfile?.dateOfBirth) {
-          return { outcome: 'dob_required' as const };
-        }
+    return serializableWrite(this.prisma, async (tx) => {
+      const now = new Date();
+      const actorProfile = await tx.profile.findUnique({
+        where: { id: userId },
+        select: { id: true, dateOfBirth: true },
+      });
+      if (!actorProfile?.dateOfBirth) {
+        return { outcome: 'dob_required' as const };
+      }
 
-        const family = await tx.family.findFirst({
-          where: {
-            inviteCode: code,
-            inviteCodeExpiresAt: { gt: now },
-            status: ACTIVE_FAMILY_STATUS,
-          },
-          select: familySelect,
-        });
-        if (!family) return { outcome: 'invalid_code' as const };
+      const family = await tx.family.findFirst({
+        where: {
+          inviteCode: code,
+          inviteCodeExpiresAt: { gt: now },
+          status: ACTIVE_FAMILY_STATUS,
+        },
+        select: familySelect,
+      });
+      if (!family) return { outcome: 'invalid_code' as const };
 
-        const existing = await tx.familyMember.findUnique({
-          where: { familyId_userId: { familyId: family.id, userId } },
-          select: memberSelect,
-        });
-        if (existing?.status === 'accepted') {
-          return { outcome: 'already_member' as const };
-        }
-        if (
-          existing?.status === 'requested' &&
-          existing.invitedAt &&
-          existing.invitedAt >= invitationCutoff(now)
-        ) {
-          return {
-            outcome: 'already_requested' as const,
-            family,
-            membership: existing,
-            adminUserIds: [] as string[],
-          };
-        }
-
-        if (existing) {
-          await tx.familyMemberCareScope.deleteMany({
-            where: { memberId: existing.id },
-          });
-        }
-
-        const data = {
-          familyLabel: dto.familyLabel,
-          displayName: dto.displayName ?? null,
-          status: 'requested',
-          invitedByUserId: null,
-          invitedAt: now,
-          acceptedAt: null,
-          removedAt: null,
-          canManageCare: false,
-          careGrantedBy: null,
-          isCareRecipient: false,
-          careRecipientSetBy: null,
-          isHired: resolveIsHired(dto.familyLabel, dto.isHired),
-          locationSharingEnabled: true,
-          joinMessage: dto.message ?? null,
-          joinSource: dto.source ?? null,
-          joinInviteCode: code,
-          joinRejectionReason: null,
-        };
-        const membership = existing
-          ? await tx.familyMember.update({
-              where: { id: existing.id },
-              data: { ...data, updatedAt: now },
-              select: memberSelect,
-            })
-          : await tx.familyMember.create({
-              data: { ...data, familyId: family.id, userId },
-              select: memberSelect,
-            });
-
-        const admins = await tx.familyMember.findMany({
-          where: {
-            familyId: family.id,
-            status: 'accepted',
-            OR: [
-              { userId: family.ownerUserId },
-              {
-                canManageCare: true,
-                isHired: false,
-                ...permissionNotOff('canApproveMembers'),
-              },
-            ],
-          },
-          select: { userId: true },
-        });
-        const adminUserIds = [
-          ...new Set(admins.map((admin) => admin.userId)),
-        ].filter((id) => id !== userId);
-
+      const existing = await tx.familyMember.findUnique({
+        where: { familyId_userId: { familyId: family.id, userId } },
+        select: memberSelect,
+      });
+      if (existing?.status === 'accepted') {
+        return { outcome: 'already_member' as const };
+      }
+      if (
+        existing?.status === 'requested' &&
+        existing.invitedAt &&
+        existing.invitedAt >= invitationCutoff(now)
+      ) {
         return {
-          outcome: 'requested' as const,
+          outcome: 'already_requested' as const,
           family,
-          membership,
-          adminUserIds,
+          membership: existing,
+          adminUserIds: [] as string[],
         };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+      }
+
+      if (existing) {
+        await tx.familyMemberCareScope.deleteMany({
+          where: { memberId: existing.id },
+        });
+      }
+
+      const data = {
+        familyLabel: dto.familyLabel,
+        displayName: dto.displayName ?? null,
+        status: 'requested',
+        invitedByUserId: null,
+        invitedAt: now,
+        acceptedAt: null,
+        removedAt: null,
+        canManageCare: false,
+        careGrantedBy: null,
+        isCareRecipient: false,
+        careRecipientSetBy: null,
+        isHired: resolveIsHired(dto.familyLabel, dto.isHired),
+        locationSharingEnabled: true,
+        joinMessage: dto.message ?? null,
+        joinSource: dto.source ?? null,
+        joinInviteCode: code,
+        joinRejectionReason: null,
+      };
+      const membership = existing
+        ? await tx.familyMember.update({
+            where: { id: existing.id },
+            data: { ...data, updatedAt: now },
+            select: memberSelect,
+          })
+        : await tx.familyMember.create({
+            data: { ...data, familyId: family.id, userId },
+            select: memberSelect,
+          });
+
+      const admins = await tx.familyMember.findMany({
+        where: {
+          familyId: family.id,
+          status: 'accepted',
+          OR: [
+            { userId: family.ownerUserId },
+            {
+              canManageCare: true,
+              isHired: false,
+              ...permissionNotOff('canApproveMembers'),
+            },
+          ],
+        },
+        select: { userId: true },
+      });
+      const adminUserIds = [
+        ...new Set(admins.map((admin) => admin.userId)),
+      ].filter((id) => id !== userId);
+
+      return {
+        outcome: 'requested' as const,
+        family,
+        membership,
+        adminUserIds,
+      };
+    });
   }
 
   async listJoinRequests(familyId: string, pagination: FamilyPaginationDto) {
@@ -1331,210 +1369,198 @@ export class FamiliesRepository {
     actorUserId: string,
     dto: ApproveJoinRequestDto,
   ) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const now = new Date();
-        const target = await tx.familyMember.findFirst({
-          where: { id: memberId, familyId },
-          select: {
-            id: true,
-            userId: true,
-            familyId: true,
-            familyLabel: true,
-            displayName: true,
-            status: true,
-            invitedAt: true,
-            isHired: true,
-            profile: { select: { dateOfBirth: true } },
-            family: { select: { status: true } },
-          },
-        });
-        if (!target) return { outcome: 'not_found' as const };
+    return serializableWrite(this.prisma, async (tx) => {
+      const now = new Date();
+      const target = await tx.familyMember.findFirst({
+        where: { id: memberId, familyId },
+        select: {
+          id: true,
+          userId: true,
+          familyId: true,
+          familyLabel: true,
+          displayName: true,
+          status: true,
+          invitedAt: true,
+          isHired: true,
+          profile: { select: { dateOfBirth: true } },
+          family: { select: { status: true } },
+        },
+      });
+      if (!target) return { outcome: 'not_found' as const };
+      if (
+        target.status !== 'requested' ||
+        target.family.status !== ACTIVE_FAMILY_STATUS
+      ) {
+        return { outcome: 'invalid_state' as const };
+      }
+      if (!target.invitedAt || target.invitedAt < invitationCutoff(now)) {
+        return { outcome: 'expired' as const };
+      }
+      if (!target.profile?.dateOfBirth) {
+        return { outcome: 'dob_required' as const };
+      }
+
+      const familyLabel = dto.familyLabel ?? target.familyLabel;
+      const minor = isMinor(target.profile.dateOfBirth);
+      const senior = isSenior(target.profile.dateOfBirth);
+      // The admin's choice wins; without one, a new label follows the legacy
+      // rule and an unchanged request keeps what the requester asked for.
+      const wantsHired = resolveIsHired(
+        familyLabel,
+        dto.isHired ??
+          (dto.familyLabel === undefined ? target.isHired : undefined),
+      );
+
+      if (wantsHired) {
+        if (minor) {
+          return { outcome: 'minor_cannot_be_caregiver' as const };
+        }
         if (
-          target.status !== 'requested' ||
-          target.family.status !== ACTIVE_FAMILY_STATUS
-        ) {
-          return { outcome: 'invalid_state' as const };
-        }
-        if (!target.invitedAt || target.invitedAt < invitationCutoff(now)) {
-          return { outcome: 'expired' as const };
-        }
-        if (!target.profile?.dateOfBirth) {
-          return { outcome: 'dob_required' as const };
-        }
-
-        const familyLabel = dto.familyLabel ?? target.familyLabel;
-        const minor = isMinor(target.profile.dateOfBirth);
-        const senior = isSenior(target.profile.dateOfBirth);
-        // The admin's choice wins; without one, a new label follows the legacy
-        // rule and an unchanged request keeps what the requester asked for.
-        const wantsHired = resolveIsHired(
-          familyLabel,
-          dto.isHired ??
-            (dto.familyLabel === undefined ? target.isHired : undefined),
-        );
-
-        if (wantsHired) {
-          if (minor) {
-            return { outcome: 'minor_cannot_be_caregiver' as const };
-          }
-          if (
-            !dto.careScopeMemberIds ||
-            dto.careScopeMemberIds.length === 0 ||
-            !(await this.areValidCareScopeTargets(
-              tx,
-              familyId,
-              dto.careScopeMemberIds,
-              memberId,
-            ))
-          ) {
-            return { outcome: 'invalid_care_scope' as const };
-          }
-        } else if (
-          dto.careScopeMemberIds &&
-          dto.careScopeMemberIds.length > 0
+          !dto.careScopeMemberIds ||
+          dto.careScopeMemberIds.length === 0 ||
+          !(await this.areValidCareScopeTargets(
+            tx,
+            familyId,
+            dto.careScopeMemberIds,
+            memberId,
+          ))
         ) {
           return { outcome: 'invalid_care_scope' as const };
         }
+      } else if (dto.careScopeMemberIds && dto.careScopeMemberIds.length > 0) {
+        return { outcome: 'invalid_care_scope' as const };
+      }
 
-        const isHired = !minor && wantsHired;
-        const canManageCare = minor
-          ? false
-          : isHired
-            ? true
-            : Boolean(dto.canManageCare);
-        const careGrantedBy = canManageCare ? actorUserId : null;
-        const isCareRecipient = minor
-          ? false
-          : dto.isCareRecipient !== undefined
-            ? dto.isCareRecipient
-            : senior;
-        const careRecipientSetBy = isCareRecipient ? actorUserId : null;
+      const isHired = !minor && wantsHired;
+      const canManageCare = minor
+        ? false
+        : isHired
+          ? true
+          : Boolean(dto.canManageCare);
+      const careGrantedBy = canManageCare ? actorUserId : null;
+      const isCareRecipient = minor
+        ? false
+        : dto.isCareRecipient !== undefined
+          ? dto.isCareRecipient
+          : senior;
+      const careRecipientSetBy = isCareRecipient ? actorUserId : null;
 
-        await tx.familyMemberCareScope.deleteMany({
-          where: { memberId },
+      await tx.familyMemberCareScope.deleteMany({
+        where: { memberId },
+      });
+      if (isHired && dto.careScopeMemberIds?.length) {
+        await tx.familyMemberCareScope.createMany({
+          data: dto.careScopeMemberIds.map((targetMemberId) => ({
+            memberId,
+            targetMemberId,
+          })),
+          skipDuplicates: true,
         });
-        if (isHired && dto.careScopeMemberIds?.length) {
-          await tx.familyMemberCareScope.createMany({
-            data: dto.careScopeMemberIds.map((targetMemberId) => ({
-              memberId,
-              targetMemberId,
-            })),
-            skipDuplicates: true,
-          });
-        }
+      }
 
-        const member = await tx.familyMember.update({
-          where: { id: memberId },
-          data: {
-            status: 'accepted',
-            invitedByUserId: actorUserId,
-            familyLabel,
-            displayName:
-              dto.displayName !== undefined
-                ? dto.displayName
-                : target.displayName,
-            canManageCare,
-            careGrantedBy,
-            isCareRecipient,
-            careRecipientSetBy,
-            isHired,
-            locationSharingEnabled: true,
-            acceptedAt: now,
-            removedAt: null,
-            updatedAt: now,
-          },
-          select: memberSelect,
-        });
+      const member = await tx.familyMember.update({
+        where: { id: memberId },
+        data: {
+          status: 'accepted',
+          invitedByUserId: actorUserId,
+          familyLabel,
+          displayName:
+            dto.displayName !== undefined
+              ? dto.displayName
+              : target.displayName,
+          canManageCare,
+          careGrantedBy,
+          isCareRecipient,
+          careRecipientSetBy,
+          isHired,
+          locationSharingEnabled: true,
+          acceptedAt: now,
+          removedAt: null,
+          updatedAt: now,
+        },
+        select: memberSelect,
+      });
 
-        const memberCount = await tx.familyMember.count({
-          where: { familyId, status: 'accepted' },
-        });
-        return { outcome: 'approved' as const, member, memberCount };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+      const memberCount = await tx.familyMember.count({
+        where: { familyId, status: 'accepted' },
+      });
+      return { outcome: 'approved' as const, member, memberCount };
+    });
   }
 
   rejectJoinRequest(familyId: string, memberId: string, reason?: string) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const now = new Date();
-        const target = await tx.familyMember.findFirst({
-          where: { id: memberId, familyId },
-          select: {
-            id: true,
-            status: true,
-            family: { select: { status: true } },
-          },
-        });
-        if (!target) return { outcome: 'not_found' as const };
-        if (
-          target.status !== 'requested' ||
-          target.family.status !== ACTIVE_FAMILY_STATUS
-        ) {
-          return { outcome: 'invalid_state' as const };
-        }
+    return serializableWrite(this.prisma, async (tx) => {
+      const now = new Date();
+      const target = await tx.familyMember.findFirst({
+        where: { id: memberId, familyId },
+        select: {
+          id: true,
+          status: true,
+          family: { select: { status: true } },
+        },
+      });
+      if (!target) return { outcome: 'not_found' as const };
+      if (
+        target.status !== 'requested' ||
+        target.family.status !== ACTIVE_FAMILY_STATUS
+      ) {
+        return { outcome: 'invalid_state' as const };
+      }
 
-        await tx.familyMemberCareScope.deleteMany({
-          where: { memberId },
-        });
-        const member = await tx.familyMember.update({
-          where: { id: memberId },
-          data: {
-            status: 'rejected',
-            joinRejectionReason: reason?.trim() || null,
-            canManageCare: false,
-            careGrantedBy: null,
-            isCareRecipient: false,
-            careRecipientSetBy: null,
-            acceptedAt: null,
-            updatedAt: now,
-          },
-          select: memberSelect,
-        });
-        return { outcome: 'rejected' as const, member };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+      await tx.familyMemberCareScope.deleteMany({
+        where: { memberId },
+      });
+      const member = await tx.familyMember.update({
+        where: { id: memberId },
+        data: {
+          status: 'rejected',
+          joinRejectionReason: reason?.trim() || null,
+          canManageCare: false,
+          careGrantedBy: null,
+          isCareRecipient: false,
+          careRecipientSetBy: null,
+          acceptedAt: null,
+          updatedAt: now,
+        },
+        select: memberSelect,
+      });
+      return { outcome: 'rejected' as const, member };
+    });
   }
 
   cancelJoinRequest(memberId: string, actorUserId: string) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const now = new Date();
-        const target = await tx.familyMember.findUnique({
-          where: { id: memberId },
-          select: { id: true, userId: true, status: true },
-        });
-        if (!target) return { outcome: 'not_found' as const };
-        if (target.userId !== actorUserId) {
-          return { outcome: 'forbidden' as const };
-        }
-        if (target.status !== 'requested') {
-          return { outcome: 'invalid_state' as const };
-        }
-        await tx.familyMemberCareScope.deleteMany({
-          where: { memberId },
-        });
-        await tx.familyMember.update({
-          where: { id: memberId },
-          data: {
-            status: 'removed',
-            canManageCare: false,
-            careGrantedBy: null,
-            isCareRecipient: false,
-            careRecipientSetBy: null,
-            isHired: false,
-            removedAt: now,
-            updatedAt: now,
-          },
-          select: { id: true },
-        });
-        return { outcome: 'cancelled' as const };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+    return serializableWrite(this.prisma, async (tx) => {
+      const now = new Date();
+      const target = await tx.familyMember.findUnique({
+        where: { id: memberId },
+        select: { id: true, userId: true, status: true },
+      });
+      if (!target) return { outcome: 'not_found' as const };
+      if (target.userId !== actorUserId) {
+        return { outcome: 'forbidden' as const };
+      }
+      if (target.status !== 'requested') {
+        return { outcome: 'invalid_state' as const };
+      }
+      await tx.familyMemberCareScope.deleteMany({
+        where: { memberId },
+      });
+      await tx.familyMember.update({
+        where: { id: memberId },
+        data: {
+          status: 'removed',
+          canManageCare: false,
+          careGrantedBy: null,
+          isCareRecipient: false,
+          careRecipientSetBy: null,
+          isHired: false,
+          removedAt: now,
+          updatedAt: now,
+        },
+        select: { id: true },
+      });
+      return { outcome: 'cancelled' as const };
+    });
   }
 
   /**
@@ -1546,56 +1572,53 @@ export class FamiliesRepository {
     currentOwnerUserId: string,
     targetMemberId: string,
   ) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const family = await tx.family.findUnique({
-          where: { id: familyId },
-          select: { ownerUserId: true, status: true },
-        });
-        if (
-          !family ||
-          family.status !== ACTIVE_FAMILY_STATUS ||
-          family.ownerUserId !== currentOwnerUserId
-        ) {
-          return { outcome: 'not_owner' as const };
-        }
-        const target = await tx.familyMember.findFirst({
-          where: { id: targetMemberId, familyId },
-          select: memberSelect,
-        });
-        if (
-          !target ||
-          target.status !== 'accepted' ||
-          target.userId === currentOwnerUserId ||
-          isMinor(target.profile?.dateOfBirth)
-        ) {
-          return { outcome: 'invalid_target' as const };
-        }
-        await tx.familyMemberCareScope.deleteMany({
-          where: { memberId: target.id },
-        });
-        const member = await tx.familyMember.update({
-          where: { id: target.id },
-          data: {
-            canManageCare: true,
-            careGrantedBy: currentOwnerUserId,
-            updatedAt: new Date(),
-          },
-          select: memberSelect,
-        });
-        const updated = await tx.family.update({
-          where: { id: familyId },
-          data: { ownerUserId: target.userId, updatedAt: new Date() },
-          select: familySelect,
-        });
-        return {
-          outcome: 'transferred' as const,
-          family: updated,
-          previous: target,
-          member,
-        };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+    return serializableWrite(this.prisma, async (tx) => {
+      const family = await tx.family.findUnique({
+        where: { id: familyId },
+        select: { ownerUserId: true, status: true },
+      });
+      if (
+        !family ||
+        family.status !== ACTIVE_FAMILY_STATUS ||
+        family.ownerUserId !== currentOwnerUserId
+      ) {
+        return { outcome: 'not_owner' as const };
+      }
+      const target = await tx.familyMember.findFirst({
+        where: { id: targetMemberId, familyId },
+        select: memberSelect,
+      });
+      if (
+        !target ||
+        target.status !== 'accepted' ||
+        target.userId === currentOwnerUserId ||
+        isMinor(target.profile?.dateOfBirth)
+      ) {
+        return { outcome: 'invalid_target' as const };
+      }
+      await tx.familyMemberCareScope.deleteMany({
+        where: { memberId: target.id },
+      });
+      const member = await tx.familyMember.update({
+        where: { id: target.id },
+        data: {
+          canManageCare: true,
+          careGrantedBy: currentOwnerUserId,
+          updatedAt: new Date(),
+        },
+        select: memberSelect,
+      });
+      const updated = await tx.family.update({
+        where: { id: familyId },
+        data: { ownerUserId: target.userId, updatedAt: new Date() },
+        select: familySelect,
+      });
+      return {
+        outcome: 'transferred' as const,
+        family: updated,
+        previous: target,
+        member,
+      };
+    });
   }
 }

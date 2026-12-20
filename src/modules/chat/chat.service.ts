@@ -457,13 +457,44 @@ export class ChatService {
         canSeeReply.has(user) ? message : withoutReply,
       );
     }
-    void this.notifications
-      .processMessage(message.id)
-      .catch(() =>
-        this.logger.warn(
-          'Message notification delivery failed after message commit',
-        ),
-      );
+    void this.deliverMessageNotification(message.id);
+  }
+
+  private async deliverMessageNotification(id: string) {
+    try {
+      await this.notifications.processMessage(id);
+      await this.repository.completeMessageNotification(id);
+    } catch {
+      this.logger.warn('Message notification pending retry');
+    }
+  }
+
+  private notificationTimer?: NodeJS.Timeout;
+  private repairing = false;
+
+  onApplicationBootstrap() {
+    this.notificationTimer = setInterval(
+      () => void this.repairNotifications(),
+      30000,
+    );
+    this.notificationTimer.unref();
+  }
+
+  onApplicationShutdown() {
+    if (this.notificationTimer) clearInterval(this.notificationTimer);
+  }
+
+  async repairNotifications() {
+    if (this.repairing) return;
+    this.repairing = true;
+    try {
+      const jobs = await this.repository.claimDueMessageNotifications();
+      for (const job of jobs) await this.deliverMessageNotification(job.id);
+    } catch {
+      this.logger.warn('Message notification retry sweep failed');
+    } finally {
+      this.repairing = false;
+    }
   }
 
   async addMember(userId: string, conversationId: string, memberId: string) {

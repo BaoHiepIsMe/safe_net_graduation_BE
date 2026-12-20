@@ -1,3 +1,7 @@
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
 import { Injectable } from '@nestjs/common';
 import {
   isEffectiveCareRecipient,
@@ -81,6 +85,22 @@ export interface FamilyCurrentLocationRow {
 export class LocationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  private locationKey(point: IngestLocationDto) {
+    if (!point.clientLocationId) return {};
+    return {
+      clientLocationId: point.clientLocationId,
+      requestFingerprint: requestFingerprint({
+        latitude: point.latitude,
+        longitude: point.longitude,
+        recordedAt: point.recordedAt,
+        accuracy: point.accuracy ?? null,
+        speed: point.speed ?? null,
+        heading: point.heading ?? null,
+        batteryLevel: point.batteryLevel ?? null,
+      }),
+    };
+  }
+
   ingest(userId: string, deviceId: string, dto: IngestLocationDto) {
     return this.withTransactionRetry(() =>
       this.prisma.$transaction(
@@ -104,8 +124,39 @@ export class LocationsRepository {
             },
           });
 
+          const key = this.locationKey(dto);
+          if (key.clientLocationId) {
+            const existing = await tx.location.findUnique({
+              where: {
+                deviceId_clientLocationId: {
+                  deviceId,
+                  clientLocationId: key.clientLocationId,
+                },
+              },
+              select: {
+                ...locationHistorySelect,
+                requestFingerprint: true,
+                userId: true,
+              },
+            });
+            if (existing) {
+              if (existing.userId !== userId)
+                return { outcome: 'not_found' as const };
+              verifyFingerprint(
+                existing.requestFingerprint,
+                key.requestFingerprint,
+              );
+              return {
+                outcome: 'stored' as const,
+                history: existing,
+                currentUpdated: false,
+                recipientUserIds: [],
+              };
+            }
+          }
           const history = await tx.location.create({
             data: {
+              ...key,
               userId,
               deviceId,
               latitude: dto.latitude,
@@ -219,15 +270,57 @@ export class LocationsRepository {
             },
           });
 
-          const sorted = [...dto.locations].sort(
-            (a, b) => a.recordedAt.getTime() - b.recordedAt.getTime(),
+          const ids = dto.locations.flatMap((p) =>
+            p.clientLocationId ? [p.clientLocationId] : [],
           );
+          const seen = new Map<string, string | null>();
+          if (ids.length) {
+            const existing = await tx.location.findMany({
+              where: { deviceId, clientLocationId: { in: ids } },
+              select: {
+                clientLocationId: true,
+                requestFingerprint: true,
+                userId: true,
+              },
+            });
+            for (const row of existing) {
+              if (row.userId !== userId)
+                return { outcome: 'not_found' as const };
+              if (row.clientLocationId)
+                seen.set(row.clientLocationId, row.requestFingerprint);
+            }
+          }
+          const sorted = dto.locations
+            .filter((point) => {
+              const key = this.locationKey(point);
+              if (!key.clientLocationId) return true;
+              if (seen.has(key.clientLocationId)) {
+                verifyFingerprint(
+                  seen.get(key.clientLocationId) ?? null,
+                  key.requestFingerprint,
+                );
+                return false;
+              }
+              seen.set(key.clientLocationId, key.requestFingerprint);
+              return true;
+            })
+            .sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime());
+          if (!sorted.length)
+            return {
+              outcome: 'stored' as const,
+              storedCount: 0,
+              latestHistory: null,
+              acceptedForGeofence: [],
+              currentUpdated: false,
+              recipientUserIds: [],
+            };
           const storedRows = [];
           for (const item of sorted) {
             const row = await tx.location.create({
               data: {
                 userId,
                 deviceId,
+                ...this.locationKey(item),
                 latitude: item.latitude,
                 longitude: item.longitude,
                 accuracy: item.accuracy,
@@ -701,7 +794,7 @@ export class LocationsRepository {
       } catch (error) {
         const retryable =
           error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2034';
+          (error.code === 'P2034' || error.code === 'P2002');
         if (!retryable || attempt === LOCATION_TRANSACTION_RETRY_LIMIT) {
           throw error;
         }

@@ -158,7 +158,9 @@ describe('ChatRepository authorization and concurrency controls', () => {
           create: jest.fn().mockResolvedValue(row),
         },
         conversation: { update: jest.fn() },
-        $transaction: jest.fn(),
+        $transaction: jest.fn((work: (tx: PrismaService) => Promise<unknown>) =>
+          work(prisma),
+        ),
       };
       return {
         prisma,
@@ -166,7 +168,7 @@ describe('ChatRepository authorization and concurrency controls', () => {
       };
     }
 
-    it('creates without a transaction and returns current-family recipients', async () => {
+    it('commits message, notification work and conversation together', async () => {
       const { prisma, repository } = setup();
       await expect(
         repository.sendMessage(A, CONVERSATION, dto, 'fp'),
@@ -175,7 +177,13 @@ describe('ChatRepository authorization and concurrency controls', () => {
         message: row,
         recipientUserIds: [A, B],
       });
-      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(Function),
+        expect.objectContaining({ isolationLevel: 'Serializable' }),
+      );
+      expect(
+        prisma.message.create.mock.calls[0][0].data.notificationDueAt,
+      ).toBeInstanceOf(Date);
       expect(prisma.conversation.update).toHaveBeenCalledWith({
         where: { id: CONVERSATION },
         data: {
@@ -273,6 +281,9 @@ describe('ChatRepository authorization and concurrency controls', () => {
     });
     expect(prisma.messageReaction.upsert).not.toHaveBeenCalled();
 
+    prisma.$transaction = jest.fn(
+      (work: (tx: PrismaService) => Promise<unknown>) => work(prisma),
+    );
     prisma.message.findUnique.mockResolvedValue(null);
     await expect(
       repository.sendMessage(

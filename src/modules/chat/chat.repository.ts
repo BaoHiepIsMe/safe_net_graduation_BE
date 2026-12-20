@@ -672,6 +672,7 @@ export class ChatRepository {
                 senderUserId: userId,
                 clientMessageId,
                 requestFingerprint: fingerprint,
+                notificationDueAt: new Date(Date.now() + 30000),
               },
               select: messageSelect,
             });
@@ -1027,69 +1028,98 @@ export class ChatRepository {
     return access !== null;
   }
 
-  /**
-   * Latency-sensitive (DB is remote): 3 sequential round trips instead of a
-   * Serializable transaction (~10). Idempotency relies on the
-   * (conversationId, senderUserId, clientMessageId) unique constraint.
-   */
   async sendMessage(
     userId: string,
     conversationId: string,
     dto: SendMessageDto,
     fingerprint: string,
   ) {
-    const [access, existing] = await Promise.all([
-      this.getAccess(userId, conversationId),
-      this.findClientMessage(userId, conversationId, dto.clientMessageId),
-    ]);
-    if (!access) return { outcome: 'forbidden' as const };
-    if (existing) return this.reuseOutcome(existing, fingerprint, access);
-    if (dto.replyToMessageId) {
-      // Only a live message the sender can see (sent after they joined).
-      const target = await this.prisma.message.findFirst({
-        where: {
-          id: dto.replyToMessageId,
-          conversationId,
-          ...visibleTo(userId),
-          createdAt: { gte: historyStart(access) },
-          type: { not: 'system' },
-          deletedAt: null,
-        },
-        select: { id: true },
-      });
-      if (!target) return { outcome: 'invalid_reply' as const };
-    }
-    const type = dto.type ?? 'text';
-    const fallbackContent =
-      type === 'image'
-        ? '📷 Ảnh'
-        : type === 'audio'
-          ? '🎤 Tin nhắn thoại'
-          : (dto.content ?? '');
-    const content =
-      dto.content && dto.content.length > 0 ? dto.content : fallbackContent;
-    let message;
     try {
-      message = await this.prisma.message.create({
-        data: {
+      const result = await this.withRetry(() =>
+        this.prisma.$transaction(
+          async (tx) => {
+            const access = await this.getAccess(userId, conversationId, tx);
+            if (!access) return { outcome: 'forbidden' as const };
+            const existing = await this.findClientMessage(
+              userId,
+              conversationId,
+              dto.clientMessageId,
+              tx,
+            );
+            if (existing)
+              return this.reuseOutcome(existing, fingerprint, access);
+            if (dto.replyToMessageId) {
+              // Only a live message the sender can see (sent after they joined).
+              const target = await tx.message.findFirst({
+                where: {
+                  id: dto.replyToMessageId,
+                  conversationId,
+                  ...visibleTo(userId),
+                  createdAt: { gte: historyStart(access) },
+                  type: { not: 'system' },
+                  deletedAt: null,
+                },
+                select: { id: true },
+              });
+              if (!target) return { outcome: 'invalid_reply' as const };
+            }
+            const type = dto.type ?? 'text';
+            const fallbackContent =
+              type === 'image'
+                ? '📷 Ảnh'
+                : type === 'audio'
+                  ? '🎤 Tin nhắn thoại'
+                  : (dto.content ?? '');
+            const content =
+              dto.content && dto.content.length > 0
+                ? dto.content
+                : fallbackContent;
+            const message = await tx.message.create({
+              data: {
+                conversationId,
+                senderUserId: userId,
+                clientMessageId: dto.clientMessageId,
+                requestFingerprint: fingerprint,
+                notificationDueAt: new Date(Date.now() + 30000),
+                type,
+                content,
+                mediaUrl: type === 'text' ? null : (dto.mediaPath ?? null),
+                mediaDurationMs:
+                  type === 'audio' ? (dto.durationMs ?? null) : null,
+                replyToMessageId: dto.replyToMessageId ?? null,
+              },
+              select: messageSelectFor(userId),
+            });
+            await tx.conversation.update({
+              where: { id: conversationId },
+              data: this.newMessageUpdate(message.createdAt),
+            });
+            return {
+              outcome: 'created' as const,
+              message: filterReply(message, access),
+              familyId: access.conversation.familyId,
+            };
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        ),
+      );
+      if (result.outcome !== 'created') return result;
+      return {
+        outcome: 'created' as const,
+        message: result.message,
+        recipientUserIds: await this.messageRecipientUserIds(
           conversationId,
-          senderUserId: userId,
-          clientMessageId: dto.clientMessageId,
-          requestFingerprint: fingerprint,
-          type,
-          content,
-          mediaUrl: type === 'text' ? null : (dto.mediaPath ?? null),
-          mediaDurationMs: type === 'audio' ? (dto.durationMs ?? null) : null,
-          replyToMessageId: dto.replyToMessageId ?? null,
-        },
-        select: messageSelectFor(userId),
-      });
+          result.familyId,
+          result.message.createdAt,
+        ),
+      };
     } catch (error) {
-      // Lost a race with a retry of the same clientMessageId.
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
+        const access = await this.getAccess(userId, conversationId);
+        if (!access) return { outcome: 'forbidden' as const };
         const raced = await this.findClientMessage(
           userId,
           conversationId,
@@ -1099,22 +1129,24 @@ export class ChatRepository {
       }
       throw error;
     }
-    const [, recipientUserIds] = await Promise.all([
-      this.prisma.conversation.update({
-        where: { id: conversationId },
-        data: this.newMessageUpdate(message.createdAt),
-      }),
-      this.messageRecipientUserIds(
-        conversationId,
-        access.conversation.familyId,
-        message.createdAt,
-      ),
-    ]);
-    return {
-      outcome: 'created' as const,
-      message: filterReply(message, access),
-      recipientUserIds,
-    };
+  }
+
+  // Claim a bounded batch. An interrupted worker leaves a lease that expires.
+  claimDueMessageNotifications() {
+    return this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      UPDATE public.messages SET notification_due_at = now() + interval '2 minutes'
+      WHERE id IN (
+        SELECT id FROM public.messages WHERE notification_due_at <= now()
+        ORDER BY notification_due_at, id LIMIT 50 FOR UPDATE SKIP LOCKED
+      ) RETURNING id
+    `);
+  }
+
+  completeMessageNotification(id: string) {
+    return this.prisma.message.updateMany({
+      where: { id, notificationDueAt: { not: null } },
+      data: { notificationDueAt: null },
+    });
   }
 
   private findClientMessage(

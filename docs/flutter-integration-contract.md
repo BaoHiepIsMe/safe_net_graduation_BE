@@ -463,7 +463,9 @@ is described in [`call-signaling.md`](call-signaling.md#turn-server-coturn).
 Generate a UUID once and reuse it for retries of the same logical action:
 
 - device registration: installation identity defined by its request contract;
-- location: `clientLocationId`;
+- location: `clientLocationId` on each point, unchanged between single and batch uploads;
+- family and reminder creation: `clientRequestId` scoped to the authenticated creator;
+- phone and camera fall reports: `clientRequestId` with the original detection time;
 - SOS: `clientRequestId`;
 - phone usage/commands: the client request ID defined by Swagger;
 - message: `clientMessageId`;
@@ -471,6 +473,40 @@ Generate a UUID once and reuse it for retries of the same logical action:
 
 Reusing a key with a different payload produces a conflict. Network retries
 must not generate a new key.
+
+### Offline writes and rollout
+
+Deploy migration `20261220090000_durable_writes` before starting the new API.
+Upgrade API instances before releasing the Flutter client because older strict
+validators reject unknown request fields. Old clients may omit the new IDs on
+GPS, family creation and reminder creation, but those requests have no retry
+deduplication guarantee.
+
+A location batch is atomic. A duplicate point counts as zero new inserts in
+`storedCount`. On a successful response the client can acknowledge every
+point. A conflicting payload rolls back the batch. Retrying individually
+isolates invalid points. The phone may add a false-alarm answer to a prior
+fall report. Existing rows without a fingerprint retain their legacy behavior.
+
+Flutter persists manual SOS requests before HTTP and keeps the one-hour
+expiry. It stores chat text, replies and attachment bytes by account. After
+upload it saves the media path before submitting the message. A retry uses
+that path, never a signed URL. The API stores the pending notification on
+the message row in the same transaction as the conversation update. Workers
+claim overdue jobs every 30 seconds with a two-minute lease. Inspect overdue
+work without reading message content:
+
+```sql
+SELECT count(*), min(notification_due_at)
+FROM public.messages
+WHERE notification_due_at <= now();
+```
+
+The app also retries family and reminder creation, own reminder completion
+and individual notification and conversation read receipts. A queued reminder
+is inactive until the API accepts it. A new one-time reminder whose time
+has passed is rejected. Do not replay stale calls, phone commands or bulk
+read-all actions as though they were new requests.
 
 ## Socket.IO
 

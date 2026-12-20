@@ -45,6 +45,8 @@ export type LocationSumAggregateOutputType = {
 }
 
 export type LocationMinAggregateOutputType = {
+  clientLocationId: string | null
+  requestFingerprint: string | null
   id: string | null
   userId: string | null
   memberId: string | null
@@ -60,6 +62,8 @@ export type LocationMinAggregateOutputType = {
 }
 
 export type LocationMaxAggregateOutputType = {
+  clientLocationId: string | null
+  requestFingerprint: string | null
   id: string | null
   userId: string | null
   memberId: string | null
@@ -75,6 +79,8 @@ export type LocationMaxAggregateOutputType = {
 }
 
 export type LocationCountAggregateOutputType = {
+  clientLocationId: number
+  requestFingerprint: number
   id: number
   userId: number
   memberId: number
@@ -110,6 +116,8 @@ export type LocationSumAggregateInputType = {
 }
 
 export type LocationMinAggregateInputType = {
+  clientLocationId?: true
+  requestFingerprint?: true
   id?: true
   userId?: true
   memberId?: true
@@ -125,6 +133,8 @@ export type LocationMinAggregateInputType = {
 }
 
 export type LocationMaxAggregateInputType = {
+  clientLocationId?: true
+  requestFingerprint?: true
   id?: true
   userId?: true
   memberId?: true
@@ -140,6 +150,8 @@ export type LocationMaxAggregateInputType = {
 }
 
 export type LocationCountAggregateInputType = {
+  clientLocationId?: true
+  requestFingerprint?: true
   id?: true
   userId?: true
   memberId?: true
@@ -242,6 +254,8 @@ export type LocationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 export type LocationGroupByOutputType = {
+  clientLocationId: string | null
+  requestFingerprint: string | null
   id: string
   userId: string
   memberId: string | null
@@ -280,6 +294,8 @@ export type LocationWhereInput = {
   AND?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
   OR?: Prisma.LocationWhereInput[]
   NOT?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
+  clientLocationId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Location"> | string | null
   id?: Prisma.UuidFilter<"Location"> | string
   userId?: Prisma.UuidFilter<"Location"> | string
   memberId?: Prisma.UuidNullableFilter<"Location"> | string | null
@@ -302,6 +318,8 @@ export type LocationWhereInput = {
 }
 
 export type LocationOrderByWithRelationInput = {
+  clientLocationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   memberId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -325,9 +343,12 @@ export type LocationOrderByWithRelationInput = {
 
 export type LocationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  deviceId_clientLocationId?: Prisma.LocationDeviceIdClientLocationIdCompoundUniqueInput
   AND?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
   OR?: Prisma.LocationWhereInput[]
   NOT?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
+  clientLocationId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Location"> | string | null
   userId?: Prisma.UuidFilter<"Location"> | string
   memberId?: Prisma.UuidNullableFilter<"Location"> | string | null
   deviceId?: Prisma.UuidFilter<"Location"> | string
@@ -346,9 +367,11 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   GeofenceEvent?: Prisma.GeofenceEventListRelationFilter
   GeofenceState?: Prisma.GeofenceStateListRelationFilter
   SosEvent?: Prisma.SosEventListRelationFilter
-}, "id">
+}, "id" | "deviceId_clientLocationId">
 
 export type LocationOrderByWithAggregationInput = {
+  clientLocationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   memberId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -372,6 +395,8 @@ export type LocationScalarWhereWithAggregatesInput = {
   AND?: Prisma.LocationScalarWhereWithAggregatesInput | Prisma.LocationScalarWhereWithAggregatesInput[]
   OR?: Prisma.LocationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LocationScalarWhereWithAggregatesInput | Prisma.LocationScalarWhereWithAggregatesInput[]
+  clientLocationId?: Prisma.UuidNullableWithAggregatesFilter<"Location"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Location"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"Location"> | string
   memberId?: Prisma.UuidNullableWithAggregatesFilter<"Location"> | string | null
@@ -387,6 +412,8 @@ export type LocationScalarWhereWithAggregatesInput = {
 }
 
 export type LocationCreateInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -406,6 +433,8 @@ export type LocationCreateInput = {
 }
 
 export type LocationUncheckedCreateInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -425,6 +454,8 @@ export type LocationUncheckedCreateInput = {
 }
 
 export type LocationUpdateInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -444,6 +475,8 @@ export type LocationUpdateInput = {
 }
 
 export type LocationUncheckedUpdateInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -463,6 +496,8 @@ export type LocationUncheckedUpdateInput = {
 }
 
 export type LocationCreateManyInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -478,6 +513,8 @@ export type LocationCreateManyInput = {
 }
 
 export type LocationUpdateManyMutationInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -490,6 +527,8 @@ export type LocationUpdateManyMutationInput = {
 }
 
 export type LocationUncheckedUpdateManyInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -524,7 +563,14 @@ export type LocationNullableScalarRelationFilter = {
   isNot?: Prisma.LocationWhereInput | null
 }
 
+export type LocationDeviceIdClientLocationIdCompoundUniqueInput = {
+  deviceId: string
+  clientLocationId: string
+}
+
 export type LocationCountOrderByAggregateInput = {
+  clientLocationId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   memberId?: Prisma.SortOrder
@@ -549,6 +595,8 @@ export type LocationAvgOrderByAggregateInput = {
 }
 
 export type LocationMaxOrderByAggregateInput = {
+  clientLocationId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   memberId?: Prisma.SortOrder
@@ -564,6 +612,8 @@ export type LocationMaxOrderByAggregateInput = {
 }
 
 export type LocationMinOrderByAggregateInput = {
+  clientLocationId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   memberId?: Prisma.SortOrder
@@ -774,6 +824,8 @@ export type LocationUpdateOneWithoutSosEventNestedInput = {
 }
 
 export type LocationCreateWithoutCurrentLocationInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -792,6 +844,8 @@ export type LocationCreateWithoutCurrentLocationInput = {
 }
 
 export type LocationUncheckedCreateWithoutCurrentLocationInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -826,6 +880,8 @@ export type LocationUpdateToOneWithWhereWithoutCurrentLocationInput = {
 }
 
 export type LocationUpdateWithoutCurrentLocationInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -844,6 +900,8 @@ export type LocationUpdateWithoutCurrentLocationInput = {
 }
 
 export type LocationUncheckedUpdateWithoutCurrentLocationInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -862,6 +920,8 @@ export type LocationUncheckedUpdateWithoutCurrentLocationInput = {
 }
 
 export type LocationCreateWithoutDeviceInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -880,6 +940,8 @@ export type LocationCreateWithoutDeviceInput = {
 }
 
 export type LocationUncheckedCreateWithoutDeviceInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -927,6 +989,8 @@ export type LocationScalarWhereInput = {
   AND?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
   OR?: Prisma.LocationScalarWhereInput[]
   NOT?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+  clientLocationId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Location"> | string | null
   id?: Prisma.UuidFilter<"Location"> | string
   userId?: Prisma.UuidFilter<"Location"> | string
   memberId?: Prisma.UuidNullableFilter<"Location"> | string | null
@@ -942,6 +1006,8 @@ export type LocationScalarWhereInput = {
 }
 
 export type LocationCreateWithoutMemberInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -960,6 +1026,8 @@ export type LocationCreateWithoutMemberInput = {
 }
 
 export type LocationUncheckedCreateWithoutMemberInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   deviceId: string
@@ -1004,6 +1072,8 @@ export type LocationUpdateManyWithWhereWithoutMemberInput = {
 }
 
 export type LocationCreateWithoutGeofenceEventInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1022,6 +1092,8 @@ export type LocationCreateWithoutGeofenceEventInput = {
 }
 
 export type LocationUncheckedCreateWithoutGeofenceEventInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -1056,6 +1128,8 @@ export type LocationUpdateToOneWithWhereWithoutGeofenceEventInput = {
 }
 
 export type LocationUpdateWithoutGeofenceEventInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1074,6 +1148,8 @@ export type LocationUpdateWithoutGeofenceEventInput = {
 }
 
 export type LocationUncheckedUpdateWithoutGeofenceEventInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1092,6 +1168,8 @@ export type LocationUncheckedUpdateWithoutGeofenceEventInput = {
 }
 
 export type LocationCreateWithoutGeofenceStateInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1110,6 +1188,8 @@ export type LocationCreateWithoutGeofenceStateInput = {
 }
 
 export type LocationUncheckedCreateWithoutGeofenceStateInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -1144,6 +1224,8 @@ export type LocationUpdateToOneWithWhereWithoutGeofenceStateInput = {
 }
 
 export type LocationUpdateWithoutGeofenceStateInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1162,6 +1244,8 @@ export type LocationUpdateWithoutGeofenceStateInput = {
 }
 
 export type LocationUncheckedUpdateWithoutGeofenceStateInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1180,6 +1264,8 @@ export type LocationUncheckedUpdateWithoutGeofenceStateInput = {
 }
 
 export type LocationCreateWithoutOwnerInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1198,6 +1284,8 @@ export type LocationCreateWithoutOwnerInput = {
 }
 
 export type LocationUncheckedCreateWithoutOwnerInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   memberId?: string | null
   deviceId: string
@@ -1242,6 +1330,8 @@ export type LocationUpdateManyWithWhereWithoutOwnerInput = {
 }
 
 export type LocationCreateWithoutSosEventInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1260,6 +1350,8 @@ export type LocationCreateWithoutSosEventInput = {
 }
 
 export type LocationUncheckedCreateWithoutSosEventInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -1294,6 +1386,8 @@ export type LocationUpdateToOneWithWhereWithoutSosEventInput = {
 }
 
 export type LocationUpdateWithoutSosEventInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1312,6 +1406,8 @@ export type LocationUpdateWithoutSosEventInput = {
 }
 
 export type LocationUncheckedUpdateWithoutSosEventInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1330,6 +1426,8 @@ export type LocationUncheckedUpdateWithoutSosEventInput = {
 }
 
 export type LocationCreateManyDeviceInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   memberId?: string | null
@@ -1344,6 +1442,8 @@ export type LocationCreateManyDeviceInput = {
 }
 
 export type LocationUpdateWithoutDeviceInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1362,6 +1462,8 @@ export type LocationUpdateWithoutDeviceInput = {
 }
 
 export type LocationUncheckedUpdateWithoutDeviceInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1380,6 +1482,8 @@ export type LocationUncheckedUpdateWithoutDeviceInput = {
 }
 
 export type LocationUncheckedUpdateManyWithoutDeviceInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1394,6 +1498,8 @@ export type LocationUncheckedUpdateManyWithoutDeviceInput = {
 }
 
 export type LocationCreateManyMemberInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   userId: string
   deviceId: string
@@ -1408,6 +1514,8 @@ export type LocationCreateManyMemberInput = {
 }
 
 export type LocationUpdateWithoutMemberInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1426,6 +1534,8 @@ export type LocationUpdateWithoutMemberInput = {
 }
 
 export type LocationUncheckedUpdateWithoutMemberInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1444,6 +1554,8 @@ export type LocationUncheckedUpdateWithoutMemberInput = {
 }
 
 export type LocationUncheckedUpdateManyWithoutMemberInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1458,6 +1570,8 @@ export type LocationUncheckedUpdateManyWithoutMemberInput = {
 }
 
 export type LocationCreateManyOwnerInput = {
+  clientLocationId?: string | null
+  requestFingerprint?: string | null
   id?: string
   memberId?: string | null
   deviceId: string
@@ -1472,6 +1586,8 @@ export type LocationCreateManyOwnerInput = {
 }
 
 export type LocationUpdateWithoutOwnerInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1490,6 +1606,8 @@ export type LocationUpdateWithoutOwnerInput = {
 }
 
 export type LocationUncheckedUpdateWithoutOwnerInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1508,6 +1626,8 @@ export type LocationUncheckedUpdateWithoutOwnerInput = {
 }
 
 export type LocationUncheckedUpdateManyWithoutOwnerInput = {
+  clientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1571,6 +1691,8 @@ export type LocationCountOutputTypeCountSosEventArgs<ExtArgs extends runtime.Typ
 
 
 export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientLocationId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   userId?: boolean
   memberId?: boolean
@@ -1594,6 +1716,8 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientLocationId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   userId?: boolean
   memberId?: boolean
@@ -1612,6 +1736,8 @@ export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientLocationId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   userId?: boolean
   memberId?: boolean
@@ -1630,6 +1756,8 @@ export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectScalar = {
+  clientLocationId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   userId?: boolean
   memberId?: boolean
@@ -1644,7 +1772,7 @@ export type LocationSelectScalar = {
   createdAt?: boolean
 }
 
-export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "memberId" | "deviceId" | "latitude" | "longitude" | "accuracy" | "speed" | "heading" | "batteryLevel" | "recordedAt" | "createdAt", ExtArgs["result"]["location"]>
+export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"clientLocationId" | "requestFingerprint" | "id" | "userId" | "memberId" | "deviceId" | "latitude" | "longitude" | "accuracy" | "speed" | "heading" | "batteryLevel" | "recordedAt" | "createdAt", ExtArgs["result"]["location"]>
 export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   device?: boolean | Prisma.DeviceDefaultArgs<ExtArgs>
@@ -1678,6 +1806,8 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     SosEvent: Prisma.$SosEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    clientLocationId: string | null
+    requestFingerprint: string | null
     id: string
     userId: string
     memberId: string | null
@@ -1773,8 +1903,8 @@ export interface LocationDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * // Get first 10 Locations
    * const locations = await prisma.location.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const locationWithIdOnly = await prisma.location.findMany({ select: { id: true } })
+   * // Only select the `clientLocationId`
+   * const locationWithClientLocationIdOnly = await prisma.location.findMany({ select: { clientLocationId: true } })
    * 
    */
   findMany<T extends LocationFindManyArgs>(args?: Prisma.SelectSubset<T, LocationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1818,9 +1948,9 @@ export interface LocationDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Create many Locations and only return the `id`
-   * const locationWithIdOnly = await prisma.location.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Locations and only return the `clientLocationId`
+   * const locationWithClientLocationIdOnly = await prisma.location.createManyAndReturn({
+   *   select: { clientLocationId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1909,9 +2039,9 @@ export interface LocationDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Update zero or more Locations and only return the `id`
-   * const locationWithIdOnly = await prisma.location.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Locations and only return the `clientLocationId`
+   * const locationWithClientLocationIdOnly = await prisma.location.updateManyAndReturn({
+   *   select: { clientLocationId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2120,6 +2250,8 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
  * Fields of the Location model
  */
 export interface LocationFieldRefs {
+  readonly clientLocationId: Prisma.FieldRef<"Location", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Location", 'String'>
   readonly id: Prisma.FieldRef<"Location", 'String'>
   readonly userId: Prisma.FieldRef<"Location", 'String'>
   readonly memberId: Prisma.FieldRef<"Location", 'String'>

@@ -180,7 +180,7 @@ export class AuthController {
     },
   })
   @ApiResponse({ status: 200, schema: successSchema(refreshSuccessDataSchema) })
-  @ApiStandardErrors(400, 401, 429, 500)
+  @ApiStandardErrors(400, 401, 429, 500, 503)
   refresh(
     @Body(new ZodValidationPipe(refreshTokenSchema)) dto: RefreshTokenDto,
   ) {

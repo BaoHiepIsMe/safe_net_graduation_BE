@@ -25,6 +25,9 @@ export type AggregateFamily = {
 }
 
 export type FamilyMinAggregateOutputType = {
+  requestActorId: string | null
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyName: string | null
   ownerUserId: string | null
@@ -38,6 +41,9 @@ export type FamilyMinAggregateOutputType = {
 }
 
 export type FamilyMaxAggregateOutputType = {
+  requestActorId: string | null
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyName: string | null
   ownerUserId: string | null
@@ -51,6 +57,9 @@ export type FamilyMaxAggregateOutputType = {
 }
 
 export type FamilyCountAggregateOutputType = {
+  requestActorId: number
+  clientRequestId: number
+  requestFingerprint: number
   id: number
   familyName: number
   ownerUserId: number
@@ -66,6 +75,9 @@ export type FamilyCountAggregateOutputType = {
 
 
 export type FamilyMinAggregateInputType = {
+  requestActorId?: true
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyName?: true
   ownerUserId?: true
@@ -79,6 +91,9 @@ export type FamilyMinAggregateInputType = {
 }
 
 export type FamilyMaxAggregateInputType = {
+  requestActorId?: true
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyName?: true
   ownerUserId?: true
@@ -92,6 +107,9 @@ export type FamilyMaxAggregateInputType = {
 }
 
 export type FamilyCountAggregateInputType = {
+  requestActorId?: true
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyName?: true
   ownerUserId?: true
@@ -178,6 +196,9 @@ export type FamilyGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 export type FamilyGroupByOutputType = {
+  requestActorId: string | null
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string
   familyName: string
   ownerUserId: string
@@ -212,6 +233,9 @@ export type FamilyWhereInput = {
   AND?: Prisma.FamilyWhereInput | Prisma.FamilyWhereInput[]
   OR?: Prisma.FamilyWhereInput[]
   NOT?: Prisma.FamilyWhereInput | Prisma.FamilyWhereInput[]
+  requestActorId?: Prisma.UuidNullableFilter<"Family"> | string | null
+  clientRequestId?: Prisma.UuidNullableFilter<"Family"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Family"> | string | null
   id?: Prisma.UuidFilter<"Family"> | string
   familyName?: Prisma.StringFilter<"Family"> | string
   ownerUserId?: Prisma.UuidFilter<"Family"> | string
@@ -244,6 +268,9 @@ export type FamilyWhereInput = {
 }
 
 export type FamilyOrderByWithRelationInput = {
+  requestActorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyName?: Prisma.SortOrder
   ownerUserId?: Prisma.SortOrder
@@ -278,9 +305,13 @@ export type FamilyOrderByWithRelationInput = {
 export type FamilyWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   inviteCode?: string
+  requestActorId_clientRequestId?: Prisma.FamilyRequestActorIdClientRequestIdCompoundUniqueInput
   AND?: Prisma.FamilyWhereInput | Prisma.FamilyWhereInput[]
   OR?: Prisma.FamilyWhereInput[]
   NOT?: Prisma.FamilyWhereInput | Prisma.FamilyWhereInput[]
+  requestActorId?: Prisma.UuidNullableFilter<"Family"> | string | null
+  clientRequestId?: Prisma.UuidNullableFilter<"Family"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Family"> | string | null
   familyName?: Prisma.StringFilter<"Family"> | string
   ownerUserId?: Prisma.UuidFilter<"Family"> | string
   avatarUrl?: Prisma.StringNullableFilter<"Family"> | string | null
@@ -308,9 +339,12 @@ export type FamilyWhereUniqueInput = Prisma.AtLeast<{
   PhoneCommand?: Prisma.PhoneCommandListRelationFilter
   reminders?: Prisma.ReminderListRelationFilter
   SosEvent?: Prisma.SosEventListRelationFilter
-}, "id" | "inviteCode">
+}, "id" | "inviteCode" | "requestActorId_clientRequestId">
 
 export type FamilyOrderByWithAggregationInput = {
+  requestActorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyName?: Prisma.SortOrder
   ownerUserId?: Prisma.SortOrder
@@ -330,6 +364,9 @@ export type FamilyScalarWhereWithAggregatesInput = {
   AND?: Prisma.FamilyScalarWhereWithAggregatesInput | Prisma.FamilyScalarWhereWithAggregatesInput[]
   OR?: Prisma.FamilyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FamilyScalarWhereWithAggregatesInput | Prisma.FamilyScalarWhereWithAggregatesInput[]
+  requestActorId?: Prisma.UuidNullableWithAggregatesFilter<"Family"> | string | null
+  clientRequestId?: Prisma.UuidNullableWithAggregatesFilter<"Family"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Family"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Family"> | string
   familyName?: Prisma.StringWithAggregatesFilter<"Family"> | string
   ownerUserId?: Prisma.UuidWithAggregatesFilter<"Family"> | string
@@ -343,6 +380,9 @@ export type FamilyScalarWhereWithAggregatesInput = {
 }
 
 export type FamilyCreateInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -374,6 +414,9 @@ export type FamilyCreateInput = {
 }
 
 export type FamilyUncheckedCreateInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -405,6 +448,9 @@ export type FamilyUncheckedCreateInput = {
 }
 
 export type FamilyUpdateInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -436,6 +482,9 @@ export type FamilyUpdateInput = {
 }
 
 export type FamilyUncheckedUpdateInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -467,6 +516,9 @@ export type FamilyUncheckedUpdateInput = {
 }
 
 export type FamilyCreateManyInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -480,6 +532,9 @@ export type FamilyCreateManyInput = {
 }
 
 export type FamilyUpdateManyMutationInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -492,6 +547,9 @@ export type FamilyUpdateManyMutationInput = {
 }
 
 export type FamilyUncheckedUpdateManyInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -509,7 +567,15 @@ export type FamilyScalarRelationFilter = {
   isNot?: Prisma.FamilyWhereInput
 }
 
+export type FamilyRequestActorIdClientRequestIdCompoundUniqueInput = {
+  requestActorId: string
+  clientRequestId: string
+}
+
 export type FamilyCountOrderByAggregateInput = {
+  requestActorId?: Prisma.SortOrder
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyName?: Prisma.SortOrder
   ownerUserId?: Prisma.SortOrder
@@ -523,6 +589,9 @@ export type FamilyCountOrderByAggregateInput = {
 }
 
 export type FamilyMaxOrderByAggregateInput = {
+  requestActorId?: Prisma.SortOrder
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyName?: Prisma.SortOrder
   ownerUserId?: Prisma.SortOrder
@@ -536,6 +605,9 @@ export type FamilyMaxOrderByAggregateInput = {
 }
 
 export type FamilyMinOrderByAggregateInput = {
+  requestActorId?: Prisma.SortOrder
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyName?: Prisma.SortOrder
   ownerUserId?: Prisma.SortOrder
@@ -862,6 +934,9 @@ export type FamilyUpdateOneRequiredWithoutPhoneTimeRequestsNestedInput = {
 }
 
 export type FamilyCreateWithoutCallLogInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -892,6 +967,9 @@ export type FamilyCreateWithoutCallLogInput = {
 }
 
 export type FamilyUncheckedCreateWithoutCallLogInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -938,6 +1016,9 @@ export type FamilyUpdateToOneWithWhereWithoutCallLogInput = {
 }
 
 export type FamilyUpdateWithoutCallLogInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -968,6 +1049,9 @@ export type FamilyUpdateWithoutCallLogInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutCallLogInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -998,6 +1082,9 @@ export type FamilyUncheckedUpdateWithoutCallLogInput = {
 }
 
 export type FamilyCreateWithoutCameraInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1028,6 +1115,9 @@ export type FamilyCreateWithoutCameraInput = {
 }
 
 export type FamilyUncheckedCreateWithoutCameraInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1074,6 +1164,9 @@ export type FamilyUpdateToOneWithWhereWithoutCameraInput = {
 }
 
 export type FamilyUpdateWithoutCameraInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1104,6 +1197,9 @@ export type FamilyUpdateWithoutCameraInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutCameraInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1134,6 +1230,9 @@ export type FamilyUncheckedUpdateWithoutCameraInput = {
 }
 
 export type FamilyCreateWithoutConversationInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1164,6 +1263,9 @@ export type FamilyCreateWithoutConversationInput = {
 }
 
 export type FamilyUncheckedCreateWithoutConversationInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1210,6 +1312,9 @@ export type FamilyUpdateToOneWithWhereWithoutConversationInput = {
 }
 
 export type FamilyUpdateWithoutConversationInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1240,6 +1345,9 @@ export type FamilyUpdateWithoutConversationInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutConversationInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1270,6 +1378,9 @@ export type FamilyUncheckedUpdateWithoutConversationInput = {
 }
 
 export type FamilyCreateWithoutDailyStatusReportsInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1300,6 +1411,9 @@ export type FamilyCreateWithoutDailyStatusReportsInput = {
 }
 
 export type FamilyUncheckedCreateWithoutDailyStatusReportsInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1346,6 +1460,9 @@ export type FamilyUpdateToOneWithWhereWithoutDailyStatusReportsInput = {
 }
 
 export type FamilyUpdateWithoutDailyStatusReportsInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1376,6 +1493,9 @@ export type FamilyUpdateWithoutDailyStatusReportsInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutDailyStatusReportsInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1406,6 +1526,9 @@ export type FamilyUncheckedUpdateWithoutDailyStatusReportsInput = {
 }
 
 export type FamilyCreateWithoutFallEventInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1436,6 +1559,9 @@ export type FamilyCreateWithoutFallEventInput = {
 }
 
 export type FamilyUncheckedCreateWithoutFallEventInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1482,6 +1608,9 @@ export type FamilyUpdateToOneWithWhereWithoutFallEventInput = {
 }
 
 export type FamilyUpdateWithoutFallEventInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1512,6 +1641,9 @@ export type FamilyUpdateWithoutFallEventInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutFallEventInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1542,6 +1674,9 @@ export type FamilyUncheckedUpdateWithoutFallEventInput = {
 }
 
 export type FamilyCreateWithoutMembersInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1572,6 +1707,9 @@ export type FamilyCreateWithoutMembersInput = {
 }
 
 export type FamilyUncheckedCreateWithoutMembersInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1618,6 +1756,9 @@ export type FamilyUpdateToOneWithWhereWithoutMembersInput = {
 }
 
 export type FamilyUpdateWithoutMembersInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1648,6 +1789,9 @@ export type FamilyUpdateWithoutMembersInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutMembersInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1678,6 +1822,9 @@ export type FamilyUncheckedUpdateWithoutMembersInput = {
 }
 
 export type FamilyCreateWithoutGeofenceEventInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1708,6 +1855,9 @@ export type FamilyCreateWithoutGeofenceEventInput = {
 }
 
 export type FamilyUncheckedCreateWithoutGeofenceEventInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1754,6 +1904,9 @@ export type FamilyUpdateToOneWithWhereWithoutGeofenceEventInput = {
 }
 
 export type FamilyUpdateWithoutGeofenceEventInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1784,6 +1937,9 @@ export type FamilyUpdateWithoutGeofenceEventInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutGeofenceEventInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1814,6 +1970,9 @@ export type FamilyUncheckedUpdateWithoutGeofenceEventInput = {
 }
 
 export type FamilyCreateWithoutGeofenceMemberInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1844,6 +2003,9 @@ export type FamilyCreateWithoutGeofenceMemberInput = {
 }
 
 export type FamilyUncheckedCreateWithoutGeofenceMemberInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -1890,6 +2052,9 @@ export type FamilyUpdateToOneWithWhereWithoutGeofenceMemberInput = {
 }
 
 export type FamilyUpdateWithoutGeofenceMemberInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1920,6 +2085,9 @@ export type FamilyUpdateWithoutGeofenceMemberInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutGeofenceMemberInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1950,6 +2118,9 @@ export type FamilyUncheckedUpdateWithoutGeofenceMemberInput = {
 }
 
 export type FamilyCreateWithoutGeofenceInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -1980,6 +2151,9 @@ export type FamilyCreateWithoutGeofenceInput = {
 }
 
 export type FamilyUncheckedCreateWithoutGeofenceInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2026,6 +2200,9 @@ export type FamilyUpdateToOneWithWhereWithoutGeofenceInput = {
 }
 
 export type FamilyUpdateWithoutGeofenceInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2056,6 +2233,9 @@ export type FamilyUpdateWithoutGeofenceInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutGeofenceInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2086,6 +2266,9 @@ export type FamilyUncheckedUpdateWithoutGeofenceInput = {
 }
 
 export type FamilyCreateWithoutGeofenceStateInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2116,6 +2299,9 @@ export type FamilyCreateWithoutGeofenceStateInput = {
 }
 
 export type FamilyUncheckedCreateWithoutGeofenceStateInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2162,6 +2348,9 @@ export type FamilyUpdateToOneWithWhereWithoutGeofenceStateInput = {
 }
 
 export type FamilyUpdateWithoutGeofenceStateInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2192,6 +2381,9 @@ export type FamilyUpdateWithoutGeofenceStateInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutGeofenceStateInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2222,6 +2414,9 @@ export type FamilyUncheckedUpdateWithoutGeofenceStateInput = {
 }
 
 export type FamilyCreateWithoutNotificationInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2252,6 +2447,9 @@ export type FamilyCreateWithoutNotificationInput = {
 }
 
 export type FamilyUncheckedCreateWithoutNotificationInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2298,6 +2496,9 @@ export type FamilyUpdateToOneWithWhereWithoutNotificationInput = {
 }
 
 export type FamilyUpdateWithoutNotificationInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2328,6 +2529,9 @@ export type FamilyUpdateWithoutNotificationInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutNotificationInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2358,6 +2562,9 @@ export type FamilyUncheckedUpdateWithoutNotificationInput = {
 }
 
 export type FamilyCreateWithoutPhoneCommandInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2388,6 +2595,9 @@ export type FamilyCreateWithoutPhoneCommandInput = {
 }
 
 export type FamilyUncheckedCreateWithoutPhoneCommandInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2434,6 +2644,9 @@ export type FamilyUpdateToOneWithWhereWithoutPhoneCommandInput = {
 }
 
 export type FamilyUpdateWithoutPhoneCommandInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2464,6 +2677,9 @@ export type FamilyUpdateWithoutPhoneCommandInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutPhoneCommandInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2494,6 +2710,9 @@ export type FamilyUncheckedUpdateWithoutPhoneCommandInput = {
 }
 
 export type FamilyCreateWithoutPhoneRuleInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2524,6 +2743,9 @@ export type FamilyCreateWithoutPhoneRuleInput = {
 }
 
 export type FamilyUncheckedCreateWithoutPhoneRuleInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2570,6 +2792,9 @@ export type FamilyUpdateToOneWithWhereWithoutPhoneRuleInput = {
 }
 
 export type FamilyUpdateWithoutPhoneRuleInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2600,6 +2825,9 @@ export type FamilyUpdateWithoutPhoneRuleInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutPhoneRuleInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2630,6 +2858,9 @@ export type FamilyUncheckedUpdateWithoutPhoneRuleInput = {
 }
 
 export type FamilyCreateWithoutPhoneAppLimitInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2660,6 +2891,9 @@ export type FamilyCreateWithoutPhoneAppLimitInput = {
 }
 
 export type FamilyUncheckedCreateWithoutPhoneAppLimitInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2706,6 +2940,9 @@ export type FamilyUpdateToOneWithWhereWithoutPhoneAppLimitInput = {
 }
 
 export type FamilyUpdateWithoutPhoneAppLimitInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2736,6 +2973,9 @@ export type FamilyUpdateWithoutPhoneAppLimitInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutPhoneAppLimitInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2766,6 +3006,9 @@ export type FamilyUncheckedUpdateWithoutPhoneAppLimitInput = {
 }
 
 export type FamilyCreateWithoutOwnerInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2796,6 +3039,9 @@ export type FamilyCreateWithoutOwnerInput = {
 }
 
 export type FamilyUncheckedCreateWithoutOwnerInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2855,6 +3101,9 @@ export type FamilyScalarWhereInput = {
   AND?: Prisma.FamilyScalarWhereInput | Prisma.FamilyScalarWhereInput[]
   OR?: Prisma.FamilyScalarWhereInput[]
   NOT?: Prisma.FamilyScalarWhereInput | Prisma.FamilyScalarWhereInput[]
+  requestActorId?: Prisma.UuidNullableFilter<"Family"> | string | null
+  clientRequestId?: Prisma.UuidNullableFilter<"Family"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Family"> | string | null
   id?: Prisma.UuidFilter<"Family"> | string
   familyName?: Prisma.StringFilter<"Family"> | string
   ownerUserId?: Prisma.UuidFilter<"Family"> | string
@@ -2868,6 +3117,9 @@ export type FamilyScalarWhereInput = {
 }
 
 export type FamilyCreateWithoutRemindersInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -2898,6 +3150,9 @@ export type FamilyCreateWithoutRemindersInput = {
 }
 
 export type FamilyUncheckedCreateWithoutRemindersInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -2944,6 +3199,9 @@ export type FamilyUpdateToOneWithWhereWithoutRemindersInput = {
 }
 
 export type FamilyUpdateWithoutRemindersInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2974,6 +3232,9 @@ export type FamilyUpdateWithoutRemindersInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutRemindersInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3004,6 +3265,9 @@ export type FamilyUncheckedUpdateWithoutRemindersInput = {
 }
 
 export type FamilyCreateWithoutSosEventInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -3034,6 +3298,9 @@ export type FamilyCreateWithoutSosEventInput = {
 }
 
 export type FamilyUncheckedCreateWithoutSosEventInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -3080,6 +3347,9 @@ export type FamilyUpdateToOneWithWhereWithoutSosEventInput = {
 }
 
 export type FamilyUpdateWithoutSosEventInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3110,6 +3380,9 @@ export type FamilyUpdateWithoutSosEventInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutSosEventInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3140,6 +3413,9 @@ export type FamilyUncheckedUpdateWithoutSosEventInput = {
 }
 
 export type FamilyCreateWithoutKinLinksInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -3170,6 +3446,9 @@ export type FamilyCreateWithoutKinLinksInput = {
 }
 
 export type FamilyUncheckedCreateWithoutKinLinksInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -3216,6 +3495,9 @@ export type FamilyUpdateToOneWithWhereWithoutKinLinksInput = {
 }
 
 export type FamilyUpdateWithoutKinLinksInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3246,6 +3528,9 @@ export type FamilyUpdateWithoutKinLinksInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutKinLinksInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3276,6 +3561,9 @@ export type FamilyUncheckedUpdateWithoutKinLinksInput = {
 }
 
 export type FamilyCreateWithoutPhoneTimeRequestsInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -3306,6 +3594,9 @@ export type FamilyCreateWithoutPhoneTimeRequestsInput = {
 }
 
 export type FamilyUncheckedCreateWithoutPhoneTimeRequestsInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   ownerUserId: string
@@ -3352,6 +3643,9 @@ export type FamilyUpdateToOneWithWhereWithoutPhoneTimeRequestsInput = {
 }
 
 export type FamilyUpdateWithoutPhoneTimeRequestsInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3382,6 +3676,9 @@ export type FamilyUpdateWithoutPhoneTimeRequestsInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutPhoneTimeRequestsInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   ownerUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3412,6 +3709,9 @@ export type FamilyUncheckedUpdateWithoutPhoneTimeRequestsInput = {
 }
 
 export type FamilyCreateManyOwnerInput = {
+  requestActorId?: string | null
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyName: string
   avatarUrl?: string | null
@@ -3424,6 +3724,9 @@ export type FamilyCreateManyOwnerInput = {
 }
 
 export type FamilyUpdateWithoutOwnerInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3454,6 +3757,9 @@ export type FamilyUpdateWithoutOwnerInput = {
 }
 
 export type FamilyUncheckedUpdateWithoutOwnerInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3484,6 +3790,9 @@ export type FamilyUncheckedUpdateWithoutOwnerInput = {
 }
 
 export type FamilyUncheckedUpdateManyWithoutOwnerInput = {
+  requestActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyName?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3680,6 +3989,9 @@ export type FamilyCountOutputTypeCountSosEventArgs<ExtArgs extends runtime.Types
 
 
 export type FamilySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  requestActorId?: boolean
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyName?: boolean
   ownerUserId?: boolean
@@ -3713,6 +4025,9 @@ export type FamilySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 }, ExtArgs["result"]["family"]>
 
 export type FamilySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  requestActorId?: boolean
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyName?: boolean
   ownerUserId?: boolean
@@ -3727,6 +4042,9 @@ export type FamilySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 }, ExtArgs["result"]["family"]>
 
 export type FamilySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  requestActorId?: boolean
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyName?: boolean
   ownerUserId?: boolean
@@ -3741,6 +4059,9 @@ export type FamilySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 }, ExtArgs["result"]["family"]>
 
 export type FamilySelectScalar = {
+  requestActorId?: boolean
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyName?: boolean
   ownerUserId?: boolean
@@ -3753,7 +4074,7 @@ export type FamilySelectScalar = {
   updatedAt?: boolean
 }
 
-export type FamilyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyName" | "ownerUserId" | "avatarUrl" | "inviteCode" | "inviteCodeExpiresAt" | "status" | "requireApproval" | "createdAt" | "updatedAt", ExtArgs["result"]["family"]>
+export type FamilyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"requestActorId" | "clientRequestId" | "requestFingerprint" | "id" | "familyName" | "ownerUserId" | "avatarUrl" | "inviteCode" | "inviteCodeExpiresAt" | "status" | "requireApproval" | "createdAt" | "updatedAt", ExtArgs["result"]["family"]>
 export type FamilyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   phoneTimeRequests?: boolean | Prisma.Family$phoneTimeRequestsArgs<ExtArgs>
   CallLog?: boolean | Prisma.Family$CallLogArgs<ExtArgs>
@@ -3807,6 +4128,9 @@ export type $FamilyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     SosEvent: Prisma.$SosEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    requestActorId: string | null
+    clientRequestId: string | null
+    requestFingerprint: string | null
     id: string
     familyName: string
     ownerUserId: string
@@ -3903,8 +4227,8 @@ export interface FamilyDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    * // Get first 10 Families
    * const families = await prisma.family.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const familyWithIdOnly = await prisma.family.findMany({ select: { id: true } })
+   * // Only select the `requestActorId`
+   * const familyWithRequestActorIdOnly = await prisma.family.findMany({ select: { requestActorId: true } })
    * 
    */
   findMany<T extends FamilyFindManyArgs>(args?: Prisma.SelectSubset<T, FamilyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -3948,9 +4272,9 @@ export interface FamilyDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    *   ]
    * })
    * 
-   * // Create many Families and only return the `id`
-   * const familyWithIdOnly = await prisma.family.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Families and only return the `requestActorId`
+   * const familyWithRequestActorIdOnly = await prisma.family.createManyAndReturn({
+   *   select: { requestActorId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -4039,9 +4363,9 @@ export interface FamilyDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    *   ]
    * })
    * 
-   * // Update zero or more Families and only return the `id`
-   * const familyWithIdOnly = await prisma.family.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Families and only return the `requestActorId`
+   * const familyWithRequestActorIdOnly = await prisma.family.updateManyAndReturn({
+   *   select: { requestActorId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -4262,6 +4586,9 @@ export interface Prisma__FamilyClient<T, Null = never, ExtArgs extends runtime.T
  * Fields of the Family model
  */
 export interface FamilyFieldRefs {
+  readonly requestActorId: Prisma.FieldRef<"Family", 'String'>
+  readonly clientRequestId: Prisma.FieldRef<"Family", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Family", 'String'>
   readonly id: Prisma.FieldRef<"Family", 'String'>
   readonly familyName: Prisma.FieldRef<"Family", 'String'>
   readonly ownerUserId: Prisma.FieldRef<"Family", 'String'>

@@ -256,6 +256,7 @@ model Device {
 }
 
 model FallEvent {
+  request_fingerprint String? @db.VarChar(64)
   id                      String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   family_id               String        @db.Uuid
   /// Null only for a camera fall nobody has said who it was yet.
@@ -296,6 +297,9 @@ model FallEvent {
 }
 
 model Family {
+  requestActorId String? @map("request_actor_id") @db.Uuid
+  clientRequestId String? @map("client_request_id") @db.Uuid
+  requestFingerprint String? @map("request_fingerprint") @db.VarChar(64)
   phoneTimeRequests PhoneTimeRequest[]
   id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   familyName          String              @map("family_name") @db.VarChar(100)
@@ -328,6 +332,7 @@ model Family {
   SosEvent            SosEvent[]
 
   @@index([ownerUserId], map: "idx_families_owner")
+  @@unique([requestActorId, clientRequestId], map: "families_client_request_key")
   @@map("families")
   @@schema("public")
 }
@@ -505,6 +510,8 @@ model GeofenceState {
 }
 
 model Location {
+  clientLocationId String? @map("client_location_id") @db.Uuid
+  requestFingerprint String? @map("request_fingerprint") @db.VarChar(64)
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId          String           @map("user_id") @db.Uuid
   memberId        String?          @map("member_id") @db.Uuid
@@ -528,11 +535,13 @@ model Location {
   @@index([memberId, recordedAt(sort: Desc)], map: "idx_locations_member_time")
   @@index([userId, recordedAt(sort: Desc), id(sort: Desc)], map: "idx_locations_user_time_id")
   @@index([deviceId, recordedAt(sort: Desc)], map: "idx_locations_device_time")
+  @@unique([deviceId, clientLocationId], map: "locations_client_request_key")
   @@map("locations")
   @@schema("public")
 }
 
 model Message {
+  notificationDueAt DateTime? @map("notification_due_at") @db.Timestamptz(6)
   id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   conversationId     String               @map("conversation_id") @db.Uuid
   senderUserId       String               @map("sender_id") @db.Uuid
@@ -875,6 +884,8 @@ model ReminderTarget {
 }
 
 model Reminder {
+  clientRequestId String? @map("client_request_id") @db.Uuid
+  requestFingerprint String? @map("request_fingerprint") @db.VarChar(64)
   id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   familyId         String           @map("family_id") @db.Uuid
   creatorUserId    String           @map("created_by") @db.Uuid
@@ -899,6 +910,7 @@ model Reminder {
   @@index([familyId], map: "idx_reminders_family")
   @@index([isActive, nextOccurrenceAt], map: "idx_reminders_due")
   @@index([creatorUserId, createdAt(sort: Desc)], map: "idx_reminders_creator_time")
+  @@unique([creatorUserId, clientRequestId], map: "reminders_client_request_key")
   @@map("reminders")
   @@schema("public")
 }

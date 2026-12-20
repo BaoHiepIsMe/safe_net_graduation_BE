@@ -199,7 +199,16 @@ class Memory {
       )
       .map((m) => ({
         ...this.view(m),
-        family: { ...this.fam(m.familyId), members: [] },
+        family: {
+          ...this.fam(m.familyId),
+          members: [],
+          _count: {
+            members: this.members.filter(
+              (member) =>
+                member.familyId === m.familyId && member.status === 'accepted',
+            ).length,
+          },
+        },
         inviter: profiles[m.invitedByUserId] ?? null,
       }));
     return Promise.resolve({ invitations, total: invitations.length });

@@ -63,7 +63,10 @@ export class RemindersService {
   ) {}
 
   async create(userId: string, dto: CreateReminderDto) {
-    const schedule = this.normalize(dto.schedule);
+    // Replays still work after a one-time reminder has become due.
+    const schedule = dto.clientRequestId
+      ? () => this.normalize(dto.schedule)
+      : this.normalize(dto.schedule);
     const result = await this.repository.create(userId, dto, schedule);
     if (result.outcome === 'forbidden') {
       throw new ForbiddenError(
@@ -72,7 +75,8 @@ export class RemindersService {
       );
     }
     if (result.outcome === 'invalid_target') this.invalidTarget();
-    void this.events.emitAgendaChanged(result.reminder);
+    if (result.outcome === 'created')
+      void this.events.emitAgendaChanged(result.reminder);
     return mapReminder(result.reminder);
   }
 

@@ -1,3 +1,4 @@
+import { ConflictError } from '../../common/errors/app.error';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { FallEventsRepository } from './fall-events.repository';
 
@@ -42,4 +43,41 @@ describe('camera alert preferences at detection time', () => {
       });
     },
   );
+});
+
+it('rejects changes to an immutable camera event even when the request ID matches', async () => {
+  const tx = {
+    $queryRaw: jest.fn(),
+    camera: {
+      findFirst: jest.fn().mockResolvedValue({
+        familyId: 'f',
+        fallDetectionEnabled: true,
+        monitoredMembers: [{}],
+      }),
+    },
+    fallEvent: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockResolvedValue({ id: 'e' }),
+    },
+  };
+  const repo = new FallEventsRepository({
+    $transaction: (work: (client: typeof tx) => Promise<unknown>) => work(tx),
+  } as unknown as PrismaService);
+  const dto = {
+    clientRequestId: 'key',
+    confidence: 0.8,
+    detectedAt: new Date().toISOString(),
+  };
+  await repo.reportFromCamera('camera', dto);
+  tx.fallEvent.findUnique.mockResolvedValue({
+    ...tx.fallEvent.create.mock.calls[0][0].data,
+    id: 'e',
+  });
+  await expect(repo.reportFromCamera('camera', dto)).resolves.toMatchObject({
+    outcome: 'reused',
+  });
+  await expect(
+    repo.reportFromCamera('camera', { ...dto, confidence: 0.9 }),
+  ).rejects.toThrow(ConflictError);
+  expect(tx.fallEvent.create).toHaveBeenCalledTimes(1);
 });

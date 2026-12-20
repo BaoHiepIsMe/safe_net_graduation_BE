@@ -1,3 +1,8 @@
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
+import { serializableWrite } from '../../infrastructure/database/serializable-write';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -60,80 +65,95 @@ export class FallEventsRepository {
    * [ReportFallDto.clientRequestId] returns the rows already stored.
    */
   async report(userId: string, dto: ReportFallDto) {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw(
-        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`fall:${userId}:${dto.clientRequestId}`}, 0))`,
-      );
-      const memberships = await tx.familyMember.findMany({
-        where: { userId, status: 'accepted', family: { status: 'active' } },
-        select: { id: true, familyId: true },
-        orderBy: { id: 'asc' },
-      });
-      // A device that is not the reporter's own is ignored, not trusted.
-      const device = dto.deviceId
-        ? await tx.device.findFirst({
-            where: { id: dto.deviceId, userId, isActive: true },
-            select: { id: true },
-          })
-        : null;
-      const created: FallEventRow[] = [];
-      const reused: FallEventRow[] = [];
-      /** Reused rows that just got the false-alarm answer. */
-      const marked: FallEventRow[] = [];
-      const now = new Date();
-      for (const m of memberships) {
-        const existing = await tx.fallEvent.findUnique({
-          where: {
-            member_id_client_request_id: {
-              member_id: m.id,
-              client_request_id: dto.clientRequestId,
-            },
-          },
-          select: safeFallEventSelect,
+    const fingerprint = requestFingerprint({
+      ...dto,
+      falseAlarm: undefined,
+      detectedAt: new Date(dto.detectedAt),
+    });
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        await tx.$queryRaw(
+          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`fall:${userId}:${dto.clientRequestId}`}, 0))`,
+        );
+        const memberships = await tx.familyMember.findMany({
+          where: { userId, status: 'accepted', family: { status: 'active' } },
+          select: { id: true, familyId: true },
+          orderBy: { id: 'asc' },
         });
-        if (existing) {
-          const mark =
-            dto.falseAlarm === true &&
-            existing.false_alarm_reported_at === null &&
-            existing.sos_client_request_id === null &&
-            !(FALL_OPEN_STATUSES as readonly string[]).includes(
-              existing.status ?? '',
-            );
-          if (!mark) {
-            reused.push(existing);
+        // A device that is not the reporter's own is ignored, not trusted.
+        const device = dto.deviceId
+          ? await tx.device.findFirst({
+              where: { id: dto.deviceId, userId, isActive: true },
+              select: { id: true },
+            })
+          : null;
+        const created: FallEventRow[] = [];
+        const reused: FallEventRow[] = [];
+        /** Reused rows that just got the false-alarm answer. */
+        const marked: FallEventRow[] = [];
+        const now = new Date();
+        // A replay must never announce a previous fall to a newly joined family.
+        const previous = await tx.fallEvent.findMany({
+          where: {
+            client_request_id: dto.clientRequestId,
+            source_type: 'phone',
+            FamilyMember: { userId },
+          },
+          select: { ...safeFallEventSelect, request_fingerprint: true },
+        });
+        const byMember = new Map(previous.map((row) => [row.member_id, row]));
+        for (const row of previous)
+          verifyFingerprint(row.request_fingerprint, fingerprint);
+        for (const m of memberships) {
+          const existing = byMember.get(m.id);
+          if (previous.length && !existing) continue;
+          if (existing) {
+            const mark =
+              dto.falseAlarm === true &&
+              existing.false_alarm_reported_at === null &&
+              existing.sos_client_request_id === null &&
+              !(FALL_OPEN_STATUSES as readonly string[]).includes(
+                existing.status ?? '',
+              );
+            if (!mark) {
+              reused.push(existing);
+              continue;
+            }
+            const updated = await tx.fallEvent.update({
+              where: { id: existing.id },
+              data: { false_alarm_reported_at: now, updated_at: now },
+              select: safeFallEventSelect,
+            });
+            reused.push(updated);
+            marked.push(updated);
             continue;
           }
-          const updated = await tx.fallEvent.update({
-            where: { id: existing.id },
-            data: { false_alarm_reported_at: now, updated_at: now },
-            select: safeFallEventSelect,
-          });
-          reused.push(updated);
-          marked.push(updated);
-          continue;
+          created.push(
+            await tx.fallEvent.create({
+              data: {
+                family_id: m.familyId,
+                member_id: m.id,
+                source_type: 'phone',
+                request_fingerprint: fingerprint,
+                device_id: device?.id ?? null,
+                confidence_score: dto.confidence ?? null,
+                status: FALL_OUTCOME_STATUS[dto.outcome],
+                latitude: dto.latitude ?? null,
+                longitude: dto.longitude ?? null,
+                detected_at: new Date(dto.detectedAt),
+                client_request_id: dto.clientRequestId,
+                sos_client_request_id: dto.sosClientRequestId ?? null,
+                false_alarm_reported_at: dto.falseAlarm ? now : null,
+              },
+              select: safeFallEventSelect,
+            }),
+          );
         }
-        created.push(
-          await tx.fallEvent.create({
-            data: {
-              family_id: m.familyId,
-              member_id: m.id,
-              source_type: 'phone',
-              device_id: device?.id ?? null,
-              confidence_score: dto.confidence ?? null,
-              status: FALL_OUTCOME_STATUS[dto.outcome],
-              latitude: dto.latitude ?? null,
-              longitude: dto.longitude ?? null,
-              detected_at: new Date(dto.detectedAt),
-              client_request_id: dto.clientRequestId,
-              sos_client_request_id: dto.sosClientRequestId ?? null,
-              false_alarm_reported_at: dto.falseAlarm ? now : null,
-            },
-            select: safeFallEventSelect,
-          }),
-        );
-      }
-      return { created, reused, marked };
-    });
+        return { created, reused, marked };
+      },
+      true,
+    );
   }
 
   /**
@@ -141,61 +161,77 @@ export class FallEventsRepository {
    * member is set only when the camera watches exactly one person.
    */
   async reportFromCamera(cameraId: string, dto: CameraFallDto) {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw(
-        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`fall:camera:${cameraId}:${dto.clientRequestId}`}, 0))`,
-      );
-      const camera = await tx.camera.findFirst({
-        where: { id: cameraId, status: 'active', family: { status: 'active' } },
-        select: {
-          familyId: true,
-          fallDetectionEnabled: true,
-          familyAlertsEnabled: true,
-          monitoredMembers: {
-            where: { member: { status: 'accepted' } },
-            select: { memberId: true },
-          },
-        },
-      });
-      if (!camera) return { outcome: 'not_found' as const };
-      const existing = await tx.fallEvent.findUnique({
-        where: {
-          camera_id_client_request_id: {
-            camera_id: cameraId,
-            client_request_id: dto.clientRequestId,
-          },
-        },
-        select: safeFallEventSelect,
-      });
-      if (existing) return { outcome: 'reused' as const, row: existing };
-      if (
-        !camera.fallDetectionEnabled ||
-        camera.monitoredMembers.length === 0
-      ) {
-        return { outcome: 'disabled' as const };
-      }
-      const row = await tx.fallEvent.create({
-        data: {
-          family_id: camera.familyId,
-          // A camera sees that someone fell, never who: no member.
-          member_id: null,
-          source_type: 'camera',
-          camera_id: cameraId,
-          camera_alerts_muted: camera.familyAlertsEnabled === false,
-          confidence_score: dto.confidence,
-          // Open until a care manager checks it; nobody confirmed anything.
-          status: 'detected',
-          detected_at: new Date(dto.detectedAt),
-          client_request_id: dto.clientRequestId,
-          ai_result: {
-            ...(dto.trackId !== undefined ? { trackId: dto.trackId } : {}),
-            ...(dto.model ? { model: dto.model } : {}),
-          },
-        },
-        select: safeFallEventSelect,
-      });
-      return { outcome: 'created' as const, row };
+    const fingerprint = requestFingerprint({
+      ...dto,
+      detectedAt: new Date(dto.detectedAt),
     });
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        await tx.$queryRaw(
+          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`fall:camera:${cameraId}:${dto.clientRequestId}`}, 0))`,
+        );
+        const camera = await tx.camera.findFirst({
+          where: {
+            id: cameraId,
+            status: 'active',
+            family: { status: 'active' },
+          },
+          select: {
+            familyId: true,
+            fallDetectionEnabled: true,
+            familyAlertsEnabled: true,
+            monitoredMembers: {
+              where: { member: { status: 'accepted' } },
+              select: { memberId: true },
+            },
+          },
+        });
+        if (!camera) return { outcome: 'not_found' as const };
+        const existing = await tx.fallEvent.findUnique({
+          where: {
+            camera_id_client_request_id: {
+              camera_id: cameraId,
+              client_request_id: dto.clientRequestId,
+            },
+          },
+          select: { ...safeFallEventSelect, request_fingerprint: true },
+        });
+        if (existing) {
+          verifyFingerprint(existing.request_fingerprint, fingerprint);
+          return { outcome: 'reused' as const, row: existing };
+        }
+        if (
+          !camera.fallDetectionEnabled ||
+          camera.monitoredMembers.length === 0
+        ) {
+          return { outcome: 'disabled' as const };
+        }
+        const row = await tx.fallEvent.create({
+          data: {
+            family_id: camera.familyId,
+            // A camera sees that someone fell, never who: no member.
+            member_id: null,
+            source_type: 'camera',
+            request_fingerprint: fingerprint,
+            camera_id: cameraId,
+            camera_alerts_muted: camera.familyAlertsEnabled === false,
+            confidence_score: dto.confidence,
+            // Open until a care manager checks it; nobody confirmed anything.
+            status: 'detected',
+            detected_at: new Date(dto.detectedAt),
+            client_request_id: dto.clientRequestId,
+            ai_result: {
+              ...(dto.trackId !== undefined ? { trackId: dto.trackId } : {}),
+              ...(dto.model ? { model: dto.model } : {}),
+            },
+          },
+          select: safeFallEventSelect,
+        });
+        return { outcome: 'created' as const, row };
+      },
+      true,
+    );
   }
 
   /** Accepted members each camera watches, keyed by camera id. */

@@ -60,6 +60,7 @@ export const joinPreviewQuerySchema = z
 
 export const createFamilySchema = z
   .object({
+    clientRequestId: z.string().uuid().toLowerCase().optional(),
     familyName: familyNameSchema,
     avatarUrl: z.string().trim().url().max(2048).nullable().optional(),
     familyLabel: z.enum(FAMILY_LABELS),

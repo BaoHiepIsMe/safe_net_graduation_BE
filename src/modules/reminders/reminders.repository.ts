@@ -1,3 +1,8 @@
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
+import { serializableWrite } from '../../infrastructure/database/serializable-write';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import {
@@ -162,65 +167,96 @@ export class RemindersRepository {
   async create(
     actorUserId: string,
     dto: CreateReminderDto,
-    schedule: StoredReminderSchedule,
+    schedule: StoredReminderSchedule | (() => StoredReminderSchedule),
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      // Any member may remind themself; only managers remind others.
-      const manager = await tx.familyMember.findFirst({
-        where: {
-          familyId: dto.familyId,
-          userId: actorUserId,
-          status: 'accepted',
-          family: { status: 'active' },
-        },
-        select: {
-          id: true,
-          userId: true,
-          canManageCare: true,
-          canManageZones: true,
-          isHired: true,
-          careScopes: { select: { targetMemberId: true } },
-          family: { select: { ownerUserId: true } },
-        },
-      });
-      if (!manager) return { outcome: 'forbidden' as const };
-      const targets = await tx.familyMember.findMany({
-        where: {
-          id: { in: dto.targetMemberIds },
-          familyId: dto.familyId,
-          status: 'accepted',
-          family: { status: 'active' },
-        },
-        select: {
-          id: true,
-          userId: true,
-          isCareRecipient: true,
-          profile: { select: { dateOfBirth: true } },
-        },
-      });
-      if (
-        targets.length !== dto.targetMemberIds.length ||
-        targets.some((target) => !this.canTarget(actorUserId, manager, target))
-      ) {
-        return { outcome: 'invalid_target' as const };
-      }
-      const reminder = await tx.reminder.create({
-        data: {
-          familyId: dto.familyId,
-          creatorUserId: actorUserId,
-          title: dto.title,
-          description: dto.description,
-          reminderType: dto.reminderType,
-          priority: dto.priority,
-          ...toScheduleData(schedule),
-          targets: {
-            create: targets.map(({ id }) => ({ memberId: id })),
-          },
-        },
-        select: safeReminderSelect,
-      });
-      return { outcome: 'created' as const, reminder };
+    const requestId = dto.clientRequestId;
+    const fingerprint = requestFingerprint({
+      ...dto,
+      targetMemberIds: [...dto.targetMemberIds].sort(),
     });
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        // Any member may remind themself; only managers remind others.
+        const manager = await tx.familyMember.findFirst({
+          where: {
+            familyId: dto.familyId,
+            userId: actorUserId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: {
+            id: true,
+            userId: true,
+            canManageCare: true,
+            canManageZones: true,
+            isHired: true,
+            careScopes: { select: { targetMemberId: true } },
+            family: { select: { ownerUserId: true } },
+          },
+        });
+        if (!manager) return { outcome: 'forbidden' as const };
+        const targets = await tx.familyMember.findMany({
+          where: {
+            id: { in: dto.targetMemberIds },
+            familyId: dto.familyId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: {
+            id: true,
+            userId: true,
+            isCareRecipient: true,
+            profile: { select: { dateOfBirth: true } },
+          },
+        });
+        if (
+          targets.length !== dto.targetMemberIds.length ||
+          targets.some(
+            (target) => !this.canTarget(actorUserId, manager, target),
+          )
+        ) {
+          return { outcome: 'invalid_target' as const };
+        }
+        if (requestId) {
+          const existing = await tx.reminder.findUnique({
+            where: {
+              creatorUserId_clientRequestId: {
+                creatorUserId: actorUserId,
+                clientRequestId: requestId,
+              },
+            },
+            select: { ...safeReminderSelect, requestFingerprint: true },
+          });
+          if (existing) {
+            verifyFingerprint(existing.requestFingerprint, fingerprint);
+            return { outcome: 'reused' as const, reminder: existing };
+          }
+        }
+        const reminder = await tx.reminder.create({
+          data: {
+            ...(requestId
+              ? { clientRequestId: requestId, requestFingerprint: fingerprint }
+              : {}),
+            familyId: dto.familyId,
+            creatorUserId: actorUserId,
+            title: dto.title,
+            description: dto.description,
+            reminderType: dto.reminderType,
+            priority: dto.priority,
+            ...toScheduleData(
+              typeof schedule === 'function' ? schedule() : schedule,
+            ),
+            targets: {
+              create: targets.map(({ id }) => ({ memberId: id })),
+            },
+          },
+          select: safeReminderSelect,
+        });
+        return { outcome: 'created' as const, reminder };
+      },
+      !!requestId,
+    );
   }
 
   listVisible(
@@ -278,126 +314,123 @@ export class RemindersRepository {
     schedule: StoredReminderSchedule | undefined,
     reactivatedNextOccurrenceAt: Date | null | undefined,
   ) {
-    return this.prisma.$transaction(
-      async (tx) => {
-        await tx.$queryRaw(
-          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`reminder:${reminderId}`}, 0))`,
-        );
-        const existing = await tx.reminder.findUnique({
-          where: { id: reminderId },
-          select: {
-            id: true,
-            familyId: true,
-            isActive: true,
-            creatorUserId: true,
-          },
-        });
-        if (!existing) return { outcome: 'not_found' as const };
-        const manager = await tx.familyMember.findFirst({
+    return serializableWrite(this.prisma, async (tx) => {
+      await tx.$queryRaw(
+        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`reminder:${reminderId}`}, 0))`,
+      );
+      const existing = await tx.reminder.findUnique({
+        where: { id: reminderId },
+        select: {
+          id: true,
+          familyId: true,
+          isActive: true,
+          creatorUserId: true,
+        },
+      });
+      if (!existing) return { outcome: 'not_found' as const };
+      const manager = await tx.familyMember.findFirst({
+        where: {
+          familyId: existing.familyId,
+          userId: actorUserId,
+          status: 'accepted',
+          family: { status: 'active' },
+        },
+        select: {
+          id: true,
+          userId: true,
+          canManageCare: true,
+          canManageZones: true,
+          isHired: true,
+          careScopes: { select: { targetMemberId: true } },
+          family: { select: { ownerUserId: true } },
+        },
+      });
+      if (!manager) return { outcome: 'not_found' as const };
+      const current = await tx.reminderTarget.findMany({
+        where: { reminderId },
+        select: { memberId: true },
+      });
+      // A member who is not a manager only changes their own reminder: one
+      // they created whose every recipient is themself.
+      const ownOnly =
+        existing.creatorUserId === actorUserId &&
+        current.length > 0 &&
+        current.every(({ memberId }) => memberId === manager.id);
+      if (!manager.canManageCare && !ownOnly) {
+        return { outcome: 'not_found' as const };
+      }
+      // A manager whose "zones & reminders" right is off still sees the
+      // reminder but no longer changes one that reaches anyone else.
+      if (!ownOnly && !holdsPermission(manager, 'canManageZones')) {
+        return { outcome: 'forbidden' as const };
+      }
+      // A hired caregiver changes a reminder only when every current
+      // recipient is in their care scope (or is themself).
+      if (
+        current.some(
+          ({ memberId }) =>
+            memberId !== manager.id && !isWithinHiredScope(manager, memberId),
+        )
+      ) {
+        return { outcome: 'forbidden' as const };
+      }
+      if (dto.targetMemberIds) {
+        const targets = await tx.familyMember.findMany({
           where: {
+            id: { in: dto.targetMemberIds },
             familyId: existing.familyId,
-            userId: actorUserId,
             status: 'accepted',
             family: { status: 'active' },
           },
           select: {
             id: true,
             userId: true,
-            canManageCare: true,
-            canManageZones: true,
-            isHired: true,
-            careScopes: { select: { targetMemberId: true } },
-            family: { select: { ownerUserId: true } },
+            isCareRecipient: true,
+            profile: { select: { dateOfBirth: true } },
           },
         });
-        if (!manager) return { outcome: 'not_found' as const };
-        const current = await tx.reminderTarget.findMany({
-          where: { reminderId },
-          select: { memberId: true },
-        });
-        // A member who is not a manager only changes their own reminder: one
-        // they created whose every recipient is themself.
-        const ownOnly =
-          existing.creatorUserId === actorUserId &&
-          current.length > 0 &&
-          current.every(({ memberId }) => memberId === manager.id);
-        if (!manager.canManageCare && !ownOnly) {
-          return { outcome: 'not_found' as const };
-        }
-        // A manager whose "zones & reminders" right is off still sees the
-        // reminder but no longer changes one that reaches anyone else.
-        if (!ownOnly && !holdsPermission(manager, 'canManageZones')) {
-          return { outcome: 'forbidden' as const };
-        }
-        // A hired caregiver changes a reminder only when every current
-        // recipient is in their care scope (or is themself).
         if (
-          current.some(
-            ({ memberId }) =>
-              memberId !== manager.id && !isWithinHiredScope(manager, memberId),
+          targets.length !== dto.targetMemberIds.length ||
+          targets.some(
+            (target) => !this.canTarget(actorUserId, manager, target),
           )
         ) {
-          return { outcome: 'forbidden' as const };
+          return { outcome: 'invalid_target' as const };
         }
-        if (dto.targetMemberIds) {
-          const targets = await tx.familyMember.findMany({
-            where: {
-              id: { in: dto.targetMemberIds },
-              familyId: existing.familyId,
-              status: 'accepted',
-              family: { status: 'active' },
-            },
-            select: {
-              id: true,
-              userId: true,
-              isCareRecipient: true,
-              profile: { select: { dateOfBirth: true } },
-            },
-          });
-          if (
-            targets.length !== dto.targetMemberIds.length ||
-            targets.some(
-              (target) => !this.canTarget(actorUserId, manager, target),
-            )
-          ) {
-            return { outcome: 'invalid_target' as const };
-          }
-          await tx.reminderTarget.deleteMany({ where: { reminderId } });
-          await tx.reminderTarget.createMany({
-            data: dto.targetMemberIds.map((memberId) => ({
-              reminderId,
-              memberId,
-            })),
-          });
-        }
-        const reminder = await tx.reminder.update({
-          where: { id: reminderId },
-          data: {
-            title: dto.title,
-            description: dto.description,
-            reminderType: dto.reminderType,
-            priority: dto.priority,
-            ...(schedule ? toScheduleData(schedule) : {}),
-            ...(schedule && !existing.isActive && dto.isActive !== true
-              ? { nextOccurrenceAt: null }
-              : {}),
-            ...(dto.isActive === false
-              ? { isActive: false, nextOccurrenceAt: null }
-              : dto.isActive === true
-                ? {
-                    isActive: true,
-                    nextOccurrenceAt:
-                      schedule?.nextOccurrenceAt ?? reactivatedNextOccurrenceAt,
-                  }
-                : {}),
-            updatedAt: new Date(),
-          },
-          select: safeReminderSelect,
+        await tx.reminderTarget.deleteMany({ where: { reminderId } });
+        await tx.reminderTarget.createMany({
+          data: dto.targetMemberIds.map((memberId) => ({
+            reminderId,
+            memberId,
+          })),
         });
-        return { outcome: 'updated' as const, reminder };
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+      }
+      const reminder = await tx.reminder.update({
+        where: { id: reminderId },
+        data: {
+          title: dto.title,
+          description: dto.description,
+          reminderType: dto.reminderType,
+          priority: dto.priority,
+          ...(schedule ? toScheduleData(schedule) : {}),
+          ...(schedule && !existing.isActive && dto.isActive !== true
+            ? { nextOccurrenceAt: null }
+            : {}),
+          ...(dto.isActive === false
+            ? { isActive: false, nextOccurrenceAt: null }
+            : dto.isActive === true
+              ? {
+                  isActive: true,
+                  nextOccurrenceAt:
+                    schedule?.nextOccurrenceAt ?? reactivatedNextOccurrenceAt,
+                }
+              : {}),
+          updatedAt: new Date(),
+        },
+        select: safeReminderSelect,
+      });
+      return { outcome: 'updated' as const, reminder };
+    });
   }
 
   deactivate(actorUserId: string, reminderId: string) {
@@ -570,7 +603,7 @@ export class RemindersRepository {
     note: string | null | undefined,
     now: Date,
   ) {
-    return this.prisma.$transaction(async (tx) => {
+    return serializableWrite(this.prisma, async (tx) => {
       const log = await tx.reminderLog.findFirst({
         where: {
           id: logId,

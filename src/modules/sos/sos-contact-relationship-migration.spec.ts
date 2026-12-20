@@ -11,7 +11,7 @@ describe('SOS contact relationship migration', () => {
       'migration.sql',
     ),
     'utf8',
-  );
+  ).replace(/\r\n/g, '\n');
 
   it('adds a nullable relationship limited to the known kinds', () => {
     expect(sql).toContain(
