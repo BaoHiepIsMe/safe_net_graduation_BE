@@ -455,6 +455,24 @@ describe('FallEventsService', () => {
       });
     });
 
+    it.each(['resolved', 'false_alarm'] as const)(
+      'reviews an old camera alert as %s without requiring an active stream',
+      async (status) => {
+        const { repository, service } = setup();
+        repository.findInFamily.mockResolvedValue(cameraRow());
+        repository.monitoredMemberIds.mockResolvedValue(
+          new Map([[CAMERA, [CHILD]]]),
+        );
+        await service.review(USER, FAMILY, FALL, { status });
+        expect(repository.review).toHaveBeenCalledWith(
+          FALL,
+          USER,
+          { status, note: undefined },
+          expect.any(Date),
+        );
+      },
+    );
+
     it('only a manager of a watched member may handle an unnamed fall', async () => {
       const { repository, access, service } = setup();
       repository.findInFamily.mockResolvedValue(cameraRow());

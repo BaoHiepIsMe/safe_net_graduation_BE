@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseTrustProxy } from '../bootstrap/trust-proxy';
 
 const optionalNonEmptyString = z.preprocess(
   (value) => (value === '' ? undefined : value),
@@ -21,6 +22,13 @@ export const envSchema = z
     CORS_ORIGIN: z.string().optional(),
     CORS_ORIGINS: z.string().optional(),
     DATABASE_URL: optionalUrl,
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(5),
+    DATABASE_TRANSACTION_MAX_WAIT_MS: z.coerce
+      .number()
+      .int()
+      .min(1000)
+      .max(60000)
+      .default(10000),
     SUPABASE_URL: optionalUrl,
     SUPABASE_ANON_KEY: optionalNonEmptyString,
     SUPABASE_SERVICE_ROLE_KEY: optionalNonEmptyString,
@@ -65,6 +73,17 @@ export const envSchema = z
         .string()
         .trim()
         .regex(/^[A-Za-z0-9.-]{1,253}$/)
+        .optional(),
+    ),
+    /** Reverse proxy in front of the API: hop count or addresses (see trust-proxy.ts). */
+    TRUST_PROXY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .refine(
+          (value) => parseTrustProxy(value) !== null,
+          'Use a hop count (1-10) or proxy addresses such as loopback',
+        )
         .optional(),
     ),
     CAMERA_GATEWAY_REGISTER_PORT: z.coerce

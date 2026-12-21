@@ -15,7 +15,16 @@ export class PrismaService
     }
 
     super({
-      adapter: new PrismaPg({ connectionString }),
+      transactionOptions: {
+        maxWait: configService.get<number>(
+          'database.transactionMaxWaitMs',
+          10000,
+        ),
+      },
+      adapter: new PrismaPg({
+        connectionString,
+        max: configService.get<number>('database.poolMax', 5),
+      }),
     });
   }
 

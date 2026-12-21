@@ -1,5 +1,12 @@
+import { serializableWrite } from '../../infrastructure/database/serializable-write';
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
 import { createHash, randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { ErrorCode } from '../../common/constants/error-codes';
+import { ConflictError } from '../../common/errors/app.error';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import type {
@@ -158,53 +165,84 @@ export class ChatRepository {
   }
 
   createGroup(actorUserId: string, familyId: string, dto: CreateGroupDto) {
-    return this.prisma.$transaction(async (tx) => {
-      const manager = await tx.familyMember.findFirst({
-        where: {
-          familyId,
-          userId: actorUserId,
-          status: 'accepted',
-          family: { status: 'active' },
-          OR: [
-            { canManageCare: true, isHired: false },
-            { family: { ownerUserId: actorUserId } },
-          ],
-        },
-        select: { id: true, userId: true },
-      });
-      if (!manager) return { outcome: 'forbidden' as const };
-      const targets = await tx.familyMember.findMany({
-        where: {
-          id: { in: dto.memberIds },
-          familyId,
-          status: 'accepted',
-          family: { status: 'active' },
-        },
-        select: { id: true, userId: true },
-      });
-      if (targets.length !== dto.memberIds.length) {
-        return { outcome: 'invalid_target' as const };
-      }
-      const userIds = [
-        ...new Set([actorUserId, ...targets.map((x) => x.userId)]),
-      ];
-      const conversation = await tx.conversation.create({
-        data: {
-          familyId,
-          title: dto.title,
-          type: 'group',
-          creatorUserId: actorUserId,
-          members: {
-            create: userIds.map((userId) => ({
-              userId,
-              isGroupAdmin: userId === actorUserId,
-            })),
-          },
-        },
-        select: { id: true },
-      });
-      return { outcome: 'created' as const, conversationId: conversation.id };
+    const fingerprint = requestFingerprint({
+      familyId,
+      ...dto,
+      memberIds: [...dto.memberIds].sort(),
     });
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        const manager = await tx.familyMember.findFirst({
+          where: {
+            familyId,
+            userId: actorUserId,
+            status: 'accepted',
+            family: { status: 'active' },
+            OR: [
+              { canManageCare: true, isHired: false },
+              { family: { ownerUserId: actorUserId } },
+            ],
+          },
+          select: { id: true, userId: true },
+        });
+        if (!manager) return { outcome: 'forbidden' as const };
+        if (dto.clientRequestId) {
+          await tx.$queryRaw(
+            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`group-create:${actorUserId}:${dto.clientRequestId}`}, 0))`,
+          );
+          const existing = await tx.conversation.findUnique({
+            where: {
+              creatorUserId_clientRequestId: {
+                creatorUserId: actorUserId,
+                clientRequestId: dto.clientRequestId,
+              },
+            },
+            select: { id: true, familyId: true, requestFingerprint: true },
+          });
+          if (existing) {
+            verifyFingerprint(existing.requestFingerprint, fingerprint);
+            const access = await this.getAccess(actorUserId, existing.id, tx);
+            if (!access) return { outcome: 'forbidden' as const };
+            return { outcome: 'created' as const, conversationId: existing.id };
+          }
+        }
+        const targets = await tx.familyMember.findMany({
+          where: {
+            id: { in: dto.memberIds },
+            familyId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          select: { id: true, userId: true },
+        });
+        if (targets.length !== dto.memberIds.length) {
+          return { outcome: 'invalid_target' as const };
+        }
+        const userIds = [
+          ...new Set([actorUserId, ...targets.map((x) => x.userId)]),
+        ];
+        const conversation = await tx.conversation.create({
+          data: {
+            familyId,
+            clientRequestId: dto.clientRequestId,
+            requestFingerprint: dto.clientRequestId ? fingerprint : null,
+            title: dto.title,
+            type: 'group',
+            creatorUserId: actorUserId,
+            members: {
+              create: userIds.map((userId) => ({
+                userId,
+                isGroupAdmin: userId === actorUserId,
+              })),
+            },
+          },
+          select: { id: true },
+        });
+        return { outcome: 'created' as const, conversationId: conversation.id };
+      },
+      true,
+    );
   }
 
   async listVisible(
@@ -343,11 +381,25 @@ export class ChatRepository {
       await this.lockConversation(tx, conversationId);
       const access = await this.getAccess(userId, conversationId, tx);
       if (!access || access.conversation.type !== 'group') return null;
+      // The database checks the sender's active membership on every insert.
+      // Record the event before revoking it; both writes commit together.
+      const message = await this.appendMembershipEvent(
+        tx,
+        conversationId,
+        userId,
+        'member_left',
+      );
       const removed = await tx.conversationMember.updateMany({
         where: { id: access.id, isActive: true },
         data: { isActive: false, removedAt: new Date(), isGroupAdmin: false },
       });
-      if (!removed.count) return null;
+      if (!removed.count) {
+        // Reject the transaction so the event cannot survive a failed leave.
+        throw new ConflictError(
+          'Group membership changed while leaving',
+          ErrorCode.CONVERSATION_INVALID_STATE,
+        );
+      }
       if (access.isGroupAdmin) {
         // The group role is assigned only to people who already have the
         // family's chat-management permission.
@@ -382,12 +434,7 @@ export class ChatRepository {
           });
         }
       }
-      return this.appendMembershipEvent(
-        tx,
-        conversationId,
-        userId,
-        'member_left',
-      );
+      return message;
     });
   }
 

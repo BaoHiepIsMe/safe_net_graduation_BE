@@ -76,6 +76,7 @@ describe('location sharing controls', () => {
       const prisma = { $queryRaw: queryRaw };
       await new LocationsRepository(
         prisma as unknown as PrismaService,
+        { evaluateCommittedLocation: () => Promise.resolve([]) } as any,
       ).findFamilyCurrentLocations(FAMILY_ID, PEER_A);
       return (queryRaw.mock.calls[0][0] as { sql: string }).sql;
     }

@@ -252,7 +252,18 @@ export class RemindersService {
   /** The recipient puts off a due reminder; it is pushed again later. */
   async snooze(userId: string, logId: string, dto: SnoozeReminderLogDto) {
     const now = new Date();
-    const sendAt = new Date(now.getTime() + dto.minutes * 60_000);
+    const sendAt = dto.sendAt
+      ? new Date(dto.sendAt)
+      : new Date(now.getTime() + dto.minutes * 60_000);
+    if (
+      sendAt <= now ||
+      sendAt.getTime() > now.getTime() + dto.minutes * 60_000 + 60_000
+    ) {
+      throw new BusinessRuleError(
+        ErrorCode.REMINDER_OCCURRENCE_CONFLICT,
+        'The snooze request has expired or its time is invalid',
+      );
+    }
     const result = await this.repository.snoozeLog(userId, logId, sendAt, now);
     if (result.outcome === 'not_found') {
       throw new NotFoundError(

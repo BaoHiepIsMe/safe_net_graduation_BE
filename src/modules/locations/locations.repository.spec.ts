@@ -44,7 +44,13 @@ function setupTransaction(overrides: Record<string, unknown> = {}) {
   const prisma = {
     $transaction: jest.fn((callback) => callback(tx)),
   } as unknown as PrismaService;
-  return { tx, prisma, repository: new LocationsRepository(prisma) };
+  return {
+    tx,
+    prisma,
+    repository: new LocationsRepository(prisma, {
+      evaluateCommittedLocation: () => Promise.resolve([]),
+    } as any),
+  };
 }
 
 describe('LocationsRepository', () => {
@@ -219,7 +225,9 @@ describe('LocationsRepository', () => {
   it('uses deterministic descending cursor history ordering scoped to the owner', async () => {
     const findMany = jest.fn().mockResolvedValue([]);
     const prisma = { location: { findMany } } as unknown as PrismaService;
-    await new LocationsRepository(prisma).listHistory(
+    await new LocationsRepository(prisma, {
+      evaluateCommittedLocation: () => Promise.resolve([]),
+    } as any).listHistory(
       USER_A,
       { limit: 20 },
       { recordedAt, id: LOCATION_ID },
@@ -240,7 +248,9 @@ describe('LocationsRepository', () => {
     const prisma = { location: { findMany } } as unknown as PrismaService;
     const from = new Date('2026-08-24T00:00:00.000Z');
     const to = new Date('2026-08-25T00:00:00.000Z');
-    await new LocationsRepository(prisma).listHistory(
+    await new LocationsRepository(prisma, {
+      evaluateCommittedLocation: () => Promise.resolve([]),
+    } as any).listHistory(
       USER_A,
       { limit: 20 },
       { recordedAt, id: LOCATION_ID },
@@ -251,12 +261,9 @@ describe('LocationsRepository', () => {
       recordedAt: { gte: from, lt: to },
       OR: expect.any(Array),
     });
-    await new LocationsRepository(prisma).listHistory(
-      USER_A,
-      { limit: 20 },
-      undefined,
-      { from },
-    );
+    await new LocationsRepository(prisma, {
+      evaluateCommittedLocation: () => Promise.resolve([]),
+    } as any).listHistory(USER_A, { limit: 20 }, undefined, { from });
     expect(findMany.mock.calls[1][0].where.recordedAt).toEqual({ gte: from });
   });
 
@@ -321,7 +328,9 @@ describe('LocationsRepository', () => {
   it('finds the history target only for accepted members of active families', async () => {
     const findFirst = jest.fn().mockResolvedValueOnce({ userId: USER_B });
     const prisma = { familyMember: { findFirst } } as unknown as PrismaService;
-    const repository = new LocationsRepository(prisma);
+    const repository = new LocationsRepository(prisma, {
+      evaluateCommittedLocation: () => Promise.resolve([]),
+    } as any);
     await expect(
       repository.findHistoryTarget(FAMILY_ID, MEMBER_ID),
     ).resolves.toEqual({ userId: USER_B });

@@ -68,6 +68,8 @@ model CallActiveParticipant {
 }
 
 model Camera {
+  clientRequestId      String?                 @map("client_request_id") @db.Uuid
+  requestFingerprint   String?                 @map("request_fingerprint") @db.VarChar(64)
   id                   String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   familyId             String                  @map("family_id") @db.Uuid
   creatorUserId        String                  @map("created_by") @db.Uuid
@@ -99,6 +101,7 @@ model Camera {
   fallEvents           FallEvent[]
   monitoredMembers     CameraMonitoredMember[]
 
+  @@unique([creatorUserId, clientRequestId], map: "cameras_client_request_key")
   @@index([familyId, status], map: "idx_cameras_family_status")
   @@map("cameras")
   @@schema("public")
@@ -149,22 +152,25 @@ model ConversationMember {
 }
 
 model Conversation {
-  id        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  familyId  String               @map("family_id") @db.Uuid
-  title     String?              @db.VarChar(100)
-  creatorUserId String?          @map("creator_user_id") @db.Uuid
-  type      String               @default("direct") @map("conversation_type") @db.VarChar(20)
-  directKey String?              @map("direct_key") @db.VarChar(73)
-  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
-  members   ConversationMember[]
-  family    Family               @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  messages  Message[]
-  calls     CallLog[]
-  pins      ConversationMessagePin[]
-  creator   Profile?             @relation("ChatGroupCreator", fields: [creatorUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  clientRequestId    String?                  @map("client_request_id") @db.Uuid
+  requestFingerprint String?                  @map("request_fingerprint") @db.VarChar(64)
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId           String                   @map("family_id") @db.Uuid
+  title              String?                  @db.VarChar(100)
+  creatorUserId      String?                  @map("creator_user_id") @db.Uuid
+  type               String                   @default("direct") @map("conversation_type") @db.VarChar(20)
+  directKey          String?                  @map("direct_key") @db.VarChar(73)
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                 @default(now()) @map("updated_at") @db.Timestamptz(6)
+  members            ConversationMember[]
+  family             Family                   @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  messages           Message[]
+  calls              CallLog[]
+  pins               ConversationMessagePin[]
+  creator            Profile?                 @relation("ChatGroupCreator", fields: [creatorUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([familyId, directKey], map: "conversations_family_direct_key")
+  @@unique([creatorUserId, clientRequestId], map: "conversations_client_request_key")
   @@index([familyId, type], map: "idx_conversations_family_type")
   @@map("conversations")
   @@schema("public")
@@ -256,7 +262,7 @@ model Device {
 }
 
 model FallEvent {
-  request_fingerprint String? @db.VarChar(64)
+  request_fingerprint     String?       @db.VarChar(64)
   id                      String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   family_id               String        @db.Uuid
   /// Null only for a camera fall nobody has said who it was yet.
@@ -297,10 +303,10 @@ model FallEvent {
 }
 
 model Family {
-  requestActorId String? @map("request_actor_id") @db.Uuid
-  clientRequestId String? @map("client_request_id") @db.Uuid
-  requestFingerprint String? @map("request_fingerprint") @db.VarChar(64)
-  phoneTimeRequests PhoneTimeRequest[]
+  requestActorId      String?             @map("request_actor_id") @db.Uuid
+  clientRequestId     String?             @map("client_request_id") @db.Uuid
+  requestFingerprint  String?             @map("request_fingerprint") @db.VarChar(64)
+  phoneTimeRequests   PhoneTimeRequest[]
   id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   familyName          String              @map("family_name") @db.VarChar(100)
   ownerUserId         String              @map("owner_user_id") @db.Uuid
@@ -331,8 +337,8 @@ model Family {
   reminders           Reminder[]
   SosEvent            SosEvent[]
 
-  @@index([ownerUserId], map: "idx_families_owner")
   @@unique([requestActorId, clientRequestId], map: "families_client_request_key")
+  @@index([ownerUserId], map: "idx_families_owner")
   @@map("families")
   @@schema("public")
 }
@@ -418,25 +424,27 @@ model FamilyMemberCareScope {
 }
 
 model GeofenceEvent {
-  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  family_id    String       @db.Uuid
-  geofence_id  String       @db.Uuid
-  member_id    String       @db.Uuid
-  location_id  String?      @db.Uuid
-  event_type   String       @db.VarChar(20)
-  latitude     Decimal?     @db.Decimal(10, 7)
-  longitude    Decimal?     @db.Decimal(10, 7)
-  detected_at  DateTime     @default(now()) @db.Timestamptz(6)
-  created_at   DateTime     @default(now()) @db.Timestamptz(6)
-  Family       Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Geofence     Geofence     @relation(fields: [geofence_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  FamilyMember FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Location     Location?    @relation(fields: [location_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  notificationDueAt DateTime?    @map("notification_due_at") @db.Timestamptz(6)
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id         String       @db.Uuid
+  geofence_id       String       @db.Uuid
+  member_id         String       @db.Uuid
+  location_id       String?      @db.Uuid
+  event_type        String       @db.VarChar(20)
+  latitude          Decimal?     @db.Decimal(10, 7)
+  longitude         Decimal?     @db.Decimal(10, 7)
+  detected_at       DateTime     @default(now()) @db.Timestamptz(6)
+  created_at        DateTime     @default(now()) @db.Timestamptz(6)
+  Family            Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Geofence          Geofence     @relation(fields: [geofence_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  FamilyMember      FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Location          Location?    @relation(fields: [location_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([geofence_id, member_id, location_id])
   @@index([family_id, detected_at(sort: Desc)], map: "idx_geofence_events_family_time")
   @@index([geofence_id, detected_at(sort: Desc)], map: "idx_geofence_events_geofence_time")
   @@index([member_id, detected_at(sort: Desc)], map: "idx_geofence_events_member_time")
+  @@index([notificationDueAt, id], map: "geofence_events_notification_due_idx")
   @@map("geofence_events")
   @@schema("public")
 }
@@ -460,6 +468,8 @@ model GeofenceMember {
 }
 
 model Geofence {
+  clientRequestId     String?          @map("client_request_id") @db.Uuid
+  requestFingerprint  String?          @map("request_fingerprint") @db.VarChar(64)
   id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   family_id           String           @db.Uuid
   created_by          String           @db.Uuid
@@ -484,6 +494,7 @@ model Geofence {
   Profile             Profile          @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   Family              Family           @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
+  @@unique([created_by, clientRequestId], map: "geofences_client_request_key")
   @@index([family_id], map: "idx_geofences_family")
   @@map("geofences")
   @@schema("public")
@@ -510,64 +521,64 @@ model GeofenceState {
 }
 
 model Location {
-  clientLocationId String? @map("client_location_id") @db.Uuid
-  requestFingerprint String? @map("request_fingerprint") @db.VarChar(64)
-  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String           @map("user_id") @db.Uuid
-  memberId        String?          @map("member_id") @db.Uuid
-  deviceId        String           @map("device_id") @db.Uuid
-  latitude        Decimal          @db.Decimal(10, 7)
-  longitude       Decimal          @db.Decimal(10, 7)
-  accuracy        Float?
-  speed           Float?
-  heading         Float?
-  batteryLevel    Int?             @map("battery_level")
-  recordedAt      DateTime         @map("recorded_at") @db.Timestamptz(6)
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  owner           Profile          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  device          Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  member          FamilyMember?    @relation(fields: [memberId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  CurrentLocation CurrentLocation?
-  GeofenceEvent   GeofenceEvent[]
-  GeofenceState   GeofenceState[]
-  SosEvent        SosEvent[]
+  clientLocationId   String?          @map("client_location_id") @db.Uuid
+  requestFingerprint String?          @map("request_fingerprint") @db.VarChar(64)
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String           @map("user_id") @db.Uuid
+  memberId           String?          @map("member_id") @db.Uuid
+  deviceId           String           @map("device_id") @db.Uuid
+  latitude           Decimal          @db.Decimal(10, 7)
+  longitude          Decimal          @db.Decimal(10, 7)
+  accuracy           Float?
+  speed              Float?
+  heading            Float?
+  batteryLevel       Int?             @map("battery_level")
+  recordedAt         DateTime         @map("recorded_at") @db.Timestamptz(6)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  owner              Profile          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  device             Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  member             FamilyMember?    @relation(fields: [memberId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  CurrentLocation    CurrentLocation?
+  GeofenceEvent      GeofenceEvent[]
+  GeofenceState      GeofenceState[]
+  SosEvent           SosEvent[]
 
+  @@unique([deviceId, clientLocationId], map: "locations_client_request_key")
   @@index([memberId, recordedAt(sort: Desc)], map: "idx_locations_member_time")
   @@index([userId, recordedAt(sort: Desc), id(sort: Desc)], map: "idx_locations_user_time_id")
   @@index([deviceId, recordedAt(sort: Desc)], map: "idx_locations_device_time")
-  @@unique([deviceId, clientLocationId], map: "locations_client_request_key")
   @@map("locations")
   @@schema("public")
 }
 
 model Message {
-  notificationDueAt DateTime? @map("notification_due_at") @db.Timestamptz(6)
-  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversationId     String               @map("conversation_id") @db.Uuid
-  senderUserId       String               @map("sender_id") @db.Uuid
-  clientMessageId    String               @map("client_message_id") @db.Uuid
-  requestFingerprint String               @map("request_fingerprint") @db.VarChar(64)
-  type               String               @default("text") @map("message_type") @db.VarChar(20)
+  notificationDueAt  DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
+  id                 String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId     String                    @map("conversation_id") @db.Uuid
+  senderUserId       String                    @map("sender_id") @db.Uuid
+  clientMessageId    String                    @map("client_message_id") @db.Uuid
+  requestFingerprint String                    @map("request_fingerprint") @db.VarChar(64)
+  type               String                    @default("text") @map("message_type") @db.VarChar(20)
   content            String
-  mediaUrl           String?              @map("media_url")
-  mediaDurationMs    Int?                 @map("media_duration_ms")
-  callLogId          String?              @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
-  replyToMessageId   String?              @map("reply_to_message_id") @db.Uuid
-  deletedAt          DateTime?            @map("deleted_at") @db.Timestamptz(6)
-  editedAt           DateTime?            @map("edited_at") @db.Timestamptz(6)
-  isForwarded        Boolean              @default(false) @map("is_forwarded")
-  locationExpiresAt  DateTime?            @map("location_expires_at") @db.Timestamptz(6)
-  locationStoppedAt  DateTime?            @map("location_stopped_at") @db.Timestamptz(6)
-  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  legacyReadAt       DateTime?            @map("read_at") @db.Timestamptz(6)
-  conversation       Conversation         @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  sender             Profile              @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  callLog            CallLog?             @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  replyTo            Message?             @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  replies            Message[]            @relation("message_replies")
+  mediaUrl           String?                   @map("media_url")
+  mediaDurationMs    Int?                      @map("media_duration_ms")
+  callLogId          String?                   @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
+  replyToMessageId   String?                   @map("reply_to_message_id") @db.Uuid
+  deletedAt          DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  editedAt           DateTime?                 @map("edited_at") @db.Timestamptz(6)
+  isForwarded        Boolean                   @default(false) @map("is_forwarded")
+  locationExpiresAt  DateTime?                 @map("location_expires_at") @db.Timestamptz(6)
+  locationStoppedAt  DateTime?                 @map("location_stopped_at") @db.Timestamptz(6)
+  createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  legacyReadAt       DateTime?                 @map("read_at") @db.Timestamptz(6)
+  conversation       Conversation              @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sender             Profile                   @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callLog            CallLog?                  @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  replyTo            Message?                  @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  replies            Message[]                 @relation("message_replies")
   reactions          MessageReaction[]
-  readCursors        ConversationMember[] @relation("conversation_member_read_cursor")
-  deliveredCursors   ConversationMember[] @relation("conversation_member_delivered_cursor")
+  readCursors        ConversationMember[]      @relation("conversation_member_read_cursor")
+  deliveredCursors   ConversationMember[]      @relation("conversation_member_delivered_cursor")
   pin                ConversationMessagePin?
   privateHides       ConversationMessageHide[]
 
@@ -649,6 +660,8 @@ model Notification {
 }
 
 model NotificationDelivery {
+  leaseToken     String?      @map("lease_token") @db.Uuid
+  leaseUntil     DateTime?    @map("lease_until") @db.Timestamptz(6)
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   notificationId String       @map("notification_id") @db.Uuid
   deviceId       String       @map("device_id") @db.Uuid
@@ -768,61 +781,61 @@ model PhoneUsageLog {
 }
 
 model Profile {
-  ownTimeRequests PhoneTimeRequest[] @relation("phone_time_requester")
-  decidedTimeRequests PhoneTimeRequest[] @relation("phone_time_decider")
-  privateMessageHides ConversationMessageHide[]
-  id                                                            String                  @id @db.Uuid
-  fullName                                                      String?                 @map("full_name") @db.VarChar(100)
-  email                                                         String?                 @unique @db.VarChar(150)
-  phoneNumber                                                   String?                 @unique @map("phone") @db.VarChar(20)
-  avatarUrl                                                     String?                 @map("avatar_url")
-  dateOfBirth                                                   DateTime?               @map("date_of_birth") @db.Date
-  gender                                                        String?                 @db.VarChar(20)
-  uiMode                                                        String                  @default("adult") @map("ui_mode") @db.VarChar(20)
-  accountStatus                                                 String?                 @default("active") @map("account_status") @db.VarChar(20)
-  lastSeenAt                                                    DateTime?               @map("last_seen_at") @db.Timestamptz(6)
-  createdAt                                                     DateTime?               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                                                     DateTime?               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  ownTimeRequests                                               PhoneTimeRequest[]        @relation("phone_time_requester")
+  decidedTimeRequests                                           PhoneTimeRequest[]        @relation("phone_time_decider")
+  privateMessageHides                                           ConversationMessageHide[]
+  id                                                            String                    @id @db.Uuid
+  fullName                                                      String?                   @map("full_name") @db.VarChar(100)
+  email                                                         String?                   @unique @db.VarChar(150)
+  phoneNumber                                                   String?                   @unique @map("phone") @db.VarChar(20)
+  avatarUrl                                                     String?                   @map("avatar_url")
+  dateOfBirth                                                   DateTime?                 @map("date_of_birth") @db.Date
+  gender                                                        String?                   @db.VarChar(20)
+  uiMode                                                        String                    @default("adult") @map("ui_mode") @db.VarChar(20)
+  accountStatus                                                 String?                   @default("active") @map("account_status") @db.VarChar(20)
+  lastSeenAt                                                    DateTime?                 @map("last_seen_at") @db.Timestamptz(6)
+  createdAt                                                     DateTime?                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                                                     DateTime?                 @default(now()) @map("updated_at") @db.Timestamptz(6)
   BiometricSetting                                              BiometricSetting?
-  call_logs_call_logs_caller_idToprofiles                       CallLog[]               @relation("call_logs_caller_idToprofiles")
-  call_logs_call_logs_receiver_idToprofiles                     CallLog[]               @relation("call_logs_receiver_idToprofiles")
+  call_logs_call_logs_caller_idToprofiles                       CallLog[]                 @relation("call_logs_caller_idToprofiles")
+  call_logs_call_logs_receiver_idToprofiles                     CallLog[]                 @relation("call_logs_receiver_idToprofiles")
   CallActiveParticipant                                         CallActiveParticipant[]
   Camera                                                        Camera[]
   ConversationMember                                            ConversationMember[]
-  createdChatGroups                                             Conversation[]           @relation("ChatGroupCreator")
+  createdChatGroups                                             Conversation[]            @relation("ChatGroupCreator")
   CurrentLocation                                               CurrentLocation?
   dailyStatusReports                                            DailyStatusReport[]
   Device                                                        Device[]
   FallEvent                                                     FallEvent[]
   Family                                                        Family[]
-  family_members_family_members_invited_by_user_idToprofiles    FamilyMember[]          @relation("family_members_invited_by_user_idToprofiles")
-  family_members_family_members_care_granted_byToprofiles       FamilyMember[]          @relation("family_members_care_granted_byToprofiles")
-  family_members_family_members_care_recipient_set_byToprofiles FamilyMember[]          @relation("family_members_care_recipient_set_byToprofiles")
-  family_members_family_members_user_idToprofiles               FamilyMember[]          @relation("family_members_user_idToprofiles")
+  family_members_family_members_invited_by_user_idToprofiles    FamilyMember[]            @relation("family_members_invited_by_user_idToprofiles")
+  family_members_family_members_care_granted_byToprofiles       FamilyMember[]            @relation("family_members_care_granted_byToprofiles")
+  family_members_family_members_care_recipient_set_byToprofiles FamilyMember[]            @relation("family_members_care_recipient_set_byToprofiles")
+  family_members_family_members_user_idToprofiles               FamilyMember[]            @relation("family_members_user_idToprofiles")
   Geofence                                                      Geofence[]
   Location                                                      Location[]
   Message                                                       Message[]
   messageReactions                                              MessageReaction[]
-  notifications_notifications_recipient_user_idToprofiles       Notification[]          @relation("notifications_recipient_user_idToprofiles")
-  notifications_notifications_sender_user_idToprofiles          Notification[]          @relation("notifications_sender_user_idToprofiles")
+  notifications_notifications_recipient_user_idToprofiles       Notification[]            @relation("notifications_recipient_user_idToprofiles")
+  notifications_notifications_sender_user_idToprofiles          Notification[]            @relation("notifications_sender_user_idToprofiles")
   PhoneCommand                                                  PhoneCommand[]
   PhoneRule                                                     PhoneRule[]
   PhoneAppLimit                                                 PhoneAppLimit[]
   remindersCreated                                              Reminder[]
-  sosContactsOwned                                              SosContact[]            @relation("sos_contacts_owner")
-  sosContactsLinked                                             SosContact[]            @relation("sos_contacts_linked_user")
-  sosEventsTriggered                                            SosEvent[]              @relation("sos_events_actor")
-  sosEventsHandled                                              SosEvent[]              @relation("sos_events_handled_by")
-  sosDispatchesReceived                                         SosDispatch[]           @relation("sos_dispatches_target_user")
+  sosContactsOwned                                              SosContact[]              @relation("sos_contacts_owner")
+  sosContactsLinked                                             SosContact[]              @relation("sos_contacts_linked_user")
+  sosEventsTriggered                                            SosEvent[]                @relation("sos_events_actor")
+  sosEventsHandled                                              SosEvent[]                @relation("sos_events_handled_by")
+  sosDispatchesReceived                                         SosDispatch[]             @relation("sos_dispatches_target_user")
   simBalanceChecks                                              SimBalanceCheck[]
-  profileChangeRequests                                         ProfileChangeRequest[]  @relation("profile_change_requests_user")
-  profileChangeRequestsDecided                                  ProfileChangeRequest[]  @relation("profile_change_requests_decided_by")
-  kinLinksCreated                                               FamilyKinLink[]         @relation("kin_link_created_by")
-  kinLinksConfirmed                                             FamilyKinLink[]         @relation("kin_link_confirmed_by")
+  profileChangeRequests                                         ProfileChangeRequest[]    @relation("profile_change_requests_user")
+  profileChangeRequestsDecided                                  ProfileChangeRequest[]    @relation("profile_change_requests_decided_by")
+  kinLinksCreated                                               FamilyKinLink[]           @relation("kin_link_created_by")
+  kinLinksConfirmed                                             FamilyKinLink[]           @relation("kin_link_confirmed_by")
   SosRecipient                                                  SosRecipient[]
   UserSetting                                                   UserSetting?
-  sharedLocationViewers                                         LocationShareViewer[]   @relation("location_share_owner")
-  locationsSharedWithMe                                         LocationShareViewer[]   @relation("location_share_viewer")
+  sharedLocationViewers                                         LocationShareViewer[]     @relation("location_share_owner")
+  locationsSharedWithMe                                         LocationShareViewer[]     @relation("location_share_viewer")
 
   @@index([email], map: "idx_profiles_email")
   @@index([phoneNumber], map: "idx_profiles_phone")
@@ -831,20 +844,20 @@ model Profile {
 }
 
 model ReminderLog {
-  id                      String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  reminderId              String       @map("reminder_id") @db.Uuid
-  memberId                String       @map("member_id") @db.Uuid
-  scheduledAt             DateTime     @map("scheduled_at") @db.Timestamptz(6)
-  status                  String       @default("due") @db.VarChar(30)
-  notificationProcessedAt DateTime?    @map("notification_processed_at") @db.Timestamptz(6)
-  processedAt             DateTime?    @map("responded_at") @db.Timestamptz(6)
-  completedAt             DateTime?    @map("completed_at") @db.Timestamptz(6)
+  id                      String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reminderId              String           @map("reminder_id") @db.Uuid
+  memberId                String           @map("member_id") @db.Uuid
+  scheduledAt             DateTime         @map("scheduled_at") @db.Timestamptz(6)
+  status                  String           @default("due") @db.VarChar(30)
+  notificationProcessedAt DateTime?        @map("notification_processed_at") @db.Timestamptz(6)
+  processedAt             DateTime?        @map("responded_at") @db.Timestamptz(6)
+  completedAt             DateTime?        @map("completed_at") @db.Timestamptz(6)
   note                    String?
-  completedByUserId       String?      @map("completed_by_user_id") @db.Uuid
-  completedByName         String?      @map("completed_by_name") @db.VarChar(200)
+  completedByUserId       String?          @map("completed_by_user_id") @db.Uuid
+  completedByName         String?          @map("completed_by_name") @db.VarChar(200)
   resends                 ReminderResend[]
-  member                  FamilyMember @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  reminder                Reminder     @relation(fields: [reminderId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  member                  FamilyMember     @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reminder                Reminder         @relation(fields: [reminderId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([reminderId, memberId, scheduledAt], map: "reminder_logs_occurrence_key")
   @@index([memberId, scheduledAt(sort: Desc)], map: "idx_reminder_logs_member_time")
@@ -884,33 +897,33 @@ model ReminderTarget {
 }
 
 model Reminder {
-  clientRequestId String? @map("client_request_id") @db.Uuid
-  requestFingerprint String? @map("request_fingerprint") @db.VarChar(64)
-  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  familyId         String           @map("family_id") @db.Uuid
-  creatorUserId    String           @map("created_by") @db.Uuid
-  title            String           @db.VarChar(150)
-  description      String?
-  reminderType     String?          @map("reminder_type") @db.VarChar(30)
-  priority         String           @default("normal") @db.VarChar(20)
-  startAt          DateTime         @map("start_time") @db.Timestamptz(6)
-  scheduleType     String           @default("once") @map("repeat_type") @db.VarChar(30)
-  scheduleRule     Json?            @map("repeat_rule")
-  timezone         String           @default("UTC") @db.VarChar(100)
-  endAt            DateTime?        @map("end_time") @db.Timestamptz(6)
-  nextOccurrenceAt DateTime?        @map("next_occurrence_at") @db.Timestamptz(6)
-  isActive         Boolean          @default(true) @map("is_active")
-  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
-  logs             ReminderLog[]
-  targets          ReminderTarget[]
-  creator          Profile          @relation(fields: [creatorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  family           Family           @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  clientRequestId    String?          @map("client_request_id") @db.Uuid
+  requestFingerprint String?          @map("request_fingerprint") @db.VarChar(64)
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId           String           @map("family_id") @db.Uuid
+  creatorUserId      String           @map("created_by") @db.Uuid
+  title              String           @db.VarChar(150)
+  description        String?
+  reminderType       String?          @map("reminder_type") @db.VarChar(30)
+  priority           String           @default("normal") @db.VarChar(20)
+  startAt            DateTime         @map("start_time") @db.Timestamptz(6)
+  scheduleType       String           @default("once") @map("repeat_type") @db.VarChar(30)
+  scheduleRule       Json?            @map("repeat_rule")
+  timezone           String           @default("UTC") @db.VarChar(100)
+  endAt              DateTime?        @map("end_time") @db.Timestamptz(6)
+  nextOccurrenceAt   DateTime?        @map("next_occurrence_at") @db.Timestamptz(6)
+  isActive           Boolean          @default(true) @map("is_active")
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  logs               ReminderLog[]
+  targets            ReminderTarget[]
+  creator            Profile          @relation(fields: [creatorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  family             Family           @relation(fields: [familyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
+  @@unique([creatorUserId, clientRequestId], map: "reminders_client_request_key")
   @@index([familyId], map: "idx_reminders_family")
   @@index([isActive, nextOccurrenceAt], map: "idx_reminders_due")
   @@index([creatorUserId, createdAt(sort: Desc)], map: "idx_reminders_creator_time")
-  @@unique([creatorUserId, clientRequestId], map: "reminders_client_request_key")
   @@map("reminders")
   @@schema("public")
 }
@@ -1086,22 +1099,22 @@ model ProfileChangeRequest {
 }
 
 model SimBalanceCheck {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId     String   @map("user_id") @db.Uuid
-  deviceId   String?  @map("device_id") @db.Uuid
-  checkedOn  DateTime @map("checked_on") @db.Date
-  checkedAt  DateTime? @map("checked_at") @db.Timestamptz(6)
-  simSlot    Int?     @map("sim_slot") @db.SmallInt
-  carrierName String? @map("carrier_name") @db.VarChar(64)
-  ussdCode   String?  @map("ussd_code") @db.VarChar(20)
-  status     String   @db.VarChar(20)
-  balanceVnd Int?     @map("balance_vnd")
-  source     String?  @db.VarChar(10)
-  ussdShape  String?  @map("ussd_shape") @db.VarChar(160)
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
-  user       Profile  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  device     Device?  @relation(fields: [deviceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  deviceId    String?   @map("device_id") @db.Uuid
+  checkedOn   DateTime  @map("checked_on") @db.Date
+  checkedAt   DateTime? @map("checked_at") @db.Timestamptz(6)
+  simSlot     Int?      @map("sim_slot") @db.SmallInt
+  carrierName String?   @map("carrier_name") @db.VarChar(64)
+  ussdCode    String?   @map("ussd_code") @db.VarChar(20)
+  status      String    @db.VarChar(20)
+  balanceVnd  Int?      @map("balance_vnd")
+  source      String?   @db.VarChar(10)
+  ussdShape   String?   @map("ussd_shape") @db.VarChar(160)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user        Profile   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  device      Device?   @relation(fields: [deviceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([userId, checkedOn], map: "sim_balance_checks_user_day_key")
   @@map("sim_balance_checks")
@@ -1146,27 +1159,28 @@ model LocationShareViewer {
 }
 
 model PhoneTimeRequest {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clientRequestId String @map("client_request_id") @db.Uuid
-  userId String @map("user_id") @db.Uuid
-  familyId String @map("family_id") @db.Uuid
-  memberId String @map("member_id") @db.Uuid
-  day DateTime @db.Date
-  minutes Int @default(15)
-  status String @default("pending") @db.VarChar(20)
-  reason String? @db.VarChar(500)
-  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
-  decidedAt DateTime? @map("decided_at") @db.Timestamptz(6)
-  decidedBy String? @map("decided_by") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
-  user Profile @relation("phone_time_requester",fields:[userId],references:[id],onDelete:Cascade,onUpdate:NoAction)
-  decider Profile? @relation("phone_time_decider",fields:[decidedBy],references:[id],onDelete:SetNull,onUpdate:NoAction)
-  family Family @relation(fields:[familyId],references:[id],onDelete:Cascade,onUpdate:NoAction)
-  member FamilyMember @relation(fields:[memberId],references:[id],onDelete:Cascade,onUpdate:NoAction)
-  @@unique([userId,clientRequestId],map:"phone_time_request_client_key")
-  @@index([userId,day,status],map:"idx_phone_time_user_day")
-  @@index([memberId,day,status],map:"idx_phone_time_member_day")
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientRequestId String       @map("client_request_id") @db.Uuid
+  userId          String       @map("user_id") @db.Uuid
+  familyId        String       @map("family_id") @db.Uuid
+  memberId        String       @map("member_id") @db.Uuid
+  day             DateTime     @db.Date
+  minutes         Int          @default(15)
+  status          String       @default("pending") @db.VarChar(20)
+  reason          String?      @db.VarChar(500)
+  expiresAt       DateTime     @map("expires_at") @db.Timestamptz(6)
+  decidedAt       DateTime?    @map("decided_at") @db.Timestamptz(6)
+  decidedBy       String?      @map("decided_by") @db.Uuid
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user            Profile      @relation("phone_time_requester", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  decider         Profile?     @relation("phone_time_decider", fields: [decidedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  family          Family       @relation(fields: [familyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  member          FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, clientRequestId], map: "phone_time_request_client_key")
+  @@index([userId, day, status], map: "idx_phone_time_user_day")
+  @@index([memberId, day, status], map: "idx_phone_time_member_day")
   @@map("phone_time_requests")
   @@schema("public")
 }

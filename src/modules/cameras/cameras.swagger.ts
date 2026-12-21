@@ -77,6 +77,12 @@ export const createCameraBodySchema = {
   additionalProperties: false,
   required: ['name'],
   properties: {
+    clientRequestId: {
+      type: 'string',
+      format: 'uuid',
+      description:
+        'Stable ID for this create intent. Replay returns the same resource; changed payload with the same ID returns 409.',
+    },
     name: { type: 'string', minLength: 1, maxLength: 100 },
     locationLabel: {
       type: 'string',
@@ -106,8 +112,11 @@ export const createCameraBodySchema = {
 };
 
 // The vendor is fixed once the camera exists.
-const { vendor: _vendor, ...updatableProperties } =
-  createCameraBodySchema.properties;
+const {
+  vendor: _vendor,
+  clientRequestId: _requestId,
+  ...updatableProperties
+} = createCameraBodySchema.properties;
 
 export const updateCameraBodySchema = {
   type: 'object',

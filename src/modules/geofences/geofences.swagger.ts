@@ -43,6 +43,12 @@ export const createGeofenceBodySchema: SchemaObject = {
   additionalProperties: false,
   required: ['name', 'centerLatitude', 'centerLongitude', 'radiusMeters'],
   properties: {
+    clientRequestId: {
+      type: 'string',
+      format: 'uuid',
+      description:
+        'Stable ID for this create intent. Replay returns the same resource; changed payload with the same ID returns 409.',
+    },
     ...alertFields,
     name: { type: 'string', minLength: 1, maxLength: 100 },
     address: { type: 'string', nullable: true, maxLength: 500 },

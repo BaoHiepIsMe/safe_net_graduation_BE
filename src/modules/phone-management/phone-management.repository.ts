@@ -212,9 +212,23 @@ export class PhoneManagementRepository {
       }
       const existing = await tx.phoneRule.findUnique({
         where: { familyId_memberId: { familyId, memberId } },
-        select: { id: true },
+        select: { id: true, isActive: true },
       });
-      if (existing) return { outcome: 'conflict' as const };
+      if (existing?.isActive) return { outcome: 'conflict' as const };
+      if (existing) {
+        const revived = await tx.phoneRule.update({
+          where: { id: existing.id },
+          data: {
+            creatorUserId: actorUserId,
+            dailyLimitMinutes: data.dailyLimitMinutes,
+            bedtimeStart: data.bedtimeStart,
+            bedtimeEnd: data.bedtimeEnd,
+            isActive: true,
+          },
+          select: ruleSelect,
+        });
+        return { outcome: 'created' as const, rule: revived };
+      }
       const rule = await tx.phoneRule.create({
         data: {
           familyId,

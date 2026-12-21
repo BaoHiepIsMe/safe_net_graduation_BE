@@ -185,6 +185,43 @@ describe('PhoneManagementRepository', () => {
     expect(tx.phoneUsageLog.create).not.toHaveBeenCalled();
   });
 
+  it('revives an inactive rule on create and rejects an already active one', async () => {
+    const { tx, repository } = setup();
+    tx.familyMember.findFirst.mockResolvedValue({
+      id: MEMBER,
+      userId: MEMBER,
+      profile: { dateOfBirth: new Date('2016-01-01T00:00:00Z') },
+    });
+    const data = {
+      dailyLimitMinutes: 90,
+      bedtimeStart: null,
+      bedtimeEnd: null,
+    } as never;
+    tx.phoneRule.findUnique.mockResolvedValueOnce({
+      id: COMMAND,
+      isActive: false,
+    });
+    tx.phoneRule.update.mockResolvedValue({ id: COMMAND, isActive: true });
+    await expect(
+      repository.createRule(MANAGER, FAMILY, MEMBER, data),
+    ).resolves.toMatchObject({ outcome: 'created' });
+    expect(tx.phoneRule.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: COMMAND },
+        data: expect.objectContaining({ isActive: true }),
+      }),
+    );
+    expect(tx.phoneRule.create).not.toHaveBeenCalled();
+
+    tx.phoneRule.findUnique.mockResolvedValueOnce({
+      id: COMMAND,
+      isActive: true,
+    });
+    await expect(
+      repository.createRule(MANAGER, FAMILY, MEMBER, data),
+    ).resolves.toEqual({ outcome: 'conflict' });
+  });
+
   it('requires a current manager, accepted child and owned active target for command creation', async () => {
     const { tx, repository } = setup();
     tx.familyMember.findFirst

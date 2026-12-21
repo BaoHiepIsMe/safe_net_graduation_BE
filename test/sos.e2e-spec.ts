@@ -471,7 +471,7 @@ class InMemoryNotificationsRepository {
     return Promise.resolve([]);
   }
 
-  listPendingDeliveries(notificationId: string) {
+  claimInitialDeliveries(notificationId: string) {
     return Promise.resolve(
       this.deliveries.filter(
         (delivery) =>
@@ -481,12 +481,16 @@ class InMemoryNotificationsRepository {
     );
   }
 
+  renewDeliveryLease() {
+    return Promise.resolve(true);
+  }
+
   recordDeliveryAttempt(id: string, result: any) {
     const delivery = this.deliveries.find((item) => item.id === id);
     Object.assign(delivery, result, {
       attemptCount: delivery.attemptCount + 1,
     });
-    return Promise.resolve(delivery);
+    return Promise.resolve({ count: 1 });
   }
 
   clearInvalidToken() {

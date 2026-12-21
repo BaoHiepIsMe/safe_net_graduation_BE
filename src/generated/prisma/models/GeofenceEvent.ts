@@ -37,6 +37,7 @@ export type GeofenceEventSumAggregateOutputType = {
 }
 
 export type GeofenceEventMinAggregateOutputType = {
+  notificationDueAt: Date | null
   id: string | null
   family_id: string | null
   geofence_id: string | null
@@ -50,6 +51,7 @@ export type GeofenceEventMinAggregateOutputType = {
 }
 
 export type GeofenceEventMaxAggregateOutputType = {
+  notificationDueAt: Date | null
   id: string | null
   family_id: string | null
   geofence_id: string | null
@@ -63,6 +65,7 @@ export type GeofenceEventMaxAggregateOutputType = {
 }
 
 export type GeofenceEventCountAggregateOutputType = {
+  notificationDueAt: number
   id: number
   family_id: number
   geofence_id: number
@@ -88,6 +91,7 @@ export type GeofenceEventSumAggregateInputType = {
 }
 
 export type GeofenceEventMinAggregateInputType = {
+  notificationDueAt?: true
   id?: true
   family_id?: true
   geofence_id?: true
@@ -101,6 +105,7 @@ export type GeofenceEventMinAggregateInputType = {
 }
 
 export type GeofenceEventMaxAggregateInputType = {
+  notificationDueAt?: true
   id?: true
   family_id?: true
   geofence_id?: true
@@ -114,6 +119,7 @@ export type GeofenceEventMaxAggregateInputType = {
 }
 
 export type GeofenceEventCountAggregateInputType = {
+  notificationDueAt?: true
   id?: true
   family_id?: true
   geofence_id?: true
@@ -214,6 +220,7 @@ export type GeofenceEventGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 export type GeofenceEventGroupByOutputType = {
+  notificationDueAt: Date | null
   id: string
   family_id: string
   geofence_id: string
@@ -250,6 +257,7 @@ export type GeofenceEventWhereInput = {
   AND?: Prisma.GeofenceEventWhereInput | Prisma.GeofenceEventWhereInput[]
   OR?: Prisma.GeofenceEventWhereInput[]
   NOT?: Prisma.GeofenceEventWhereInput | Prisma.GeofenceEventWhereInput[]
+  notificationDueAt?: Prisma.DateTimeNullableFilter<"GeofenceEvent"> | Date | string | null
   id?: Prisma.UuidFilter<"GeofenceEvent"> | string
   family_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
   geofence_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
@@ -267,6 +275,7 @@ export type GeofenceEventWhereInput = {
 }
 
 export type GeofenceEventOrderByWithRelationInput = {
+  notificationDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   geofence_id?: Prisma.SortOrder
@@ -289,6 +298,7 @@ export type GeofenceEventWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.GeofenceEventWhereInput | Prisma.GeofenceEventWhereInput[]
   OR?: Prisma.GeofenceEventWhereInput[]
   NOT?: Prisma.GeofenceEventWhereInput | Prisma.GeofenceEventWhereInput[]
+  notificationDueAt?: Prisma.DateTimeNullableFilter<"GeofenceEvent"> | Date | string | null
   family_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
   geofence_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
   member_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
@@ -305,6 +315,7 @@ export type GeofenceEventWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "geofence_id_member_id_location_id">
 
 export type GeofenceEventOrderByWithAggregationInput = {
+  notificationDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   geofence_id?: Prisma.SortOrder
@@ -326,6 +337,7 @@ export type GeofenceEventScalarWhereWithAggregatesInput = {
   AND?: Prisma.GeofenceEventScalarWhereWithAggregatesInput | Prisma.GeofenceEventScalarWhereWithAggregatesInput[]
   OR?: Prisma.GeofenceEventScalarWhereWithAggregatesInput[]
   NOT?: Prisma.GeofenceEventScalarWhereWithAggregatesInput | Prisma.GeofenceEventScalarWhereWithAggregatesInput[]
+  notificationDueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GeofenceEvent"> | Date | string | null
   id?: Prisma.UuidWithAggregatesFilter<"GeofenceEvent"> | string
   family_id?: Prisma.UuidWithAggregatesFilter<"GeofenceEvent"> | string
   geofence_id?: Prisma.UuidWithAggregatesFilter<"GeofenceEvent"> | string
@@ -339,6 +351,7 @@ export type GeofenceEventScalarWhereWithAggregatesInput = {
 }
 
 export type GeofenceEventCreateInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   event_type: string
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -352,6 +365,7 @@ export type GeofenceEventCreateInput = {
 }
 
 export type GeofenceEventUncheckedCreateInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   geofence_id: string
@@ -365,6 +379,7 @@ export type GeofenceEventUncheckedCreateInput = {
 }
 
 export type GeofenceEventUpdateInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event_type?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -378,6 +393,7 @@ export type GeofenceEventUpdateInput = {
 }
 
 export type GeofenceEventUncheckedUpdateInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -391,6 +407,7 @@ export type GeofenceEventUncheckedUpdateInput = {
 }
 
 export type GeofenceEventCreateManyInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   geofence_id: string
@@ -404,6 +421,7 @@ export type GeofenceEventCreateManyInput = {
 }
 
 export type GeofenceEventUpdateManyMutationInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event_type?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -413,6 +431,7 @@ export type GeofenceEventUpdateManyMutationInput = {
 }
 
 export type GeofenceEventUncheckedUpdateManyInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -442,6 +461,7 @@ export type GeofenceEventGeofence_idMember_idLocation_idCompoundUniqueInput = {
 }
 
 export type GeofenceEventCountOrderByAggregateInput = {
+  notificationDueAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   geofence_id?: Prisma.SortOrder
@@ -460,6 +480,7 @@ export type GeofenceEventAvgOrderByAggregateInput = {
 }
 
 export type GeofenceEventMaxOrderByAggregateInput = {
+  notificationDueAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   geofence_id?: Prisma.SortOrder
@@ -473,6 +494,7 @@ export type GeofenceEventMaxOrderByAggregateInput = {
 }
 
 export type GeofenceEventMinOrderByAggregateInput = {
+  notificationDueAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   geofence_id?: Prisma.SortOrder
@@ -659,6 +681,7 @@ export type GeofenceEventUncheckedUpdateManyWithoutLocationNestedInput = {
 }
 
 export type GeofenceEventCreateWithoutFamilyInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   event_type: string
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -671,6 +694,7 @@ export type GeofenceEventCreateWithoutFamilyInput = {
 }
 
 export type GeofenceEventUncheckedCreateWithoutFamilyInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   geofence_id: string
   member_id: string
@@ -712,6 +736,7 @@ export type GeofenceEventScalarWhereInput = {
   AND?: Prisma.GeofenceEventScalarWhereInput | Prisma.GeofenceEventScalarWhereInput[]
   OR?: Prisma.GeofenceEventScalarWhereInput[]
   NOT?: Prisma.GeofenceEventScalarWhereInput | Prisma.GeofenceEventScalarWhereInput[]
+  notificationDueAt?: Prisma.DateTimeNullableFilter<"GeofenceEvent"> | Date | string | null
   id?: Prisma.UuidFilter<"GeofenceEvent"> | string
   family_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
   geofence_id?: Prisma.UuidFilter<"GeofenceEvent"> | string
@@ -725,6 +750,7 @@ export type GeofenceEventScalarWhereInput = {
 }
 
 export type GeofenceEventCreateWithoutFamilyMemberInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   event_type: string
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -737,6 +763,7 @@ export type GeofenceEventCreateWithoutFamilyMemberInput = {
 }
 
 export type GeofenceEventUncheckedCreateWithoutFamilyMemberInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   geofence_id: string
@@ -775,6 +802,7 @@ export type GeofenceEventUpdateManyWithWhereWithoutFamilyMemberInput = {
 }
 
 export type GeofenceEventCreateWithoutGeofenceInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   event_type: string
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -787,6 +815,7 @@ export type GeofenceEventCreateWithoutGeofenceInput = {
 }
 
 export type GeofenceEventUncheckedCreateWithoutGeofenceInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   member_id: string
@@ -825,6 +854,7 @@ export type GeofenceEventUpdateManyWithWhereWithoutGeofenceInput = {
 }
 
 export type GeofenceEventCreateWithoutLocationInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   event_type: string
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -837,6 +867,7 @@ export type GeofenceEventCreateWithoutLocationInput = {
 }
 
 export type GeofenceEventUncheckedCreateWithoutLocationInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   geofence_id: string
@@ -875,6 +906,7 @@ export type GeofenceEventUpdateManyWithWhereWithoutLocationInput = {
 }
 
 export type GeofenceEventCreateManyFamilyInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   geofence_id: string
   member_id: string
@@ -887,6 +919,7 @@ export type GeofenceEventCreateManyFamilyInput = {
 }
 
 export type GeofenceEventUpdateWithoutFamilyInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event_type?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -899,6 +932,7 @@ export type GeofenceEventUpdateWithoutFamilyInput = {
 }
 
 export type GeofenceEventUncheckedUpdateWithoutFamilyInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -911,6 +945,7 @@ export type GeofenceEventUncheckedUpdateWithoutFamilyInput = {
 }
 
 export type GeofenceEventUncheckedUpdateManyWithoutFamilyInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -923,6 +958,7 @@ export type GeofenceEventUncheckedUpdateManyWithoutFamilyInput = {
 }
 
 export type GeofenceEventCreateManyFamilyMemberInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   geofence_id: string
@@ -935,6 +971,7 @@ export type GeofenceEventCreateManyFamilyMemberInput = {
 }
 
 export type GeofenceEventUpdateWithoutFamilyMemberInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event_type?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -947,6 +984,7 @@ export type GeofenceEventUpdateWithoutFamilyMemberInput = {
 }
 
 export type GeofenceEventUncheckedUpdateWithoutFamilyMemberInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -959,6 +997,7 @@ export type GeofenceEventUncheckedUpdateWithoutFamilyMemberInput = {
 }
 
 export type GeofenceEventUncheckedUpdateManyWithoutFamilyMemberInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -971,6 +1010,7 @@ export type GeofenceEventUncheckedUpdateManyWithoutFamilyMemberInput = {
 }
 
 export type GeofenceEventCreateManyGeofenceInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   member_id: string
@@ -983,6 +1023,7 @@ export type GeofenceEventCreateManyGeofenceInput = {
 }
 
 export type GeofenceEventUpdateWithoutGeofenceInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event_type?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -995,6 +1036,7 @@ export type GeofenceEventUpdateWithoutGeofenceInput = {
 }
 
 export type GeofenceEventUncheckedUpdateWithoutGeofenceInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1007,6 +1049,7 @@ export type GeofenceEventUncheckedUpdateWithoutGeofenceInput = {
 }
 
 export type GeofenceEventUncheckedUpdateManyWithoutGeofenceInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   member_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1019,6 +1062,7 @@ export type GeofenceEventUncheckedUpdateManyWithoutGeofenceInput = {
 }
 
 export type GeofenceEventCreateManyLocationInput = {
+  notificationDueAt?: Date | string | null
   id?: string
   family_id: string
   geofence_id: string
@@ -1031,6 +1075,7 @@ export type GeofenceEventCreateManyLocationInput = {
 }
 
 export type GeofenceEventUpdateWithoutLocationInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event_type?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1043,6 +1088,7 @@ export type GeofenceEventUpdateWithoutLocationInput = {
 }
 
 export type GeofenceEventUncheckedUpdateWithoutLocationInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1055,6 +1101,7 @@ export type GeofenceEventUncheckedUpdateWithoutLocationInput = {
 }
 
 export type GeofenceEventUncheckedUpdateManyWithoutLocationInput = {
+  notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   geofence_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1069,6 +1116,7 @@ export type GeofenceEventUncheckedUpdateManyWithoutLocationInput = {
 
 
 export type GeofenceEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  notificationDueAt?: boolean
   id?: boolean
   family_id?: boolean
   geofence_id?: boolean
@@ -1086,6 +1134,7 @@ export type GeofenceEventSelect<ExtArgs extends runtime.Types.Extensions.Interna
 }, ExtArgs["result"]["geofenceEvent"]>
 
 export type GeofenceEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  notificationDueAt?: boolean
   id?: boolean
   family_id?: boolean
   geofence_id?: boolean
@@ -1103,6 +1152,7 @@ export type GeofenceEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types
 }, ExtArgs["result"]["geofenceEvent"]>
 
 export type GeofenceEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  notificationDueAt?: boolean
   id?: boolean
   family_id?: boolean
   geofence_id?: boolean
@@ -1120,6 +1170,7 @@ export type GeofenceEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
 }, ExtArgs["result"]["geofenceEvent"]>
 
 export type GeofenceEventSelectScalar = {
+  notificationDueAt?: boolean
   id?: boolean
   family_id?: boolean
   geofence_id?: boolean
@@ -1132,7 +1183,7 @@ export type GeofenceEventSelectScalar = {
   created_at?: boolean
 }
 
-export type GeofenceEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "geofence_id" | "member_id" | "location_id" | "event_type" | "latitude" | "longitude" | "detected_at" | "created_at", ExtArgs["result"]["geofenceEvent"]>
+export type GeofenceEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"notificationDueAt" | "id" | "family_id" | "geofence_id" | "member_id" | "location_id" | "event_type" | "latitude" | "longitude" | "detected_at" | "created_at", ExtArgs["result"]["geofenceEvent"]>
 export type GeofenceEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   Geofence?: boolean | Prisma.GeofenceDefaultArgs<ExtArgs>
@@ -1161,6 +1212,7 @@ export type $GeofenceEventPayload<ExtArgs extends runtime.Types.Extensions.Inter
     Location: Prisma.$LocationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    notificationDueAt: Date | null
     id: string
     family_id: string
     geofence_id: string
@@ -1254,8 +1306,8 @@ export interface GeofenceEventDelegate<ExtArgs extends runtime.Types.Extensions.
    * // Get first 10 GeofenceEvents
    * const geofenceEvents = await prisma.geofenceEvent.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const geofenceEventWithIdOnly = await prisma.geofenceEvent.findMany({ select: { id: true } })
+   * // Only select the `notificationDueAt`
+   * const geofenceEventWithNotificationDueAtOnly = await prisma.geofenceEvent.findMany({ select: { notificationDueAt: true } })
    * 
    */
   findMany<T extends GeofenceEventFindManyArgs>(args?: Prisma.SelectSubset<T, GeofenceEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GeofenceEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1299,9 +1351,9 @@ export interface GeofenceEventDelegate<ExtArgs extends runtime.Types.Extensions.
    *   ]
    * })
    * 
-   * // Create many GeofenceEvents and only return the `id`
-   * const geofenceEventWithIdOnly = await prisma.geofenceEvent.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many GeofenceEvents and only return the `notificationDueAt`
+   * const geofenceEventWithNotificationDueAtOnly = await prisma.geofenceEvent.createManyAndReturn({
+   *   select: { notificationDueAt: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1390,9 +1442,9 @@ export interface GeofenceEventDelegate<ExtArgs extends runtime.Types.Extensions.
    *   ]
    * })
    * 
-   * // Update zero or more GeofenceEvents and only return the `id`
-   * const geofenceEventWithIdOnly = await prisma.geofenceEvent.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more GeofenceEvents and only return the `notificationDueAt`
+   * const geofenceEventWithNotificationDueAtOnly = await prisma.geofenceEvent.updateManyAndReturn({
+   *   select: { notificationDueAt: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1598,6 +1650,7 @@ export interface Prisma__GeofenceEventClient<T, Null = never, ExtArgs extends ru
  * Fields of the GeofenceEvent model
  */
 export interface GeofenceEventFieldRefs {
+  readonly notificationDueAt: Prisma.FieldRef<"GeofenceEvent", 'DateTime'>
   readonly id: Prisma.FieldRef<"GeofenceEvent", 'String'>
   readonly family_id: Prisma.FieldRef<"GeofenceEvent", 'String'>
   readonly geofence_id: Prisma.FieldRef<"GeofenceEvent", 'String'>

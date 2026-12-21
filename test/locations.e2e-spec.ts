@@ -263,7 +263,9 @@ describe('Phase 4 Locations (e2e)', () => {
       .overrideProvider(LocationsRepository)
       .useValue(repository)
       .overrideProvider(GeofenceEvaluationService)
-      .useValue({ evaluateCommittedLocation: jest.fn().mockResolvedValue([]) })
+      .useValue({
+        publishCommittedTransitions: jest.fn().mockResolvedValue([]),
+      })
       .overrideProvider(FamilyAccessService)
       .useValue(familyAccess)
       .overrideProvider(RealtimeGateway)

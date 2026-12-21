@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { safeNotificationDetail } from './notification-detail';
 import type { CreatedNotifications } from './source-notifications';
 import { Injectable, Logger } from '@nestjs/common';
@@ -307,13 +308,18 @@ export class NotificationsService {
 
   private async deliverNotification(notificationId: string) {
     let deliveries;
+    const leaseToken = randomUUID();
     try {
-      deliveries = await this.repository.listPendingDeliveries(notificationId);
+      deliveries = await this.repository.claimInitialDeliveries(
+        notificationId,
+        leaseToken,
+      );
     } catch {
       this.logger.warn('Notification delivery lookup failed');
       return;
     }
-    for (const delivery of deliveries) await this.attemptDelivery(delivery);
+    for (const delivery of deliveries)
+      await this.withDeliveryLease(delivery, leaseToken);
   }
 
   /**
@@ -321,20 +327,32 @@ export class NotificationsService {
    * the push is no longer useful. Returns how many were claimed.
    */
   async retryDueDeliveries(now = new Date(), limit = 50) {
-    const ids = await this.repository.claimDueDeliveries(now, limit);
+    const leaseToken = randomUUID();
+    const ids = await this.repository.claimDueDeliveries(
+      now,
+      limit,
+      leaseToken,
+    );
     for (const id of ids) {
       try {
-        const delivery = await this.repository.findRetryDelivery(id);
+        const delivery = await this.repository.findRetryDelivery(
+          id,
+          leaseToken,
+        );
         if (!delivery) continue;
         const stale = await this.repository.deliveryStaleReason(
           delivery.notification,
           now,
         );
         if (stale) {
-          await this.repository.markDeliveryStale(delivery.id, stale);
+          await this.repository.markDeliveryStale(
+            delivery.id,
+            stale,
+            leaseToken,
+          );
           continue;
         }
-        await this.attemptDelivery(delivery);
+        await this.withDeliveryLease(delivery, leaseToken);
       } catch {
         this.logger.warn('Notification retry failed');
       }
@@ -342,28 +360,56 @@ export class NotificationsService {
     return ids.length;
   }
 
+  private async withDeliveryLease(
+    delivery: Parameters<NotificationsService['attemptDelivery']>[0],
+    leaseToken: string,
+  ) {
+    if (!(await this.repository.renewDeliveryLease(delivery.id, leaseToken)))
+      return;
+    let renewing = false;
+    const heartbeat = setInterval(() => {
+      if (renewing) return;
+      renewing = true;
+      void this.repository
+        .renewDeliveryLease(delivery.id, leaseToken)
+        .catch(() => this.logger.warn('Notification lease renewal failed'))
+        .finally(() => {
+          renewing = false;
+        });
+    }, 30_000);
+    heartbeat.unref();
+    try {
+      await this.attemptDelivery(delivery, leaseToken);
+    } finally {
+      clearInterval(heartbeat);
+    }
+  }
+
   /**
    * Sends one delivery, retrying at once after a first transient failure;
    * a later failure waits for the sweep ([nextAttemptAt]).
    */
-  private async attemptDelivery(delivery: {
-    id: string;
-    attemptCount: number;
-    device: { id: string; fcmToken: string | null; isActive: boolean };
-    notification: {
+  private async attemptDelivery(
+    delivery: {
       id: string;
-      title: string;
-      message: string;
-      notification_type: string;
-      metadata: unknown;
-      profiles_notifications_recipient_user_idToprofiles: {
-        UserSetting: {
-          pushNotificationsEnabled: boolean | null;
-          mutedPushCategories?: string[];
-        } | null;
+      attemptCount: number;
+      device: { id: string; fcmToken: string | null; isActive: boolean };
+      notification: {
+        id: string;
+        title: string;
+        message: string;
+        notification_type: string;
+        metadata: unknown;
+        profiles_notifications_recipient_user_idToprofiles: {
+          UserSetting: {
+            pushNotificationsEnabled: boolean | null;
+            mutedPushCategories?: string[];
+          } | null;
+        };
       };
-    };
-  }) {
+    },
+    leaseToken: string,
+  ) {
     const setting =
       delivery.notification.profiles_notifications_recipient_user_idToprofiles
         .UserSetting;
@@ -376,12 +422,22 @@ export class NotificationsService {
         setting?.mutedPushCategories,
       )
     ) {
-      await this.safeRecord(delivery.id, 'failed', 'preference_disabled');
+      await this.safeRecord(
+        delivery.id,
+        leaseToken,
+        'failed',
+        'preference_disabled',
+      );
       return;
     }
     const token = delivery.device.fcmToken;
     if (!delivery.device.isActive || !token) {
-      await this.safeRecord(delivery.id, 'failed', 'token_unavailable');
+      await this.safeRecord(
+        delivery.id,
+        leaseToken,
+        'failed',
+        'token_unavailable',
+      );
       return;
     }
     let attempts = delivery.attemptCount;
@@ -392,15 +448,25 @@ export class NotificationsService {
           : await this.sendVisiblePush(token, delivery.notification);
       attempts++;
       if (result.status === 'success') {
-        await this.safeRecord(delivery.id, 'sent');
+        await this.safeRecord(delivery.id, leaseToken, 'sent');
         return;
       }
       if (result.status === 'disabled') {
-        await this.safeRecord(delivery.id, 'failed', 'provider_disabled');
+        await this.safeRecord(
+          delivery.id,
+          leaseToken,
+          'failed',
+          'provider_disabled',
+        );
         return;
       }
       if (result.invalidToken) {
-        await this.safeRecord(delivery.id, 'failed', 'invalid_token');
+        await this.safeRecord(
+          delivery.id,
+          leaseToken,
+          'failed',
+          'invalid_token',
+        );
         try {
           await this.repository.clearInvalidToken(delivery.device.id, token);
         } catch {
@@ -412,11 +478,18 @@ export class NotificationsService {
       const next = result.retryable ? nextAttemptAt(attempts, now) : null;
       const category = result.errorCategory ?? 'permanent';
       if (!next) {
-        await this.safeRecord(delivery.id, 'failed', category);
+        await this.safeRecord(delivery.id, leaseToken, 'failed', category);
         return;
       }
-      await this.safeRecord(delivery.id, 'pending', category, next);
-      if (next > now) return;
+      const kept = await this.safeRecord(
+        delivery.id,
+        leaseToken,
+        'pending',
+        category,
+        next,
+        next <= now,
+      );
+      if (!kept || next > now) return;
     }
   }
 
@@ -458,6 +531,9 @@ export class NotificationsService {
       body: notification.message,
       data: {
         notificationId: notification.id,
+        ...(notification.recipient_user_id
+          ? { recipientUserId: notification.recipient_user_id }
+          : {}),
         type,
         ...ids,
         ...(priority ? { carePriority: '1' } : {}),
@@ -507,18 +583,27 @@ export class NotificationsService {
 
   private async safeRecord(
     id: string,
+    leaseToken: string,
     status: 'pending' | 'sent' | 'failed',
     errorCategory?: string,
     nextAttemptAt?: Date,
+    retainLease = false,
   ) {
     try {
-      await this.repository.recordDeliveryAttempt(id, {
-        status,
-        errorCategory,
-        nextAttemptAt,
-      });
+      const result = await this.repository.recordDeliveryAttempt(
+        id,
+        {
+          status,
+          errorCategory,
+          nextAttemptAt,
+        },
+        leaseToken,
+        retainLease,
+      );
+      return result.count === 1;
     } catch {
       this.logger.warn('Notification delivery audit update failed');
+      return false;
     }
   }
 

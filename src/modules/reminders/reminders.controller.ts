@@ -146,6 +146,21 @@ export class RemindersController {
   @ApiOperation({
     summary: 'Recipient snoozes a due reminder; it is pushed again later',
   })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        minutes: { type: 'integer', minimum: 5, maximum: 30, default: 10 },
+        sendAt: {
+          type: 'string',
+          format: 'date-time',
+          description:
+            'Absolute intended time preserved on outbox replay. Expired requests are rejected.',
+        },
+      },
+    },
+  })
   @ApiParam({ name: 'logId', format: 'uuid' })
   @ApiStandardErrors(400, 401, 404, 422, 429, 500)
   snooze(

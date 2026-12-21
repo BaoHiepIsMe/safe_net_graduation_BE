@@ -40,6 +40,7 @@ export const cameraParamSchema = z
 
 export const createCameraSchema = z
   .object({
+    clientRequestId: z.string().uuid().toLowerCase().optional(),
     name: trimmed(100),
     locationLabel: trimmed(100).nullable().optional(),
     connectionUrl: connectionUrlSchema.optional(),

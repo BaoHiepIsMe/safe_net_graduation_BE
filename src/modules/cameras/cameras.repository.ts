@@ -1,3 +1,8 @@
+import { serializableWrite } from '../../infrastructure/database/serializable-write';
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -96,48 +101,79 @@ export class CamerasRepository {
     dto: CreateCameraDto,
     pairing?: CameraPairing,
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      if (!(await this.findCameraAdmin(tx, userId, familyId))) {
-        return { outcome: 'forbidden' as const };
-      }
-      if (
-        dto.memberIds &&
-        !(await this.allAcceptedMembers(tx, familyId, dto.memberIds))
-      ) {
-        return { outcome: 'invalid_members' as const };
-      }
-      const gateway = dto.vendor === 'dahua' && pairing;
-      const camera = await tx.camera.create({
-        data: {
-          familyId,
-          creatorUserId: userId,
-          name: dto.name,
-          locationLabel: dto.locationLabel,
-          connectionUrl: gateway ? null : dto.connectionUrl,
-          fallDetectionEnabled: false,
-          status: 'active',
-          vendor: gateway ? 'dahua' : 'generic',
-          ...(gateway
-            ? {
-                registerDeviceId: pairing.deviceId,
-                connectionStatus: 'pending',
-                pairingExpiresAt: pairing.expiresAt,
-              }
-            : {}),
-          ...(dto.memberIds
-            ? {
-                monitoredMembers: {
-                  createMany: {
-                    data: dto.memberIds.map((memberId) => ({ memberId })),
-                  },
-                },
-              }
-            : {}),
-        },
-        select: internalCameraSelect,
-      });
-      return { outcome: 'created' as const, camera };
+    const fingerprint = requestFingerprint({
+      familyId,
+      ...dto,
+      memberIds: dto.memberIds ? [...dto.memberIds].sort() : undefined,
     });
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        if (!(await this.findCameraAdmin(tx, userId, familyId))) {
+          return { outcome: 'forbidden' as const };
+        }
+        if (dto.clientRequestId) {
+          await tx.$queryRaw(
+            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`camera-create:${userId}:${dto.clientRequestId}`}, 0))`,
+          );
+          const existing = await tx.camera.findUnique({
+            where: {
+              creatorUserId_clientRequestId: {
+                creatorUserId: userId,
+                clientRequestId: dto.clientRequestId,
+              },
+            },
+            select: { ...internalCameraSelect, requestFingerprint: true },
+          });
+          if (existing) {
+            verifyFingerprint(existing.requestFingerprint, fingerprint);
+            return { outcome: 'created' as const, camera: existing };
+          }
+        }
+        if (
+          dto.memberIds &&
+          !(await this.allAcceptedMembers(tx, familyId, dto.memberIds))
+        ) {
+          return { outcome: 'invalid_members' as const };
+        }
+        const gateway = dto.vendor === 'dahua' && pairing;
+        const camera = await tx.camera.create({
+          data: {
+            familyId,
+            creatorUserId: userId,
+            clientRequestId: dto.clientRequestId,
+            requestFingerprint: dto.clientRequestId ? fingerprint : null,
+            name: dto.name,
+            locationLabel: dto.locationLabel,
+            connectionUrl: gateway ? null : dto.connectionUrl,
+            // A new gateway camera watching members starts with fall
+            // detection on; the same rule as update() keeps it off otherwise.
+            fallDetectionEnabled: Boolean(gateway && dto.memberIds?.length),
+            status: 'active',
+            vendor: gateway ? 'dahua' : 'generic',
+            ...(gateway
+              ? {
+                  registerDeviceId: pairing.deviceId,
+                  connectionStatus: 'pending',
+                  pairingExpiresAt: pairing.expiresAt,
+                }
+              : {}),
+            ...(dto.memberIds
+              ? {
+                  monitoredMembers: {
+                    createMany: {
+                      data: dto.memberIds.map((memberId) => ({ memberId })),
+                    },
+                  },
+                }
+              : {}),
+          },
+          select: internalCameraSelect,
+        });
+        return { outcome: 'created' as const, camera };
+      },
+      true,
+    );
   }
 
   list(familyId: string, query: CameraListQueryDto, cursor?: CameraCursor) {

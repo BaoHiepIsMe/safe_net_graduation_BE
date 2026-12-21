@@ -994,7 +994,9 @@ camera with at least one watched member (`422 CAMERA_INVALID_CONFIGURATION`
 otherwise). The vendor cannot change.
 
 Camera admins can independently set `familyAlertsEnabled` through the same
-PATCH endpoint. New cameras start with detection off and family alerts on.
+PATCH endpoint. A new `dahua` camera with watched members starts with
+detection on; any other new camera starts with detection off. Family
+alerts start on.
 Setting `familyAlertsEnabled` to `false` mutes realtime alerts, notification
 creation and push delivery for all eligible recipients of that camera.
 When detection is enabled, falls still appear in history. Events recorded

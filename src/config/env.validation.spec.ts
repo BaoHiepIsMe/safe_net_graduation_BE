@@ -1,6 +1,17 @@
 import { validateEnv } from './env.validation';
 
 describe('environment validation', () => {
+  it('bounds the database pool and has a small per-process default', () => {
+    expect(validateEnv({}).DATABASE_POOL_MAX).toBe(5);
+    expect(validateEnv({ DATABASE_POOL_MAX: '3' }).DATABASE_POOL_MAX).toBe(3);
+    expect(validateEnv({}).DATABASE_TRANSACTION_MAX_WAIT_MS).toBe(10000);
+    expect(() =>
+      validateEnv({ DATABASE_TRANSACTION_MAX_WAIT_MS: '0' }),
+    ).toThrow();
+    for (const value of ['0', '-1', '1.5', 'invalid']) {
+      expect(() => validateEnv({ DATABASE_POOL_MAX: value })).toThrow();
+    }
+  });
   it('fails fast when production Supabase configuration is missing', () => {
     expect(() =>
       validateEnv({ NODE_ENV: 'production', CORS_ORIGINS: 'https://app.test' }),

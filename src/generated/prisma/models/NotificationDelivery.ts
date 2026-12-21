@@ -35,6 +35,8 @@ export type NotificationDeliverySumAggregateOutputType = {
 }
 
 export type NotificationDeliveryMinAggregateOutputType = {
+  leaseToken: string | null
+  leaseUntil: Date | null
   id: string | null
   notificationId: string | null
   deviceId: string | null
@@ -49,6 +51,8 @@ export type NotificationDeliveryMinAggregateOutputType = {
 }
 
 export type NotificationDeliveryMaxAggregateOutputType = {
+  leaseToken: string | null
+  leaseUntil: Date | null
   id: string | null
   notificationId: string | null
   deviceId: string | null
@@ -63,6 +67,8 @@ export type NotificationDeliveryMaxAggregateOutputType = {
 }
 
 export type NotificationDeliveryCountAggregateOutputType = {
+  leaseToken: number
+  leaseUntil: number
   id: number
   notificationId: number
   deviceId: number
@@ -87,6 +93,8 @@ export type NotificationDeliverySumAggregateInputType = {
 }
 
 export type NotificationDeliveryMinAggregateInputType = {
+  leaseToken?: true
+  leaseUntil?: true
   id?: true
   notificationId?: true
   deviceId?: true
@@ -101,6 +109,8 @@ export type NotificationDeliveryMinAggregateInputType = {
 }
 
 export type NotificationDeliveryMaxAggregateInputType = {
+  leaseToken?: true
+  leaseUntil?: true
   id?: true
   notificationId?: true
   deviceId?: true
@@ -115,6 +125,8 @@ export type NotificationDeliveryMaxAggregateInputType = {
 }
 
 export type NotificationDeliveryCountAggregateInputType = {
+  leaseToken?: true
+  leaseUntil?: true
   id?: true
   notificationId?: true
   deviceId?: true
@@ -216,6 +228,8 @@ export type NotificationDeliveryGroupByArgs<ExtArgs extends runtime.Types.Extens
 }
 
 export type NotificationDeliveryGroupByOutputType = {
+  leaseToken: string | null
+  leaseUntil: Date | null
   id: string
   notificationId: string
   deviceId: string
@@ -253,6 +267,8 @@ export type NotificationDeliveryWhereInput = {
   AND?: Prisma.NotificationDeliveryWhereInput | Prisma.NotificationDeliveryWhereInput[]
   OR?: Prisma.NotificationDeliveryWhereInput[]
   NOT?: Prisma.NotificationDeliveryWhereInput | Prisma.NotificationDeliveryWhereInput[]
+  leaseToken?: Prisma.UuidNullableFilter<"NotificationDelivery"> | string | null
+  leaseUntil?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   id?: Prisma.UuidFilter<"NotificationDelivery"> | string
   notificationId?: Prisma.UuidFilter<"NotificationDelivery"> | string
   deviceId?: Prisma.UuidFilter<"NotificationDelivery"> | string
@@ -269,6 +285,8 @@ export type NotificationDeliveryWhereInput = {
 }
 
 export type NotificationDeliveryOrderByWithRelationInput = {
+  leaseToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   notificationId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
@@ -290,6 +308,8 @@ export type NotificationDeliveryWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.NotificationDeliveryWhereInput | Prisma.NotificationDeliveryWhereInput[]
   OR?: Prisma.NotificationDeliveryWhereInput[]
   NOT?: Prisma.NotificationDeliveryWhereInput | Prisma.NotificationDeliveryWhereInput[]
+  leaseToken?: Prisma.UuidNullableFilter<"NotificationDelivery"> | string | null
+  leaseUntil?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   notificationId?: Prisma.UuidFilter<"NotificationDelivery"> | string
   deviceId?: Prisma.UuidFilter<"NotificationDelivery"> | string
   status?: Prisma.StringFilter<"NotificationDelivery"> | string
@@ -305,6 +325,8 @@ export type NotificationDeliveryWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "notificationId_deviceId">
 
 export type NotificationDeliveryOrderByWithAggregationInput = {
+  leaseToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   notificationId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
@@ -327,6 +349,8 @@ export type NotificationDeliveryScalarWhereWithAggregatesInput = {
   AND?: Prisma.NotificationDeliveryScalarWhereWithAggregatesInput | Prisma.NotificationDeliveryScalarWhereWithAggregatesInput[]
   OR?: Prisma.NotificationDeliveryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.NotificationDeliveryScalarWhereWithAggregatesInput | Prisma.NotificationDeliveryScalarWhereWithAggregatesInput[]
+  leaseToken?: Prisma.UuidNullableWithAggregatesFilter<"NotificationDelivery"> | string | null
+  leaseUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"NotificationDelivery"> | Date | string | null
   id?: Prisma.UuidWithAggregatesFilter<"NotificationDelivery"> | string
   notificationId?: Prisma.UuidWithAggregatesFilter<"NotificationDelivery"> | string
   deviceId?: Prisma.UuidWithAggregatesFilter<"NotificationDelivery"> | string
@@ -341,6 +365,8 @@ export type NotificationDeliveryScalarWhereWithAggregatesInput = {
 }
 
 export type NotificationDeliveryCreateInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   status?: string
   attemptCount?: number
@@ -355,6 +381,8 @@ export type NotificationDeliveryCreateInput = {
 }
 
 export type NotificationDeliveryUncheckedCreateInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   notificationId: string
   deviceId: string
@@ -369,6 +397,8 @@ export type NotificationDeliveryUncheckedCreateInput = {
 }
 
 export type NotificationDeliveryUpdateInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -383,6 +413,8 @@ export type NotificationDeliveryUpdateInput = {
 }
 
 export type NotificationDeliveryUncheckedUpdateInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   notificationId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -397,6 +429,8 @@ export type NotificationDeliveryUncheckedUpdateInput = {
 }
 
 export type NotificationDeliveryCreateManyInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   notificationId: string
   deviceId: string
@@ -411,6 +445,8 @@ export type NotificationDeliveryCreateManyInput = {
 }
 
 export type NotificationDeliveryUpdateManyMutationInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -423,6 +459,8 @@ export type NotificationDeliveryUpdateManyMutationInput = {
 }
 
 export type NotificationDeliveryUncheckedUpdateManyInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   notificationId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -452,6 +490,8 @@ export type NotificationDeliveryNotificationIdDeviceIdCompoundUniqueInput = {
 }
 
 export type NotificationDeliveryCountOrderByAggregateInput = {
+  leaseToken?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
   id?: Prisma.SortOrder
   notificationId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
@@ -470,6 +510,8 @@ export type NotificationDeliveryAvgOrderByAggregateInput = {
 }
 
 export type NotificationDeliveryMaxOrderByAggregateInput = {
+  leaseToken?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
   id?: Prisma.SortOrder
   notificationId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
@@ -484,6 +526,8 @@ export type NotificationDeliveryMaxOrderByAggregateInput = {
 }
 
 export type NotificationDeliveryMinOrderByAggregateInput = {
+  leaseToken?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
   id?: Prisma.SortOrder
   notificationId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
@@ -586,6 +630,8 @@ export type NotificationDeliveryUncheckedUpdateManyWithoutNotificationNestedInpu
 }
 
 export type NotificationDeliveryCreateWithoutDeviceInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   status?: string
   attemptCount?: number
@@ -599,6 +645,8 @@ export type NotificationDeliveryCreateWithoutDeviceInput = {
 }
 
 export type NotificationDeliveryUncheckedCreateWithoutDeviceInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   notificationId: string
   status?: string
@@ -641,6 +689,8 @@ export type NotificationDeliveryScalarWhereInput = {
   AND?: Prisma.NotificationDeliveryScalarWhereInput | Prisma.NotificationDeliveryScalarWhereInput[]
   OR?: Prisma.NotificationDeliveryScalarWhereInput[]
   NOT?: Prisma.NotificationDeliveryScalarWhereInput | Prisma.NotificationDeliveryScalarWhereInput[]
+  leaseToken?: Prisma.UuidNullableFilter<"NotificationDelivery"> | string | null
+  leaseUntil?: Prisma.DateTimeNullableFilter<"NotificationDelivery"> | Date | string | null
   id?: Prisma.UuidFilter<"NotificationDelivery"> | string
   notificationId?: Prisma.UuidFilter<"NotificationDelivery"> | string
   deviceId?: Prisma.UuidFilter<"NotificationDelivery"> | string
@@ -655,6 +705,8 @@ export type NotificationDeliveryScalarWhereInput = {
 }
 
 export type NotificationDeliveryCreateWithoutNotificationInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   status?: string
   attemptCount?: number
@@ -668,6 +720,8 @@ export type NotificationDeliveryCreateWithoutNotificationInput = {
 }
 
 export type NotificationDeliveryUncheckedCreateWithoutNotificationInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   deviceId: string
   status?: string
@@ -707,6 +761,8 @@ export type NotificationDeliveryUpdateManyWithWhereWithoutNotificationInput = {
 }
 
 export type NotificationDeliveryCreateManyDeviceInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   notificationId: string
   status?: string
@@ -720,6 +776,8 @@ export type NotificationDeliveryCreateManyDeviceInput = {
 }
 
 export type NotificationDeliveryUpdateWithoutDeviceInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -733,6 +791,8 @@ export type NotificationDeliveryUpdateWithoutDeviceInput = {
 }
 
 export type NotificationDeliveryUncheckedUpdateWithoutDeviceInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   notificationId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -746,6 +806,8 @@ export type NotificationDeliveryUncheckedUpdateWithoutDeviceInput = {
 }
 
 export type NotificationDeliveryUncheckedUpdateManyWithoutDeviceInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   notificationId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -759,6 +821,8 @@ export type NotificationDeliveryUncheckedUpdateManyWithoutDeviceInput = {
 }
 
 export type NotificationDeliveryCreateManyNotificationInput = {
+  leaseToken?: string | null
+  leaseUntil?: Date | string | null
   id?: string
   deviceId: string
   status?: string
@@ -772,6 +836,8 @@ export type NotificationDeliveryCreateManyNotificationInput = {
 }
 
 export type NotificationDeliveryUpdateWithoutNotificationInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -785,6 +851,8 @@ export type NotificationDeliveryUpdateWithoutNotificationInput = {
 }
 
 export type NotificationDeliveryUncheckedUpdateWithoutNotificationInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -798,6 +866,8 @@ export type NotificationDeliveryUncheckedUpdateWithoutNotificationInput = {
 }
 
 export type NotificationDeliveryUncheckedUpdateManyWithoutNotificationInput = {
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -813,6 +883,8 @@ export type NotificationDeliveryUncheckedUpdateManyWithoutNotificationInput = {
 
 
 export type NotificationDeliverySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  leaseToken?: boolean
+  leaseUntil?: boolean
   id?: boolean
   notificationId?: boolean
   deviceId?: boolean
@@ -829,6 +901,8 @@ export type NotificationDeliverySelect<ExtArgs extends runtime.Types.Extensions.
 }, ExtArgs["result"]["notificationDelivery"]>
 
 export type NotificationDeliverySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  leaseToken?: boolean
+  leaseUntil?: boolean
   id?: boolean
   notificationId?: boolean
   deviceId?: boolean
@@ -845,6 +919,8 @@ export type NotificationDeliverySelectCreateManyAndReturn<ExtArgs extends runtim
 }, ExtArgs["result"]["notificationDelivery"]>
 
 export type NotificationDeliverySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  leaseToken?: boolean
+  leaseUntil?: boolean
   id?: boolean
   notificationId?: boolean
   deviceId?: boolean
@@ -861,6 +937,8 @@ export type NotificationDeliverySelectUpdateManyAndReturn<ExtArgs extends runtim
 }, ExtArgs["result"]["notificationDelivery"]>
 
 export type NotificationDeliverySelectScalar = {
+  leaseToken?: boolean
+  leaseUntil?: boolean
   id?: boolean
   notificationId?: boolean
   deviceId?: boolean
@@ -874,7 +952,7 @@ export type NotificationDeliverySelectScalar = {
   updatedAt?: boolean
 }
 
-export type NotificationDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "notificationId" | "deviceId" | "status" | "attemptCount" | "lastAttemptAt" | "sentAt" | "errorCategory" | "nextAttemptAt" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationDelivery"]>
+export type NotificationDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"leaseToken" | "leaseUntil" | "id" | "notificationId" | "deviceId" | "status" | "attemptCount" | "lastAttemptAt" | "sentAt" | "errorCategory" | "nextAttemptAt" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationDelivery"]>
 export type NotificationDeliveryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
   device?: boolean | Prisma.DeviceDefaultArgs<ExtArgs>
@@ -895,6 +973,8 @@ export type $NotificationDeliveryPayload<ExtArgs extends runtime.Types.Extension
     device: Prisma.$DevicePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    leaseToken: string | null
+    leaseUntil: Date | null
     id: string
     notificationId: string
     deviceId: string
@@ -989,8 +1069,8 @@ export interface NotificationDeliveryDelegate<ExtArgs extends runtime.Types.Exte
    * // Get first 10 NotificationDeliveries
    * const notificationDeliveries = await prisma.notificationDelivery.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const notificationDeliveryWithIdOnly = await prisma.notificationDelivery.findMany({ select: { id: true } })
+   * // Only select the `leaseToken`
+   * const notificationDeliveryWithLeaseTokenOnly = await prisma.notificationDelivery.findMany({ select: { leaseToken: true } })
    * 
    */
   findMany<T extends NotificationDeliveryFindManyArgs>(args?: Prisma.SelectSubset<T, NotificationDeliveryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1034,9 +1114,9 @@ export interface NotificationDeliveryDelegate<ExtArgs extends runtime.Types.Exte
    *   ]
    * })
    * 
-   * // Create many NotificationDeliveries and only return the `id`
-   * const notificationDeliveryWithIdOnly = await prisma.notificationDelivery.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many NotificationDeliveries and only return the `leaseToken`
+   * const notificationDeliveryWithLeaseTokenOnly = await prisma.notificationDelivery.createManyAndReturn({
+   *   select: { leaseToken: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1125,9 +1205,9 @@ export interface NotificationDeliveryDelegate<ExtArgs extends runtime.Types.Exte
    *   ]
    * })
    * 
-   * // Update zero or more NotificationDeliveries and only return the `id`
-   * const notificationDeliveryWithIdOnly = await prisma.notificationDelivery.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more NotificationDeliveries and only return the `leaseToken`
+   * const notificationDeliveryWithLeaseTokenOnly = await prisma.notificationDelivery.updateManyAndReturn({
+   *   select: { leaseToken: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1331,6 +1411,8 @@ export interface Prisma__NotificationDeliveryClient<T, Null = never, ExtArgs ext
  * Fields of the NotificationDelivery model
  */
 export interface NotificationDeliveryFieldRefs {
+  readonly leaseToken: Prisma.FieldRef<"NotificationDelivery", 'String'>
+  readonly leaseUntil: Prisma.FieldRef<"NotificationDelivery", 'DateTime'>
   readonly id: Prisma.FieldRef<"NotificationDelivery", 'String'>
   readonly notificationId: Prisma.FieldRef<"NotificationDelivery", 'String'>
   readonly deviceId: Prisma.FieldRef<"NotificationDelivery", 'String'>

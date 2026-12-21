@@ -102,7 +102,7 @@ class InMemoryNotificationsRepository {
     return Promise.resolve([]);
   }
 
-  listPendingDeliveries() {
+  claimInitialDeliveries() {
     return Promise.resolve([]);
   }
 

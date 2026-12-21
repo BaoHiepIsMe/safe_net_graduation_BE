@@ -156,6 +156,8 @@ export type CallActiveParticipantScalarFieldEnum = (typeof CallActiveParticipant
 
 
 export const CameraScalarFieldEnum = {
+  clientRequestId: 'clientRequestId',
+  requestFingerprint: 'requestFingerprint',
   id: 'id',
   familyId: 'familyId',
   creatorUserId: 'creatorUserId',
@@ -214,6 +216,8 @@ export type ConversationMemberScalarFieldEnum = (typeof ConversationMemberScalar
 
 
 export const ConversationScalarFieldEnum = {
+  clientRequestId: 'clientRequestId',
+  requestFingerprint: 'requestFingerprint',
   id: 'id',
   familyId: 'familyId',
   title: 'title',
@@ -380,6 +384,7 @@ export type FamilyMemberCareScopeScalarFieldEnum = (typeof FamilyMemberCareScope
 
 
 export const GeofenceEventScalarFieldEnum = {
+  notificationDueAt: 'notificationDueAt',
   id: 'id',
   family_id: 'family_id',
   geofence_id: 'geofence_id',
@@ -408,6 +413,8 @@ export type GeofenceMemberScalarFieldEnum = (typeof GeofenceMemberScalarFieldEnu
 
 
 export const GeofenceScalarFieldEnum = {
+  clientRequestId: 'clientRequestId',
+  requestFingerprint: 'requestFingerprint',
   id: 'id',
   family_id: 'family_id',
   created_by: 'created_by',
@@ -541,6 +548,8 @@ export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[k
 
 
 export const NotificationDeliveryScalarFieldEnum = {
+  leaseToken: 'leaseToken',
+  leaseUntil: 'leaseUntil',
   id: 'id',
   notificationId: 'notificationId',
   deviceId: 'deviceId',

@@ -1661,23 +1661,48 @@ export class NotificationsRepository {
   }
 
   /** The deliveries of a new notification not tried yet. */
-  listPendingDeliveries(notificationId: string) {
+  async claimInitialDeliveries(notificationId: string, leaseToken: string) {
+    const now = new Date();
+    const until = new Date(now.getTime() + 120_000);
+    await this.prisma.$executeRaw`
+      UPDATE public.notification_deliveries SET lease_token = ${leaseToken}::uuid, lease_until = ${until}, updated_at = ${now}
+      WHERE notification_id = ${notificationId}::uuid AND status = 'pending' AND attempt_count = 0
+        AND (lease_until IS NULL OR lease_until <= ${now})
+    `;
     return this.prisma.notificationDelivery.findMany({
-      where: { notificationId, status: 'pending', attemptCount: 0 },
+      where: {
+        notificationId,
+        status: 'pending',
+        leaseToken,
+        leaseUntil: { gt: now },
+      },
       select: pendingDeliverySelect,
     });
   }
 
-  /** A delivery the retry sweep claimed; null once it is no longer pending. */
-  findRetryDelivery(deliveryId: string) {
+  findRetryDelivery(deliveryId: string, leaseToken: string) {
     return this.prisma.notificationDelivery.findFirst({
-      where: { id: deliveryId, status: 'pending' },
+      where: {
+        id: deliveryId,
+        status: 'pending',
+        leaseToken,
+        leaseUntil: { gt: new Date() },
+      },
       select: retryDeliverySelect,
     });
   }
 
-  claimDueDeliveries(now: Date, limit: number) {
-    return claimDueDeliveries(this.prisma, now, limit);
+  claimDueDeliveries(now: Date, limit: number, leaseToken: string) {
+    return claimDueDeliveries(this.prisma, now, limit, leaseToken);
+  }
+
+  async renewDeliveryLease(id: string, leaseToken: string) {
+    const now = new Date();
+    const result = await this.prisma.notificationDelivery.updateMany({
+      where: { id, status: 'pending', leaseToken, leaseUntil: { gt: now } },
+      data: { leaseUntil: new Date(now.getTime() + 120_000) },
+    });
+    return result.count === 1;
   }
 
   deliveryStaleReason(notification: RetryNotification, now: Date) {
@@ -1695,11 +1720,19 @@ export class NotificationsRepository {
       errorCategory?: string;
       nextAttemptAt?: Date | null;
     },
+    leaseToken: string,
+    retainLease = false,
   ) {
     const now = new Date();
-    return this.prisma.notificationDelivery.update({
-      where: { id: deliveryId },
+    return this.prisma.notificationDelivery.updateMany({
+      where: {
+        id: deliveryId,
+        status: 'pending',
+        leaseToken,
+        leaseUntil: { gt: now },
+      },
       data: {
+        ...(retainLease ? {} : { leaseToken: null, leaseUntil: null }),
         status: result.status,
         attemptCount: { increment: 1 },
         lastAttemptAt: now,
@@ -1713,9 +1746,14 @@ export class NotificationsRepository {
   }
 
   /** Gives up on a push that is no longer useful, without sending it. */
-  markDeliveryStale(deliveryId: string, reason: string) {
+  markDeliveryStale(deliveryId: string, reason: string, leaseToken: string) {
     return this.prisma.notificationDelivery.updateMany({
-      where: { id: deliveryId, status: 'pending' },
+      where: {
+        id: deliveryId,
+        status: 'pending',
+        leaseToken,
+        leaseUntil: { gt: new Date() },
+      },
       data: {
         status: 'failed',
         errorCategory: `stale_${reason}`,
