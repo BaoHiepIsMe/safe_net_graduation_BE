@@ -162,6 +162,12 @@ export const groupBodySchema = {
   additionalProperties: false,
   required: ['title', 'memberIds'],
   properties: {
+    clientRequestId: {
+      type: 'string',
+      format: 'uuid',
+      description:
+        'Stable ID for this create intent. Replay returns the same resource; changed payload with the same ID returns 409.',
+    },
     title: { type: 'string', minLength: 1, maxLength: 100 },
     memberIds: {
       type: 'array',

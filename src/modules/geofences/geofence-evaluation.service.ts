@@ -1,4 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnApplicationBootstrap,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { RealtimeGateway } from '../../infrastructure/realtime/realtime.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
@@ -11,7 +16,9 @@ import {
 } from './geofences.repository';
 
 @Injectable()
-export class GeofenceEvaluationService {
+export class GeofenceEvaluationService
+  implements OnApplicationBootstrap, OnApplicationShutdown
+{
   private readonly logger = new Logger(GeofenceEvaluationService.name);
 
   constructor(
@@ -23,9 +30,17 @@ export class GeofenceEvaluationService {
   async evaluateCommittedLocation(location: CommittedLocationForGeofences) {
     const transitions =
       await this.repository.evaluateCommittedLocation(location);
+    return this.publishCommittedTransitions(transitions);
+  }
+
+  async publishCommittedTransitions(
+    transitions: Awaited<
+      ReturnType<GeofencesRepository['evaluateCommittedLocation']>
+    >,
+  ) {
     for (const transition of transitions) {
       try {
-        await this.notifications.processGeofenceEvent(transition.id);
+        await this.deliverNotification(transition.id);
       } catch {
         this.logger.warn('Geofence notification persistence failed');
       }
@@ -57,5 +72,35 @@ export class GeofenceEvaluationService {
       });
     }
     return transitions;
+  }
+  private timer?: NodeJS.Timeout;
+  private running = false;
+  onApplicationBootstrap() {
+    this.timer = setInterval(() => void this.repairNotifications(), 30_000);
+    this.timer.unref();
+  }
+  onApplicationShutdown() {
+    if (this.timer) clearInterval(this.timer);
+  }
+  private async deliverNotification(id: string) {
+    await this.notifications.processGeofenceEvent(id);
+    await this.repository.completeNotificationJob(id);
+  }
+  async repairNotifications() {
+    if (this.running) return;
+    this.running = true;
+    try {
+      for (const job of await this.repository.claimNotificationJobs()) {
+        try {
+          await this.deliverNotification(job.id);
+        } catch {
+          this.logger.warn('Geofence notification remains pending');
+        }
+      }
+    } catch {
+      this.logger.warn('Geofence notification sweep failed');
+    } finally {
+      this.running = false;
+    }
   }
 }

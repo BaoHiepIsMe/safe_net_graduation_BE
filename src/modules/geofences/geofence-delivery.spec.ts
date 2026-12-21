@@ -74,6 +74,10 @@ describe('scheduled geofence transitions', () => {
       });
       expect(tx.geofenceState.update).toHaveBeenCalledTimes(1);
       expect(tx.geofenceEvent.create).toHaveBeenCalledTimes(1);
+      expect(
+        tx.geofenceEvent.create.mock.calls[0][0].data.notificationDueAt,
+      ).toEqual(recipients.length ? expect.any(Date) : null);
+
       expect(transitions).toMatchObject([
         { id: 'entry', eventType: 'enter', recipientUserIds: recipients },
       ]);

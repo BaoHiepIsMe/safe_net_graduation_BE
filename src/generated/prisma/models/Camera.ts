@@ -25,6 +25,8 @@ export type AggregateCamera = {
 }
 
 export type CameraMinAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyId: string | null
   creatorUserId: string | null
@@ -48,6 +50,8 @@ export type CameraMinAggregateOutputType = {
 }
 
 export type CameraMaxAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyId: string | null
   creatorUserId: string | null
@@ -71,6 +75,8 @@ export type CameraMaxAggregateOutputType = {
 }
 
 export type CameraCountAggregateOutputType = {
+  clientRequestId: number
+  requestFingerprint: number
   id: number
   familyId: number
   creatorUserId: number
@@ -96,6 +102,8 @@ export type CameraCountAggregateOutputType = {
 
 
 export type CameraMinAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   creatorUserId?: true
@@ -119,6 +127,8 @@ export type CameraMinAggregateInputType = {
 }
 
 export type CameraMaxAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   creatorUserId?: true
@@ -142,6 +152,8 @@ export type CameraMaxAggregateInputType = {
 }
 
 export type CameraCountAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   creatorUserId?: true
@@ -238,6 +250,8 @@ export type CameraGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 export type CameraGroupByOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string
   familyId: string
   creatorUserId: string
@@ -282,6 +296,8 @@ export type CameraWhereInput = {
   AND?: Prisma.CameraWhereInput | Prisma.CameraWhereInput[]
   OR?: Prisma.CameraWhereInput[]
   NOT?: Prisma.CameraWhereInput | Prisma.CameraWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Camera"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Camera"> | string | null
   id?: Prisma.UuidFilter<"Camera"> | string
   familyId?: Prisma.UuidFilter<"Camera"> | string
   creatorUserId?: Prisma.UuidFilter<"Camera"> | string
@@ -309,6 +325,8 @@ export type CameraWhereInput = {
 }
 
 export type CameraOrderByWithRelationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -338,9 +356,12 @@ export type CameraOrderByWithRelationInput = {
 export type CameraWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   registerDeviceId?: string
+  creatorUserId_clientRequestId?: Prisma.CameraCreatorUserIdClientRequestIdCompoundUniqueInput
   AND?: Prisma.CameraWhereInput | Prisma.CameraWhereInput[]
   OR?: Prisma.CameraWhereInput[]
   NOT?: Prisma.CameraWhereInput | Prisma.CameraWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Camera"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Camera"> | string | null
   familyId?: Prisma.UuidFilter<"Camera"> | string
   creatorUserId?: Prisma.UuidFilter<"Camera"> | string
   name?: Prisma.StringFilter<"Camera"> | string
@@ -363,9 +384,11 @@ export type CameraWhereUniqueInput = Prisma.AtLeast<{
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   fallEvents?: Prisma.FallEventListRelationFilter
   monitoredMembers?: Prisma.CameraMonitoredMemberListRelationFilter
-}, "id" | "registerDeviceId">
+}, "id" | "registerDeviceId" | "creatorUserId_clientRequestId">
 
 export type CameraOrderByWithAggregationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -395,6 +418,8 @@ export type CameraScalarWhereWithAggregatesInput = {
   AND?: Prisma.CameraScalarWhereWithAggregatesInput | Prisma.CameraScalarWhereWithAggregatesInput[]
   OR?: Prisma.CameraScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CameraScalarWhereWithAggregatesInput | Prisma.CameraScalarWhereWithAggregatesInput[]
+  clientRequestId?: Prisma.UuidNullableWithAggregatesFilter<"Camera"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Camera"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Camera"> | string
   familyId?: Prisma.UuidWithAggregatesFilter<"Camera"> | string
   creatorUserId?: Prisma.UuidWithAggregatesFilter<"Camera"> | string
@@ -418,6 +443,8 @@ export type CameraScalarWhereWithAggregatesInput = {
 }
 
 export type CameraCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   locationLabel?: string | null
@@ -443,6 +470,8 @@ export type CameraCreateInput = {
 }
 
 export type CameraUncheckedCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -468,6 +497,8 @@ export type CameraUncheckedCreateInput = {
 }
 
 export type CameraUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -493,6 +524,8 @@ export type CameraUpdateInput = {
 }
 
 export type CameraUncheckedUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -518,6 +551,8 @@ export type CameraUncheckedUpdateInput = {
 }
 
 export type CameraCreateManyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -541,6 +576,8 @@ export type CameraCreateManyInput = {
 }
 
 export type CameraUpdateManyMutationInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -562,6 +599,8 @@ export type CameraUpdateManyMutationInput = {
 }
 
 export type CameraUncheckedUpdateManyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -584,7 +623,14 @@ export type CameraUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type CameraCreatorUserIdClientRequestIdCompoundUniqueInput = {
+  creatorUserId: string
+  clientRequestId: string
+}
+
 export type CameraCountOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -608,6 +654,8 @@ export type CameraCountOrderByAggregateInput = {
 }
 
 export type CameraMaxOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -631,6 +679,8 @@ export type CameraMaxOrderByAggregateInput = {
 }
 
 export type CameraMinOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   creatorUserId?: Prisma.SortOrder
@@ -792,6 +842,8 @@ export type CameraUncheckedUpdateManyWithoutCreatorNestedInput = {
 }
 
 export type CameraCreateWithoutMonitoredMembersInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   locationLabel?: string | null
@@ -816,6 +868,8 @@ export type CameraCreateWithoutMonitoredMembersInput = {
 }
 
 export type CameraUncheckedCreateWithoutMonitoredMembersInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -856,6 +910,8 @@ export type CameraUpdateToOneWithWhereWithoutMonitoredMembersInput = {
 }
 
 export type CameraUpdateWithoutMonitoredMembersInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -880,6 +936,8 @@ export type CameraUpdateWithoutMonitoredMembersInput = {
 }
 
 export type CameraUncheckedUpdateWithoutMonitoredMembersInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -904,6 +962,8 @@ export type CameraUncheckedUpdateWithoutMonitoredMembersInput = {
 }
 
 export type CameraCreateWithoutFallEventsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   locationLabel?: string | null
@@ -928,6 +988,8 @@ export type CameraCreateWithoutFallEventsInput = {
 }
 
 export type CameraUncheckedCreateWithoutFallEventsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   creatorUserId: string
@@ -968,6 +1030,8 @@ export type CameraUpdateToOneWithWhereWithoutFallEventsInput = {
 }
 
 export type CameraUpdateWithoutFallEventsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -992,6 +1056,8 @@ export type CameraUpdateWithoutFallEventsInput = {
 }
 
 export type CameraUncheckedUpdateWithoutFallEventsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1016,6 +1082,8 @@ export type CameraUncheckedUpdateWithoutFallEventsInput = {
 }
 
 export type CameraCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   locationLabel?: string | null
@@ -1040,6 +1108,8 @@ export type CameraCreateWithoutFamilyInput = {
 }
 
 export type CameraUncheckedCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   creatorUserId: string
   name: string
@@ -1093,6 +1163,8 @@ export type CameraScalarWhereInput = {
   AND?: Prisma.CameraScalarWhereInput | Prisma.CameraScalarWhereInput[]
   OR?: Prisma.CameraScalarWhereInput[]
   NOT?: Prisma.CameraScalarWhereInput | Prisma.CameraScalarWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Camera"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Camera"> | string | null
   id?: Prisma.UuidFilter<"Camera"> | string
   familyId?: Prisma.UuidFilter<"Camera"> | string
   creatorUserId?: Prisma.UuidFilter<"Camera"> | string
@@ -1116,6 +1188,8 @@ export type CameraScalarWhereInput = {
 }
 
 export type CameraCreateWithoutCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   locationLabel?: string | null
@@ -1140,6 +1214,8 @@ export type CameraCreateWithoutCreatorInput = {
 }
 
 export type CameraUncheckedCreateWithoutCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   name: string
@@ -1190,6 +1266,8 @@ export type CameraUpdateManyWithWhereWithoutCreatorInput = {
 }
 
 export type CameraCreateManyFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   creatorUserId: string
   name: string
@@ -1212,6 +1290,8 @@ export type CameraCreateManyFamilyInput = {
 }
 
 export type CameraUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1236,6 +1316,8 @@ export type CameraUpdateWithoutFamilyInput = {
 }
 
 export type CameraUncheckedUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1260,6 +1342,8 @@ export type CameraUncheckedUpdateWithoutFamilyInput = {
 }
 
 export type CameraUncheckedUpdateManyWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   creatorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1282,6 +1366,8 @@ export type CameraUncheckedUpdateManyWithoutFamilyInput = {
 }
 
 export type CameraCreateManyCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   name: string
@@ -1304,6 +1390,8 @@ export type CameraCreateManyCreatorInput = {
 }
 
 export type CameraUpdateWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   locationLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1328,6 +1416,8 @@ export type CameraUpdateWithoutCreatorInput = {
 }
 
 export type CameraUncheckedUpdateWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1352,6 +1442,8 @@ export type CameraUncheckedUpdateWithoutCreatorInput = {
 }
 
 export type CameraUncheckedUpdateManyWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1414,6 +1506,8 @@ export type CameraCountOutputTypeCountMonitoredMembersArgs<ExtArgs extends runti
 
 
 export type CameraSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1442,6 +1536,8 @@ export type CameraSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 }, ExtArgs["result"]["camera"]>
 
 export type CameraSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1467,6 +1563,8 @@ export type CameraSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 }, ExtArgs["result"]["camera"]>
 
 export type CameraSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1492,6 +1590,8 @@ export type CameraSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 }, ExtArgs["result"]["camera"]>
 
 export type CameraSelectScalar = {
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   creatorUserId?: boolean
@@ -1514,7 +1614,7 @@ export type CameraSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CameraOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "creatorUserId" | "name" | "locationLabel" | "connectionUrl" | "fallDetectionEnabled" | "familyAlertsEnabled" | "status" | "lastOnlineAt" | "vendor" | "registerDeviceId" | "serialNumber" | "model" | "connectionStatus" | "pairingExpiresAt" | "gatewayUsername" | "gatewaySecret" | "createdAt" | "updatedAt", ExtArgs["result"]["camera"]>
+export type CameraOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"clientRequestId" | "requestFingerprint" | "id" | "familyId" | "creatorUserId" | "name" | "locationLabel" | "connectionUrl" | "fallDetectionEnabled" | "familyAlertsEnabled" | "status" | "lastOnlineAt" | "vendor" | "registerDeviceId" | "serialNumber" | "model" | "connectionStatus" | "pairingExpiresAt" | "gatewayUsername" | "gatewaySecret" | "createdAt" | "updatedAt", ExtArgs["result"]["camera"]>
 export type CameraInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -1540,6 +1640,8 @@ export type $CameraPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     monitoredMembers: Prisma.$CameraMonitoredMemberPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    clientRequestId: string | null
+    requestFingerprint: string | null
     id: string
     familyId: string
     creatorUserId: string
@@ -1661,8 +1763,8 @@ export interface CameraDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    * // Get first 10 Cameras
    * const cameras = await prisma.camera.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const cameraWithIdOnly = await prisma.camera.findMany({ select: { id: true } })
+   * // Only select the `clientRequestId`
+   * const cameraWithClientRequestIdOnly = await prisma.camera.findMany({ select: { clientRequestId: true } })
    * 
    */
   findMany<T extends CameraFindManyArgs>(args?: Prisma.SelectSubset<T, CameraFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CameraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1706,9 +1808,9 @@ export interface CameraDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    *   ]
    * })
    * 
-   * // Create many Cameras and only return the `id`
-   * const cameraWithIdOnly = await prisma.camera.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Cameras and only return the `clientRequestId`
+   * const cameraWithClientRequestIdOnly = await prisma.camera.createManyAndReturn({
+   *   select: { clientRequestId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1797,9 +1899,9 @@ export interface CameraDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    *   ]
    * })
    * 
-   * // Update zero or more Cameras and only return the `id`
-   * const cameraWithIdOnly = await prisma.camera.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Cameras and only return the `clientRequestId`
+   * const cameraWithClientRequestIdOnly = await prisma.camera.updateManyAndReturn({
+   *   select: { clientRequestId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2005,6 +2107,8 @@ export interface Prisma__CameraClient<T, Null = never, ExtArgs extends runtime.T
  * Fields of the Camera model
  */
 export interface CameraFieldRefs {
+  readonly clientRequestId: Prisma.FieldRef<"Camera", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Camera", 'String'>
   readonly id: Prisma.FieldRef<"Camera", 'String'>
   readonly familyId: Prisma.FieldRef<"Camera", 'String'>
   readonly creatorUserId: Prisma.FieldRef<"Camera", 'String'>

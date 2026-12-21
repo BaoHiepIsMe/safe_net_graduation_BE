@@ -101,13 +101,9 @@ export class LocationsService {
 
     const location = this.mapLocation(result.history);
     if (result.currentUpdated) {
-      await this.geofenceEvaluation.evaluateCommittedLocation({
-        id: location.id,
-        userId,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        recordedAt: location.recordedAt,
-      });
+      await this.geofenceEvaluation.publishCommittedTransitions(
+        result.geofenceTransitions ?? [],
+      );
       this.emitLiveLocation(userId, location, result.recipientUserIds);
     }
 
@@ -153,15 +149,9 @@ export class LocationsService {
       );
     }
 
-    for (const point of result.acceptedForGeofence) {
-      await this.geofenceEvaluation.evaluateCommittedLocation({
-        id: point.id,
-        userId,
-        latitude: Number(point.latitude),
-        longitude: Number(point.longitude),
-        recordedAt: point.recordedAt,
-      });
-    }
+    await this.geofenceEvaluation.publishCommittedTransitions(
+      result.geofenceTransitions ?? [],
+    );
 
     const latest = result.latestHistory
       ? this.mapLocation(result.latestHistory)

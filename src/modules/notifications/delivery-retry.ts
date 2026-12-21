@@ -33,14 +33,16 @@ export async function claimDueDeliveries(
   db: Db,
   now: Date,
   limit: number,
+  leaseToken: string,
 ): Promise<string[]> {
   const leaseUntil = new Date(now.getTime() + NOTIFICATION_RETRY_LEASE_MS);
   const rows = await db.$queryRaw<Array<{ id: string }>>`
     UPDATE "public"."notification_deliveries" AS d
-    SET "next_attempt_at" = ${leaseUntil}, "updated_at" = ${now}
+    SET "lease_until" = ${leaseUntil}, "lease_token" = ${leaseToken}::uuid, "updated_at" = ${now}
     WHERE d."id" IN (
       SELECT "id" FROM "public"."notification_deliveries"
       WHERE "status" = 'pending' AND "next_attempt_at" <= ${now}
+        AND ("lease_until" IS NULL OR "lease_until" <= ${now})
       ORDER BY "next_attempt_at"
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED

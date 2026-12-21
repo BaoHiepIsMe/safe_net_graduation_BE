@@ -48,7 +48,7 @@ export const safeSosSelect = {
   sourceDevice: { select: { id: true, deviceName: true } },
   handler: { select: { id: true, fullName: true, avatarUrl: true } },
   recipients: { select: { recipientUserId: true } },
-} as const;
+} as const satisfies Prisma.SosEventSelect;
 
 /**
  * A recipient keeps access to an incident only while they still share an

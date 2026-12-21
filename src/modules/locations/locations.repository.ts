@@ -1,3 +1,4 @@
+import { GeofencesRepository } from '../geofences/geofences.repository';
 import {
   requestFingerprint,
   verifyFingerprint,
@@ -83,7 +84,10 @@ export interface FamilyCurrentLocationRow {
 
 @Injectable()
 export class LocationsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly geofences: GeofencesRepository,
+  ) {}
 
   private locationKey(point: IngestLocationDto) {
     if (!point.clientLocationId) return {};
@@ -149,6 +153,7 @@ export class LocationsRepository {
               return {
                 outcome: 'stored' as const,
                 history: existing,
+                geofenceTransitions: [],
                 currentUpdated: false,
                 recipientUserIds: [],
               };
@@ -235,9 +240,23 @@ export class LocationsRepository {
               ? await this.resolveLiveLocationRecipients(tx, userId)
               : [];
 
+          const geofenceTransitions =
+            projection.length > 0
+              ? await this.geofences.evaluateCommittedLocation(
+                  {
+                    id: history.id,
+                    userId,
+                    latitude: Number(history.latitude),
+                    longitude: Number(history.longitude),
+                    recordedAt: history.recordedAt,
+                  },
+                  tx,
+                )
+              : [];
           return {
             outcome: 'stored' as const,
             history,
+            geofenceTransitions,
             currentUpdated: projection.length > 0,
             recipientUserIds,
           };
@@ -309,6 +328,7 @@ export class LocationsRepository {
             return {
               outcome: 'stored' as const,
               storedCount: 0,
+              geofenceTransitions: [],
               latestHistory: null,
               acceptedForGeofence: [],
               currentUpdated: false,
@@ -417,8 +437,24 @@ export class LocationsRepository {
               ? await this.resolveLiveLocationRecipients(tx, userId)
               : [];
 
+          const geofenceTransitions = [];
+          for (const point of acceptedForGeofence) {
+            geofenceTransitions.push(
+              ...(await this.geofences.evaluateCommittedLocation(
+                {
+                  id: point.id,
+                  userId,
+                  latitude: Number(point.latitude),
+                  longitude: Number(point.longitude),
+                  recordedAt: point.recordedAt,
+                },
+                tx,
+              )),
+            );
+          }
           return {
             outcome: 'stored' as const,
+            geofenceTransitions,
             storedCount: storedRows.length,
             latestHistory: latestAcceptable ?? storedRows.at(-1) ?? null,
             acceptedForGeofence,

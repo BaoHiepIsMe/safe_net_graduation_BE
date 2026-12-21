@@ -175,9 +175,12 @@ describe('SignalLossSchedulerService', () => {
 describe('listSignalLossCandidates query', () => {
   function queryText() {
     const queryRaw = jest.fn().mockResolvedValue([]);
-    const repository = new LocationsRepository({
-      $queryRaw: queryRaw,
-    } as unknown as PrismaService);
+    const repository = new LocationsRepository(
+      {
+        $queryRaw: queryRaw,
+      } as unknown as PrismaService,
+      { evaluateCommittedLocation: () => Promise.resolve([]) } as any,
+    );
     void repository.listSignalLossCandidates(NOW, 50);
     const sql = queryRaw.mock.calls[0][0] as {
       sql: string;

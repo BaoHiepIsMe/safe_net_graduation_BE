@@ -6,6 +6,11 @@ export default () => ({
   apiPrefix: process.env.API_PREFIX || 'api/v1',
   database: {
     url: process.env.DATABASE_URL || '',
+    poolMax: parseInt(process.env.DATABASE_POOL_MAX || '5', 10),
+    transactionMaxWaitMs: parseInt(
+      process.env.DATABASE_TRANSACTION_MAX_WAIT_MS || '10000',
+      10,
+    ),
   },
   corsOrigins: (process.env.CORS_ORIGINS || process.env.CORS_ORIGIN || '')
     .split(',')

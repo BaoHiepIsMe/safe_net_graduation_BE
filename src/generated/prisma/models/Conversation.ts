@@ -25,6 +25,8 @@ export type AggregateConversation = {
 }
 
 export type ConversationMinAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyId: string | null
   title: string | null
@@ -36,6 +38,8 @@ export type ConversationMinAggregateOutputType = {
 }
 
 export type ConversationMaxAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   familyId: string | null
   title: string | null
@@ -47,6 +51,8 @@ export type ConversationMaxAggregateOutputType = {
 }
 
 export type ConversationCountAggregateOutputType = {
+  clientRequestId: number
+  requestFingerprint: number
   id: number
   familyId: number
   title: number
@@ -60,6 +66,8 @@ export type ConversationCountAggregateOutputType = {
 
 
 export type ConversationMinAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   title?: true
@@ -71,6 +79,8 @@ export type ConversationMinAggregateInputType = {
 }
 
 export type ConversationMaxAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   title?: true
@@ -82,6 +92,8 @@ export type ConversationMaxAggregateInputType = {
 }
 
 export type ConversationCountAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   familyId?: true
   title?: true
@@ -166,6 +178,8 @@ export type ConversationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type ConversationGroupByOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string
   familyId: string
   title: string | null
@@ -198,6 +212,8 @@ export type ConversationWhereInput = {
   AND?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   OR?: Prisma.ConversationWhereInput[]
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Conversation"> | string | null
   id?: Prisma.UuidFilter<"Conversation"> | string
   familyId?: Prisma.UuidFilter<"Conversation"> | string
   title?: Prisma.StringNullableFilter<"Conversation"> | string | null
@@ -215,6 +231,8 @@ export type ConversationWhereInput = {
 }
 
 export type ConversationOrderByWithRelationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -234,9 +252,12 @@ export type ConversationOrderByWithRelationInput = {
 export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   familyId_directKey?: Prisma.ConversationFamilyIdDirectKeyCompoundUniqueInput
+  creatorUserId_clientRequestId?: Prisma.ConversationCreatorUserIdClientRequestIdCompoundUniqueInput
   AND?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   OR?: Prisma.ConversationWhereInput[]
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Conversation"> | string | null
   familyId?: Prisma.UuidFilter<"Conversation"> | string
   title?: Prisma.StringNullableFilter<"Conversation"> | string | null
   creatorUserId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
@@ -250,9 +271,11 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   calls?: Prisma.CallLogListRelationFilter
   pins?: Prisma.ConversationMessagePinListRelationFilter
   creator?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
-}, "id" | "familyId_directKey">
+}, "id" | "familyId_directKey" | "creatorUserId_clientRequestId">
 
 export type ConversationOrderByWithAggregationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -270,6 +293,8 @@ export type ConversationScalarWhereWithAggregatesInput = {
   AND?: Prisma.ConversationScalarWhereWithAggregatesInput | Prisma.ConversationScalarWhereWithAggregatesInput[]
   OR?: Prisma.ConversationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ConversationScalarWhereWithAggregatesInput | Prisma.ConversationScalarWhereWithAggregatesInput[]
+  clientRequestId?: Prisma.UuidNullableWithAggregatesFilter<"Conversation"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   familyId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   title?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
@@ -281,6 +306,8 @@ export type ConversationScalarWhereWithAggregatesInput = {
 }
 
 export type ConversationCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -296,6 +323,8 @@ export type ConversationCreateInput = {
 }
 
 export type ConversationUncheckedCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -311,6 +340,8 @@ export type ConversationUncheckedCreateInput = {
 }
 
 export type ConversationUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -326,6 +357,8 @@ export type ConversationUpdateInput = {
 }
 
 export type ConversationUncheckedUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -341,6 +374,8 @@ export type ConversationUncheckedUpdateInput = {
 }
 
 export type ConversationCreateManyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -352,6 +387,8 @@ export type ConversationCreateManyInput = {
 }
 
 export type ConversationUpdateManyMutationInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -361,6 +398,8 @@ export type ConversationUpdateManyMutationInput = {
 }
 
 export type ConversationUncheckedUpdateManyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -381,7 +420,14 @@ export type ConversationFamilyIdDirectKeyCompoundUniqueInput = {
   directKey: string
 }
 
+export type ConversationCreatorUserIdClientRequestIdCompoundUniqueInput = {
+  creatorUserId: string
+  clientRequestId: string
+}
+
 export type ConversationCountOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -393,6 +439,8 @@ export type ConversationCountOrderByAggregateInput = {
 }
 
 export type ConversationMaxOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -404,6 +452,8 @@ export type ConversationMaxOrderByAggregateInput = {
 }
 
 export type ConversationMinOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -565,6 +615,8 @@ export type ConversationUncheckedUpdateManyWithoutCreatorNestedInput = {
 }
 
 export type ConversationCreateWithoutCallsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -579,6 +631,8 @@ export type ConversationCreateWithoutCallsInput = {
 }
 
 export type ConversationUncheckedCreateWithoutCallsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -609,6 +663,8 @@ export type ConversationUpdateToOneWithWhereWithoutCallsInput = {
 }
 
 export type ConversationUpdateWithoutCallsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -623,6 +679,8 @@ export type ConversationUpdateWithoutCallsInput = {
 }
 
 export type ConversationUncheckedUpdateWithoutCallsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -637,6 +695,8 @@ export type ConversationUncheckedUpdateWithoutCallsInput = {
 }
 
 export type ConversationCreateWithoutMembersInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -651,6 +711,8 @@ export type ConversationCreateWithoutMembersInput = {
 }
 
 export type ConversationUncheckedCreateWithoutMembersInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -681,6 +743,8 @@ export type ConversationUpdateToOneWithWhereWithoutMembersInput = {
 }
 
 export type ConversationUpdateWithoutMembersInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -695,6 +759,8 @@ export type ConversationUpdateWithoutMembersInput = {
 }
 
 export type ConversationUncheckedUpdateWithoutMembersInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -709,6 +775,8 @@ export type ConversationUncheckedUpdateWithoutMembersInput = {
 }
 
 export type ConversationCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -723,6 +791,8 @@ export type ConversationCreateWithoutFamilyInput = {
 }
 
 export type ConversationUncheckedCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   creatorUserId?: string | null
@@ -766,6 +836,8 @@ export type ConversationScalarWhereInput = {
   AND?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
   OR?: Prisma.ConversationScalarWhereInput[]
   NOT?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Conversation"> | string | null
   id?: Prisma.UuidFilter<"Conversation"> | string
   familyId?: Prisma.UuidFilter<"Conversation"> | string
   title?: Prisma.StringNullableFilter<"Conversation"> | string | null
@@ -777,6 +849,8 @@ export type ConversationScalarWhereInput = {
 }
 
 export type ConversationCreateWithoutMessagesInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -791,6 +865,8 @@ export type ConversationCreateWithoutMessagesInput = {
 }
 
 export type ConversationUncheckedCreateWithoutMessagesInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -821,6 +897,8 @@ export type ConversationUpdateToOneWithWhereWithoutMessagesInput = {
 }
 
 export type ConversationUpdateWithoutMessagesInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -835,6 +913,8 @@ export type ConversationUpdateWithoutMessagesInput = {
 }
 
 export type ConversationUncheckedUpdateWithoutMessagesInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -849,6 +929,8 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
 }
 
 export type ConversationCreateWithoutPinsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -863,6 +945,8 @@ export type ConversationCreateWithoutPinsInput = {
 }
 
 export type ConversationUncheckedCreateWithoutPinsInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -893,6 +977,8 @@ export type ConversationUpdateToOneWithWhereWithoutPinsInput = {
 }
 
 export type ConversationUpdateWithoutPinsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -907,6 +993,8 @@ export type ConversationUpdateWithoutPinsInput = {
 }
 
 export type ConversationUncheckedUpdateWithoutPinsInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -921,6 +1009,8 @@ export type ConversationUncheckedUpdateWithoutPinsInput = {
 }
 
 export type ConversationCreateWithoutCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   type?: string
@@ -935,6 +1025,8 @@ export type ConversationCreateWithoutCreatorInput = {
 }
 
 export type ConversationUncheckedCreateWithoutCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -975,6 +1067,8 @@ export type ConversationUpdateManyWithWhereWithoutCreatorInput = {
 }
 
 export type ConversationCreateManyFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   title?: string | null
   creatorUserId?: string | null
@@ -985,6 +1079,8 @@ export type ConversationCreateManyFamilyInput = {
 }
 
 export type ConversationUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -999,6 +1095,8 @@ export type ConversationUpdateWithoutFamilyInput = {
 }
 
 export type ConversationUncheckedUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1013,6 +1111,8 @@ export type ConversationUncheckedUpdateWithoutFamilyInput = {
 }
 
 export type ConversationUncheckedUpdateManyWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1023,6 +1123,8 @@ export type ConversationUncheckedUpdateManyWithoutFamilyInput = {
 }
 
 export type ConversationCreateManyCreatorInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   familyId: string
   title?: string | null
@@ -1033,6 +1135,8 @@ export type ConversationCreateManyCreatorInput = {
 }
 
 export type ConversationUpdateWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1047,6 +1151,8 @@ export type ConversationUpdateWithoutCreatorInput = {
 }
 
 export type ConversationUncheckedUpdateWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1061,6 +1167,8 @@ export type ConversationUncheckedUpdateWithoutCreatorInput = {
 }
 
 export type ConversationUncheckedUpdateManyWithoutCreatorInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1129,6 +1237,8 @@ export type ConversationCountOutputTypeCountPinsArgs<ExtArgs extends runtime.Typ
 
 
 export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   title?: boolean
@@ -1147,6 +1257,8 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   title?: boolean
@@ -1160,6 +1272,8 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   title?: boolean
@@ -1173,6 +1287,8 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   familyId?: boolean
   title?: boolean
@@ -1183,7 +1299,7 @@ export type ConversationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "title" | "creatorUserId" | "type" | "directKey" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"clientRequestId" | "requestFingerprint" | "id" | "familyId" | "title" | "creatorUserId" | "type" | "directKey" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | Prisma.Conversation$membersArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
@@ -1213,6 +1329,8 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     creator: Prisma.$ProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    clientRequestId: string | null
+    requestFingerprint: string | null
     id: string
     familyId: string
     title: string | null
@@ -1304,8 +1422,8 @@ export interface ConversationDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 Conversations
    * const conversations = await prisma.conversation.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const conversationWithIdOnly = await prisma.conversation.findMany({ select: { id: true } })
+   * // Only select the `clientRequestId`
+   * const conversationWithClientRequestIdOnly = await prisma.conversation.findMany({ select: { clientRequestId: true } })
    * 
    */
   findMany<T extends ConversationFindManyArgs>(args?: Prisma.SelectSubset<T, ConversationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1349,9 +1467,9 @@ export interface ConversationDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many Conversations and only return the `id`
-   * const conversationWithIdOnly = await prisma.conversation.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Conversations and only return the `clientRequestId`
+   * const conversationWithClientRequestIdOnly = await prisma.conversation.createManyAndReturn({
+   *   select: { clientRequestId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1440,9 +1558,9 @@ export interface ConversationDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more Conversations and only return the `id`
-   * const conversationWithIdOnly = await prisma.conversation.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Conversations and only return the `clientRequestId`
+   * const conversationWithClientRequestIdOnly = await prisma.conversation.updateManyAndReturn({
+   *   select: { clientRequestId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1650,6 +1768,8 @@ export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends run
  * Fields of the Conversation model
  */
 export interface ConversationFieldRefs {
+  readonly clientRequestId: Prisma.FieldRef<"Conversation", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Conversation", 'String'>
   readonly id: Prisma.FieldRef<"Conversation", 'String'>
   readonly familyId: Prisma.FieldRef<"Conversation", 'String'>
   readonly title: Prisma.FieldRef<"Conversation", 'String'>

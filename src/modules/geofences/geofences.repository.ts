@@ -1,3 +1,8 @@
+import { serializableWrite } from '../../infrastructure/database/serializable-write';
+import {
+  requestFingerprint,
+  verifyFingerprint,
+} from '../../common/utils/request-fingerprint';
 import { Injectable } from '@nestjs/common';
 import {
   inAlertWindow,
@@ -70,40 +75,71 @@ export class GeofencesRepository {
     actorUserId: string,
     dto: CreateGeofenceDto,
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      const invalidMemberIds = await this.findInvalidMemberIds(
-        tx,
-        familyId,
-        dto.members.map((item) => item.memberId),
-      );
-      if (invalidMemberIds.length > 0) {
-        return { outcome: 'invalid_members' as const, invalidMemberIds };
-      }
-      const geofence = await tx.geofence.create({
-        data: {
-          family_id: familyId,
-          created_by: actorUserId,
-          name: dto.name,
-          address: dto.address,
-          center_latitude: dto.centerLatitude,
-          center_longitude: dto.centerLongitude,
-          radius_meters: dto.radiusMeters,
-          icon: dto.icon,
-          ...scheduleData(dto.alertSchedule),
-          alerts_enabled: dto.alertsEnabled,
-          GeofenceMember: {
-            create: dto.members.map((item) => ({
-              family_id: familyId,
-              member_id: item.memberId,
-              notify_on_enter: item.notifyOnEnter,
-              notify_on_exit: item.notifyOnExit,
-            })),
-          },
-        },
-        select: geofenceSelect,
-      });
-      return { outcome: 'created' as const, geofence };
+    const fingerprint = requestFingerprint({
+      familyId,
+      ...dto,
+      members: [...dto.members].sort((a, b) =>
+        a.memberId.localeCompare(b.memberId),
+      ),
     });
+    return serializableWrite(
+      this.prisma,
+      async (tx) => {
+        if (dto.clientRequestId) {
+          await tx.$queryRaw(
+            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`zone-create:${actorUserId}:${dto.clientRequestId}`}, 0))`,
+          );
+          const existing = await tx.geofence.findUnique({
+            where: {
+              created_by_clientRequestId: {
+                created_by: actorUserId,
+                clientRequestId: dto.clientRequestId,
+              },
+            },
+            select: { ...geofenceSelect, requestFingerprint: true },
+          });
+          if (existing) {
+            verifyFingerprint(existing.requestFingerprint, fingerprint);
+            return { outcome: 'created' as const, geofence: existing };
+          }
+        }
+        const invalidMemberIds = await this.findInvalidMemberIds(
+          tx,
+          familyId,
+          dto.members.map((item) => item.memberId),
+        );
+        if (invalidMemberIds.length > 0) {
+          return { outcome: 'invalid_members' as const, invalidMemberIds };
+        }
+        const geofence = await tx.geofence.create({
+          data: {
+            family_id: familyId,
+            created_by: actorUserId,
+            clientRequestId: dto.clientRequestId,
+            requestFingerprint: dto.clientRequestId ? fingerprint : null,
+            name: dto.name,
+            address: dto.address,
+            center_latitude: dto.centerLatitude,
+            center_longitude: dto.centerLongitude,
+            radius_meters: dto.radiusMeters,
+            icon: dto.icon,
+            ...scheduleData(dto.alertSchedule),
+            alerts_enabled: dto.alertsEnabled,
+            GeofenceMember: {
+              create: dto.members.map((item) => ({
+                family_id: familyId,
+                member_id: item.memberId,
+                notify_on_enter: item.notifyOnEnter,
+                notify_on_exit: item.notifyOnExit,
+              })),
+            },
+          },
+          select: geofenceSelect,
+        });
+        return { outcome: 'created' as const, geofence };
+      },
+      true,
+    );
   }
 
   /**
@@ -278,160 +314,180 @@ export class GeofencesRepository {
     return { rows: events, totals: { entered, exited } };
   }
 
-  evaluateCommittedLocation(location: CommittedLocationForGeofences) {
-    return this.withTransactionRetry(() =>
-      this.prisma.$transaction(
-        async (tx) => {
-          const assignments = await tx.geofenceMember.findMany({
-            where: {
-              FamilyMember: {
-                userId: location.userId,
-                status: 'accepted',
-                family: { status: 'active' },
-              },
-              Geofence: { is_active: true, Family: { status: 'active' } },
-            },
-            select: {
-              family_id: true,
-              member_id: true,
-              notify_on_enter: true,
-              notify_on_exit: true,
-              Geofence: {
-                select: {
-                  id: true,
-                  name: true,
-                  ...scheduleSelect,
-                  center_latitude: true,
-                  center_longitude: true,
-                  radius_meters: true,
-                },
-              },
-            },
-            orderBy: [{ geofence_id: 'asc' }, { member_id: 'asc' }],
-          });
-
-          const transitions: Array<{
-            id: string;
-            familyId: string;
-            geofenceId: string;
-            geofenceName: string;
-            memberId: string;
-            eventType: 'enter' | 'exit';
-            latitude: number;
-            longitude: number;
-            occurredAt: Date;
-            recipientUserIds: string[];
-          }> = [];
-
-          for (const assignment of assignments) {
-            const lockKey = `${assignment.Geofence.id}:${assignment.member_id}`;
-            await tx.$executeRaw(
-              Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
-            );
-            const state = await tx.geofenceState.findUnique({
-              where: {
-                geofence_id_member_id: {
-                  geofence_id: assignment.Geofence.id,
-                  member_id: assignment.member_id,
-                },
-              },
-            });
-            const isInside = isPointInsideCircularGeofence(
-              location.latitude,
-              location.longitude,
-              Number(assignment.Geofence.center_latitude),
-              Number(assignment.Geofence.center_longitude),
-              assignment.Geofence.radius_meters,
-            );
-            const decision = decideGeofenceTransition(
-              state
-                ? {
-                    isInside: state.is_inside,
-                    lastLocationId: state.last_location_id,
-                    lastRecordedAt: state.last_recorded_at,
-                  }
-                : null,
-              isInside,
-              location.id,
-              location.recordedAt,
-            );
-            if (decision === 'stale') continue;
-
-            if (!state) {
-              await tx.geofenceState.create({
-                data: {
-                  family_id: assignment.family_id,
-                  geofence_id: assignment.Geofence.id,
-                  member_id: assignment.member_id,
-                  is_inside: isInside,
-                  last_location_id: location.id,
-                  last_recorded_at: location.recordedAt,
-                },
-              });
-              continue;
-            }
-
-            await tx.geofenceState.update({
-              where: { id: state.id },
-              data: {
-                is_inside: isInside,
-                last_location_id: location.id,
-                last_recorded_at: location.recordedAt,
-                updated_at: new Date(),
-              },
-            });
-            if (decision === 'inside' || decision === 'outside') continue;
-
-            const eventType =
-              decision === 'enter' ? ('enter' as const) : ('exit' as const);
-            const event = await tx.geofenceEvent.create({
-              data: {
-                family_id: assignment.family_id,
-                geofence_id: assignment.Geofence.id,
-                member_id: assignment.member_id,
-                location_id: location.id,
-                event_type: eventType,
-                latitude: location.latitude,
-                longitude: location.longitude,
-                detected_at: location.recordedAt,
-              },
-              select: { id: true, detected_at: true },
-            });
-
-            const deliveryEnabled =
-              inAlertWindow(assignment.Geofence, location.recordedAt) &&
-              (isInside
-                ? assignment.notify_on_enter
-                : assignment.notify_on_exit);
-            const recipientUserIds = deliveryEnabled
-              ? await findCareManagerUserIds(
-                  tx,
-                  assignment.family_id,
-                  {
-                    memberId: assignment.member_id,
-                    userId: location.userId,
-                  },
-                  { alertsOnly: true },
-                )
-              : [];
-            transitions.push({
-              id: event.id,
-              familyId: assignment.family_id,
-              geofenceId: assignment.Geofence.id,
-              geofenceName: assignment.Geofence.name,
-              memberId: assignment.member_id,
-              eventType,
-              latitude: location.latitude,
-              longitude: location.longitude,
-              occurredAt: event.detected_at,
-              recipientUserIds,
-            });
-          }
-          return transitions;
+  evaluateCommittedLocation(
+    location: CommittedLocationForGeofences,
+    transaction?: Prisma.TransactionClient,
+  ) {
+    const work = async (tx: Prisma.TransactionClient) => {
+      const assignments = await tx.geofenceMember.findMany({
+        where: {
+          FamilyMember: {
+            userId: location.userId,
+            status: 'accepted',
+            family: { status: 'active' },
+          },
+          Geofence: { is_active: true, Family: { status: 'active' } },
         },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-      ),
-    );
+        select: {
+          family_id: true,
+          member_id: true,
+          notify_on_enter: true,
+          notify_on_exit: true,
+          Geofence: {
+            select: {
+              id: true,
+              name: true,
+              ...scheduleSelect,
+              center_latitude: true,
+              center_longitude: true,
+              radius_meters: true,
+            },
+          },
+        },
+        orderBy: [{ geofence_id: 'asc' }, { member_id: 'asc' }],
+      });
+
+      const transitions: Array<{
+        id: string;
+        familyId: string;
+        geofenceId: string;
+        geofenceName: string;
+        memberId: string;
+        eventType: 'enter' | 'exit';
+        latitude: number;
+        longitude: number;
+        occurredAt: Date;
+        recipientUserIds: string[];
+      }> = [];
+
+      for (const assignment of assignments) {
+        const lockKey = `${assignment.Geofence.id}:${assignment.member_id}`;
+        await tx.$executeRaw(
+          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
+        );
+        const state = await tx.geofenceState.findUnique({
+          where: {
+            geofence_id_member_id: {
+              geofence_id: assignment.Geofence.id,
+              member_id: assignment.member_id,
+            },
+          },
+        });
+        const isInside = isPointInsideCircularGeofence(
+          location.latitude,
+          location.longitude,
+          Number(assignment.Geofence.center_latitude),
+          Number(assignment.Geofence.center_longitude),
+          assignment.Geofence.radius_meters,
+        );
+        const decision = decideGeofenceTransition(
+          state
+            ? {
+                isInside: state.is_inside,
+                lastLocationId: state.last_location_id,
+                lastRecordedAt: state.last_recorded_at,
+              }
+            : null,
+          isInside,
+          location.id,
+          location.recordedAt,
+        );
+        if (decision === 'stale') continue;
+
+        if (!state) {
+          await tx.geofenceState.create({
+            data: {
+              family_id: assignment.family_id,
+              geofence_id: assignment.Geofence.id,
+              member_id: assignment.member_id,
+              is_inside: isInside,
+              last_location_id: location.id,
+              last_recorded_at: location.recordedAt,
+            },
+          });
+          continue;
+        }
+
+        await tx.geofenceState.update({
+          where: { id: state.id },
+          data: {
+            is_inside: isInside,
+            last_location_id: location.id,
+            last_recorded_at: location.recordedAt,
+            updated_at: new Date(),
+          },
+        });
+        if (decision === 'inside' || decision === 'outside') continue;
+
+        const eventType =
+          decision === 'enter' ? ('enter' as const) : ('exit' as const);
+        const deliveryEnabled =
+          inAlertWindow(assignment.Geofence, location.recordedAt) &&
+          (isInside ? assignment.notify_on_enter : assignment.notify_on_exit);
+        const event = await tx.geofenceEvent.create({
+          data: {
+            notificationDueAt: deliveryEnabled ? new Date() : null,
+            family_id: assignment.family_id,
+            geofence_id: assignment.Geofence.id,
+            member_id: assignment.member_id,
+            location_id: location.id,
+            event_type: eventType,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            detected_at: location.recordedAt,
+          },
+          select: { id: true, detected_at: true },
+        });
+
+        const recipientUserIds = deliveryEnabled
+          ? await findCareManagerUserIds(
+              tx,
+              assignment.family_id,
+              {
+                memberId: assignment.member_id,
+                userId: location.userId,
+              },
+              { alertsOnly: true },
+            )
+          : [];
+        transitions.push({
+          id: event.id,
+          familyId: assignment.family_id,
+          geofenceId: assignment.Geofence.id,
+          geofenceName: assignment.Geofence.name,
+          memberId: assignment.member_id,
+          eventType,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          occurredAt: event.detected_at,
+          recipientUserIds,
+        });
+      }
+      return transitions;
+    };
+    return transaction
+      ? work(transaction)
+      : this.withTransactionRetry(() =>
+          this.prisma.$transaction(work, {
+            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+          }),
+        );
+  }
+
+  claimNotificationJobs() {
+    return this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      UPDATE public.geofence_events SET notification_due_at = now() + interval '2 minutes'
+      WHERE id IN (SELECT id FROM public.geofence_events WHERE notification_due_at <= now()
+        ORDER BY notification_due_at, id LIMIT 50 FOR UPDATE SKIP LOCKED)
+      RETURNING id
+    `);
+  }
+
+  completeNotificationJob(id: string) {
+    return this.prisma.geofenceEvent.updateMany({
+      where: { id, notificationDueAt: { not: null } },
+      data: { notificationDueAt: null },
+    });
   }
 
   private async findInvalidMemberIds(

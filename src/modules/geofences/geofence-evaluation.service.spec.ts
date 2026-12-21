@@ -31,7 +31,11 @@ describe('GeofenceEvaluationService', () => {
   };
 
   function setup() {
-    const repository = { evaluateCommittedLocation: jest.fn() };
+    const repository = {
+      evaluateCommittedLocation: jest.fn(),
+      completeNotificationJob: jest.fn().mockResolvedValue({ count: 1 }),
+      claimNotificationJobs: jest.fn().mockResolvedValue([]),
+    };
     const realtime = { emitToUser: jest.fn() };
     const notifications = {
       processGeofenceEvent: jest.fn().mockResolvedValue([]),

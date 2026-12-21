@@ -66,6 +66,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           path: request?.path,
           errorType:
             exception instanceof Error ? exception.name : 'UnknownError',
+          prismaCode:
+            (exception as { code?: unknown } | null)?.code ?? undefined,
+          prismaMeta:
+            (exception as { meta?: unknown } | null)?.meta ?? undefined,
+          reason: exception instanceof Error ? exception.message : undefined,
         }),
       );
     }

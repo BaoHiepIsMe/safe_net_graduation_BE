@@ -183,7 +183,8 @@ describe('NotificationsService.retryDueDeliveries', () => {
         Promise.resolve(stale[n.id.slice(2)] ?? null),
       ),
       markDeliveryStale: jest.fn().mockResolvedValue({ count: 1 }),
-      recordDeliveryAttempt: jest.fn().mockResolvedValue({}),
+      recordDeliveryAttempt: jest.fn().mockResolvedValue({ count: 1 }),
+      renewDeliveryLease: jest.fn().mockResolvedValue(true),
     };
     const firebase: any = {
       sendPushNotification: jest.fn().mockResolvedValue({ status: 'success' }),
@@ -205,14 +206,20 @@ describe('NotificationsService.retryDueDeliveries', () => {
     expect(firebase.sendPushNotification.mock.calls[0][0].collapseKey).toBe(
       'n-a',
     );
-    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith('a', {
-      status: 'sent',
-      errorCategory: undefined,
-      nextAttemptAt: undefined,
-    });
+    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(
+      'a',
+      {
+        status: 'sent',
+        errorCategory: undefined,
+        nextAttemptAt: undefined,
+      },
+      expect.any(String),
+      false,
+    );
     expect(repository.markDeliveryStale).toHaveBeenCalledWith(
       'b',
       'source_closed',
+      expect.any(String),
     );
   });
 

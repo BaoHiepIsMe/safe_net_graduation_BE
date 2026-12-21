@@ -10,6 +10,6 @@ import { GeofencesService } from './geofences.service';
   imports: [FamiliesModule, NotificationsModule],
   controllers: [GeofencesController],
   providers: [GeofencesService, GeofencesRepository, GeofenceEvaluationService],
-  exports: [GeofenceEvaluationService],
+  exports: [GeofenceEvaluationService, GeofencesRepository],
 })
 export class GeofencesModule {}

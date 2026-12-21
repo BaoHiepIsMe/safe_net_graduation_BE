@@ -25,6 +25,12 @@ const DEVICE = '99999999-9999-4999-8999-999999999999';
 const ZONE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 class InMemoryGeofencesRepository {
+  claimNotificationJobs() {
+    return Promise.resolve([]);
+  }
+  completeNotificationJob() {
+    return Promise.resolve({ count: 1 });
+  }
   memberStatus = 'accepted';
   globalSharing = true;
   memberSharing = true;
@@ -210,9 +216,10 @@ class InMemoryGeofencesRepository {
 }
 
 class InMemoryLocationsRepository {
+  constructor(private readonly geofences: InMemoryGeofencesRepository) {}
   index = 0;
   current: any = null;
-  ingest(userId: string, deviceId: string, dto: any) {
+  async ingest(userId: string, deviceId: string, dto: any) {
     if (userId !== MEMBER_USER || deviceId !== DEVICE)
       return Promise.resolve({ outcome: 'not_found' });
     const id = `cccccccc-cccc-4ccc-8ccc-ccccccccccc${this.index++}`;
@@ -236,6 +243,15 @@ class InMemoryLocationsRepository {
     return Promise.resolve({
       outcome: 'stored',
       history,
+      geofenceTransitions: currentUpdated
+        ? await this.geofences.evaluateCommittedLocation({
+            id: history.id,
+            userId,
+            latitude: dto.latitude,
+            longitude: dto.longitude,
+            recordedAt: dto.recordedAt,
+          })
+        : [],
       currentUpdated,
       recipientUserIds: [],
     });
@@ -257,7 +273,7 @@ class InMemoryLocationsRepository {
 describe('Phase 5 Geofences (e2e)', () => {
   let app: INestApplication<App>;
   const geofences = new InMemoryGeofencesRepository();
-  const locations = new InMemoryLocationsRepository();
+  const locations = new InMemoryLocationsRepository(geofences);
   const realtime = { emitToUser: jest.fn() };
   const notifications = {
     processGeofenceEvent: jest.fn().mockResolvedValue([]),

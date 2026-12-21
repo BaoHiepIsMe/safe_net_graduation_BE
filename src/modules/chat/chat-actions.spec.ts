@@ -1,4 +1,5 @@
 import { ChatRepository } from './chat.repository';
+import { ConflictError } from '../../common/errors/app.error';
 import type { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
   chatSearchQuerySchema,
@@ -146,9 +147,37 @@ describe('Chat actions', () => {
       },
     });
     expect(tx.message.create).toHaveBeenCalledTimes(1);
-    tx.conversationMember.updateMany.mockResolvedValue({ count: 0 });
+    tx.conversationMember.findFirst.mockResolvedValue(null);
     await expect(repo.leaveGroup(userId, chatId)).resolves.toBeNull();
     expect(tx.message.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('records the leave event while the sender is still authorized', async () => {
+    const { repo, tx } = fixture();
+    let active = true;
+    tx.conversationMember.updateMany.mockImplementation(() => {
+      active = false;
+      return Promise.resolve({ count: 1 });
+    });
+    tx.message.create.mockImplementation(({ data }) => {
+      if (!active)
+        throw new Error('Message sender is not currently authorized');
+      return data;
+    });
+
+    await expect(repo.leaveGroup(userId, chatId)).resolves.toMatchObject({
+      content: 'member_left',
+      senderUserId: userId,
+    });
+    expect(active).toBe(false);
+  });
+
+  it('aborts the transaction if the membership changes before deactivation', async () => {
+    const { repo, tx } = fixture();
+    tx.conversationMember.updateMany.mockResolvedValue({ count: 0 });
+    await expect(repo.leaveGroup(userId, chatId)).rejects.toBeInstanceOf(
+      ConflictError,
+    );
   });
 
   it('cannot leave a direct conversation with the group membership action', async () => {

@@ -38,6 +38,7 @@ export const geofenceParamSchema = z
 
 export const createGeofenceSchema = z
   .object({
+    clientRequestId: z.string().uuid().toLowerCase().optional(),
     name: z.string().trim().min(1).max(100),
     address: z.string().trim().max(500).nullable().optional(),
     centerLatitude: finite.min(-90).max(90),

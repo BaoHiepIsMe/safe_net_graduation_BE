@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { INestApplication, Logger } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { json, urlencoded } from 'express';
 
 import { AppModule } from './app.module';
@@ -9,14 +10,17 @@ import {
   applySecurityHeaders,
   shouldServeSwagger,
 } from './bootstrap/http-security';
+import { parseTrustProxy } from './bootstrap/trust-proxy';
 import { createCorsOptions } from './config/cors.config';
 import { ConfiguredSocketIoAdapter } from './infrastructure/realtime/configured-socket-io.adapter';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   const configService = app.get(ConfigService);
+  const trustProxy = parseTrustProxy(process.env.TRUST_PROXY);
+  if (trustProxy) app.set('trust proxy', trustProxy);
   const port = configService.get<number>('port') || 3000;
   const apiPrefix = configService.get<string>('apiPrefix') || 'api/v1';
   const corsOptions = createCorsOptions(

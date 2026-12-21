@@ -120,6 +120,27 @@ describe('CamerasRepository', () => {
     expect(data).not.toHaveProperty('fallDetectionEnabled');
   });
 
+  it('deactivates a camera without removing watched members needed to review old alerts', async () => {
+    const { tx, repository } = setup();
+    tx.camera.findFirst.mockResolvedValue({
+      id: CAMERA,
+      status: 'active',
+      vendor: 'dahua',
+      fallDetectionEnabled: true,
+      connectionStatus: 'online',
+      _count: { monitoredMembers: 2 },
+    });
+    await expect(
+      repository.deactivate(USER, FAMILY, CAMERA),
+    ).resolves.toMatchObject({ outcome: 'updated' });
+    expect(tx.camera.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'inactive' }),
+      }),
+    );
+    expect(tx.cameraMonitoredMember.deleteMany).not.toHaveBeenCalled();
+  });
+
   it('makes repeated deactivation idempotent', async () => {
     const { tx, repository } = setup();
     tx.camera.findFirst.mockResolvedValue({ id: CAMERA, status: 'inactive' });
@@ -175,6 +196,36 @@ describe('CamerasRepository', () => {
           createMany: { data: [{ memberId: MEMBER }] },
         },
       });
+    });
+
+    it('starts a new gateway camera with fall detection on', async () => {
+      const { tx, repository } = setup();
+      await repository.create(
+        USER,
+        FAMILY,
+        { name: 'Living room', vendor: 'dahua', memberIds: [MEMBER] },
+        pairing,
+      );
+      expect(tx.camera.create.mock.calls[0][0].data).toMatchObject({
+        fallDetectionEnabled: true,
+        vendor: 'dahua',
+      });
+    });
+
+    it('keeps fall detection off for a camera that cannot run it', async () => {
+      const { tx, repository } = setup();
+      await repository.create(USER, FAMILY, {
+        name: 'Stream only',
+        connectionUrl: secret,
+      });
+      await repository.create(USER, FAMILY, {
+        name: 'Not paired',
+        vendor: 'dahua',
+        memberIds: [MEMBER],
+      });
+      const calls = tx.camera.create.mock.calls;
+      expect(calls[0][0].data.fallDetectionEnabled).toBe(false);
+      expect(calls[1][0].data.fallDetectionEnabled).toBe(false);
     });
 
     it('refuses members that are not accepted in this family', async () => {

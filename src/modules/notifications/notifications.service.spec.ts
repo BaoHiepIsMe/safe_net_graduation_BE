@@ -30,8 +30,9 @@ describe('NotificationsService', () => {
       createFromReminderLog: jest.fn().mockResolvedValue([]),
       createFromMessage: jest.fn().mockResolvedValue([]),
       createFromCall: jest.fn().mockResolvedValue([]),
-      listPendingDeliveries: jest.fn().mockResolvedValue([]),
-      recordDeliveryAttempt: jest.fn().mockResolvedValue({}),
+      claimInitialDeliveries: jest.fn().mockResolvedValue([]),
+      recordDeliveryAttempt: jest.fn().mockResolvedValue({ count: 1 }),
+      renewDeliveryLease: jest.fn().mockResolvedValue(true),
       clearInvalidToken: jest.fn().mockResolvedValue({ count: 1 }),
       listActivePushDevices: jest.fn().mockResolvedValue([]),
       listOwned: jest.fn().mockResolvedValue([]),
@@ -169,7 +170,7 @@ describe('NotificationsService', () => {
         recipientUserId: USER_ID,
       },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([delivery()]);
+    repository.claimInitialDeliveries.mockResolvedValue([delivery()]);
     firebase.sendPushNotification.mockResolvedValue({ status: 'success' });
     const afterCommit = jest.fn(() => {
       expect(firebase.sendPushNotification).not.toHaveBeenCalled();
@@ -214,7 +215,7 @@ describe('NotificationsService', () => {
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([delivery()]);
+    repository.claimInitialDeliveries.mockResolvedValue([delivery()]);
     firebase.sendPushNotification.mockResolvedValue({ status: 'success' });
     await service.processGeofenceEvent(crypto.randomUUID());
     expect(firebase.sendPushNotification).toHaveBeenCalledWith({
@@ -232,10 +233,15 @@ describe('NotificationsService', () => {
       threadId: undefined,
       collapseKey: NOTIFICATION_ID,
     });
-    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(DELIVERY_ID, {
-      status: 'sent',
-      errorCategory: undefined,
-    });
+    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(
+      DELIVERY_ID,
+      {
+        status: 'sent',
+        errorCategory: undefined,
+      },
+      expect.any(String),
+      false,
+    );
   });
 
   it('falls back to a single socket alert for an unmuted recipient without Firebase', async () => {
@@ -273,7 +279,7 @@ describe('NotificationsService', () => {
     const conversationId = crypto.randomUUID();
     const messageId = crypto.randomUUID();
     const d = delivery();
-    repository.listPendingDeliveries.mockResolvedValue([
+    repository.claimInitialDeliveries.mockResolvedValue([
       {
         ...d,
         notification: {
@@ -308,7 +314,7 @@ describe('NotificationsService', () => {
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([delivery()]);
+    repository.claimInitialDeliveries.mockResolvedValue([delivery()]);
     firebase.sendPushNotification.mockResolvedValue({
       status: 'failure',
       errorCategory: 'invalid_token',
@@ -328,7 +334,7 @@ describe('NotificationsService', () => {
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([delivery()]);
+    repository.claimInitialDeliveries.mockResolvedValue([delivery()]);
     firebase.sendPushNotification.mockResolvedValue({
       status: 'failure',
       errorCategory: 'transient',
@@ -355,7 +361,7 @@ describe('NotificationsService', () => {
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([
+    repository.claimInitialDeliveries.mockResolvedValue([
       { ...delivery(), attemptCount: 5 },
     ]);
     firebase.sendPushNotification.mockResolvedValue({
@@ -369,6 +375,8 @@ describe('NotificationsService', () => {
     expect(repository.recordDeliveryAttempt).toHaveBeenLastCalledWith(
       DELIVERY_ID,
       { status: 'failed', errorCategory: 'transient' },
+      expect.any(String),
+      false,
     );
   });
 
@@ -377,7 +385,7 @@ describe('NotificationsService', () => {
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([
+    repository.claimInitialDeliveries.mockResolvedValue([
       delivery(),
       {
         ...delivery(),
@@ -400,7 +408,7 @@ describe('NotificationsService', () => {
     repository.createFromGeofenceEvent.mockResolvedValue([
       { notification: row, recipientUserId: USER_ID },
     ]);
-    repository.listPendingDeliveries.mockResolvedValue([
+    repository.claimInitialDeliveries.mockResolvedValue([
       { ...delivery(), device: { ...delivery().device, isActive: false } },
       {
         ...delivery(),
@@ -420,13 +428,18 @@ describe('NotificationsService', () => {
     ]);
     const disabled = delivery();
     disabled.notification.profiles_notifications_recipient_user_idToprofiles.UserSetting.pushNotificationsEnabled = false;
-    repository.listPendingDeliveries.mockResolvedValue([disabled]);
+    repository.claimInitialDeliveries.mockResolvedValue([disabled]);
     await service.processGeofenceEvent(crypto.randomUUID());
     expect(firebase.sendPushNotification).not.toHaveBeenCalled();
-    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(DELIVERY_ID, {
-      status: 'failed',
-      errorCategory: 'preference_disabled',
-    });
+    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(
+      DELIVERY_ID,
+      {
+        status: 'failed',
+        errorCategory: 'preference_disabled',
+      },
+      expect.any(String),
+      false,
+    );
   });
 
   it('skips the push of a muted type but sends other types', async () => {
@@ -437,18 +450,23 @@ describe('NotificationsService', () => {
     const muted = delivery();
     muted.notification.profiles_notifications_recipient_user_idToprofiles.UserSetting.mutedPushCategories =
       ['location'];
-    repository.listPendingDeliveries.mockResolvedValue([muted]);
+    repository.claimInitialDeliveries.mockResolvedValue([muted]);
     await service.processGeofenceEvent(crypto.randomUUID());
     expect(firebase.sendPushNotification).not.toHaveBeenCalled();
-    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(DELIVERY_ID, {
-      status: 'failed',
-      errorCategory: 'preference_disabled',
-    });
+    expect(repository.recordDeliveryAttempt).toHaveBeenCalledWith(
+      DELIVERY_ID,
+      {
+        status: 'failed',
+        errorCategory: 'preference_disabled',
+      },
+      expect.any(String),
+      false,
+    );
 
     const other = delivery();
     other.notification.profiles_notifications_recipient_user_idToprofiles.UserSetting.mutedPushCategories =
       ['messages', 'system'];
-    repository.listPendingDeliveries.mockResolvedValue([other]);
+    repository.claimInitialDeliveries.mockResolvedValue([other]);
     firebase.sendPushNotification.mockResolvedValue({
       status: 'success',
       successCount: 1,
@@ -531,7 +549,7 @@ describe('NotificationsService', () => {
       },
     ]);
     const d = delivery();
-    repository.listPendingDeliveries.mockResolvedValue([
+    repository.claimInitialDeliveries.mockResolvedValue([
       {
         ...d,
         notification: {

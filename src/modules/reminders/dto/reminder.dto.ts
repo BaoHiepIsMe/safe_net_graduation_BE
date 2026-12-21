@@ -161,6 +161,7 @@ export const completeReminderLogSchema = z
 
 export const snoozeReminderLogSchema = z
   .object({
+    sendAt: z.iso.datetime({ offset: true }).optional(),
     minutes: z
       .number()
       .int()

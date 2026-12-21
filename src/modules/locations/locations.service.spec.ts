@@ -50,7 +50,7 @@ function setup() {
   };
   const realtime = { emitToUser: jest.fn() };
   const geofenceEvaluation = {
-    evaluateCommittedLocation: jest.fn().mockResolvedValue([]),
+    publishCommittedTransitions: jest.fn().mockResolvedValue([]),
   };
   return {
     repository,
@@ -192,8 +192,8 @@ describe('LocationsService', () => {
       ],
     });
     expect(result).toMatchObject({ storedCount: 2, currentUpdated: true });
-    expect(geofenceEvaluation.evaluateCommittedLocation).toHaveBeenCalledTimes(
-      2,
+    expect(geofenceEvaluation.publishCommittedTransitions).toHaveBeenCalledWith(
+      [],
     );
     expect(realtime.emitToUser).toHaveBeenCalledWith(
       USER_B,

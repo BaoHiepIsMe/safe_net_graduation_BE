@@ -41,6 +41,8 @@ export type GeofenceSumAggregateOutputType = {
 }
 
 export type GeofenceMinAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   family_id: string | null
   created_by: string | null
@@ -61,6 +63,8 @@ export type GeofenceMinAggregateOutputType = {
 }
 
 export type GeofenceMaxAggregateOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string | null
   family_id: string | null
   created_by: string | null
@@ -81,6 +85,8 @@ export type GeofenceMaxAggregateOutputType = {
 }
 
 export type GeofenceCountAggregateOutputType = {
+  clientRequestId: number
+  requestFingerprint: number
   id: number
   family_id: number
   created_by: number
@@ -118,6 +124,8 @@ export type GeofenceSumAggregateInputType = {
 }
 
 export type GeofenceMinAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   family_id?: true
   created_by?: true
@@ -138,6 +146,8 @@ export type GeofenceMinAggregateInputType = {
 }
 
 export type GeofenceMaxAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   family_id?: true
   created_by?: true
@@ -158,6 +168,8 @@ export type GeofenceMaxAggregateInputType = {
 }
 
 export type GeofenceCountAggregateInputType = {
+  clientRequestId?: true
+  requestFingerprint?: true
   id?: true
   family_id?: true
   created_by?: true
@@ -266,6 +278,8 @@ export type GeofenceGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 export type GeofenceGroupByOutputType = {
+  clientRequestId: string | null
+  requestFingerprint: string | null
   id: string
   family_id: string
   created_by: string
@@ -310,6 +324,8 @@ export type GeofenceWhereInput = {
   AND?: Prisma.GeofenceWhereInput | Prisma.GeofenceWhereInput[]
   OR?: Prisma.GeofenceWhereInput[]
   NOT?: Prisma.GeofenceWhereInput | Prisma.GeofenceWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Geofence"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Geofence"> | string | null
   id?: Prisma.UuidFilter<"Geofence"> | string
   family_id?: Prisma.UuidFilter<"Geofence"> | string
   created_by?: Prisma.UuidFilter<"Geofence"> | string
@@ -336,6 +352,8 @@ export type GeofenceWhereInput = {
 }
 
 export type GeofenceOrderByWithRelationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -363,9 +381,12 @@ export type GeofenceOrderByWithRelationInput = {
 
 export type GeofenceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  created_by_clientRequestId?: Prisma.GeofenceCreated_byClientRequestIdCompoundUniqueInput
   AND?: Prisma.GeofenceWhereInput | Prisma.GeofenceWhereInput[]
   OR?: Prisma.GeofenceWhereInput[]
   NOT?: Prisma.GeofenceWhereInput | Prisma.GeofenceWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Geofence"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Geofence"> | string | null
   family_id?: Prisma.UuidFilter<"Geofence"> | string
   created_by?: Prisma.UuidFilter<"Geofence"> | string
   name?: Prisma.StringFilter<"Geofence"> | string
@@ -388,9 +409,11 @@ export type GeofenceWhereUniqueInput = Prisma.AtLeast<{
   GeofenceState?: Prisma.GeofenceStateListRelationFilter
   Profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   Family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
-}, "id">
+}, "id" | "created_by_clientRequestId">
 
 export type GeofenceOrderByWithAggregationInput = {
+  clientRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -420,6 +443,8 @@ export type GeofenceScalarWhereWithAggregatesInput = {
   AND?: Prisma.GeofenceScalarWhereWithAggregatesInput | Prisma.GeofenceScalarWhereWithAggregatesInput[]
   OR?: Prisma.GeofenceScalarWhereWithAggregatesInput[]
   NOT?: Prisma.GeofenceScalarWhereWithAggregatesInput | Prisma.GeofenceScalarWhereWithAggregatesInput[]
+  clientRequestId?: Prisma.UuidNullableWithAggregatesFilter<"Geofence"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Geofence"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Geofence"> | string
   family_id?: Prisma.UuidWithAggregatesFilter<"Geofence"> | string
   created_by?: Prisma.UuidWithAggregatesFilter<"Geofence"> | string
@@ -441,6 +466,8 @@ export type GeofenceScalarWhereWithAggregatesInput = {
 }
 
 export type GeofenceCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   address?: string | null
@@ -465,6 +492,8 @@ export type GeofenceCreateInput = {
 }
 
 export type GeofenceUncheckedCreateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   created_by: string
@@ -489,6 +518,8 @@ export type GeofenceUncheckedCreateInput = {
 }
 
 export type GeofenceUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -513,6 +544,8 @@ export type GeofenceUpdateInput = {
 }
 
 export type GeofenceUncheckedUpdateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
@@ -537,6 +570,8 @@ export type GeofenceUncheckedUpdateInput = {
 }
 
 export type GeofenceCreateManyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   created_by: string
@@ -558,6 +593,8 @@ export type GeofenceCreateManyInput = {
 }
 
 export type GeofenceUpdateManyMutationInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -577,6 +614,8 @@ export type GeofenceUpdateManyMutationInput = {
 }
 
 export type GeofenceUncheckedUpdateManyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
@@ -620,7 +659,14 @@ export type IntNullableListFilter<$PrismaModel = never> = {
   isEmpty?: boolean
 }
 
+export type GeofenceCreated_byClientRequestIdCompoundUniqueInput = {
+  created_by: string
+  clientRequestId: string
+}
+
 export type GeofenceCountOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -649,6 +695,8 @@ export type GeofenceAvgOrderByAggregateInput = {
 }
 
 export type GeofenceMaxOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -669,6 +717,8 @@ export type GeofenceMaxOrderByAggregateInput = {
 }
 
 export type GeofenceMinOrderByAggregateInput = {
+  clientRequestId?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   id?: Prisma.SortOrder
   family_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -831,6 +881,8 @@ export type GeofenceUncheckedUpdateManyWithoutProfileNestedInput = {
 }
 
 export type GeofenceCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   address?: string | null
@@ -854,6 +906,8 @@ export type GeofenceCreateWithoutFamilyInput = {
 }
 
 export type GeofenceUncheckedCreateWithoutFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   created_by: string
   name: string
@@ -906,6 +960,8 @@ export type GeofenceScalarWhereInput = {
   AND?: Prisma.GeofenceScalarWhereInput | Prisma.GeofenceScalarWhereInput[]
   OR?: Prisma.GeofenceScalarWhereInput[]
   NOT?: Prisma.GeofenceScalarWhereInput | Prisma.GeofenceScalarWhereInput[]
+  clientRequestId?: Prisma.UuidNullableFilter<"Geofence"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Geofence"> | string | null
   id?: Prisma.UuidFilter<"Geofence"> | string
   family_id?: Prisma.UuidFilter<"Geofence"> | string
   created_by?: Prisma.UuidFilter<"Geofence"> | string
@@ -927,6 +983,8 @@ export type GeofenceScalarWhereInput = {
 }
 
 export type GeofenceCreateWithoutGeofenceEventInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   address?: string | null
@@ -950,6 +1008,8 @@ export type GeofenceCreateWithoutGeofenceEventInput = {
 }
 
 export type GeofenceUncheckedCreateWithoutGeofenceEventInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   created_by: string
@@ -989,6 +1049,8 @@ export type GeofenceUpdateToOneWithWhereWithoutGeofenceEventInput = {
 }
 
 export type GeofenceUpdateWithoutGeofenceEventInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1012,6 +1074,8 @@ export type GeofenceUpdateWithoutGeofenceEventInput = {
 }
 
 export type GeofenceUncheckedUpdateWithoutGeofenceEventInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1035,6 +1099,8 @@ export type GeofenceUncheckedUpdateWithoutGeofenceEventInput = {
 }
 
 export type GeofenceCreateWithoutGeofenceMemberInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   address?: string | null
@@ -1058,6 +1124,8 @@ export type GeofenceCreateWithoutGeofenceMemberInput = {
 }
 
 export type GeofenceUncheckedCreateWithoutGeofenceMemberInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   created_by: string
@@ -1097,6 +1165,8 @@ export type GeofenceUpdateToOneWithWhereWithoutGeofenceMemberInput = {
 }
 
 export type GeofenceUpdateWithoutGeofenceMemberInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1120,6 +1190,8 @@ export type GeofenceUpdateWithoutGeofenceMemberInput = {
 }
 
 export type GeofenceUncheckedUpdateWithoutGeofenceMemberInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1143,6 +1215,8 @@ export type GeofenceUncheckedUpdateWithoutGeofenceMemberInput = {
 }
 
 export type GeofenceCreateWithoutGeofenceStateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   address?: string | null
@@ -1166,6 +1240,8 @@ export type GeofenceCreateWithoutGeofenceStateInput = {
 }
 
 export type GeofenceUncheckedCreateWithoutGeofenceStateInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   created_by: string
@@ -1205,6 +1281,8 @@ export type GeofenceUpdateToOneWithWhereWithoutGeofenceStateInput = {
 }
 
 export type GeofenceUpdateWithoutGeofenceStateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1228,6 +1306,8 @@ export type GeofenceUpdateWithoutGeofenceStateInput = {
 }
 
 export type GeofenceUncheckedUpdateWithoutGeofenceStateInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1251,6 +1331,8 @@ export type GeofenceUncheckedUpdateWithoutGeofenceStateInput = {
 }
 
 export type GeofenceCreateWithoutProfileInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   name: string
   address?: string | null
@@ -1274,6 +1356,8 @@ export type GeofenceCreateWithoutProfileInput = {
 }
 
 export type GeofenceUncheckedCreateWithoutProfileInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   name: string
@@ -1323,6 +1407,8 @@ export type GeofenceUpdateManyWithWhereWithoutProfileInput = {
 }
 
 export type GeofenceCreateManyFamilyInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   created_by: string
   name: string
@@ -1343,6 +1429,8 @@ export type GeofenceCreateManyFamilyInput = {
 }
 
 export type GeofenceUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1366,6 +1454,8 @@ export type GeofenceUpdateWithoutFamilyInput = {
 }
 
 export type GeofenceUncheckedUpdateWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1389,6 +1479,8 @@ export type GeofenceUncheckedUpdateWithoutFamilyInput = {
 }
 
 export type GeofenceUncheckedUpdateManyWithoutFamilyInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   created_by?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1409,6 +1501,8 @@ export type GeofenceUncheckedUpdateManyWithoutFamilyInput = {
 }
 
 export type GeofenceCreateManyProfileInput = {
+  clientRequestId?: string | null
+  requestFingerprint?: string | null
   id?: string
   family_id: string
   name: string
@@ -1429,6 +1523,8 @@ export type GeofenceCreateManyProfileInput = {
 }
 
 export type GeofenceUpdateWithoutProfileInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1452,6 +1548,8 @@ export type GeofenceUpdateWithoutProfileInput = {
 }
 
 export type GeofenceUncheckedUpdateWithoutProfileInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1475,6 +1573,8 @@ export type GeofenceUncheckedUpdateWithoutProfileInput = {
 }
 
 export type GeofenceUncheckedUpdateManyWithoutProfileInput = {
+  clientRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   family_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1544,6 +1644,8 @@ export type GeofenceCountOutputTypeCountGeofenceStateArgs<ExtArgs extends runtim
 
 
 export type GeofenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   family_id?: boolean
   created_by?: boolean
@@ -1571,6 +1673,8 @@ export type GeofenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }, ExtArgs["result"]["geofence"]>
 
 export type GeofenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   family_id?: boolean
   created_by?: boolean
@@ -1594,6 +1698,8 @@ export type GeofenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["geofence"]>
 
 export type GeofenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   family_id?: boolean
   created_by?: boolean
@@ -1617,6 +1723,8 @@ export type GeofenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["geofence"]>
 
 export type GeofenceSelectScalar = {
+  clientRequestId?: boolean
+  requestFingerprint?: boolean
   id?: boolean
   family_id?: boolean
   created_by?: boolean
@@ -1637,7 +1745,7 @@ export type GeofenceSelectScalar = {
   updated_at?: boolean
 }
 
-export type GeofenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "family_id" | "created_by" | "name" | "address" | "center_latitude" | "center_longitude" | "radius_meters" | "icon" | "alerts_enabled" | "alert_schedule_type" | "alert_days" | "alert_start_time" | "alert_end_time" | "alert_timezone" | "is_active" | "created_at" | "updated_at", ExtArgs["result"]["geofence"]>
+export type GeofenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"clientRequestId" | "requestFingerprint" | "id" | "family_id" | "created_by" | "name" | "address" | "center_latitude" | "center_longitude" | "radius_meters" | "icon" | "alerts_enabled" | "alert_schedule_type" | "alert_days" | "alert_start_time" | "alert_end_time" | "alert_timezone" | "is_active" | "created_at" | "updated_at", ExtArgs["result"]["geofence"]>
 export type GeofenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   GeofenceEvent?: boolean | Prisma.Geofence$GeofenceEventArgs<ExtArgs>
   GeofenceMember?: boolean | Prisma.Geofence$GeofenceMemberArgs<ExtArgs>
@@ -1665,6 +1773,8 @@ export type $GeofencePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     Family: Prisma.$FamilyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    clientRequestId: string | null
+    requestFingerprint: string | null
     id: string
     family_id: string
     created_by: string
@@ -1766,8 +1876,8 @@ export interface GeofenceDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * // Get first 10 Geofences
    * const geofences = await prisma.geofence.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const geofenceWithIdOnly = await prisma.geofence.findMany({ select: { id: true } })
+   * // Only select the `clientRequestId`
+   * const geofenceWithClientRequestIdOnly = await prisma.geofence.findMany({ select: { clientRequestId: true } })
    * 
    */
   findMany<T extends GeofenceFindManyArgs>(args?: Prisma.SelectSubset<T, GeofenceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GeofencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1811,9 +1921,9 @@ export interface GeofenceDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Create many Geofences and only return the `id`
-   * const geofenceWithIdOnly = await prisma.geofence.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Geofences and only return the `clientRequestId`
+   * const geofenceWithClientRequestIdOnly = await prisma.geofence.createManyAndReturn({
+   *   select: { clientRequestId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1902,9 +2012,9 @@ export interface GeofenceDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Update zero or more Geofences and only return the `id`
-   * const geofenceWithIdOnly = await prisma.geofence.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Geofences and only return the `clientRequestId`
+   * const geofenceWithClientRequestIdOnly = await prisma.geofence.updateManyAndReturn({
+   *   select: { clientRequestId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2111,6 +2221,8 @@ export interface Prisma__GeofenceClient<T, Null = never, ExtArgs extends runtime
  * Fields of the Geofence model
  */
 export interface GeofenceFieldRefs {
+  readonly clientRequestId: Prisma.FieldRef<"Geofence", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Geofence", 'String'>
   readonly id: Prisma.FieldRef<"Geofence", 'String'>
   readonly family_id: Prisma.FieldRef<"Geofence", 'String'>
   readonly created_by: Prisma.FieldRef<"Geofence", 'String'>

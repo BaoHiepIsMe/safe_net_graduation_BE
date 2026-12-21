@@ -37,6 +37,7 @@ export const reactionSchema = z
 export const createDirectSchema = z.object({ targetMemberId: uuid }).strict();
 export const createGroupSchema = z
   .object({
+    clientRequestId: z.string().uuid().toLowerCase().optional(),
     title: z.string().trim().min(1).max(100),
     memberIds: z
       .array(uuid)
