@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -206,8 +207,15 @@ export class PhoneManagementController {
   })
   @ApiResponse({ status: 200, schema: cursorListSchema(phoneRuleDataSchema) })
   @ApiStandardErrors(401, 429, 500)
-  listOwnRules(@CurrentUser() user: AuthUser) {
-    return this.service.listOwnRules(user.id);
+  async listOwnRules(
+    @CurrentUser() user: AuthUser,
+    @Res({ passthrough: true })
+    response: { header(name: string, value: string): unknown },
+  ) {
+    const rules = await this.service.listOwnRules(user.id);
+    if (rules.length === 0 && (await this.service.confirmedAdult(user.id)))
+      response.header('X-SafeNet-Adult', 'true');
+    return rules;
   }
 
   @Patch('families/:familyId/members/:memberId/phone-rules/:ruleId')

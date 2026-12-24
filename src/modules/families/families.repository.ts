@@ -1,3 +1,4 @@
+import { visibleLocationWhere } from './care-scope.util';
 import { ConflictError } from '../../common/errors/app.error';
 import {
   requestFingerprint,
@@ -89,9 +90,22 @@ const memberSelect = {
   },
 } as const;
 
+const sentInvitationSelect = {
+  ...memberSelect,
+  invitationPhoneHint: true,
+  invitationEmailHint: true,
+} as const;
+
+const clearedInvitationHints = {
+  invitationPhoneHint: null,
+  invitationEmailHint: null,
+};
+
 const inviterSelect = { select: { id: true, fullName: true, avatarUrl: true } };
 
 export interface ResolvedInvitationData {
+  invitationPhoneHint: string | null;
+  invitationEmailHint: string | null;
   familyLabel: CreateInvitationDto['familyLabel'];
   displayName?: string | null;
   canManageCare: boolean;
@@ -479,32 +493,62 @@ export class FamiliesRepository {
       select: {
         familyId: true,
         canManageCare: true,
+        isHired: true,
+        canViewLocation: true,
+        careScopes: { select: { targetMemberId: true } },
         family: { select: { ownerUserId: true } },
       },
     });
     const managed = memberships
       .filter((m) => m.canManageCare || m.family.ownerUserId === userId)
       .map((m) => m.familyId);
+    const scopes = memberships
+      .filter((m) => managed.includes(m.familyId))
+      .map((m) => ({
+        familyId: m.familyId,
+        memberId: m.isHired
+          ? { in: m.careScopes.map((s) => s.targetMemberId) }
+          : undefined,
+      }));
     const [falls, sos, battery] = await Promise.all([
       this.prisma.fallEvent.groupBy({
         by: ['family_id'],
-        where: { family_id: { in: managed }, status: 'detected' },
+        where: {
+          OR: scopes.map((s) => ({
+            family_id: s.familyId,
+            member_id: s.memberId,
+          })),
+          status: 'detected',
+        },
         _count: { _all: true },
       }),
       this.prisma.sosEvent.groupBy({
         by: ['familyId'],
-        where: { familyId: { in: managed }, status: 'active' },
+        where: { OR: scopes, status: 'active' },
         _count: { _all: true },
       }),
-      this.prisma.currentLocation.findMany({
+      this.prisma.familyMember.findMany({
         where: {
-          batteryLevel: { lt: lowBattery },
-          member: {
-            familyId: { in: memberships.map((m) => m.familyId) },
-            status: 'accepted',
-          },
+          status: 'accepted',
+          profile: { CurrentLocation: { batteryLevel: { lt: lowBattery } } },
+          AND: [
+            visibleLocationWhere(userId),
+            {
+              OR: memberships.map((m) => ({
+                familyId: m.familyId,
+                ...(m.canManageCare &&
+                m.canViewLocation === false &&
+                m.family.ownerUserId !== userId
+                  ? { userId }
+                  : {}),
+                ...(m.isHired
+                  ? { id: { in: m.careScopes.map((s) => s.targetMemberId) } }
+                  : {}),
+              })),
+            },
+          ],
         },
-        select: { member: { select: { familyId: true } } },
+        select: { familyId: true },
       }),
     ]);
     return memberships.map((m) => {
@@ -518,9 +562,8 @@ export class FamiliesRepository {
         openAlerts: isManaged
           ? count(falls, (r) => r.family_id) + count(sos, (r) => r.familyId)
           : null,
-        lowBatteryMembers: battery.filter(
-          (row) => row.member?.familyId === m.familyId,
-        ).length,
+        lowBatteryMembers: battery.filter((row) => row.familyId === m.familyId)
+          .length,
       };
     });
   }
@@ -609,7 +652,9 @@ export class FamiliesRepository {
           userId: targetUserId,
           invitedByUserId: actorUserId,
           familyLabel: dto.familyLabel,
-          displayName: dto.displayName,
+          displayName: dto.displayName ?? null,
+          invitationPhoneHint: dto.invitationPhoneHint,
+          invitationEmailHint: dto.invitationEmailHint,
           status: 'pending',
           canManageCare: dto.canManageCare,
           careGrantedBy: dto.careGrantedBy,
@@ -627,7 +672,7 @@ export class FamiliesRepository {
               }
             : {}),
         },
-        select: memberSelect,
+        select: sentInvitationSelect,
       });
       return created;
     });
@@ -647,7 +692,9 @@ export class FamiliesRepository {
         data: {
           invitedByUserId: actorUserId,
           familyLabel: dto.familyLabel,
-          displayName: dto.displayName,
+          displayName: dto.displayName ?? null,
+          invitationPhoneHint: dto.invitationPhoneHint,
+          invitationEmailHint: dto.invitationEmailHint,
           status: 'pending',
           canManageCare: dto.canManageCare,
           careGrantedBy: dto.careGrantedBy,
@@ -668,7 +715,7 @@ export class FamiliesRepository {
               }
             : {}),
         },
-        select: memberSelect,
+        select: sentInvitationSelect,
       });
       return updated;
     });
@@ -825,6 +872,7 @@ export class FamiliesRepository {
           where: { id: invitationId },
           data: {
             status: 'accepted',
+            ...clearedInvitationHints,
             canManageCare,
             careGrantedBy,
             isCareRecipient,
@@ -846,6 +894,7 @@ export class FamiliesRepository {
         where: { id: invitationId },
         data: {
           status: 'rejected',
+          ...clearedInvitationHints,
           canManageCare: false,
           careGrantedBy: null,
           isCareRecipient: false,
@@ -863,6 +912,13 @@ export class FamiliesRepository {
     familyId: string,
     memberId: string,
     dto: ResolvedMemberUpdateData,
+    expected?: {
+      actorUserId: string;
+      ownerUserId: string;
+      actorManager: boolean;
+      actorHired: boolean;
+      targetUpdatedAt: Date | null;
+    },
   ) {
     return serializableWrite(this.prisma, async (tx) => {
       const target = await tx.familyMember.findFirst({
@@ -870,6 +926,25 @@ export class FamiliesRepository {
         select: memberSelect,
       });
       if (!target) return { outcome: 'not_found' as const };
+      if (expected) {
+        const actor = await tx.familyMember.findFirst({
+          where: {
+            familyId,
+            userId: expected.actorUserId,
+            status: 'accepted',
+            canManageCare: expected.actorManager,
+            isHired: expected.actorHired,
+            family: { status: 'active', ownerUserId: expected.ownerUserId },
+          },
+          select: { id: true },
+        });
+        if (
+          !actor ||
+          target.status !== 'accepted' ||
+          target.updatedAt?.getTime() !== expected.targetUpdatedAt?.getTime()
+        )
+          return { outcome: 'not_found' as const };
+      }
 
       if (
         dto.canManageCare === false &&
@@ -1001,16 +1076,8 @@ export class FamiliesRepository {
       this.prisma.familyMember.findMany({
         where,
         select: {
-          ...memberSelect,
+          ...sentInvitationSelect,
           inviter: inviterSelect,
-          // The admin typed one of these to send the invitation (02.3).
-          profile: {
-            select: {
-              ...memberSelect.profile.select,
-              phoneNumber: true,
-              email: true,
-            },
-          },
         },
         orderBy: { invitedAt: 'desc' },
         skip: (pagination.page - 1) * pagination.limit,
@@ -1039,6 +1106,7 @@ export class FamiliesRepository {
         where: { id: invitationId },
         data: {
           status: 'removed',
+          ...clearedInvitationHints,
           canManageCare: false,
           careGrantedBy: null,
           isCareRecipient: false,
@@ -1062,7 +1130,7 @@ export class FamiliesRepository {
     return serializableWrite(this.prisma, async (tx) => {
       const invitation = await tx.familyMember.findFirst({
         where: { id: invitationId, familyId },
-        select: { id: true, status: true },
+        select: { id: true, status: true, invitedAt: true },
       });
       if (!invitation) return { outcome: 'not_found' as const };
       if (invitation.status !== 'pending') {
@@ -1075,9 +1143,13 @@ export class FamiliesRepository {
           invitedByUserId: actorUserId,
           updatedAt: new Date(),
         },
-        select: memberSelect,
+        select: sentInvitationSelect,
       });
-      return { outcome: 'resent' as const, member };
+      // Serializable retries re-read the latest invitation time on contention.
+      const notify =
+        !invitation.invitedAt ||
+        Date.now() - invitation.invitedAt.getTime() >= 60_000;
+      return { outcome: 'resent' as const, member, notify };
     });
   }
 
@@ -1259,6 +1331,7 @@ export class FamiliesRepository {
         familyLabel: dto.familyLabel,
         displayName: dto.displayName ?? null,
         status: 'requested',
+        ...clearedInvitationHints,
         invitedByUserId: null,
         invitedAt: now,
         acceptedAt: null,
@@ -1585,7 +1658,12 @@ export class FamiliesRepository {
         return { outcome: 'not_owner' as const };
       }
       const target = await tx.familyMember.findFirst({
-        where: { id: targetMemberId, familyId },
+        // Not to an account that is waiting to be erased.
+        where: {
+          id: targetMemberId,
+          familyId,
+          profile: { accountStatus: 'active' },
+        },
         select: memberSelect,
       });
       if (

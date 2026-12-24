@@ -33,6 +33,21 @@ describe('SimBalanceAiService', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('keeps balance and date in the AI request while hiding the subscriber', async () => {
+    fetchSpy.mockResolvedValue(
+      geminiAnswer({
+        balance: 20000,
+        currency: 'VND',
+        expiresAt: '2026-12-31',
+        confidence: 0.9,
+      }),
+    );
+    await service().extract('TB 090.123.4567 con 20.000 31-12-2026');
+    const body = fetchSpy.mock.calls[0][1]?.body;
+    expect(body).toContain('TB [SO] con 20.000 31-12-2026');
+    expect(body).not.toContain('090.123.4567');
+  });
+
   it('sends the reply without phone numbers and returns a confident VND amount', async () => {
     fetchSpy.mockResolvedValue(
       geminiAnswer({

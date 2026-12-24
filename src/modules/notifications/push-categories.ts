@@ -13,7 +13,8 @@ export type PushCategory = (typeof PUSH_CATEGORIES)[number];
 
 /**
  * Pushes a switch can never mute: the user must act on them or cannot
- * afford to miss them (calls, family and date-of-birth requests).
+ * afford to miss them (calls, family and date-of-birth requests, a cared-for
+ * member's phone that is no longer protected).
  */
 const ALWAYS_PUSHED = new Set([
   'call_incoming',
@@ -21,10 +22,12 @@ const ALWAYS_PUSHED = new Set([
   'family_join_request',
   'family_join_request_processed',
   'family_role_changed',
-  'age_milestone',
+  'member_turning_18',
+  'member_turned_18',
   'dob_changed',
   'dob_change_requested',
   'dob_change_decided',
+  'device_changed',
 ]);
 
 /** The switch that mutes a push of [type], or null when none can. */
@@ -32,8 +35,8 @@ export function pushCategoryOf(type: string): PushCategory | null {
   switch (type) {
     case 'sos_alert':
     case 'fall_detected':
-      return 'emergency';
     case 'sos_sms_failed':
+      return 'emergency';
     case 'care_recipient_left':
       return 'system';
     case 'geofence_enter':

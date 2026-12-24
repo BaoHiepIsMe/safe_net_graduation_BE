@@ -189,10 +189,13 @@ describe('listSignalLossCandidates query', () => {
     return sql;
   }
 
-  it('limits itself to sharing, non-iOS, not-yet-notified silences', () => {
+  it('includes care recipients and minors, respecting sharing for other users', () => {
     const { sql } = queryText();
-    expect(sql).toContain('us."location_sharing_enabled" = true');
-    expect(sql).toContain('us."notify_on_signal_lost" = true');
+    expect(sql).toContain('me."is_care_recipient" OR p."date_of_birth"');
+    expect(sql).toContain(
+      'me."location_sharing_enabled" AND us."location_sharing_enabled"',
+    );
+    expect(sql).toContain('us."notify_on_signal_lost"');
     expect(sql).toContain('d."device_type" <> \'ios\'');
     expect(sql).toContain('d."is_active" = true');
     expect(sql).toContain('n."related_table" = \'location_signal\'');

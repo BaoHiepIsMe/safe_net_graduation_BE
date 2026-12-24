@@ -63,6 +63,7 @@ export type SosEventMinAggregateOutputType = {
   cancelledAt: Date | null
   handledBy: string | null
   handledAt: Date | null
+  resolvedBy: string | null
   note: string | null
   pressedAt: Date | null
   latestLatitude: runtime.Decimal | null
@@ -91,6 +92,7 @@ export type SosEventMaxAggregateOutputType = {
   cancelledAt: Date | null
   handledBy: string | null
   handledAt: Date | null
+  resolvedBy: string | null
   note: string | null
   pressedAt: Date | null
   latestLatitude: runtime.Decimal | null
@@ -119,6 +121,7 @@ export type SosEventCountAggregateOutputType = {
   cancelledAt: number
   handledBy: number
   handledAt: number
+  resolvedBy: number
   note: number
   pressedAt: number
   latestLatitude: number
@@ -167,6 +170,7 @@ export type SosEventMinAggregateInputType = {
   cancelledAt?: true
   handledBy?: true
   handledAt?: true
+  resolvedBy?: true
   note?: true
   pressedAt?: true
   latestLatitude?: true
@@ -195,6 +199,7 @@ export type SosEventMaxAggregateInputType = {
   cancelledAt?: true
   handledBy?: true
   handledAt?: true
+  resolvedBy?: true
   note?: true
   pressedAt?: true
   latestLatitude?: true
@@ -223,6 +228,7 @@ export type SosEventCountAggregateInputType = {
   cancelledAt?: true
   handledBy?: true
   handledAt?: true
+  resolvedBy?: true
   note?: true
   pressedAt?: true
   latestLatitude?: true
@@ -338,6 +344,7 @@ export type SosEventGroupByOutputType = {
   cancelledAt: Date | null
   handledBy: string | null
   handledAt: Date | null
+  resolvedBy: string | null
   note: string | null
   pressedAt: Date | null
   latestLatitude: runtime.Decimal | null
@@ -389,6 +396,7 @@ export type SosEventWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
   handledBy?: Prisma.UuidNullableFilter<"SosEvent"> | string | null
   handledAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
+  resolvedBy?: Prisma.UuidNullableFilter<"SosEvent"> | string | null
   note?: Prisma.StringNullableFilter<"SosEvent"> | string | null
   pressedAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
   latestLatitude?: Prisma.DecimalNullableFilter<"SosEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -398,6 +406,7 @@ export type SosEventWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SosEvent"> | Date | string
   actor?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   handler?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
+  resolver?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   family?: Prisma.XOR<Prisma.FamilyNullableScalarRelationFilter, Prisma.FamilyWhereInput> | null
   member?: Prisma.XOR<Prisma.FamilyMemberNullableScalarRelationFilter, Prisma.FamilyMemberWhereInput> | null
   sourceDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
@@ -425,6 +434,7 @@ export type SosEventOrderByWithRelationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   handledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   handledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   pressedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   latestLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -434,6 +444,7 @@ export type SosEventOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   actor?: Prisma.ProfileOrderByWithRelationInput
   handler?: Prisma.ProfileOrderByWithRelationInput
+  resolver?: Prisma.ProfileOrderByWithRelationInput
   family?: Prisma.FamilyOrderByWithRelationInput
   member?: Prisma.FamilyMemberOrderByWithRelationInput
   sourceDevice?: Prisma.DeviceOrderByWithRelationInput
@@ -465,6 +476,7 @@ export type SosEventWhereUniqueInput = Prisma.AtLeast<{
   cancelledAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
   handledBy?: Prisma.UuidNullableFilter<"SosEvent"> | string | null
   handledAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
+  resolvedBy?: Prisma.UuidNullableFilter<"SosEvent"> | string | null
   note?: Prisma.StringNullableFilter<"SosEvent"> | string | null
   pressedAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
   latestLatitude?: Prisma.DecimalNullableFilter<"SosEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -474,6 +486,7 @@ export type SosEventWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SosEvent"> | Date | string
   actor?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   handler?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
+  resolver?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   family?: Prisma.XOR<Prisma.FamilyNullableScalarRelationFilter, Prisma.FamilyWhereInput> | null
   member?: Prisma.XOR<Prisma.FamilyMemberNullableScalarRelationFilter, Prisma.FamilyMemberWhereInput> | null
   sourceDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
@@ -501,6 +514,7 @@ export type SosEventOrderByWithAggregationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   handledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   handledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   pressedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   latestLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -537,6 +551,7 @@ export type SosEventScalarWhereWithAggregatesInput = {
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SosEvent"> | Date | string | null
   handledBy?: Prisma.UuidNullableWithAggregatesFilter<"SosEvent"> | string | null
   handledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SosEvent"> | Date | string | null
+  resolvedBy?: Prisma.UuidNullableWithAggregatesFilter<"SosEvent"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"SosEvent"> | string | null
   pressedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SosEvent"> | Date | string | null
   latestLatitude?: Prisma.DecimalNullableWithAggregatesFilter<"SosEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -568,6 +583,7 @@ export type SosEventCreateInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
@@ -595,6 +611,7 @@ export type SosEventUncheckedCreateInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -628,6 +645,7 @@ export type SosEventUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
@@ -655,6 +673,7 @@ export type SosEventUncheckedUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -685,6 +704,7 @@ export type SosEventCreateManyInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -735,6 +755,7 @@ export type SosEventUncheckedUpdateManyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -778,6 +799,7 @@ export type SosEventCountOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   handledBy?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
+  resolvedBy?: Prisma.SortOrder
   note?: Prisma.SortOrder
   pressedAt?: Prisma.SortOrder
   latestLatitude?: Prisma.SortOrder
@@ -815,6 +837,7 @@ export type SosEventMaxOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   handledBy?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
+  resolvedBy?: Prisma.SortOrder
   note?: Prisma.SortOrder
   pressedAt?: Prisma.SortOrder
   latestLatitude?: Prisma.SortOrder
@@ -843,6 +866,7 @@ export type SosEventMinOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   handledBy?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
+  resolvedBy?: Prisma.SortOrder
   note?: Prisma.SortOrder
   pressedAt?: Prisma.SortOrder
   latestLatitude?: Prisma.SortOrder
@@ -1048,6 +1072,13 @@ export type SosEventCreateNestedManyWithoutHandlerInput = {
   connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
 }
 
+export type SosEventCreateNestedManyWithoutResolverInput = {
+  create?: Prisma.XOR<Prisma.SosEventCreateWithoutResolverInput, Prisma.SosEventUncheckedCreateWithoutResolverInput> | Prisma.SosEventCreateWithoutResolverInput[] | Prisma.SosEventUncheckedCreateWithoutResolverInput[]
+  connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutResolverInput | Prisma.SosEventCreateOrConnectWithoutResolverInput[]
+  createMany?: Prisma.SosEventCreateManyResolverInputEnvelope
+  connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+}
+
 export type SosEventUncheckedCreateNestedManyWithoutActorInput = {
   create?: Prisma.XOR<Prisma.SosEventCreateWithoutActorInput, Prisma.SosEventUncheckedCreateWithoutActorInput> | Prisma.SosEventCreateWithoutActorInput[] | Prisma.SosEventUncheckedCreateWithoutActorInput[]
   connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutActorInput | Prisma.SosEventCreateOrConnectWithoutActorInput[]
@@ -1059,6 +1090,13 @@ export type SosEventUncheckedCreateNestedManyWithoutHandlerInput = {
   create?: Prisma.XOR<Prisma.SosEventCreateWithoutHandlerInput, Prisma.SosEventUncheckedCreateWithoutHandlerInput> | Prisma.SosEventCreateWithoutHandlerInput[] | Prisma.SosEventUncheckedCreateWithoutHandlerInput[]
   connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutHandlerInput | Prisma.SosEventCreateOrConnectWithoutHandlerInput[]
   createMany?: Prisma.SosEventCreateManyHandlerInputEnvelope
+  connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+}
+
+export type SosEventUncheckedCreateNestedManyWithoutResolverInput = {
+  create?: Prisma.XOR<Prisma.SosEventCreateWithoutResolverInput, Prisma.SosEventUncheckedCreateWithoutResolverInput> | Prisma.SosEventCreateWithoutResolverInput[] | Prisma.SosEventUncheckedCreateWithoutResolverInput[]
+  connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutResolverInput | Prisma.SosEventCreateOrConnectWithoutResolverInput[]
+  createMany?: Prisma.SosEventCreateManyResolverInputEnvelope
   connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
 }
 
@@ -1090,6 +1128,20 @@ export type SosEventUpdateManyWithoutHandlerNestedInput = {
   deleteMany?: Prisma.SosEventScalarWhereInput | Prisma.SosEventScalarWhereInput[]
 }
 
+export type SosEventUpdateManyWithoutResolverNestedInput = {
+  create?: Prisma.XOR<Prisma.SosEventCreateWithoutResolverInput, Prisma.SosEventUncheckedCreateWithoutResolverInput> | Prisma.SosEventCreateWithoutResolverInput[] | Prisma.SosEventUncheckedCreateWithoutResolverInput[]
+  connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutResolverInput | Prisma.SosEventCreateOrConnectWithoutResolverInput[]
+  upsert?: Prisma.SosEventUpsertWithWhereUniqueWithoutResolverInput | Prisma.SosEventUpsertWithWhereUniqueWithoutResolverInput[]
+  createMany?: Prisma.SosEventCreateManyResolverInputEnvelope
+  set?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  disconnect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  delete?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  update?: Prisma.SosEventUpdateWithWhereUniqueWithoutResolverInput | Prisma.SosEventUpdateWithWhereUniqueWithoutResolverInput[]
+  updateMany?: Prisma.SosEventUpdateManyWithWhereWithoutResolverInput | Prisma.SosEventUpdateManyWithWhereWithoutResolverInput[]
+  deleteMany?: Prisma.SosEventScalarWhereInput | Prisma.SosEventScalarWhereInput[]
+}
+
 export type SosEventUncheckedUpdateManyWithoutActorNestedInput = {
   create?: Prisma.XOR<Prisma.SosEventCreateWithoutActorInput, Prisma.SosEventUncheckedCreateWithoutActorInput> | Prisma.SosEventCreateWithoutActorInput[] | Prisma.SosEventUncheckedCreateWithoutActorInput[]
   connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutActorInput | Prisma.SosEventCreateOrConnectWithoutActorInput[]
@@ -1115,6 +1167,20 @@ export type SosEventUncheckedUpdateManyWithoutHandlerNestedInput = {
   connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
   update?: Prisma.SosEventUpdateWithWhereUniqueWithoutHandlerInput | Prisma.SosEventUpdateWithWhereUniqueWithoutHandlerInput[]
   updateMany?: Prisma.SosEventUpdateManyWithWhereWithoutHandlerInput | Prisma.SosEventUpdateManyWithWhereWithoutHandlerInput[]
+  deleteMany?: Prisma.SosEventScalarWhereInput | Prisma.SosEventScalarWhereInput[]
+}
+
+export type SosEventUncheckedUpdateManyWithoutResolverNestedInput = {
+  create?: Prisma.XOR<Prisma.SosEventCreateWithoutResolverInput, Prisma.SosEventUncheckedCreateWithoutResolverInput> | Prisma.SosEventCreateWithoutResolverInput[] | Prisma.SosEventUncheckedCreateWithoutResolverInput[]
+  connectOrCreate?: Prisma.SosEventCreateOrConnectWithoutResolverInput | Prisma.SosEventCreateOrConnectWithoutResolverInput[]
+  upsert?: Prisma.SosEventUpsertWithWhereUniqueWithoutResolverInput | Prisma.SosEventUpsertWithWhereUniqueWithoutResolverInput[]
+  createMany?: Prisma.SosEventCreateManyResolverInputEnvelope
+  set?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  disconnect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  delete?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  connect?: Prisma.SosEventWhereUniqueInput | Prisma.SosEventWhereUniqueInput[]
+  update?: Prisma.SosEventUpdateWithWhereUniqueWithoutResolverInput | Prisma.SosEventUpdateWithWhereUniqueWithoutResolverInput[]
+  updateMany?: Prisma.SosEventUpdateManyWithWhereWithoutResolverInput | Prisma.SosEventUpdateManyWithWhereWithoutResolverInput[]
   deleteMany?: Prisma.SosEventScalarWhereInput | Prisma.SosEventScalarWhereInput[]
 }
 
@@ -1168,6 +1234,7 @@ export type SosEventCreateWithoutSourceDeviceInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceLocation?: Prisma.LocationCreateNestedOneWithoutSosEventInput
@@ -1193,6 +1260,7 @@ export type SosEventUncheckedCreateWithoutSourceDeviceInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1252,6 +1320,7 @@ export type SosEventScalarWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
   handledBy?: Prisma.UuidNullableFilter<"SosEvent"> | string | null
   handledAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
+  resolvedBy?: Prisma.UuidNullableFilter<"SosEvent"> | string | null
   note?: Prisma.StringNullableFilter<"SosEvent"> | string | null
   pressedAt?: Prisma.DateTimeNullableFilter<"SosEvent"> | Date | string | null
   latestLatitude?: Prisma.DecimalNullableFilter<"SosEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1283,6 +1352,7 @@ export type SosEventCreateWithoutFamilyInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
   sourceLocation?: Prisma.LocationCreateNestedOneWithoutSosEventInput
@@ -1308,6 +1378,7 @@ export type SosEventUncheckedCreateWithoutFamilyInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1367,6 +1438,7 @@ export type SosEventCreateWithoutMemberInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
   sourceLocation?: Prisma.LocationCreateNestedOneWithoutSosEventInput
@@ -1392,6 +1464,7 @@ export type SosEventUncheckedCreateWithoutMemberInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1451,6 +1524,7 @@ export type SosEventCreateWithoutSourceLocationInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
@@ -1476,6 +1550,7 @@ export type SosEventUncheckedCreateWithoutSourceLocationInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1534,6 +1609,7 @@ export type SosEventCreateWithoutActorInput = {
   latestRecordedAt?: Date | string | null
   updatedAt?: Date | string
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
@@ -1560,6 +1636,7 @@ export type SosEventUncheckedCreateWithoutActorInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1602,6 +1679,7 @@ export type SosEventCreateWithoutHandlerInput = {
   latestRecordedAt?: Date | string | null
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
@@ -1628,6 +1706,7 @@ export type SosEventUncheckedCreateWithoutHandlerInput = {
   resolvedAt?: Date | string | null
   cancelledAt?: Date | string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1646,6 +1725,76 @@ export type SosEventCreateOrConnectWithoutHandlerInput = {
 
 export type SosEventCreateManyHandlerInputEnvelope = {
   data: Prisma.SosEventCreateManyHandlerInput | Prisma.SosEventCreateManyHandlerInput[]
+  skipDuplicates?: boolean
+}
+
+export type SosEventCreateWithoutResolverInput = {
+  id?: string
+  clientRequestId: string
+  requestFingerprint: string
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  locationAccuracy?: number | null
+  locationRecordedAt?: Date | string | null
+  status?: string
+  triggeredAt?: Date | string
+  resolvedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  pressedAt?: Date | string | null
+  latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestAccuracy?: number | null
+  latestRecordedAt?: Date | string | null
+  updatedAt?: Date | string
+  actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
+  handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
+  member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
+  sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
+  sourceLocation?: Prisma.LocationCreateNestedOneWithoutSosEventInput
+  recipients?: Prisma.SosRecipientCreateNestedManyWithoutSosEventInput
+  dispatches?: Prisma.SosDispatchCreateNestedManyWithoutSosEventInput
+}
+
+export type SosEventUncheckedCreateWithoutResolverInput = {
+  id?: string
+  actorUserId: string
+  clientRequestId: string
+  requestFingerprint: string
+  familyId?: string | null
+  memberId?: string | null
+  sourceDeviceId?: string | null
+  sourceLocationId?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  locationAccuracy?: number | null
+  locationRecordedAt?: Date | string | null
+  status?: string
+  triggeredAt?: Date | string
+  resolvedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  pressedAt?: Date | string | null
+  latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestAccuracy?: number | null
+  latestRecordedAt?: Date | string | null
+  updatedAt?: Date | string
+  recipients?: Prisma.SosRecipientUncheckedCreateNestedManyWithoutSosEventInput
+  dispatches?: Prisma.SosDispatchUncheckedCreateNestedManyWithoutSosEventInput
+}
+
+export type SosEventCreateOrConnectWithoutResolverInput = {
+  where: Prisma.SosEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.SosEventCreateWithoutResolverInput, Prisma.SosEventUncheckedCreateWithoutResolverInput>
+}
+
+export type SosEventCreateManyResolverInputEnvelope = {
+  data: Prisma.SosEventCreateManyResolverInput | Prisma.SosEventCreateManyResolverInput[]
   skipDuplicates?: boolean
 }
 
@@ -1681,6 +1830,22 @@ export type SosEventUpdateManyWithWhereWithoutHandlerInput = {
   data: Prisma.XOR<Prisma.SosEventUpdateManyMutationInput, Prisma.SosEventUncheckedUpdateManyWithoutHandlerInput>
 }
 
+export type SosEventUpsertWithWhereUniqueWithoutResolverInput = {
+  where: Prisma.SosEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.SosEventUpdateWithoutResolverInput, Prisma.SosEventUncheckedUpdateWithoutResolverInput>
+  create: Prisma.XOR<Prisma.SosEventCreateWithoutResolverInput, Prisma.SosEventUncheckedCreateWithoutResolverInput>
+}
+
+export type SosEventUpdateWithWhereUniqueWithoutResolverInput = {
+  where: Prisma.SosEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.SosEventUpdateWithoutResolverInput, Prisma.SosEventUncheckedUpdateWithoutResolverInput>
+}
+
+export type SosEventUpdateManyWithWhereWithoutResolverInput = {
+  where: Prisma.SosEventScalarWhereInput
+  data: Prisma.XOR<Prisma.SosEventUpdateManyMutationInput, Prisma.SosEventUncheckedUpdateManyWithoutResolverInput>
+}
+
 export type SosEventCreateWithoutRecipientsInput = {
   id?: string
   clientRequestId: string
@@ -1703,6 +1868,7 @@ export type SosEventCreateWithoutRecipientsInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
@@ -1729,6 +1895,7 @@ export type SosEventUncheckedCreateWithoutRecipientsInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1777,6 +1944,7 @@ export type SosEventUpdateWithoutRecipientsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
@@ -1803,6 +1971,7 @@ export type SosEventUncheckedUpdateWithoutRecipientsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1835,6 +2004,7 @@ export type SosEventCreateWithoutDispatchesInput = {
   updatedAt?: Date | string
   actor: Prisma.ProfileCreateNestedOneWithoutSosEventsTriggeredInput
   handler?: Prisma.ProfileCreateNestedOneWithoutSosEventsHandledInput
+  resolver?: Prisma.ProfileCreateNestedOneWithoutSosEventsResolvedInput
   family?: Prisma.FamilyCreateNestedOneWithoutSosEventInput
   member?: Prisma.FamilyMemberCreateNestedOneWithoutSosEventInput
   sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSosEventInput
@@ -1861,6 +2031,7 @@ export type SosEventUncheckedCreateWithoutDispatchesInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1909,6 +2080,7 @@ export type SosEventUpdateWithoutDispatchesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
@@ -1935,6 +2107,7 @@ export type SosEventUncheckedUpdateWithoutDispatchesInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1963,6 +2136,7 @@ export type SosEventCreateManySourceDeviceInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1994,6 +2168,7 @@ export type SosEventUpdateWithoutSourceDeviceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceLocation?: Prisma.LocationUpdateOneWithoutSosEventNestedInput
@@ -2019,6 +2194,7 @@ export type SosEventUncheckedUpdateWithoutSourceDeviceInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2048,6 +2224,7 @@ export type SosEventUncheckedUpdateManyWithoutSourceDeviceInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2075,6 +2252,7 @@ export type SosEventCreateManyFamilyInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2106,6 +2284,7 @@ export type SosEventUpdateWithoutFamilyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
   sourceLocation?: Prisma.LocationUpdateOneWithoutSosEventNestedInput
@@ -2131,6 +2310,7 @@ export type SosEventUncheckedUpdateWithoutFamilyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2160,6 +2340,7 @@ export type SosEventUncheckedUpdateManyWithoutFamilyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2187,6 +2368,7 @@ export type SosEventCreateManyMemberInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2218,6 +2400,7 @@ export type SosEventUpdateWithoutMemberInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
   sourceLocation?: Prisma.LocationUpdateOneWithoutSosEventNestedInput
@@ -2243,6 +2426,7 @@ export type SosEventUncheckedUpdateWithoutMemberInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2272,6 +2456,7 @@ export type SosEventUncheckedUpdateManyWithoutMemberInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2299,6 +2484,7 @@ export type SosEventCreateManySourceLocationInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2330,6 +2516,7 @@ export type SosEventUpdateWithoutSourceLocationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
@@ -2355,6 +2542,7 @@ export type SosEventUncheckedUpdateWithoutSourceLocationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2384,6 +2572,7 @@ export type SosEventUncheckedUpdateManyWithoutSourceLocationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2411,6 +2600,7 @@ export type SosEventCreateManyActorInput = {
   cancelledAt?: Date | string | null
   handledBy?: string | null
   handledAt?: Date | string | null
+  resolvedBy?: string | null
   note?: string | null
   pressedAt?: Date | string | null
   latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2437,6 +2627,35 @@ export type SosEventCreateManyHandlerInput = {
   triggeredAt?: Date | string
   resolvedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  handledAt?: Date | string | null
+  resolvedBy?: string | null
+  note?: string | null
+  pressedAt?: Date | string | null
+  latestLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestAccuracy?: number | null
+  latestRecordedAt?: Date | string | null
+  updatedAt?: Date | string
+}
+
+export type SosEventCreateManyResolverInput = {
+  id?: string
+  actorUserId: string
+  clientRequestId: string
+  requestFingerprint: string
+  familyId?: string | null
+  memberId?: string | null
+  sourceDeviceId?: string | null
+  sourceLocationId?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  locationAccuracy?: number | null
+  locationRecordedAt?: Date | string | null
+  status?: string
+  triggeredAt?: Date | string
+  resolvedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  handledBy?: string | null
   handledAt?: Date | string | null
   note?: string | null
   pressedAt?: Date | string | null
@@ -2468,6 +2687,7 @@ export type SosEventUpdateWithoutActorInput = {
   latestRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
@@ -2494,6 +2714,7 @@ export type SosEventUncheckedUpdateWithoutActorInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2523,6 +2744,7 @@ export type SosEventUncheckedUpdateManyWithoutActorInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2553,6 +2775,7 @@ export type SosEventUpdateWithoutHandlerInput = {
   latestRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
+  resolver?: Prisma.ProfileUpdateOneWithoutSosEventsResolvedNestedInput
   family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
   member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
   sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
@@ -2579,6 +2802,7 @@ export type SosEventUncheckedUpdateWithoutHandlerInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2607,6 +2831,95 @@ export type SosEventUncheckedUpdateManyWithoutHandlerInput = {
   triggeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestAccuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  latestRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SosEventUpdateWithoutResolverInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientRequestId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  locationAccuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  triggeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestAccuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  latestRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actor?: Prisma.ProfileUpdateOneRequiredWithoutSosEventsTriggeredNestedInput
+  handler?: Prisma.ProfileUpdateOneWithoutSosEventsHandledNestedInput
+  family?: Prisma.FamilyUpdateOneWithoutSosEventNestedInput
+  member?: Prisma.FamilyMemberUpdateOneWithoutSosEventNestedInput
+  sourceDevice?: Prisma.DeviceUpdateOneWithoutSosEventNestedInput
+  sourceLocation?: Prisma.LocationUpdateOneWithoutSosEventNestedInput
+  recipients?: Prisma.SosRecipientUpdateManyWithoutSosEventNestedInput
+  dispatches?: Prisma.SosDispatchUpdateManyWithoutSosEventNestedInput
+}
+
+export type SosEventUncheckedUpdateWithoutResolverInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  actorUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientRequestId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  locationAccuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  triggeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  latestLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  latestAccuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  latestRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipients?: Prisma.SosRecipientUncheckedUpdateManyWithoutSosEventNestedInput
+  dispatches?: Prisma.SosDispatchUncheckedUpdateManyWithoutSosEventNestedInput
+}
+
+export type SosEventUncheckedUpdateManyWithoutResolverInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  actorUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientRequestId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestFingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  familyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  locationAccuracy?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  triggeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pressedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2676,6 +2989,7 @@ export type SosEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   cancelledAt?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  resolvedBy?: boolean
   note?: boolean
   pressedAt?: boolean
   latestLatitude?: boolean
@@ -2685,6 +2999,7 @@ export type SosEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   actor?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   handler?: boolean | Prisma.SosEvent$handlerArgs<ExtArgs>
+  resolver?: boolean | Prisma.SosEvent$resolverArgs<ExtArgs>
   family?: boolean | Prisma.SosEvent$familyArgs<ExtArgs>
   member?: boolean | Prisma.SosEvent$memberArgs<ExtArgs>
   sourceDevice?: boolean | Prisma.SosEvent$sourceDeviceArgs<ExtArgs>
@@ -2713,6 +3028,7 @@ export type SosEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   cancelledAt?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  resolvedBy?: boolean
   note?: boolean
   pressedAt?: boolean
   latestLatitude?: boolean
@@ -2722,6 +3038,7 @@ export type SosEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedAt?: boolean
   actor?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   handler?: boolean | Prisma.SosEvent$handlerArgs<ExtArgs>
+  resolver?: boolean | Prisma.SosEvent$resolverArgs<ExtArgs>
   family?: boolean | Prisma.SosEvent$familyArgs<ExtArgs>
   member?: boolean | Prisma.SosEvent$memberArgs<ExtArgs>
   sourceDevice?: boolean | Prisma.SosEvent$sourceDeviceArgs<ExtArgs>
@@ -2747,6 +3064,7 @@ export type SosEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   cancelledAt?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  resolvedBy?: boolean
   note?: boolean
   pressedAt?: boolean
   latestLatitude?: boolean
@@ -2756,6 +3074,7 @@ export type SosEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedAt?: boolean
   actor?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   handler?: boolean | Prisma.SosEvent$handlerArgs<ExtArgs>
+  resolver?: boolean | Prisma.SosEvent$resolverArgs<ExtArgs>
   family?: boolean | Prisma.SosEvent$familyArgs<ExtArgs>
   member?: boolean | Prisma.SosEvent$memberArgs<ExtArgs>
   sourceDevice?: boolean | Prisma.SosEvent$sourceDeviceArgs<ExtArgs>
@@ -2781,6 +3100,7 @@ export type SosEventSelectScalar = {
   cancelledAt?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  resolvedBy?: boolean
   note?: boolean
   pressedAt?: boolean
   latestLatitude?: boolean
@@ -2790,10 +3110,11 @@ export type SosEventSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SosEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "actorUserId" | "clientRequestId" | "requestFingerprint" | "familyId" | "memberId" | "sourceDeviceId" | "sourceLocationId" | "latitude" | "longitude" | "locationAccuracy" | "locationRecordedAt" | "status" | "triggeredAt" | "resolvedAt" | "cancelledAt" | "handledBy" | "handledAt" | "note" | "pressedAt" | "latestLatitude" | "latestLongitude" | "latestAccuracy" | "latestRecordedAt" | "updatedAt", ExtArgs["result"]["sosEvent"]>
+export type SosEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "actorUserId" | "clientRequestId" | "requestFingerprint" | "familyId" | "memberId" | "sourceDeviceId" | "sourceLocationId" | "latitude" | "longitude" | "locationAccuracy" | "locationRecordedAt" | "status" | "triggeredAt" | "resolvedAt" | "cancelledAt" | "handledBy" | "handledAt" | "resolvedBy" | "note" | "pressedAt" | "latestLatitude" | "latestLongitude" | "latestAccuracy" | "latestRecordedAt" | "updatedAt", ExtArgs["result"]["sosEvent"]>
 export type SosEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   actor?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   handler?: boolean | Prisma.SosEvent$handlerArgs<ExtArgs>
+  resolver?: boolean | Prisma.SosEvent$resolverArgs<ExtArgs>
   family?: boolean | Prisma.SosEvent$familyArgs<ExtArgs>
   member?: boolean | Prisma.SosEvent$memberArgs<ExtArgs>
   sourceDevice?: boolean | Prisma.SosEvent$sourceDeviceArgs<ExtArgs>
@@ -2805,6 +3126,7 @@ export type SosEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type SosEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   actor?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   handler?: boolean | Prisma.SosEvent$handlerArgs<ExtArgs>
+  resolver?: boolean | Prisma.SosEvent$resolverArgs<ExtArgs>
   family?: boolean | Prisma.SosEvent$familyArgs<ExtArgs>
   member?: boolean | Prisma.SosEvent$memberArgs<ExtArgs>
   sourceDevice?: boolean | Prisma.SosEvent$sourceDeviceArgs<ExtArgs>
@@ -2813,6 +3135,7 @@ export type SosEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type SosEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   actor?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   handler?: boolean | Prisma.SosEvent$handlerArgs<ExtArgs>
+  resolver?: boolean | Prisma.SosEvent$resolverArgs<ExtArgs>
   family?: boolean | Prisma.SosEvent$familyArgs<ExtArgs>
   member?: boolean | Prisma.SosEvent$memberArgs<ExtArgs>
   sourceDevice?: boolean | Prisma.SosEvent$sourceDeviceArgs<ExtArgs>
@@ -2824,6 +3147,7 @@ export type $SosEventPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     actor: Prisma.$ProfilePayload<ExtArgs>
     handler: Prisma.$ProfilePayload<ExtArgs> | null
+    resolver: Prisma.$ProfilePayload<ExtArgs> | null
     family: Prisma.$FamilyPayload<ExtArgs> | null
     member: Prisma.$FamilyMemberPayload<ExtArgs> | null
     sourceDevice: Prisma.$DevicePayload<ExtArgs> | null
@@ -2850,6 +3174,10 @@ export type $SosEventPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     cancelledAt: Date | null
     handledBy: string | null
     handledAt: Date | null
+    /**
+     * The care manager who ended it; null when the sender did.
+     */
+    resolvedBy: string | null
     note: string | null
     pressedAt: Date | null
     latestLatitude: runtime.Decimal | null
@@ -3253,6 +3581,7 @@ export interface Prisma__SosEventClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   actor<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   handler<T extends Prisma.SosEvent$handlerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosEvent$handlerArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  resolver<T extends Prisma.SosEvent$resolverArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosEvent$resolverArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   family<T extends Prisma.SosEvent$familyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosEvent$familyArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   member<T extends Prisma.SosEvent$memberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosEvent$memberArgs<ExtArgs>>): Prisma.Prisma__FamilyMemberClient<runtime.Types.Result.GetResult<Prisma.$FamilyMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sourceDevice<T extends Prisma.SosEvent$sourceDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SosEvent$sourceDeviceArgs<ExtArgs>>): Prisma.Prisma__DeviceClient<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3306,6 +3635,7 @@ export interface SosEventFieldRefs {
   readonly cancelledAt: Prisma.FieldRef<"SosEvent", 'DateTime'>
   readonly handledBy: Prisma.FieldRef<"SosEvent", 'String'>
   readonly handledAt: Prisma.FieldRef<"SosEvent", 'DateTime'>
+  readonly resolvedBy: Prisma.FieldRef<"SosEvent", 'String'>
   readonly note: Prisma.FieldRef<"SosEvent", 'String'>
   readonly pressedAt: Prisma.FieldRef<"SosEvent", 'DateTime'>
   readonly latestLatitude: Prisma.FieldRef<"SosEvent", 'Decimal'>
@@ -3717,6 +4047,25 @@ export type SosEventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
  * SosEvent.handler
  */
 export type SosEvent$handlerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Profile
+   */
+  select?: Prisma.ProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Profile
+   */
+  omit?: Prisma.ProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProfileInclude<ExtArgs> | null
+  where?: Prisma.ProfileWhereInput
+}
+
+/**
+ * SosEvent.resolver
+ */
+export type SosEvent$resolverArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Profile
    */

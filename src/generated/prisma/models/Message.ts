@@ -27,14 +27,17 @@ export type AggregateMessage = {
 }
 
 export type MessageAvgAggregateOutputType = {
+  notificationAttempts: number | null
   mediaDurationMs: number | null
 }
 
 export type MessageSumAggregateOutputType = {
+  notificationAttempts: number | null
   mediaDurationMs: number | null
 }
 
 export type MessageMinAggregateOutputType = {
+  notificationAttempts: number | null
   notificationDueAt: Date | null
   id: string | null
   conversationId: string | null
@@ -57,6 +60,7 @@ export type MessageMinAggregateOutputType = {
 }
 
 export type MessageMaxAggregateOutputType = {
+  notificationAttempts: number | null
   notificationDueAt: Date | null
   id: string | null
   conversationId: string | null
@@ -79,6 +83,7 @@ export type MessageMaxAggregateOutputType = {
 }
 
 export type MessageCountAggregateOutputType = {
+  notificationAttempts: number
   notificationDueAt: number
   id: number
   conversationId: number
@@ -103,14 +108,17 @@ export type MessageCountAggregateOutputType = {
 
 
 export type MessageAvgAggregateInputType = {
+  notificationAttempts?: true
   mediaDurationMs?: true
 }
 
 export type MessageSumAggregateInputType = {
+  notificationAttempts?: true
   mediaDurationMs?: true
 }
 
 export type MessageMinAggregateInputType = {
+  notificationAttempts?: true
   notificationDueAt?: true
   id?: true
   conversationId?: true
@@ -133,6 +141,7 @@ export type MessageMinAggregateInputType = {
 }
 
 export type MessageMaxAggregateInputType = {
+  notificationAttempts?: true
   notificationDueAt?: true
   id?: true
   conversationId?: true
@@ -155,6 +164,7 @@ export type MessageMaxAggregateInputType = {
 }
 
 export type MessageCountAggregateInputType = {
+  notificationAttempts?: true
   notificationDueAt?: true
   id?: true
   conversationId?: true
@@ -264,6 +274,7 @@ export type MessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 export type MessageGroupByOutputType = {
+  notificationAttempts: number
   notificationDueAt: Date | null
   id: string
   conversationId: string
@@ -309,6 +320,7 @@ export type MessageWhereInput = {
   AND?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
+  notificationAttempts?: Prisma.IntFilter<"Message"> | number
   notificationDueAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   id?: Prisma.UuidFilter<"Message"> | string
   conversationId?: Prisma.UuidFilter<"Message"> | string
@@ -341,6 +353,7 @@ export type MessageWhereInput = {
 }
 
 export type MessageOrderByWithRelationInput = {
+  notificationAttempts?: Prisma.SortOrder
   notificationDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
@@ -380,6 +393,7 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
+  notificationAttempts?: Prisma.IntFilter<"Message"> | number
   notificationDueAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   conversationId?: Prisma.UuidFilter<"Message"> | string
   senderUserId?: Prisma.UuidFilter<"Message"> | string
@@ -410,6 +424,7 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "callLogId" | "conversationId_senderUserId_clientMessageId" | "id_conversationId">
 
 export type MessageOrderByWithAggregationInput = {
+  notificationAttempts?: Prisma.SortOrder
   notificationDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
@@ -440,6 +455,7 @@ export type MessageScalarWhereWithAggregatesInput = {
   AND?: Prisma.MessageScalarWhereWithAggregatesInput | Prisma.MessageScalarWhereWithAggregatesInput[]
   OR?: Prisma.MessageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MessageScalarWhereWithAggregatesInput | Prisma.MessageScalarWhereWithAggregatesInput[]
+  notificationAttempts?: Prisma.IntWithAggregatesFilter<"Message"> | number
   notificationDueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
   id?: Prisma.UuidWithAggregatesFilter<"Message"> | string
   conversationId?: Prisma.UuidWithAggregatesFilter<"Message"> | string
@@ -462,6 +478,7 @@ export type MessageScalarWhereWithAggregatesInput = {
 }
 
 export type MessageCreateInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -490,6 +507,7 @@ export type MessageCreateInput = {
 }
 
 export type MessageUncheckedCreateInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -518,6 +536,7 @@ export type MessageUncheckedCreateInput = {
 }
 
 export type MessageUpdateInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -546,6 +565,7 @@ export type MessageUpdateInput = {
 }
 
 export type MessageUncheckedUpdateInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -574,6 +594,7 @@ export type MessageUncheckedUpdateInput = {
 }
 
 export type MessageCreateManyInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -596,6 +617,7 @@ export type MessageCreateManyInput = {
 }
 
 export type MessageUpdateManyMutationInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -614,6 +636,7 @@ export type MessageUpdateManyMutationInput = {
 }
 
 export type MessageUncheckedUpdateManyInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -662,6 +685,7 @@ export type MessageIdConversationIdCompoundUniqueInput = {
 }
 
 export type MessageCountOrderByAggregateInput = {
+  notificationAttempts?: Prisma.SortOrder
   notificationDueAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
@@ -684,10 +708,12 @@ export type MessageCountOrderByAggregateInput = {
 }
 
 export type MessageAvgOrderByAggregateInput = {
+  notificationAttempts?: Prisma.SortOrder
   mediaDurationMs?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
+  notificationAttempts?: Prisma.SortOrder
   notificationDueAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
@@ -710,6 +736,7 @@ export type MessageMaxOrderByAggregateInput = {
 }
 
 export type MessageMinOrderByAggregateInput = {
+  notificationAttempts?: Prisma.SortOrder
   notificationDueAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
@@ -732,6 +759,7 @@ export type MessageMinOrderByAggregateInput = {
 }
 
 export type MessageSumOrderByAggregateInput = {
+  notificationAttempts?: Prisma.SortOrder
   mediaDurationMs?: Prisma.SortOrder
 }
 
@@ -989,6 +1017,7 @@ export type MessageUncheckedUpdateManyWithoutSenderNestedInput = {
 }
 
 export type MessageCreateWithoutCallLogInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1016,6 +1045,7 @@ export type MessageCreateWithoutCallLogInput = {
 }
 
 export type MessageUncheckedCreateWithoutCallLogInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1059,6 +1089,7 @@ export type MessageUpdateToOneWithWhereWithoutCallLogInput = {
 }
 
 export type MessageUpdateWithoutCallLogInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1086,6 +1117,7 @@ export type MessageUpdateWithoutCallLogInput = {
 }
 
 export type MessageUncheckedUpdateWithoutCallLogInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1113,6 +1145,7 @@ export type MessageUncheckedUpdateWithoutCallLogInput = {
 }
 
 export type MessageCreateWithoutReadCursorsInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1140,6 +1173,7 @@ export type MessageCreateWithoutReadCursorsInput = {
 }
 
 export type MessageUncheckedCreateWithoutReadCursorsInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1172,6 +1206,7 @@ export type MessageCreateOrConnectWithoutReadCursorsInput = {
 }
 
 export type MessageCreateWithoutDeliveredCursorsInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1199,6 +1234,7 @@ export type MessageCreateWithoutDeliveredCursorsInput = {
 }
 
 export type MessageUncheckedCreateWithoutDeliveredCursorsInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1242,6 +1278,7 @@ export type MessageUpdateToOneWithWhereWithoutReadCursorsInput = {
 }
 
 export type MessageUpdateWithoutReadCursorsInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1269,6 +1306,7 @@ export type MessageUpdateWithoutReadCursorsInput = {
 }
 
 export type MessageUncheckedUpdateWithoutReadCursorsInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1307,6 +1345,7 @@ export type MessageUpdateToOneWithWhereWithoutDeliveredCursorsInput = {
 }
 
 export type MessageUpdateWithoutDeliveredCursorsInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1334,6 +1373,7 @@ export type MessageUpdateWithoutDeliveredCursorsInput = {
 }
 
 export type MessageUncheckedUpdateWithoutDeliveredCursorsInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1361,6 +1401,7 @@ export type MessageUncheckedUpdateWithoutDeliveredCursorsInput = {
 }
 
 export type MessageCreateWithoutConversationInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1388,6 +1429,7 @@ export type MessageCreateWithoutConversationInput = {
 }
 
 export type MessageUncheckedCreateWithoutConversationInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   senderUserId: string
@@ -1444,6 +1486,7 @@ export type MessageScalarWhereInput = {
   AND?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
   OR?: Prisma.MessageScalarWhereInput[]
   NOT?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+  notificationAttempts?: Prisma.IntFilter<"Message"> | number
   notificationDueAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   id?: Prisma.UuidFilter<"Message"> | string
   conversationId?: Prisma.UuidFilter<"Message"> | string
@@ -1466,6 +1509,7 @@ export type MessageScalarWhereInput = {
 }
 
 export type MessageCreateWithoutRepliesInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1493,6 +1537,7 @@ export type MessageCreateWithoutRepliesInput = {
 }
 
 export type MessageUncheckedCreateWithoutRepliesInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1525,6 +1570,7 @@ export type MessageCreateOrConnectWithoutRepliesInput = {
 }
 
 export type MessageCreateWithoutReplyToInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1552,6 +1598,7 @@ export type MessageCreateWithoutReplyToInput = {
 }
 
 export type MessageUncheckedCreateWithoutReplyToInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1600,6 +1647,7 @@ export type MessageUpdateToOneWithWhereWithoutRepliesInput = {
 }
 
 export type MessageUpdateWithoutRepliesInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1627,6 +1675,7 @@ export type MessageUpdateWithoutRepliesInput = {
 }
 
 export type MessageUncheckedUpdateWithoutRepliesInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1670,6 +1719,7 @@ export type MessageUpdateManyWithWhereWithoutReplyToInput = {
 }
 
 export type MessageCreateWithoutPinInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1697,6 +1747,7 @@ export type MessageCreateWithoutPinInput = {
 }
 
 export type MessageUncheckedCreateWithoutPinInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1740,6 +1791,7 @@ export type MessageUpdateToOneWithWhereWithoutPinInput = {
 }
 
 export type MessageUpdateWithoutPinInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1767,6 +1819,7 @@ export type MessageUpdateWithoutPinInput = {
 }
 
 export type MessageUncheckedUpdateWithoutPinInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1794,6 +1847,7 @@ export type MessageUncheckedUpdateWithoutPinInput = {
 }
 
 export type MessageCreateWithoutPrivateHidesInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1821,6 +1875,7 @@ export type MessageCreateWithoutPrivateHidesInput = {
 }
 
 export type MessageUncheckedCreateWithoutPrivateHidesInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1864,6 +1919,7 @@ export type MessageUpdateToOneWithWhereWithoutPrivateHidesInput = {
 }
 
 export type MessageUpdateWithoutPrivateHidesInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1891,6 +1947,7 @@ export type MessageUpdateWithoutPrivateHidesInput = {
 }
 
 export type MessageUncheckedUpdateWithoutPrivateHidesInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1918,6 +1975,7 @@ export type MessageUncheckedUpdateWithoutPrivateHidesInput = {
 }
 
 export type MessageCreateWithoutReactionsInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -1945,6 +2003,7 @@ export type MessageCreateWithoutReactionsInput = {
 }
 
 export type MessageUncheckedCreateWithoutReactionsInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -1988,6 +2047,7 @@ export type MessageUpdateToOneWithWhereWithoutReactionsInput = {
 }
 
 export type MessageUpdateWithoutReactionsInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2015,6 +2075,7 @@ export type MessageUpdateWithoutReactionsInput = {
 }
 
 export type MessageUncheckedUpdateWithoutReactionsInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2042,6 +2103,7 @@ export type MessageUncheckedUpdateWithoutReactionsInput = {
 }
 
 export type MessageCreateWithoutSenderInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   clientMessageId: string
@@ -2069,6 +2131,7 @@ export type MessageCreateWithoutSenderInput = {
 }
 
 export type MessageUncheckedCreateWithoutSenderInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -2122,6 +2185,7 @@ export type MessageUpdateManyWithWhereWithoutSenderInput = {
 }
 
 export type MessageCreateManyConversationInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   senderUserId: string
@@ -2143,6 +2207,7 @@ export type MessageCreateManyConversationInput = {
 }
 
 export type MessageUpdateWithoutConversationInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2170,6 +2235,7 @@ export type MessageUpdateWithoutConversationInput = {
 }
 
 export type MessageUncheckedUpdateWithoutConversationInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2197,6 +2263,7 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
 }
 
 export type MessageUncheckedUpdateManyWithoutConversationInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2218,6 +2285,7 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
 }
 
 export type MessageCreateManyReplyToInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -2239,6 +2307,7 @@ export type MessageCreateManyReplyToInput = {
 }
 
 export type MessageUpdateWithoutReplyToInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2266,6 +2335,7 @@ export type MessageUpdateWithoutReplyToInput = {
 }
 
 export type MessageUncheckedUpdateWithoutReplyToInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2293,6 +2363,7 @@ export type MessageUncheckedUpdateWithoutReplyToInput = {
 }
 
 export type MessageUncheckedUpdateManyWithoutReplyToInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2314,6 +2385,7 @@ export type MessageUncheckedUpdateManyWithoutReplyToInput = {
 }
 
 export type MessageCreateManySenderInput = {
+  notificationAttempts?: number
   notificationDueAt?: Date | string | null
   id?: string
   conversationId: string
@@ -2335,6 +2407,7 @@ export type MessageCreateManySenderInput = {
 }
 
 export type MessageUpdateWithoutSenderInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientMessageId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2362,6 +2435,7 @@ export type MessageUpdateWithoutSenderInput = {
 }
 
 export type MessageUncheckedUpdateWithoutSenderInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2389,6 +2463,7 @@ export type MessageUncheckedUpdateWithoutSenderInput = {
 }
 
 export type MessageUncheckedUpdateManyWithoutSenderInput = {
+  notificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   notificationDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2477,6 +2552,7 @@ export type MessageCountOutputTypeCountPrivateHidesArgs<ExtArgs extends runtime.
 
 
 export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  notificationAttempts?: boolean
   notificationDueAt?: boolean
   id?: boolean
   conversationId?: boolean
@@ -2510,6 +2586,7 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  notificationAttempts?: boolean
   notificationDueAt?: boolean
   id?: boolean
   conversationId?: boolean
@@ -2536,6 +2613,7 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  notificationAttempts?: boolean
   notificationDueAt?: boolean
   id?: boolean
   conversationId?: boolean
@@ -2562,6 +2640,7 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectScalar = {
+  notificationAttempts?: boolean
   notificationDueAt?: boolean
   id?: boolean
   conversationId?: boolean
@@ -2583,7 +2662,7 @@ export type MessageSelectScalar = {
   legacyReadAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"notificationDueAt" | "id" | "conversationId" | "senderUserId" | "clientMessageId" | "requestFingerprint" | "type" | "content" | "mediaUrl" | "mediaDurationMs" | "callLogId" | "replyToMessageId" | "deletedAt" | "editedAt" | "isForwarded" | "locationExpiresAt" | "locationStoppedAt" | "createdAt" | "legacyReadAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"notificationAttempts" | "notificationDueAt" | "id" | "conversationId" | "senderUserId" | "clientMessageId" | "requestFingerprint" | "type" | "content" | "mediaUrl" | "mediaDurationMs" | "callLogId" | "replyToMessageId" | "deletedAt" | "editedAt" | "isForwarded" | "locationExpiresAt" | "locationStoppedAt" | "createdAt" | "legacyReadAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -2625,6 +2704,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     privateHides: Prisma.$ConversationMessageHidePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    notificationAttempts: number
     notificationDueAt: Date | null
     id: string
     conversationId: string
@@ -2727,8 +2807,8 @@ export interface MessageDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * // Get first 10 Messages
    * const messages = await prisma.message.findMany({ take: 10 })
    * 
-   * // Only select the `notificationDueAt`
-   * const messageWithNotificationDueAtOnly = await prisma.message.findMany({ select: { notificationDueAt: true } })
+   * // Only select the `notificationAttempts`
+   * const messageWithNotificationAttemptsOnly = await prisma.message.findMany({ select: { notificationAttempts: true } })
    * 
    */
   findMany<T extends MessageFindManyArgs>(args?: Prisma.SelectSubset<T, MessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -2772,9 +2852,9 @@ export interface MessageDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    *   ]
    * })
    * 
-   * // Create many Messages and only return the `notificationDueAt`
-   * const messageWithNotificationDueAtOnly = await prisma.message.createManyAndReturn({
-   *   select: { notificationDueAt: true },
+   * // Create many Messages and only return the `notificationAttempts`
+   * const messageWithNotificationAttemptsOnly = await prisma.message.createManyAndReturn({
+   *   select: { notificationAttempts: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -2863,9 +2943,9 @@ export interface MessageDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    *   ]
    * })
    * 
-   * // Update zero or more Messages and only return the `notificationDueAt`
-   * const messageWithNotificationDueAtOnly = await prisma.message.updateManyAndReturn({
-   *   select: { notificationDueAt: true },
+   * // Update zero or more Messages and only return the `notificationAttempts`
+   * const messageWithNotificationAttemptsOnly = await prisma.message.updateManyAndReturn({
+   *   select: { notificationAttempts: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -3077,6 +3157,7 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
  * Fields of the Message model
  */
 export interface MessageFieldRefs {
+  readonly notificationAttempts: Prisma.FieldRef<"Message", 'Int'>
   readonly notificationDueAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly id: Prisma.FieldRef<"Message", 'String'>
   readonly conversationId: Prisma.FieldRef<"Message", 'String'>

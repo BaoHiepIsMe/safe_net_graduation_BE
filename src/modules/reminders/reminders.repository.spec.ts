@@ -73,6 +73,38 @@ describe('RemindersRepository', () => {
     };
   };
 
+  it('filters out archived families before applying the batch size', async () => {
+    const { repository, prisma } = setup();
+    await repository.listDue(occurrence, 50);
+    expect(prisma.reminder.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        take: 50,
+        where: expect.objectContaining({ family: { status: 'active' } }),
+      }),
+    );
+  });
+
+  it('announces only rows claimed by this worker', async () => {
+    const $queryRaw = jest.fn().mockResolvedValue([{ id: 'two' }]);
+    const repo = new RemindersRepository({
+      $queryRaw,
+    } as unknown as PrismaService);
+    await expect(repo.markUnconfirmedMissed(occurrence, 50)).resolves.toEqual([
+      'two',
+    ]);
+    const query = $queryRaw.mock.calls[0][0] as {
+      sql: string;
+      values: unknown[];
+    };
+    expect(query.values).toEqual(['due', occurrence, 50, 'missed', 'due']);
+    expect(query.sql).toContain("m.status = 'accepted'");
+    expect(query.sql).toContain('t.member_id = l.member_id');
+    expect(query.sql).toMatch(
+      /l.scheduled_at > r.cancelled_through[\s\S]+LIMIT[\s\S]+FOR UPDATE OF l SKIP LOCKED/,
+    );
+    expect(query.sql).not.toContain('r.is_active');
+  });
+
   const dto = {
     familyId: FAMILY,
     title: 'Reminder',

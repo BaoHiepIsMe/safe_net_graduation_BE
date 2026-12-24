@@ -20,6 +20,9 @@ export async function serializableWrite<T>(
           !(retryKeyCollision && error.code === 'P2002'))
       )
         throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, 10 * 2 ** attempt + Math.floor(Math.random() * 15)),
+      );
     }
   }
 }

@@ -13,8 +13,11 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import {
+  type ChangePasswordDto,
+  changePasswordSchema,
   type ForgotPasswordDto,
   forgotPasswordSchema,
   type LoginDto,
@@ -26,6 +29,7 @@ import {
   type ResetPasswordDto,
   resetPasswordSchema,
 } from './dto/auth.dto';
+import { AllowRecoverySession } from '../../common/decorators/allow-recovery-session.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import {
   CurrentUser,
@@ -36,7 +40,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
   ApiStandardErrors,
   authUserSchema,
-  loginSuccessDataSchema,
+  loginResultDataSchema,
   messageDataSchema,
   refreshSuccessDataSchema,
   registerSuccessDataSchema,
@@ -55,6 +59,29 @@ const emailPasswordSchema = {
       format: 'password',
       minLength: 8,
       maxLength: 128,
+    },
+  },
+};
+
+const loginDeviceProperties = {
+  device: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['installationId', 'platform'],
+    properties: {
+      installationId: { type: 'string', format: 'uuid' },
+      name: { type: 'string', minLength: 1, maxLength: 100 },
+      platform: { type: 'string', enum: ['android', 'ios'] },
+    },
+  },
+  verification: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['challengeId', 'code'],
+    description: 'Mã trong email; phải kèm device đã xin mã',
+    properties: {
+      challengeId: { type: 'string', format: 'uuid' },
+      code: { type: 'string', pattern: '^\\d{6}$' },
     },
   },
 };
@@ -119,11 +146,12 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Đăng nhập bằng email hoặc số điện thoại và mật khẩu',
     description:
-      'Gửi đúng một trong email hoặc phoneNumber. Số điện thoại là định danh của cùng tài khoản email; Supabase Auth kiểm tra mật khẩu và trạng thái xác nhận email. Không gửi SMS/OTP.',
+      'Gửi đúng một trong email hoặc phoneNumber. Số điện thoại là định danh của cùng tài khoản email; Supabase Auth kiểm tra mật khẩu và trạng thái xác nhận email. Khi bật SINGLE_DEVICE_LOGIN và tài khoản đang ở máy khác: trả status code_required (mã 6 số đã gửi qua email; gọi lại với cùng mật khẩu, device và verification) hoặc sos_active (máy kia đang có SOS chưa xong). Gọi lại không kèm verification để gửi mã mới.',
   })
   @ApiBody({
     schema: {
@@ -138,6 +166,7 @@ export class AuthController {
               minLength: 1,
               maxLength: 128,
             },
+            ...loginDeviceProperties,
           },
         },
         {
@@ -156,13 +185,14 @@ export class AuthController {
               minLength: 1,
               maxLength: 128,
             },
+            ...loginDeviceProperties,
           },
         },
       ],
     },
   })
-  @ApiResponse({ status: 200, schema: successSchema(loginSuccessDataSchema) })
-  @ApiStandardErrors(400, 401, 403, 429, 500)
+  @ApiResponse({ status: 200, schema: successSchema(loginResultDataSchema) })
+  @ApiStandardErrors(400, 401, 403, 422, 429, 500, 503)
   login(@Body(new ZodValidationPipe(loginSchema)) dto: LoginDto) {
     return this.authService.login(dto);
   }
@@ -208,6 +238,7 @@ export class AuthController {
   }
 
   @ApiBearerAuth('JWT-auth')
+  @AllowRecoverySession()
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Đổi mật khẩu của user đã xác thực' })
@@ -222,12 +253,54 @@ export class AuthController {
     },
   })
   @ApiResponse({ status: 200, schema: successSchema(messageDataSchema) })
-  @ApiStandardErrors(400, 401, 429, 500)
+  @ApiStandardErrors(400, 401, 422, 429, 500)
   resetPassword(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(resetPasswordSchema)) dto: ResetPasswordDto,
   ) {
     return this.authService.resetPassword(user.id, dto);
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Post('change-password')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Đổi mật khẩu sau khi kiểm tra mật khẩu hiện tại',
+    description:
+      'Phiên đang gọi được giữ; mọi phiên khác của tài khoản bị thu hồi. Sai mật khẩu hiện tại trả 422 CURRENT_PASSWORD_INCORRECT, không phải 401.',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['currentPassword', 'newPassword'],
+      properties: {
+        currentPassword: {
+          type: 'string',
+          format: 'password',
+          minLength: 1,
+          maxLength: 128,
+        },
+        newPassword: {
+          type: 'string',
+          format: 'password',
+          minLength: 8,
+          maxLength: 128,
+          description: 'Có chữ hoa, chữ thường, chữ số và ký tự đặc biệt',
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, schema: successSchema(messageDataSchema) })
+  @ApiStandardErrors(400, 401, 422, 429, 500, 503)
+  changePassword(
+    @CurrentUser() user: AuthUser,
+    @CurrentAccessToken() accessToken: string | undefined,
+    @Body(new ZodValidationPipe(changePasswordSchema)) dto: ChangePasswordDto,
+  ) {
+    if (!accessToken) throw new UnauthorizedError();
+    return this.authService.changePassword(user, accessToken, dto);
   }
 
   @ApiBearerAuth('JWT-auth')
@@ -239,9 +312,12 @@ export class AuthController {
     description: 'Đã đăng xuất, không có response body',
   })
   @ApiStandardErrors(401, 429, 500)
-  async logout(@CurrentAccessToken() accessToken?: string): Promise<void> {
+  async logout(
+    @CurrentUser() user: AuthUser,
+    @CurrentAccessToken() accessToken?: string,
+  ): Promise<void> {
     if (!accessToken) throw new UnauthorizedError();
-    await this.authService.logout(accessToken);
+    await this.authService.logout(user, accessToken);
   }
 
   @ApiBearerAuth('JWT-auth')

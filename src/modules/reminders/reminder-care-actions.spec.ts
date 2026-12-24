@@ -53,6 +53,24 @@ const setup = () => {
   };
 };
 describe('reminder care actions', () => {
+  it.each(['expired', 'cancelled', 'removed'])(
+    'blocks %s confirmations by the recipient and manager',
+    async (reason) => {
+      const { repo, tx, log } = setup();
+      if (reason === 'expired')
+        log.scheduledAt = new Date(now.getTime() - 3600000);
+      if (reason === 'cancelled')
+        Object.assign(log.reminder, { cancelledThrough: now });
+      if (reason === 'removed') log.reminder.targets = [];
+      expect(await repo.completeLog('child', 'log', null, now)).toEqual({
+        outcome: 'missed',
+      });
+      expect(await repo.careAction('manager', 'log', 'complete', now)).toEqual({
+        outcome: 'missed',
+      });
+      expect(tx.reminderLog.updateMany).not.toHaveBeenCalled();
+    },
+  );
   it('denies non managers and caregivers outside scope', async () => {
     const { tx, repo, actor } = setup();
     tx.familyMember.findFirst.mockResolvedValueOnce(null);
@@ -124,11 +142,21 @@ describe('reminder care actions', () => {
       outcome: 'cooldown',
     });
   });
-  it('does not send a paused reminder or a removed target', async () => {
+  it('allows the last occurrence after the schedule finishes', async () => {
     const { tx, repo, log } = setup();
     tx.reminderLog.findFirst.mockResolvedValueOnce({
       ...log,
-      reminder: { ...log.reminder, isActive: false },
+      reminder: { ...log.reminder, isActive: false, cancelledThrough: null },
+    });
+    expect(
+      await repo.careAction('manager', 'log', 'resend', now),
+    ).toMatchObject({ outcome: 'resent' });
+  });
+  it('does not send a manually paused reminder', async () => {
+    const { tx, repo, log } = setup();
+    tx.reminderLog.findFirst.mockResolvedValueOnce({
+      ...log,
+      reminder: { ...log.reminder, isActive: false, cancelledThrough: now },
     });
     expect(await repo.careAction('manager', 'log', 'resend', now)).toEqual({
       outcome: 'missed',

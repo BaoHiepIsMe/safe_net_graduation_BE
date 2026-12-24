@@ -43,8 +43,10 @@ export type DeviceMinAggregateOutputType = {
   installationId: string | null
   fcmToken: string | null
   batteryLevel: number | null
+  batteryRecordedAt: Date | null
   isActive: boolean | null
   isPrimaryTracking: boolean | null
+  authSessionId: string | null
   lastSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,8 +61,10 @@ export type DeviceMaxAggregateOutputType = {
   installationId: string | null
   fcmToken: string | null
   batteryLevel: number | null
+  batteryRecordedAt: Date | null
   isActive: boolean | null
   isPrimaryTracking: boolean | null
+  authSessionId: string | null
   lastSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -75,8 +79,10 @@ export type DeviceCountAggregateOutputType = {
   installationId: number
   fcmToken: number
   batteryLevel: number
+  batteryRecordedAt: number
   isActive: number
   isPrimaryTracking: number
+  authSessionId: number
   lastSeenAt: number
   createdAt: number
   updatedAt: number
@@ -101,8 +107,10 @@ export type DeviceMinAggregateInputType = {
   installationId?: true
   fcmToken?: true
   batteryLevel?: true
+  batteryRecordedAt?: true
   isActive?: true
   isPrimaryTracking?: true
+  authSessionId?: true
   lastSeenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -117,8 +125,10 @@ export type DeviceMaxAggregateInputType = {
   installationId?: true
   fcmToken?: true
   batteryLevel?: true
+  batteryRecordedAt?: true
   isActive?: true
   isPrimaryTracking?: true
+  authSessionId?: true
   lastSeenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -133,8 +143,10 @@ export type DeviceCountAggregateInputType = {
   installationId?: true
   fcmToken?: true
   batteryLevel?: true
+  batteryRecordedAt?: true
   isActive?: true
   isPrimaryTracking?: true
+  authSessionId?: true
   lastSeenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -236,8 +248,10 @@ export type DeviceGroupByOutputType = {
   installationId: string
   fcmToken: string | null
   batteryLevel: number | null
+  batteryRecordedAt: Date | null
   isActive: boolean
   isPrimaryTracking: boolean
+  authSessionId: string | null
   lastSeenAt: Date
   createdAt: Date
   updatedAt: Date
@@ -275,8 +289,10 @@ export type DeviceWhereInput = {
   installationId?: Prisma.StringFilter<"Device"> | string
   fcmToken?: Prisma.StringNullableFilter<"Device"> | string | null
   batteryLevel?: Prisma.IntNullableFilter<"Device"> | number | null
+  batteryRecordedAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   isPrimaryTracking?: Prisma.BoolFilter<"Device"> | boolean
+  authSessionId?: Prisma.UuidNullableFilter<"Device"> | string | null
   lastSeenAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -300,8 +316,10 @@ export type DeviceOrderByWithRelationInput = {
   installationId?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
   batteryLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  batteryRecordedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPrimaryTracking?: Prisma.SortOrder
+  authSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -328,8 +346,10 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   platform?: Prisma.StringFilter<"Device"> | string
   operatingSystem?: Prisma.StringNullableFilter<"Device"> | string | null
   batteryLevel?: Prisma.IntNullableFilter<"Device"> | number | null
+  batteryRecordedAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   isPrimaryTracking?: Prisma.BoolFilter<"Device"> | boolean
+  authSessionId?: Prisma.UuidNullableFilter<"Device"> | string | null
   lastSeenAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -353,8 +373,10 @@ export type DeviceOrderByWithAggregationInput = {
   installationId?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
   batteryLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  batteryRecordedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPrimaryTracking?: Prisma.SortOrder
+  authSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -377,8 +399,10 @@ export type DeviceScalarWhereWithAggregatesInput = {
   installationId?: Prisma.StringWithAggregatesFilter<"Device"> | string
   fcmToken?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   batteryLevel?: Prisma.IntNullableWithAggregatesFilter<"Device"> | number | null
+  batteryRecordedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Device"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
   isPrimaryTracking?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
+  authSessionId?: Prisma.UuidNullableWithAggregatesFilter<"Device"> | string | null
   lastSeenAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
@@ -392,8 +416,10 @@ export type DeviceCreateInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -417,8 +443,10 @@ export type DeviceUncheckedCreateInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -440,8 +468,10 @@ export type DeviceUpdateInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -465,8 +495,10 @@ export type DeviceUncheckedUpdateInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -489,8 +521,10 @@ export type DeviceCreateManyInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -504,8 +538,10 @@ export type DeviceUpdateManyMutationInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -520,8 +556,10 @@ export type DeviceUncheckedUpdateManyInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -541,8 +579,10 @@ export type DeviceCountOrderByAggregateInput = {
   installationId?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
+  batteryRecordedAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPrimaryTracking?: Prisma.SortOrder
+  authSessionId?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -561,8 +601,10 @@ export type DeviceMaxOrderByAggregateInput = {
   installationId?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
+  batteryRecordedAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPrimaryTracking?: Prisma.SortOrder
+  authSessionId?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -577,8 +619,10 @@ export type DeviceMinOrderByAggregateInput = {
   installationId?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrder
   batteryLevel?: Prisma.SortOrder
+  batteryRecordedAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPrimaryTracking?: Prisma.SortOrder
+  authSessionId?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -771,8 +815,10 @@ export type DeviceCreateWithoutCurrentLocationInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -795,8 +841,10 @@ export type DeviceUncheckedCreateWithoutCurrentLocationInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -833,8 +881,10 @@ export type DeviceUpdateWithoutCurrentLocationInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -857,8 +907,10 @@ export type DeviceUncheckedUpdateWithoutCurrentLocationInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -879,8 +931,10 @@ export type DeviceCreateWithoutFallEventInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -903,8 +957,10 @@ export type DeviceUncheckedCreateWithoutFallEventInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -941,8 +997,10 @@ export type DeviceUpdateWithoutFallEventInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -965,8 +1023,10 @@ export type DeviceUncheckedUpdateWithoutFallEventInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -987,8 +1047,10 @@ export type DeviceCreateWithoutLocationInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1011,8 +1073,10 @@ export type DeviceUncheckedCreateWithoutLocationInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1049,8 +1113,10 @@ export type DeviceUpdateWithoutLocationInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1073,8 +1139,10 @@ export type DeviceUncheckedUpdateWithoutLocationInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1095,8 +1163,10 @@ export type DeviceCreateWithoutNotificationDeliveryInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1119,8 +1189,10 @@ export type DeviceUncheckedCreateWithoutNotificationDeliveryInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1157,8 +1229,10 @@ export type DeviceUpdateWithoutNotificationDeliveryInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1181,8 +1255,10 @@ export type DeviceUncheckedUpdateWithoutNotificationDeliveryInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1203,8 +1279,10 @@ export type DeviceCreateWithoutPhoneCommandInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1227,8 +1305,10 @@ export type DeviceUncheckedCreateWithoutPhoneCommandInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1265,8 +1345,10 @@ export type DeviceUpdateWithoutPhoneCommandInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1289,8 +1371,10 @@ export type DeviceUncheckedUpdateWithoutPhoneCommandInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1311,8 +1395,10 @@ export type DeviceCreateWithoutPhoneUsageLogInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1335,8 +1421,10 @@ export type DeviceUncheckedCreateWithoutPhoneUsageLogInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1373,8 +1461,10 @@ export type DeviceUpdateWithoutPhoneUsageLogInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1397,8 +1487,10 @@ export type DeviceUncheckedUpdateWithoutPhoneUsageLogInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1419,8 +1511,10 @@ export type DeviceCreateWithoutOwnerInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1442,8 +1536,10 @@ export type DeviceUncheckedCreateWithoutOwnerInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1495,8 +1591,10 @@ export type DeviceScalarWhereInput = {
   installationId?: Prisma.StringFilter<"Device"> | string
   fcmToken?: Prisma.StringNullableFilter<"Device"> | string | null
   batteryLevel?: Prisma.IntNullableFilter<"Device"> | number | null
+  batteryRecordedAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   isPrimaryTracking?: Prisma.BoolFilter<"Device"> | boolean
+  authSessionId?: Prisma.UuidNullableFilter<"Device"> | string | null
   lastSeenAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -1510,8 +1608,10 @@ export type DeviceCreateWithoutSosEventInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1534,8 +1634,10 @@ export type DeviceUncheckedCreateWithoutSosEventInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1572,8 +1674,10 @@ export type DeviceUpdateWithoutSosEventInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1596,8 +1700,10 @@ export type DeviceUncheckedUpdateWithoutSosEventInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1618,8 +1724,10 @@ export type DeviceCreateWithoutSimBalanceCheckInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1642,8 +1750,10 @@ export type DeviceUncheckedCreateWithoutSimBalanceCheckInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1680,8 +1790,10 @@ export type DeviceUpdateWithoutSimBalanceCheckInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1704,8 +1816,10 @@ export type DeviceUncheckedUpdateWithoutSimBalanceCheckInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1726,8 +1840,10 @@ export type DeviceCreateManyOwnerInput = {
   installationId: string
   fcmToken?: string | null
   batteryLevel?: number | null
+  batteryRecordedAt?: Date | string | null
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: string | null
   lastSeenAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1741,8 +1857,10 @@ export type DeviceUpdateWithoutOwnerInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1764,8 +1882,10 @@ export type DeviceUncheckedUpdateWithoutOwnerInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1787,8 +1907,10 @@ export type DeviceUncheckedUpdateManyWithoutOwnerInput = {
   installationId?: Prisma.StringFieldUpdateOperationsInput | string
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batteryLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  batteryRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPrimaryTracking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1897,8 +2019,10 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   installationId?: boolean
   fcmToken?: boolean
   batteryLevel?: boolean
+  batteryRecordedAt?: boolean
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: boolean
   lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1923,8 +2047,10 @@ export type DeviceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   installationId?: boolean
   fcmToken?: boolean
   batteryLevel?: boolean
+  batteryRecordedAt?: boolean
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: boolean
   lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1940,8 +2066,10 @@ export type DeviceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   installationId?: boolean
   fcmToken?: boolean
   batteryLevel?: boolean
+  batteryRecordedAt?: boolean
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: boolean
   lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1957,14 +2085,16 @@ export type DeviceSelectScalar = {
   installationId?: boolean
   fcmToken?: boolean
   batteryLevel?: boolean
+  batteryRecordedAt?: boolean
   isActive?: boolean
   isPrimaryTracking?: boolean
+  authSessionId?: boolean
   lastSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceName" | "platform" | "operatingSystem" | "installationId" | "fcmToken" | "batteryLevel" | "isActive" | "isPrimaryTracking" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
+export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceName" | "platform" | "operatingSystem" | "installationId" | "fcmToken" | "batteryLevel" | "batteryRecordedAt" | "isActive" | "isPrimaryTracking" | "authSessionId" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
 export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   CurrentLocation?: boolean | Prisma.Device$CurrentLocationArgs<ExtArgs>
@@ -2006,8 +2136,13 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     installationId: string
     fcmToken: string | null
     batteryLevel: number | null
+    batteryRecordedAt: Date | null
     isActive: boolean
     isPrimaryTracking: boolean
+    /**
+     * The Supabase Auth session this device is signed in with.
+     */
+    authSessionId: string | null
     lastSeenAt: Date
     createdAt: Date
     updatedAt: Date
@@ -2451,8 +2586,10 @@ export interface DeviceFieldRefs {
   readonly installationId: Prisma.FieldRef<"Device", 'String'>
   readonly fcmToken: Prisma.FieldRef<"Device", 'String'>
   readonly batteryLevel: Prisma.FieldRef<"Device", 'Int'>
+  readonly batteryRecordedAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"Device", 'Boolean'>
   readonly isPrimaryTracking: Prisma.FieldRef<"Device", 'Boolean'>
+  readonly authSessionId: Prisma.FieldRef<"Device", 'String'>
   readonly lastSeenAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Device", 'DateTime'>

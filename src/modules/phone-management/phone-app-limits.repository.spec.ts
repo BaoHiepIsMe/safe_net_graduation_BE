@@ -200,6 +200,7 @@ describe('PhoneManagementRepository app limits', () => {
           isActive: true,
           member: {
             userId: CHILD,
+            profile: { dateOfBirth: { gt: expect.any(Date) } },
             status: 'accepted',
             family: { status: 'active' },
           },

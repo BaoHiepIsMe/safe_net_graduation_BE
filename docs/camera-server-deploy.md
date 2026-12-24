@@ -45,7 +45,8 @@ Trong tài liệu này, `14.225.10.20` là **IP ví dụ**. Mọi chỗ bạn th
 ## 1. Chuẩn bị (kiểm tra đủ trước khi bắt đầu)
 
 - [ ] **VPS** Ubuntu 22.04 hoặc 24.04, bản x64 (không phải ARM), có **IPv4 công khai** riêng.
-  - Cấu hình: 4 vCPU / 6 GB RAM. Chỉ 1 camera thì 2 vCPU / 4 GB là đủ.
+  - Cấu hình tối thiểu cho 1 camera bật AI: 4 vCPU / 6 GB RAM. Nên dùng 8 vCPU / 8 GB.
+  - 2 vCPU / 4 GB chỉ đủ khi xem trực tiếp, không chạy AI: AI chỉ đạt khoảng 5 khung/giây, trong khi mô hình cần 15.
   - Ổ đĩa từ 25 GB.
 - [ ] **Dahua NetSDK bản Linux 64-bit** (xem bước 3).
 - [ ] **File `backend\.env`** đang chạy được ở máy bạn (có `DATABASE_URL`, `SUPABASE_*`, `FIREBASE_*`).

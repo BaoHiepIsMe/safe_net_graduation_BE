@@ -44,7 +44,7 @@ export class NotificationRetrySchedulerService
       // A full batch means more may be due: keep going, bounded.
       for (let round = 0; round < 5; round++) {
         const claimed = await this.notifications.retryDueDeliveries(
-          now,
+          round === 0 ? now : new Date(),
           NOTIFICATION_RETRY_BATCH_SIZE,
         );
         if (claimed < NOTIFICATION_RETRY_BATCH_SIZE) break;

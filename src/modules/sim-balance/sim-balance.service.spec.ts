@@ -9,6 +9,7 @@ const checkedOn = new Date('2026-12-04T00:00:00.000Z');
 
 function setup(failedStreak = false) {
   const repository = {
+    ownsActiveDevice: jest.fn().mockResolvedValue(true),
     recordCheck: jest.fn((_userId: string, input: any) =>
       Promise.resolve({
         outcome: 'recorded',
@@ -40,6 +41,19 @@ function setup(failedStreak = false) {
 }
 
 describe('SimBalanceService', () => {
+  it('checks the device before forwarding an unreadable response', async () => {
+    const { repository, ai, service } = setup();
+    repository.ownsActiveDevice.mockResolvedValue(false);
+    await expect(
+      service.report(USER, {
+        checkedOn,
+        deviceId: crypto.randomUUID(),
+        ussdText: 'unknown',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.DEVICE_NOT_FOUND });
+    expect(ai.extract).not.toHaveBeenCalled();
+    expect(repository.recordCheck).not.toHaveBeenCalled();
+  });
   it('stores a healthy balance read on the phone without alerting', async () => {
     const { notifications, service } = setup();
     await expect(

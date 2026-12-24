@@ -15,6 +15,7 @@ describe('ProfilesService', () => {
       updateSettings: jest.fn(),
       findBiometricSettingsByUserId: jest.fn(),
       updateBiometricSettings: jest.fn(),
+      managesFamily: jest.fn().mockResolvedValue(false),
       hasActiveCareRecipientMembership: jest.fn().mockResolvedValue(false),
     };
 

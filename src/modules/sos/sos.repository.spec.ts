@@ -105,6 +105,32 @@ describe('SosRepository critical persistence', () => {
     };
   }
 
+  it('edits an SOS contact after unlinking a former family member', async () => {
+    const { tx, repository } = setup();
+    tx.sosContact.findFirst.mockResolvedValueOnce({
+      id: REQUEST,
+      contactUserId: RECIPIENT,
+      phone: '+84912345678',
+    });
+    tx.familyMember.findFirst.mockResolvedValue(null);
+    tx.sosContact.update.mockResolvedValue({
+      id: REQUEST,
+      contactUserId: null,
+    });
+    await expect(
+      repository.updateContact(ACTOR, REQUEST, {
+        contactUserId: null,
+        contactName: 'Mẹ',
+      }),
+    ).resolves.toMatchObject({ outcome: 'updated' });
+    expect(tx.sosContact.update.mock.calls[0][0].data).toMatchObject({
+      contactName: 'Mẹ',
+      contactUserId: null,
+      memberId: null,
+    });
+    expect(tx.familyMember.findFirst).not.toHaveBeenCalled();
+  });
+
   it('prefers the phone emergency location and does not link history', async () => {
     const { tx, repository } = setup();
     const recordedAt = new Date('2026-11-16T08:00:00Z');

@@ -24,6 +24,7 @@ import {
 } from './chat.constants';
 
 const messageSelect = {
+  clientMessageId: true,
   id: true,
   conversationId: true,
   senderUserId: true,
@@ -401,41 +402,55 @@ export class ChatRepository {
         );
       }
       if (access.isGroupAdmin) {
-        // The group role is assigned only to people who already have the
-        // family's chat-management permission.
-        const successor = await tx.conversationMember.findFirst({
-          where: {
-            conversationId,
-            isActive: true,
-            profile: {
-              family_members_family_members_user_idToprofiles: {
-                some: {
-                  familyId: access.conversation.familyId,
-                  status: 'accepted',
-                  OR: [
-                    { canManageCare: true, isHired: false },
-                    { userId: access.conversation.family.ownerUserId },
-                  ],
-                },
-              },
-            },
-          },
-          orderBy: [
-            { isGroupAdmin: 'desc' },
-            { joinedAt: 'asc' },
-            { userId: 'asc' },
-          ],
-          select: { id: true },
-        });
-        if (successor) {
-          await tx.conversationMember.updateMany({
-            where: { id: successor.id, isActive: true },
-            data: { isGroupAdmin: true },
-          });
-        }
+        await this.transferGroupAdmin(
+          tx,
+          conversationId,
+          access.conversation.familyId,
+          access.conversation.family.ownerUserId,
+        );
       }
       return message;
     });
+  }
+
+  private async transferGroupAdmin(
+    tx: Prisma.TransactionClient,
+    conversationId: string,
+    familyId: string,
+    ownerUserId: string,
+  ) {
+    // The group role is assigned only to people who already have the
+    // family's chat-management permission.
+    const successor = await tx.conversationMember.findFirst({
+      where: {
+        conversationId,
+        isActive: true,
+        profile: {
+          family_members_family_members_user_idToprofiles: {
+            some: {
+              familyId,
+              status: 'accepted',
+              OR: [
+                { canManageCare: true, isHired: false },
+                { userId: ownerUserId },
+              ],
+            },
+          },
+        },
+      },
+      orderBy: [
+        { isGroupAdmin: 'desc' },
+        { joinedAt: 'asc' },
+        { userId: 'asc' },
+      ],
+      select: { id: true },
+    });
+    if (successor) {
+      await tx.conversationMember.updateMany({
+        where: { id: successor.id, isActive: true },
+        data: { isGroupAdmin: true },
+      });
+    }
   }
 
   async clearHistory(userId: string, conversationId: string) {
@@ -668,14 +683,62 @@ export class ChatRepository {
       async (tx, familyId) => {
         if (!(await this.canShareLocation(userId, familyId, tx))) return null;
         const now = new Date();
+        const place = await this.sharedPlace(userId, conversationId, tx);
         return {
           type: 'location',
-          content: 'Chia sẻ vị trí trực tiếp',
+          content: place
+            ? `Chia sẻ vị trí trực tiếp · ${place.name} (Bán kính ${place.radius}m)`
+            : 'Chia sẻ vị trí trực tiếp',
           createdAt: now,
           locationExpiresAt: new Date(now.getTime() + 60 * 60 * 1000),
         };
       },
     );
+  }
+
+  /**
+   * The smallest safe zone the sender is in now. The text outlives the share,
+   * so it is left out unless every other member may see the sender's location.
+   */
+  private async sharedPlace(
+    userId: string,
+    conversationId: string,
+    tx: Prisma.TransactionClient,
+  ) {
+    const rows = await tx.$queryRaw<{ name: string; radius: number }[]>(
+      Prisma.sql`
+      SELECT btrim(g.name) AS name, g.radius_meters AS radius
+      FROM public.conversations c
+      JOIN public.families f ON f.id = c.family_id
+      JOIN public.family_members author ON author.family_id = f.id AND author.user_id = ${userId}::uuid
+        AND author.status = 'accepted' AND author.location_sharing_enabled
+      JOIN public.user_settings settings ON settings.user_id = author.user_id AND settings.location_sharing_enabled
+      JOIN public.current_locations l ON l.user_id = author.user_id
+        AND l.recorded_at >= clock_timestamp() - INTERVAL '5 minutes'
+      JOIN public.geofence_states s ON s.member_id = author.id AND s.is_inside
+      JOIN public.geofences g ON g.id = s.geofence_id AND g.family_id = f.id AND g.is_active
+      WHERE c.id = ${conversationId}::uuid AND btrim(g.name) <> ''
+        AND NOT EXISTS (
+          SELECT 1 FROM public.conversation_members v
+          LEFT JOIN public.family_members viewer ON viewer.family_id = f.id
+            AND viewer.user_id = v.user_id AND viewer.status = 'accepted'
+          WHERE v.conversation_id = c.id AND v.is_active AND v.user_id <> author.user_id
+            AND (viewer.id IS NULL
+              OR (viewer.is_hired AND NOT EXISTS (
+                SELECT 1 FROM public.family_member_care_scopes scope
+                WHERE scope.member_id = viewer.id AND scope.target_member_id = author.id
+              ))
+              OR (viewer.can_manage_care AND viewer.can_view_location IS NOT DISTINCT FROM false
+                AND f.owner_user_id <> viewer.user_id)
+              OR (settings.location_visibility = 'selected' AND NOT EXISTS (
+                SELECT 1 FROM public.location_share_viewers p
+                WHERE p.owner_user_id = author.user_id AND p.viewer_user_id = v.user_id
+              )))
+        )
+      ORDER BY g.radius_meters, g.id LIMIT 1
+    `,
+    );
+    return rows[0] ?? null;
   }
 
   private async appendSpecial(
@@ -883,7 +946,13 @@ export class ChatRepository {
     query: ChatSearchQueryDto,
     cursor?: ChatCursor,
   ) {
-    const literal = query.query.replace(/[\\%_]/g, '\\$&');
+    const literal = query.query?.replace(/[\\%_]/g, '\\$&');
+    const { conversationId, filter, since, until } = query;
+    // Counting every conversation would be slow; later pages know the total.
+    const total =
+      conversationId && !cursor
+        ? Prisma.sql`(count(*) OVER ())::int`
+        : Prisma.sql`NULL::int`;
     return this.prisma.$queryRaw<
       {
         id: string;
@@ -892,24 +961,45 @@ export class ChatRepository {
         content: string;
         senderName: string;
         createdAt: Date;
+        senderId: string;
+        type: string;
+        total: number | null;
       }[]
     >(Prisma.sql`
       SELECT m.id, m.conversation_id AS "conversationId", c.title AS "conversationTitle",
-        m.content, p.full_name AS "senderName", m.created_at AS "createdAt"
+        m.content, p.full_name AS "senderName", m.created_at AS "createdAt",
+        m.sender_id AS "senderId", m.message_type::text AS "type", ${total} AS "total"
       FROM public.conversation_members cm
       JOIN public.conversations c ON c.id = cm.conversation_id
       JOIN public.families f ON f.id = c.family_id AND f.status = 'active'
       JOIN public.family_members fm ON fm.family_id = f.id AND fm.user_id = cm.user_id AND fm.status = 'accepted'
       JOIN public.messages m ON m.conversation_id = c.id AND m.created_at >= cm.joined_at
       JOIN public.profiles p ON p.id = m.sender_id
-      WHERE cm.user_id = ${userId}::uuid AND cm.is_active AND cm.hidden_at IS NULL
+      WHERE cm.user_id = ${userId}::uuid AND cm.is_active
+        ${
+          // A hidden conversation can still be opened and searched by itself.
+          conversationId
+            ? Prisma.sql`AND c.id = ${conversationId}::uuid`
+            : Prisma.sql`AND cm.hidden_at IS NULL`
+        }
         AND (cm.history_cleared_at IS NULL OR m.created_at >= cm.history_cleared_at)
         AND NOT EXISTS (
           SELECT 1 FROM public.conversation_message_hides h
           WHERE h.user_id = cm.user_id AND h.message_id = m.id
         )
-        AND m.deleted_at IS NULL AND m.message_type = 'text'
-        AND m.content ILIKE ${'%' + literal + '%'}
+        AND m.deleted_at IS NULL
+        ${filter === 'text' ? Prisma.sql`AND m.message_type = 'text'` : Prisma.sql`AND m.message_type IN ('text', 'location')`}
+        ${
+          filter === 'pinned'
+            ? Prisma.sql`AND EXISTS (
+          SELECT 1 FROM public.conversation_message_pins pin
+          WHERE pin.message_id = m.id AND pin.conversation_id = c.id
+        )`
+            : Prisma.empty
+        }
+        ${since ? Prisma.sql`AND m.created_at >= ${new Date(since)}` : Prisma.empty}
+        ${until ? Prisma.sql`AND m.created_at < ${new Date(until)}` : Prisma.empty}
+        ${literal ? Prisma.sql`AND m.content ILIKE ${'%' + literal + '%'}` : Prisma.empty}
         ${cursor ? Prisma.sql`AND (m.created_at, m.id) < (${cursor.createdAt}, ${cursor.id}::uuid)` : Prisma.empty}
       ORDER BY m.created_at DESC, m.id DESC LIMIT ${query.limit + 1}
     `);
@@ -1059,14 +1149,21 @@ export class ChatRepository {
       }
       const membership = await tx.conversationMember.findFirst({
         where: { conversationId, userId: target.userId, isActive: true },
-        select: { id: true },
+        select: { id: true, isGroupAdmin: true },
       });
       if (!membership) return { outcome: 'not_found' as const };
       await tx.conversationMember.update({
         where: { id: membership.id },
-        data: { isActive: false, removedAt: new Date() },
+        data: { isActive: false, removedAt: new Date(), isGroupAdmin: false },
       });
-      return { outcome: 'removed' as const };
+      if (membership.isGroupAdmin)
+        await this.transferGroupAdmin(
+          tx,
+          conversationId,
+          managed.familyId,
+          managed.family.ownerUserId,
+        );
+      return { outcome: 'removed' as const, removedUserId: target.userId };
     });
   }
 
@@ -1181,9 +1278,10 @@ export class ChatRepository {
   // Claim a bounded batch. An interrupted worker leaves a lease that expires.
   claimDueMessageNotifications() {
     return this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      UPDATE public.messages SET notification_due_at = now() + interval '2 minutes'
+      UPDATE public.messages SET notification_attempts = notification_attempts + 1,
+        notification_due_at = now() + interval '2 minutes' * (1 << LEAST(notification_attempts, 5))
       WHERE id IN (
-        SELECT id FROM public.messages WHERE notification_due_at <= now()
+        SELECT id FROM public.messages WHERE notification_due_at <= now() AND notification_attempts < 8
         ORDER BY notification_due_at, id LIMIT 50 FOR UPDATE SKIP LOCKED
       ) RETURNING id
     `);
@@ -1334,11 +1432,19 @@ export class ChatRepository {
       if (!anchor) return { outcome: 'anchor_not_found' as const };
       cursor = anchor;
     }
+    const visible = {
+      conversationId,
+      ...visibleTo(userId),
+      createdAt: { gte: historyStart(access) },
+      ...(query.type ? { type: query.type, deletedAt: null } : {}),
+    };
+    const total =
+      query.type && !cursor
+        ? await this.prisma.message.count({ where: visible })
+        : undefined;
     const messages = await this.prisma.message.findMany({
       where: {
-        conversationId,
-        ...visibleTo(userId),
-        createdAt: { gte: historyStart(access) },
+        ...visible,
         ...(cursor
           ? {
               OR: [
@@ -1359,6 +1465,7 @@ export class ChatRepository {
       outcome: 'listed' as const,
       hiddenMessageVersion: access.hiddenMessageVersion,
       messages: messages.map((message) => filterReply(message, access)),
+      total,
     };
   }
 
@@ -1712,7 +1819,11 @@ export class ChatRepository {
           },
         },
       },
-      select: { id: true, familyId: true },
+      select: {
+        id: true,
+        familyId: true,
+        family: { select: { ownerUserId: true } },
+      },
     });
     return conversation;
   }

@@ -57,6 +57,7 @@ export const sosEventDataSchema = {
     'cancelledAt',
     'handledBy',
     'handledAt',
+    'resolvedBy',
   ],
   properties: {
     id: { type: 'string', format: 'uuid' },
@@ -136,6 +137,23 @@ export const sosEventDataSchema = {
       },
     },
     handledAt: nullableDate,
+    resolvedBy: {
+      type: 'object',
+      nullable: true,
+      description:
+        'Người quản lý đã kết thúc SOS thay; null khi người gửi tự kết thúc.',
+      required: ['id', 'fullName', 'avatarUrl'],
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        fullName: { type: 'string', nullable: true },
+        avatarUrl: { type: 'string', nullable: true },
+      },
+    },
+    canResolve: {
+      type: 'boolean',
+      description:
+        'Chỉ có ở API chi tiết: người gọi có được kết thúc SOS này không.',
+    },
   },
 };
 

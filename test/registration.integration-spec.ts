@@ -9,6 +9,9 @@ import {
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { SupabaseService } from '../src/infrastructure/supabase/supabase.service';
 import { AuthService } from '../src/modules/auth/auth.service';
+import { SessionsService } from '../src/modules/auth/sessions.service';
+import { SingleDeviceService } from '../src/modules/auth/single-device.service';
+import type { LoginDto } from '../src/modules/auth/dto/auth.dto';
 import {
   registerSchema,
   loginSchema,
@@ -79,6 +82,12 @@ liveDescribe('Supabase registration and profile transaction', () => {
     ).toBeNull();
   }
 
+  async function signIn(dto: LoginDto) {
+    const result = await service.login(dto);
+    if (result.status !== 'signed_in') throw new Error(result.status);
+    return result;
+  }
+
   beforeAll(async () => {
     admin = createClient(
       process.env.SUPABASE_URL!,
@@ -108,6 +117,13 @@ liveDescribe('Supabase registration and profile transaction', () => {
         ProfilesRepository,
         ProfilesService,
         PrismaService,
+        { provide: SessionsService, useValue: {} },
+        {
+          provide: SingleDeviceService,
+          useValue: {
+            signIn: () => Promise.resolve({ status: 'signed_in' }),
+          },
+        },
         {
           provide: ConfigService,
           useValue: new ConfigService({
@@ -296,10 +312,10 @@ liveDescribe('Supabase registration and profile transaction', () => {
     });
     expectNoAuthError(created.error);
     expect(created.data.user).not.toBeNull();
-    const emailLogin = await service.login(
+    const emailLogin = await signIn(
       loginSchema.parse({ email: loginEmail, password: loginPassword }),
     );
-    const phoneLogin = await service.login(
+    const phoneLogin = await signIn(
       loginSchema.parse({
         phoneNumber: loginPhone.slice(1),
         password: loginPassword,
@@ -322,7 +338,7 @@ liveDescribe('Supabase registration and profile transaction', () => {
   });
 
   it('allows immediate phone/password login for a newly registered account', async () => {
-    const login = await service.login({
+    const login = await signIn({
       phoneNumber: dto.phoneNumber,
       password: dto.password,
     });
@@ -351,11 +367,11 @@ liveDescribe('Supabase registration and profile transaction', () => {
       `;
       expect(rows).toEqual([{ ui_mode: uiMode }]);
 
-      const emailLogin = await service.login({
+      const emailLogin = await signIn({
         email: uiModeDto.email,
         password: uiModeDto.password,
       });
-      const phoneLogin = await service.login({
+      const phoneLogin = await signIn({
         phoneNumber: uiModeDto.phoneNumber,
         password: uiModeDto.password,
       });

@@ -44,6 +44,15 @@ export const envSchema = z
     FIREBASE_PRIVATE_KEY: optionalNonEmptyString,
     SIGNAL_LOSS_ALERTS_ENABLED: z.enum(['true', 'false']).default('true'),
     SWAGGER_ENABLED: z.enum(['true', 'false']).optional(),
+    /** One signed-in device per account; needs SMTP for the e-mailed codes. */
+    SINGLE_DEVICE_LOGIN: z.enum(['true', 'false']).default('false'),
+    SMTP_HOST: optionalNonEmptyString,
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_USER: optionalNonEmptyString,
+    SMTP_PASSWORD: optionalNonEmptyString,
+    MAIL_FROM_NAME: z.string().trim().min(1).max(60).default('SafeNet'),
+    /** What the mail account may send in 24 hours (personal Gmail: 500). */
+    MAIL_DAILY_LIMIT: z.coerce.number().int().min(1).default(500),
     THROTTLE_TTL: z.coerce.number().int().positive().default(60000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
     MAX_BODY_SIZE: z
@@ -141,6 +150,21 @@ export const envSchema = z
       .default(60),
   })
   .superRefine((config, ctx) => {
+    if (config.SINGLE_DEVICE_LOGIN === 'true') {
+      for (const field of [
+        'SMTP_HOST',
+        'SMTP_USER',
+        'SMTP_PASSWORD',
+      ] as const) {
+        if (config[field]) continue;
+        ctx.addIssue({
+          code: 'custom',
+          path: [field],
+          message: `${field} is required when SINGLE_DEVICE_LOGIN is true`,
+        });
+      }
+    }
+
     if (config.NODE_ENV !== 'production') return;
 
     const requiredProductionFields = [

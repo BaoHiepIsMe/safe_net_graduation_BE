@@ -136,6 +136,10 @@ export class PhoneManagementService {
     return result.devices;
   }
 
+  confirmedAdult(userId: string) {
+    return this.repository.confirmedAdult(userId);
+  }
+
   async listOwnRules(userId: string) {
     const rules = await this.repository.listOwnRules(userId);
     if (!this.phoneTime) return rules.map((rule) => this.mapRule(rule));

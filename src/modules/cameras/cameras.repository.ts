@@ -404,6 +404,15 @@ export class CamerasRepository {
       });
       if (!existing) return null;
       await this.lockCamera(tx, existing.id);
+      const current = await tx.camera.findFirst({
+        where: {
+          ...acceptedRegistrationWhere(now),
+          id: existing.id,
+          registerDeviceId: deviceId,
+        },
+        select: { connectionStatus: true },
+      });
+      if (!current) return null;
       const camera = await tx.camera.update({
         where: { id: existing.id },
         data: {
@@ -423,7 +432,7 @@ export class CamerasRepository {
       });
       return {
         camera,
-        changed: existing.connectionStatus !== dto.status,
+        changed: current.connectionStatus !== dto.status,
       };
     });
   }

@@ -84,50 +84,66 @@ export async function listAgeMilestoneCandidates(
     new Date(now.getTime() - ADULT_GREETING_GRACE_DAYS * DAY_MS),
   );
 
-  const turning = await db.familyMember.findMany({
-    where: {
-      status: 'accepted',
-      family: { status: 'active' },
-      profile: { dateOfBirth: { gt: adultNow, lte: adultSoon } },
-    },
-    select: { id: true, profile: { select: { dateOfBirth: true } } },
-    orderBy: { id: 'asc' },
-    take: limit * 2,
-  });
-  const turningIds = turning
-    .filter((m) => turnsAdultSoon(m.profile.dateOfBirth, now))
-    .map((m) => m.id);
-  const notifiedMembers = await alreadyNotified(
-    db,
-    NOTIFICATION_SOURCE_MEMBER_TURNING_ADULT,
-    turningIds,
-  );
-
-  const turned = await db.profile.findMany({
-    where: {
-      dateOfBirth: { gt: adultSince, lte: adultNow },
-      family_members_family_members_user_idToprofiles: {
-        some: { status: 'accepted', family: { status: 'active' } },
+  const turningMemberIds: string[] = [];
+  let afterMember: string | undefined;
+  while (turningMemberIds.length < limit) {
+    const turning = await db.familyMember.findMany({
+      ...(afterMember ? { cursor: { id: afterMember }, skip: 1 } : {}),
+      where: {
+        status: 'accepted',
+        family: { status: 'active' },
+        profile: { dateOfBirth: { gt: adultNow, lte: adultSoon } },
       },
-    },
-    select: { id: true, dateOfBirth: true },
-    orderBy: { id: 'asc' },
-    take: limit * 2,
-  });
-  const turnedIds = turned
-    .filter((p) => turnedAdultRecently(p.dateOfBirth, now))
-    .map((p) => p.id);
-  const greeted = await alreadyNotified(
-    db,
-    NOTIFICATION_SOURCE_PROFILE_TURNED_ADULT,
-    turnedIds,
-  );
+      select: { id: true, profile: { select: { dateOfBirth: true } } },
+      orderBy: { id: 'asc' },
+      take: limit * 2,
+    });
+    const turningIds = turning
+      .filter((m) => turnsAdultSoon(m.profile.dateOfBirth, now))
+      .map((m) => m.id);
+    const notifiedMembers = await alreadyNotified(
+      db,
+      NOTIFICATION_SOURCE_MEMBER_TURNING_ADULT,
+      turningIds,
+    );
 
+    turningMemberIds.push(
+      ...turningIds.filter((id) => !notifiedMembers.has(id)),
+    );
+    if (turning.length < limit * 2 || afterMember === turning.at(-1)?.id) break;
+    afterMember = turning.at(-1)?.id;
+  }
+  const turnedUserIds: string[] = [];
+  let afterUser: string | undefined;
+  while (turnedUserIds.length < limit) {
+    const turned = await db.profile.findMany({
+      ...(afterUser ? { cursor: { id: afterUser }, skip: 1 } : {}),
+      where: {
+        dateOfBirth: { gt: adultSince, lte: adultNow },
+        family_members_family_members_user_idToprofiles: {
+          some: { status: 'accepted', family: { status: 'active' } },
+        },
+      },
+      select: { id: true, dateOfBirth: true },
+      orderBy: { id: 'asc' },
+      take: limit * 2,
+    });
+    const turnedIds = turned
+      .filter((p) => turnedAdultRecently(p.dateOfBirth, now))
+      .map((p) => p.id);
+    const greeted = await alreadyNotified(
+      db,
+      NOTIFICATION_SOURCE_PROFILE_TURNED_ADULT,
+      turnedIds,
+    );
+
+    turnedUserIds.push(...turnedIds.filter((id) => !greeted.has(id)));
+    if (turned.length < limit * 2 || afterUser === turned.at(-1)?.id) break;
+    afterUser = turned.at(-1)?.id;
+  }
   return {
-    turningMemberIds: turningIds
-      .filter((id) => !notifiedMembers.has(id))
-      .slice(0, limit),
-    turnedUserIds: turnedIds.filter((id) => !greeted.has(id)).slice(0, limit),
+    turningMemberIds: turningMemberIds.slice(0, limit),
+    turnedUserIds: turnedUserIds.slice(0, limit),
   };
 }
 

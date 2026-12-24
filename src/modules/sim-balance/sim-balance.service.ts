@@ -28,6 +28,12 @@ export class SimBalanceService {
   ) {}
 
   async report(userId: string, dto: ReportSimBalanceDto) {
+    if (
+      dto.deviceId &&
+      !(await this.repository.ownsActiveDevice(userId, dto.deviceId))
+    ) {
+      throw new NotFoundError('Device not found', ErrorCode.DEVICE_NOT_FOUND);
+    }
     const reading = await this.read(dto);
     const status: SimBalanceStatus =
       reading === null

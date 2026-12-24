@@ -2,7 +2,8 @@ import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { SupabaseService } from '../../infrastructure/supabase/supabase.service';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { UnauthorizedError } from '../errors/app.error';
+import { ALLOW_RECOVERY_SESSION_KEY } from '../decorators/allow-recovery-session.decorator';
+import { SessionReplacedError, UnauthorizedError } from '../errors/app.error';
 import { ErrorCode } from '../constants/error-codes';
 
 @Injectable()
@@ -37,8 +38,17 @@ export class SupabaseAuthGuard implements CanActivate {
       throw new UnauthorizedError('Token không hợp lệ', ErrorCode.UNAUTHORIZED);
     }
 
-    const user = await this.supabaseService.verifyToken(token);
+    const user = await this.supabaseService.verifyToken(
+      token,
+      this.reflector.getAllAndOverride<boolean>(ALLOW_RECOVERY_SESSION_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) === true,
+    );
     if (!user) {
+      // Its session was deleted when another device took the account over.
+      const replacement = await this.supabaseService.replacementOf(token);
+      if (replacement) throw new SessionReplacedError(replacement);
       throw new UnauthorizedError(
         'Token không hợp lệ hoặc đã hết hạn',
         ErrorCode.TOKEN_EXPIRED,

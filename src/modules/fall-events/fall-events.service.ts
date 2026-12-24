@@ -302,6 +302,7 @@ export class FallEventsService {
     userId: string,
     familyId: string,
     action: 'read' | 'review' = 'read',
+    camera = false,
   ) {
     const me = await this.familyAccess.requireAcceptedMember(userId, familyId);
     if (!me.canManageCare) return [me.id];
@@ -311,9 +312,10 @@ export class FallEventsService {
         (m) =>
           m.id === me.id ||
           (m.userId !== userId &&
-            (action === 'read'
-              ? hasCareHistory(m)
-              : isEffectiveCareRecipient(m)) &&
+            (camera ||
+              (action === 'read'
+                ? hasCareHistory(m)
+                : isEffectiveCareRecipient(m))) &&
             isWithinHiredScope(me, m.id)),
       )
       .map((m) => m.id);
@@ -325,8 +327,13 @@ export class FallEventsService {
     fallEventId: string,
     action: 'read' | 'review' = 'read',
   ) {
-    const visible = await this.visibleMemberIds(userId, familyId, action);
     const row = await this.repository.findInFamily(familyId, fallEventId);
+    const visible = await this.visibleMemberIds(
+      userId,
+      familyId,
+      action,
+      row?.source_type === 'camera',
+    );
     if (!row) this.notFound();
     const subjects = await this.subjectMemberIds(row);
     if (!subjects.some((id) => visible.includes(id))) this.notFound();

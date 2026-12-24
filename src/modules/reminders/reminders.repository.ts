@@ -303,7 +303,7 @@ export class RemindersRepository {
   findVisible(userId: string, reminderId: string) {
     return this.prisma.reminder.findFirst({
       where: { id: reminderId, ...visibleReminderWhere(userId) },
-      select: safeReminderSelect,
+      select: { ...safeReminderSelect, cancelledThrough: true },
     });
   }
 
@@ -417,7 +417,11 @@ export class RemindersRepository {
             ? { nextOccurrenceAt: null }
             : {}),
           ...(dto.isActive === false
-            ? { isActive: false, nextOccurrenceAt: null }
+            ? {
+                isActive: false,
+                nextOccurrenceAt: null,
+                cancelledThrough: new Date(),
+              }
             : dto.isActive === true
               ? {
                   isActive: true,
@@ -452,11 +456,29 @@ export class RemindersRepository {
     query: ReminderLogQueryDto,
     cursor?: ReminderLogCursor,
     memberIds: string[] | null = null,
+    active?: { targets: string[]; cancelledThrough: Date | null },
   ) {
     return this.prisma.reminderLog.findMany({
       where: {
         reminderId,
         reminder: visibleReminderWhere(userId),
+        ...(active
+          ? {
+              AND: [
+                {
+                  OR: [
+                    { status: { not: REMINDER_LOG_DUE } },
+                    {
+                      memberId: { in: active.targets },
+                      ...(active.cancelledThrough
+                        ? { scheduledAt: { gt: active.cancelledThrough } }
+                        : {}),
+                    },
+                  ],
+                },
+              ],
+            }
+          : {}),
         ...(memberIds ? { memberId: { in: memberIds } } : {}),
         ...(cursor
           ? {
@@ -484,7 +506,11 @@ export class RemindersRepository {
 
   listDue(now: Date, limit: number) {
     return this.prisma.reminder.findMany({
-      where: { isActive: true, nextOccurrenceAt: { not: null, lte: now } },
+      where: {
+        isActive: true,
+        family: { status: 'active' },
+        nextOccurrenceAt: { not: null, lte: now },
+      },
       select: { id: true, nextOccurrenceAt: true },
       orderBy: [{ nextOccurrenceAt: 'asc' }, { id: 'asc' }],
       take: limit,
@@ -579,7 +605,11 @@ export class RemindersRepository {
 
   listPendingNotificationLogs(limit: number) {
     return this.prisma.reminderLog.findMany({
-      where: { status: REMINDER_LOG_DUE, notificationProcessedAt: null },
+      where: {
+        status: REMINDER_LOG_DUE,
+        reminder: { family: { status: 'active' } },
+        notificationProcessedAt: null,
+      },
       select: { id: true },
       orderBy: [{ scheduledAt: 'asc' }, { id: 'asc' }],
       take: limit,
@@ -610,13 +640,32 @@ export class RemindersRepository {
           member: { userId, status: 'accepted' },
           reminder: { family: { status: 'active' } },
         },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          status: true,
+          scheduledAt: true,
+          memberId: true,
+          reminder: {
+            select: {
+              cancelledThrough: true,
+              targets: { select: { memberId: true } },
+            },
+          },
+        },
       });
       if (!log) return { outcome: 'not_found' as const };
       if (log.status === REMINDER_LOG_MISSED) {
         return { outcome: 'missed' as const };
       }
       if (log.status === REMINDER_LOG_DUE) {
+        if (
+          log.scheduledAt.getTime() + REMINDER_CONFIRM_WINDOW_MS <=
+            now.getTime() ||
+          (log.reminder.cancelledThrough &&
+            log.scheduledAt <= log.reminder.cancelledThrough) ||
+          !log.reminder.targets.some((t) => t.memberId === log.memberId)
+        )
+          return { outcome: 'missed' as const };
         await tx.reminderLog.updateMany({
           where: { id: logId, status: REMINDER_LOG_DUE },
           data: {
@@ -665,7 +714,7 @@ export class RemindersRepository {
               reminder: {
                 select: {
                   familyId: true,
-                  isActive: true,
+                  cancelledThrough: true,
                   targets: { select: { memberId: true } },
                 },
               },
@@ -700,12 +749,13 @@ export class RemindersRepository {
               now.getTime()
           )
             return { outcome: 'missed' as const };
+          if (
+            (log.reminder.cancelledThrough &&
+              log.scheduledAt <= log.reminder.cancelledThrough) ||
+            !log.reminder.targets.some((t) => t.memberId === log.memberId)
+          )
+            return { outcome: 'missed' as const };
           if (action === 'resend') {
-            if (
-              !log.reminder.isActive ||
-              !log.reminder.targets.some((t) => t.memberId === log.memberId)
-            )
-              return { outcome: 'missed' as const };
             const recent = await tx.reminderResend.findFirst({
               where: {
                 logId,
@@ -762,11 +812,28 @@ export class RemindersRepository {
             where: {
               id: logId,
               member: { userId, status: 'accepted' },
-              reminder: { isActive: true, family: { status: 'active' } },
+              reminder: { family: { status: 'active' } },
             },
-            select: { id: true, status: true, scheduledAt: true },
+            select: {
+              id: true,
+              status: true,
+              scheduledAt: true,
+              memberId: true,
+              reminder: {
+                select: {
+                  cancelledThrough: true,
+                  targets: { select: { memberId: true } },
+                },
+              },
+            },
           });
           if (!log) return { outcome: 'not_found' as const };
+          if (
+            (log.reminder.cancelledThrough &&
+              log.scheduledAt <= log.reminder.cancelledThrough) ||
+            !log.reminder.targets.some((t) => t.memberId === log.memberId)
+          )
+            return { outcome: 'missed' as const };
           const deadline =
             log.scheduledAt.getTime() + REMINDER_CONFIRM_WINDOW_MS;
           if (
@@ -806,7 +873,11 @@ export class RemindersRepository {
   /** Resends due now; a snooze waits until its send_at. */
   pendingResends(limit: number, now: Date = new Date()) {
     return this.prisma.reminderResend.findMany({
-      where: { notificationProcessedAt: null, sendAt: { lte: now } },
+      where: {
+        notificationProcessedAt: null,
+        sendAt: { lte: now },
+        log: { reminder: { family: { status: 'active' } } },
+      },
       select: { id: true },
       take: limit,
       orderBy: { sendAt: 'asc' },
@@ -820,22 +891,28 @@ export class RemindersRepository {
   }
   /** Due occurrences nobody confirmed before [cutoff] become missed. */
   async markUnconfirmedMissed(cutoff: Date, limit: number) {
-    const stale = await this.prisma.reminderLog.findMany({
-      where: { status: REMINDER_LOG_DUE, scheduledAt: { lt: cutoff } },
-      select: { id: true },
-      orderBy: [{ scheduledAt: 'asc' }, { id: 'asc' }],
-      take: limit,
-    });
-    if (stale.length === 0) return [];
-    const ids = stale.map(({ id }) => id);
-    await this.prisma.reminderLog.updateMany({
-      where: { id: { in: ids }, status: REMINDER_LOG_DUE },
-      data: { status: REMINDER_LOG_MISSED },
-    });
-    const missed = await this.prisma.reminderLog.findMany({
-      where: { id: { in: ids }, status: REMINDER_LOG_MISSED },
-      select: { id: true },
-    });
+    // Filter before LIMIT so cancelled rows cannot starve valid occurrences.
+    // A naturally exhausted one-off reminder still has an actionable last log.
+    const missed = await this.prisma.$queryRaw<
+      Array<{ id: string }>
+    >(Prisma.sql`
+      WITH eligible AS (
+        SELECT l.id
+        FROM public.reminder_logs l
+        JOIN public.reminders r ON r.id = l.reminder_id
+        JOIN public.families f ON f.id = r.family_id AND f.status = 'active'
+        JOIN public.family_members m ON m.id = l.member_id AND m.family_id = f.id AND m.status = 'accepted'
+        JOIN public.reminder_targets t ON t.reminder_id = r.id AND t.member_id = l.member_id
+        WHERE l.status = ${REMINDER_LOG_DUE} AND l.scheduled_at < ${cutoff}
+          AND (r.cancelled_through IS NULL OR l.scheduled_at > r.cancelled_through)
+        ORDER BY l.scheduled_at, l.id
+        LIMIT ${limit}
+        FOR UPDATE OF l SKIP LOCKED
+      )
+      UPDATE public.reminder_logs l SET status = ${REMINDER_LOG_MISSED}
+      FROM eligible WHERE l.id = eligible.id AND l.status = ${REMINDER_LOG_DUE}
+      RETURNING l.id
+    `);
     return missed.map(({ id }) => id);
   }
 
@@ -863,13 +940,23 @@ export class RemindersRepository {
   async managerUserIds(
     familyId: string,
     memberId: string,
-    options: { alertsOnly?: boolean } = {},
+    options: { alertsOnly?: boolean; creatorUserId?: string } = {},
   ) {
     const rows = await this.prisma.familyMember.findMany({
       where: {
         familyId,
         status: 'accepted',
-        canManageCare: true,
+        family: { status: 'active' },
+        AND: [
+          {
+            OR: [
+              { canManageCare: true },
+              ...(options.creatorUserId
+                ? [{ userId: options.creatorUserId }]
+                : []),
+            ],
+          },
+        ],
         // "Nhận cảnh báo" off (02.9): no missed-reminder alert.
         ...(options.alertsOnly
           ? { OR: [{ receivesAlerts: null }, { receivesAlerts: true }] }
@@ -915,6 +1002,7 @@ export class RemindersRepository {
       },
       select: {
         ...safeReminderSelect,
+        cancelledThrough: true,
         logs: {
           where: { scheduledAt: { gte: start, lt: end } },
           select: {

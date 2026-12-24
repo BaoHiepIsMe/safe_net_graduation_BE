@@ -13,6 +13,7 @@ describe('SupabaseAuthGuard', () => {
     reflector = new Reflector();
     supabaseService = {
       verifyToken: jest.fn(),
+      replacementOf: jest.fn().mockResolvedValue(null),
     } as unknown as SupabaseService;
 
     guard = new SupabaseAuthGuard(reflector, supabaseService);
@@ -63,5 +64,27 @@ describe('SupabaseAuthGuard', () => {
     const result = await guard.canActivate(mockContext);
     expect(result).toBe(true);
     expect(mockRequest.user).toEqual(mockUser);
+  });
+
+  it('says which device took over when the session of a dead token was replaced', async () => {
+    jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
+    (supabaseService.verifyToken as jest.Mock).mockResolvedValue(null);
+    const replacement = { deviceName: 'Pixel 9', replacedAt: new Date() };
+    const context = {
+      getHandler: () => {},
+      getClass: () => {},
+      switchToHttp: () => ({
+        getRequest: () => ({ headers: { authorization: 'Bearer dead' } }),
+      }),
+    } as unknown as ExecutionContext;
+
+    await expect(guard.canActivate(context)).rejects.toMatchObject({
+      code: 'TOKEN_EXPIRED',
+    });
+    (supabaseService.replacementOf as jest.Mock).mockResolvedValue(replacement);
+    await expect(guard.canActivate(context)).rejects.toMatchObject({
+      code: 'SESSION_REPLACED',
+      details: replacement,
+    });
   });
 });

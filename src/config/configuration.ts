@@ -38,6 +38,15 @@ export default () => ({
     limit: parseInt(process.env.THROTTLE_LIMIT || '100', 10),
   },
   maxBodySize: process.env.MAX_BODY_SIZE || '1mb',
+  singleDeviceLogin: process.env.SINGLE_DEVICE_LOGIN === 'true',
+  mail: {
+    host: process.env.SMTP_HOST || '',
+    port: parseInt(process.env.SMTP_PORT || '587', 10),
+    user: process.env.SMTP_USER || '',
+    password: process.env.SMTP_PASSWORD || '',
+    fromName: process.env.MAIL_FROM_NAME || 'SafeNet',
+    dailyLimit: parseInt(process.env.MAIL_DAILY_LIMIT || '500', 10),
+  },
   calls: {
     ringTimeoutSeconds: parseInt(
       process.env.CALL_RING_TIMEOUT_SECONDS || '45',

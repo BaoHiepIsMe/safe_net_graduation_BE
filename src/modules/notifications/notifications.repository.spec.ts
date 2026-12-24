@@ -22,7 +22,13 @@ describe('Care interruption priority', () => {
     ).toBe(false);
     expect(profile.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: RECIPIENT_ID, dateOfBirth: { lte: expect.any(Date) } },
+        where: {
+          id: RECIPIENT_ID,
+          OR: [
+            { dateOfBirth: null },
+            { dateOfBirth: { lte: expect.any(Date) } },
+          ],
+        },
       }),
     );
     expect(familyMember.findMany).not.toHaveBeenCalled();
@@ -318,6 +324,27 @@ describe('NotificationsRepository geofence privacy and idempotency', () => {
 });
 
 describe('NotificationsRepository reminder occurrence integration', () => {
+  it('does not repair an original notification past its confirmation window', async () => {
+    const tx = {
+      $queryRaw: jest.fn(),
+      reminderLog: {
+        findUnique: jest.fn().mockResolvedValue({
+          scheduledAt: new Date(0),
+          status: 'due',
+          reminder: { cancelledThrough: null },
+        }),
+      },
+    };
+    const prisma = {
+      $transaction: jest.fn((work: (client: typeof tx) => unknown) => work(tx)),
+    };
+    const repository = new NotificationsRepository(
+      prisma as unknown as PrismaService,
+    );
+    await expect(repository.createFromReminderLog(EVENT_ID)).resolves.toEqual(
+      [],
+    );
+  });
   it('creates one notification and multiple device deliveries for one due target log', async () => {
     const logId = crypto.randomUUID();
     const tx = {

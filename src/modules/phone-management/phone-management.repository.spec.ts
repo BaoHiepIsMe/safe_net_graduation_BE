@@ -40,6 +40,7 @@ describe('PhoneManagementRepository', () => {
     };
     const tx = {
       $queryRaw: jest.fn(),
+      $executeRaw: jest.fn(),
       familyMember: { findFirst: jest.fn() },
       device: { findFirst: jest.fn() },
       phoneUsageLog: {
@@ -60,6 +61,7 @@ describe('PhoneManagementRepository', () => {
       },
     };
     const prisma = {
+      $executeRaw: jest.fn(),
       $transaction: jest.fn((work: (client: typeof tx) => unknown) => work(tx)),
       familyMember: { findFirst: jest.fn() },
       device: {
@@ -279,6 +281,20 @@ describe('PhoneManagementRepository', () => {
       ),
     ).resolves.toEqual({ outcome: 'forbidden' });
     expect(tx.phoneCommand.create).not.toHaveBeenCalled();
+  });
+
+  it('cancels outstanding commands before returning the device queue', async () => {
+    const { prisma, repository } = setup();
+    prisma.device.findFirst.mockResolvedValue({ id: DEVICE });
+    prisma.phoneCommand.findMany.mockResolvedValue([]);
+    await repository.listDeviceCommands(CHILD, DEVICE, {
+      status: 'pending',
+      limit: 20,
+    });
+    expect(prisma.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      prisma.phoneCommand.findMany.mock.invocationCallOrder[0],
+    );
+    expect(prisma.$executeRaw.mock.calls[0][0].values).toContain(DEVICE);
   });
 
   it('allows only the owned active target Device to ACK', async () => {

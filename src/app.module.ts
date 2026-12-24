@@ -8,6 +8,7 @@ import { validateEnv } from './config/env.validation';
 
 import { SupabaseModule } from './infrastructure/supabase/supabase.module';
 import { FirebaseModule } from './infrastructure/firebase/firebase.module';
+import { MailModule } from './infrastructure/mail/mail.module';
 import { RealtimeModule } from './infrastructure/realtime/realtime.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 
@@ -19,6 +20,7 @@ import { SupabaseAuthGuard } from './common/guards/supabase-auth.guard';
 
 import { HealthModule } from './modules/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AccountModule } from './modules/account/account.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
 import { FamiliesModule } from './modules/families/families.module';
 import { DevicesModule } from './modules/devices/devices.module';
@@ -55,9 +57,11 @@ import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
     SupabaseModule,
     DatabaseModule,
     FirebaseModule,
+    MailModule,
     RealtimeModule,
     HealthModule,
     AuthModule,
+    AccountModule,
     ProfilesModule,
     FamiliesModule,
     DevicesModule,
@@ -93,11 +97,11 @@ import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
     },
     {
       provide: APP_GUARD,
-      useClass: SupabaseAuthGuard,
+      useClass: ThrottlerGuard,
     },
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: SupabaseAuthGuard,
     },
   ],
 })

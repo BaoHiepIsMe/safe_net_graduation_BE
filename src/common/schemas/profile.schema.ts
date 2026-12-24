@@ -4,6 +4,15 @@ export const calendarDateSchema = z.iso
   .date({ message: 'Ngày sinh phải là ngày tồn tại, định dạng YYYY-MM-DD' })
   .refine((value) => !value.startsWith('0000-'), 'Năm sinh không hợp lệ');
 
+export const birthDateSchema = calendarDateSchema.refine(
+  (value) =>
+    value <=
+    new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(
+      new Date(),
+    ),
+  'Ngày sinh không được ở tương lai',
+);
+
 export const genderSchema = z.enum(['male', 'female', 'other']);
 
 export const uiModeSchema = z.enum(['kid', 'adult', 'assisted']);

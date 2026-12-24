@@ -58,13 +58,55 @@ function parseExpiry(folded: string): string | null {
 }
 
 /**
- * Removes phone numbers and subscriber codes (any run of 9+ digits) before
- * the reply leaves for an outside AI service.
+ * Match phones as units. Whitespace between a balance and an expiry date
+ * must not turn them into a single subscriber number.
  */
 export function redactUssdText(text: string): string {
-  return text.replace(/\+?\d[\d ]{7,}\d/g, (run) =>
-    run.replace(/\D/g, '').length >= 9 ? '[SO]' : run,
+  // Split only at labelled amounts. Do not let a balance join the following date.
+  const amount =
+    /(?:\btkc?|\bbalance|\bs[oố]\s*d[ưu])\s*[:=]?\s*(?:\d{1,3}(?:[., ]\d{3}){1,2}|\d{1,8})(?!\d)(?=\s*(?:vnd|đ|d\b|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}(?!\d)|$))/giu;
+  let result = '';
+  let start = 0;
+  for (const match of text.matchAll(amount)) {
+    result += redactNumbers(text.slice(start, match.index)) + match[0];
+    start = match.index + match[0].length;
+  }
+  return result + redactNumbers(text.slice(start));
+}
+function redactNumbers(text: string): string {
+  // Consume a full domestic number before looking for dates inside it.
+  // A standalone expiry beginning with 09 must not absorb the next amount.
+  const date =
+    /(?<![\d.-])(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:\d{4}|\d{2})(?![\d.-])/;
+  const phone =
+    /(?<!\d)(?:\+?84(?:[ .-]*\(0\))?|0)[ ./()-]*(?:[35789](?:[ ./()-]*\d){8}|2(?:[ ./()-]*\d){9})(?!\d)/;
+  const domestic = new RegExp(
+    '(' +
+      date.source +
+      String.raw`(?!\s+\d{2}(?:\s+\d{2})?(?![\d.,/-])))|` +
+      phone.source,
+    'g',
   );
+  return text
+    .replace(domestic, (_match, expiry: string | undefined) => expiry ?? '[SO]')
+    .replace(
+      /\+\d(?:[ ./()-]*\d){8,14}(?!\d)/g,
+      (candidate, offset: number, source: string) => {
+        const suffix = source.slice(offset);
+        const boundary = suffix.search(
+          /\s+(?=\d{1,3}(?:[.,]\d{3})+(?!\d)|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}(?!\d))/,
+        );
+        if (
+          boundary > 0 &&
+          boundary < candidate.length &&
+          candidate.slice(0, boundary).replace(/\D/g, '').length >= 9
+        ) {
+          return '[SO]' + candidate.slice(boundary);
+        }
+        return '[SO]';
+      },
+    )
+    .replace(/(?<!\d)(?:\d{3,4}[ -]){2,}\d{3,4}(?!\d)|\d{9,}/g, '[SO]');
 }
 
 /**

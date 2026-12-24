@@ -324,10 +324,12 @@ export class ChatService {
     const page = rows.slice(0, query.limit);
     const last = page.at(-1);
     const hasMore = rows.length > page.length;
+    const counted = Boolean(query.conversationId) && !query.cursor;
     return {
-      data: page,
+      data: page.map(({ total: _, ...hit }) => hit),
       pagination: {
         limit: query.limit,
+        total: counted ? (rows[0]?.total ?? 0) : null,
         hasMore,
         nextCursor:
           hasMore && last ? this.encodeCursor(last.createdAt, last.id) : null,
@@ -529,6 +531,7 @@ export class ChatService {
         ErrorCode.CONVERSATION_MEMBER_NOT_FOUND,
       );
     }
+    await this.conversationChanged(conversationId, result.removedUserId);
   }
 
   async createAttachment(
@@ -660,6 +663,7 @@ export class ChatService {
       data: page.map((message) => this.mapMessage(message, signedUrls)),
       pagination: {
         limit: query.limit,
+        ...(result.total === undefined ? {} : { total: result.total }),
         hasMore,
         ...(result.hiddenMessageVersion
           ? { hiddenMessageVersion: result.hiddenMessageVersion }
@@ -990,6 +994,7 @@ export class ChatService {
     return {
       id: row.id,
       conversationId: row.conversationId,
+      ...(row.clientMessageId ? { clientMessageId: row.clientMessageId } : {}),
       type: row.type ?? 'text',
       content: isDeleted
         ? ''

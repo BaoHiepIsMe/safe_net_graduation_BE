@@ -34,7 +34,10 @@ function setupTransaction(overrides: Record<string, unknown> = {}) {
       update: jest.fn().mockResolvedValue({ id: DEVICE_ID }),
     },
     currentLocation: { findUnique: jest.fn().mockResolvedValue(null) },
-    location: { create: jest.fn().mockResolvedValue(history) },
+    location: {
+      create: jest.fn().mockResolvedValue(history),
+      createManyAndReturn: jest.fn(),
+    },
     familyMember: { findMany: jest.fn().mockResolvedValue([]) },
     userSetting: { findUnique: jest.fn().mockResolvedValue(null) },
     locationShareViewer: { findMany: jest.fn().mockResolvedValue([]) },
@@ -49,11 +52,20 @@ function setupTransaction(overrides: Record<string, unknown> = {}) {
     prisma,
     repository: new LocationsRepository(prisma, {
       evaluateCommittedLocation: () => Promise.resolve([]),
+      evaluateBatch: () => Promise.resolve([]),
     } as any),
   };
 }
 
 describe('LocationsRepository', () => {
+  it('updates the battery and its own timestamp for a fresh fix', async () => {
+    const { tx, repository } = setupTransaction();
+    await repository.ingest(USER_A, DEVICE_ID, { ...dto, batteryLevel: 75 });
+    expect(tx.device.update.mock.calls[0][0].data).toMatchObject({
+      batteryLevel: 75,
+      batteryRecordedAt: dto.recordedAt,
+    });
+  });
   it('verifies actor ownership and active state inside the write transaction', async () => {
     const { tx, repository } = setupTransaction();
     await expect(
@@ -61,7 +73,12 @@ describe('LocationsRepository', () => {
     ).resolves.toMatchObject({ outcome: 'stored', currentUpdated: true });
     expect(tx.device.findFirst).toHaveBeenCalledWith({
       where: { id: DEVICE_ID, userId: USER_A },
-      select: { id: true, isActive: true, isPrimaryTracking: true },
+      select: {
+        id: true,
+        isActive: true,
+        isPrimaryTracking: true,
+        batteryRecordedAt: true,
+      },
     });
     expect(tx.location.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -114,6 +131,40 @@ describe('LocationsRepository', () => {
     ).resolves.toMatchObject({ outcome: 'stored', currentUpdated: false });
     expect(tx.location.create).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    'keeps battery on stale history (batch %s, newer heartbeat %s)',
+    async (batch, heartbeat) => {
+      const { tx, repository } = setupTransaction();
+      if (heartbeat)
+        tx.device.findFirst.mockResolvedValue({
+          id: DEVICE_ID,
+          isActive: true,
+          isPrimaryTracking: true,
+          batteryRecordedAt: new Date(dto.recordedAt.getTime() + 1000),
+        });
+      else tx.$queryRaw.mockResolvedValue([]);
+      const point = { ...dto, batteryLevel: 2 };
+      if (batch) {
+        tx.location.createManyAndReturn.mockImplementation(
+          ({ data }: { data: object[] }) =>
+            data.map((row) => ({ ...history, ...row })),
+        );
+        await repository.ingestBatch(USER_A, DEVICE_ID, { locations: [point] });
+      } else {
+        await repository.ingest(USER_A, DEVICE_ID, point);
+      }
+      expect(tx.device.update).toHaveBeenCalledTimes(1);
+      expect(tx.device.update.mock.calls[0][0].data).not.toHaveProperty(
+        'batteryLevel',
+      );
+    },
+  );
 
   it('fans out to every accepted member of actively shared families of the sender', async () => {
     const { tx, repository } = setupTransaction();
@@ -307,9 +358,10 @@ describe('LocationsRepository', () => {
     const { tx, repository } = setupTransaction();
     const olderAt = new Date('2026-08-24T03:58:00.000Z');
     const newerAt = new Date('2026-08-24T04:00:00.000Z');
-    tx.location.create
-      .mockResolvedValueOnce({ ...history, id: 'loc-1', recordedAt: olderAt })
-      .mockResolvedValueOnce({ ...history, id: 'loc-2', recordedAt: newerAt });
+    tx.location.createManyAndReturn.mockImplementation(
+      ({ data }: { data: object[] }) =>
+        data.map((d) => ({ ...history, ...d })).reverse(),
+    );
     const res = await repository.ingestBatch(USER_A, DEVICE_ID, {
       locations: [
         { ...dto, recordedAt: newerAt, speed: 5, heading: 90 },
@@ -321,7 +373,8 @@ describe('LocationsRepository', () => {
       storedCount: 2,
       currentUpdated: true,
     });
-    expect(tx.location.create).toHaveBeenCalledTimes(2);
+    expect(tx.location.createManyAndReturn).toHaveBeenCalledTimes(1);
+    expect(res).toMatchObject({ latestHistory: { recordedAt: newerAt } });
     expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
   });
 

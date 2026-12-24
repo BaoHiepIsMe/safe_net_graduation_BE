@@ -35,6 +35,51 @@ describe('parseBalanceByRegex', () => {
 });
 
 describe('redactUssdText', () => {
+  it.each([
+    ['TB 0912/345/678', 'TB [SO]'],
+    ['TB 09.12.2026 34', 'TB [SO]'],
+    ['TB 09-12-20 26 34', 'TB [SO]'],
+    ['TK 090.000 31-12-2026', 'TK 090.000 31-12-2026'],
+    ['TK 100 000 000 d', 'TK 100 000 000 d'],
+    ['TK 0912345678', 'TK [SO]'],
+  ])('distinguishes numbers from carrier balances in %s', (input, expected) =>
+    expect(redactUssdText(input)).toBe(expected),
+  );
+  it('keeps adjacent balances and expiry dates separate from identifiers', () => {
+    expect(redactUssdText('20.000 31-12-2026')).toBe('20.000 31-12-2026');
+    expect(redactUssdText('090 123 4567 20.000 31-12-2026 123456789012')).toBe(
+      '[SO] 20.000 31-12-2026 [SO]',
+    );
+    expect(redactUssdText('12345 01/02/26 +84 901 234 567')).toBe(
+      '12345 01/02/26 [SO]',
+    );
+  });
+
+  it('does not combine a date starting in 09 with the following amount', () => {
+    expect(redactUssdText('09-12-2026 20.000')).toBe('09-12-2026 20.000');
+    expect(redactUssdText('TB +84 (0) 912 345 678 ma 123 456 789')).toBe(
+      'TB [SO] ma [SO]',
+    );
+    expect(redactUssdText('TB +1 202 555 0123')).toBe('TB [SO]');
+  });
+
+  it.each([
+    ['09 12.03.2026', '[SO]'],
+    ['+84 9 12.03.2026', '[SO]'],
+    ['ma 1234 5678 9012', 'ma [SO]'],
+    ['+1 202 555 0123 20.000 31-12-2026', '[SO] 20.000 31-12-2026'],
+  ])(
+    'protects separated identifiers while preserving amounts in %s',
+    (input, expected) => {
+      expect(redactUssdText(input)).toBe(expected);
+    },
+  );
+
+  it('redacts separated phone numbers before AI parsing', () => {
+    expect(redactUssdText('SDT 090.123.4567 hoac +84-901-234-567')).toBe(
+      'SDT [SO] hoac [SO]',
+    );
+  });
   it('removes phone numbers and long codes but keeps amounts', () => {
     expect(
       redactUssdText(

@@ -7,10 +7,10 @@ describe('pushStyleOf', () => {
       NOTIFICATION_TYPES.filter(
         (type) => pushStyleOf(type).channelId === 'emergency',
       ),
-    ).toEqual(['sos_alert', 'fall_detected']);
+    ).toEqual(['sos_alert', 'fall_detected', 'sos_sms_failed']);
   });
 
-  it.each(['sos_alert', 'fall_detected'])(
+  it.each(['sos_alert', 'fall_detected', 'sos_sms_failed'])(
     'lets the Android app draw %s as a care alert',
     (type) => {
       expect(pushStyleOf(type)).toEqual({
@@ -65,7 +65,6 @@ describe('pushStyleOf', () => {
 
   it.each([
     'family_join_request',
-    'sos_sms_failed',
     'care_recipient_left',
     'sim_balance_low',
     'x',

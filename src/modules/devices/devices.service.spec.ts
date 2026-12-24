@@ -46,14 +46,19 @@ describe('DevicesService', () => {
       outcome: 'registered',
       device: safeDevice,
     });
-    const result = await service.register(USER_A, {
-      installationId: INSTALLATION_ID,
-      platform: 'android',
-      fcmToken: 'valid-fcm-token-value',
-    });
+    const result = await service.register(
+      USER_A,
+      {
+        installationId: INSTALLATION_ID,
+        platform: 'android',
+        fcmToken: 'valid-fcm-token-value',
+      },
+      'session-1',
+    );
     expect(repository.register).toHaveBeenCalledWith(
       USER_A,
       expect.not.objectContaining({ userId: expect.anything() }),
+      'session-1',
     );
     expect(result).not.toHaveProperty('fcmToken');
     expect(result).not.toHaveProperty('installationId');

@@ -46,6 +46,8 @@ export function mapSosEvent(row: any, viewerUserId: string) {
     cancelledAt: row.cancelledAt,
     handledBy: row.handler ?? null,
     handledAt: row.handledAt ?? null,
+    /** The care manager who ended it; null when the sender did. */
+    resolvedBy: row.resolver ?? null,
   };
 }
 

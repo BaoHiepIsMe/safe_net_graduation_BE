@@ -31,7 +31,9 @@ import { ChatService } from './chat.service';
 import {
   addGroupMemberSchema,
   chatListQuerySchema,
+  chatSearchFilters,
   chatSearchQuerySchema,
+  chatSharedTypes,
   conversationPreferenceSchema,
   messageHistoryQuerySchema,
   conversationMemberParamSchema,
@@ -426,6 +428,13 @@ export class ConversationsController {
     description:
       'Only messages newer than this one (sync after reconnect). Not with cursor.',
   })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    enum: chatSharedTypes,
+    description:
+      'Only shared items of this kind; the first page also returns pagination.total.',
+  })
   @ApiStandardErrors(400, 401, 404, 429, 500)
   @ApiResponse({
     status: 200,
@@ -490,9 +499,22 @@ export class MessagesController {
 
   @Get('search')
   @ApiOperation({
-    summary: 'Search visible text history across current conversations',
+    summary: 'Search visible history across current conversations, or in one',
+    description:
+      'With conversationId, the first page also returns pagination.total.',
   })
-  @ApiQuery({ name: 'query', required: true, minLength: 1, maxLength: 150 })
+  @ApiQuery({
+    name: 'query',
+    required: false,
+    minLength: 1,
+    maxLength: 150,
+    description:
+      'Optional only with conversationId and filter=pinned or since.',
+  })
+  @ApiQuery({ name: 'conversationId', required: false, format: 'uuid' })
+  @ApiQuery({ name: 'filter', required: false, enum: chatSearchFilters })
+  @ApiQuery({ name: 'since', required: false, format: 'date-time' })
+  @ApiQuery({ name: 'until', required: false, format: 'date-time' })
   @ApiQuery({ name: 'limit', required: false, minimum: 1, maximum: 100 })
   @ApiQuery({ name: 'cursor', required: false })
   @ApiStandardErrors(400, 401, 429, 500)

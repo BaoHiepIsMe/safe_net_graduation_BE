@@ -272,12 +272,9 @@ describe('FamiliesService', () => {
       email: 'u@example.com',
       familyLabel: 'other',
     });
-    expect(invited.profile).toEqual({
-      id: USER_ID,
-      fullName: 'User B',
-      avatarUrl: null,
-      gender: null,
-    });
+    expect(invited).not.toHaveProperty('ageGroup');
+    expect(invited).not.toHaveProperty('isUnder13');
+    expect(invited.profile.fullName).not.toBe('User B');
   });
 
   it('tells the invited user with a family_invitation notification', async () => {
@@ -455,6 +452,52 @@ describe('FamiliesService', () => {
     );
   });
 
+  it.each([
+    'canViewLocation',
+    'canApproveMembers',
+    'receivesAlerts',
+    'canManageZones',
+  ])('prevents a manager restoring %s without the owner', async (key) => {
+    const s = setup();
+    const actor = { ...member, canManageCare: true, family };
+    s.access.requireAcceptedMember.mockResolvedValue(actor);
+    s.repository.findMember.mockResolvedValue({ ...actor, [key]: false });
+    await expect(
+      s.service.updateMember(USER_ID, FAMILY_ID, MEMBER_ID, { [key]: true }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    expect(
+      s.repository.updateMemberWithManagerInvariant,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('protects peer managers and the family owner', async () => {
+    const s = setup();
+    s.access.requireAcceptedMember.mockResolvedValue({
+      ...member,
+      canManageCare: true,
+      family,
+    });
+    const peer = {
+      ...member,
+      id: 'peer',
+      userId: 'peer-user',
+      canManageCare: true,
+    };
+    s.repository.findMember.mockResolvedValue(peer);
+    await expect(
+      s.service.updateMember(USER_ID, FAMILY_ID, peer.id, {
+        isHired: true,
+        careScopeMemberIds: [MEMBER_ID],
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    s.repository.findMember.mockResolvedValue({ ...peer, userId: OWNER_ID });
+    await expect(
+      s.service.updateMember(USER_ID, FAMILY_ID, peer.id, {
+        isCareRecipient: true,
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
   it('denies self-toggling isCareRecipient, while allowing non-owner manager to step down from canManageCare', async () => {
     const { service, repository, access } = setup();
     access.requireAcceptedMember.mockResolvedValue({
@@ -586,6 +629,7 @@ describe('FamiliesService', () => {
         careGrantedBy: null,
         careScopeMemberIds: [],
       }),
+      expect.objectContaining({ actorUserId: OWNER_ID, ownerUserId: OWNER_ID }),
     );
   });
 
@@ -634,6 +678,7 @@ describe('FamiliesService', () => {
         canManageCare: true,
         careScopeMemberIds: [OTHER_ID],
       }),
+      expect.objectContaining({ actorUserId: OWNER_ID, ownerUserId: OWNER_ID }),
     );
     expect(
       repository.updateMemberWithManagerInvariant.mock.calls[0][2].familyLabel,
@@ -760,6 +805,30 @@ const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
 
 describe('FamiliesService invitations and join requests', () => {
+  it.each([true, false])(
+    'only notifies the invited user when resend is outside cooldown (%s)',
+    async (notify) => {
+      const s = setup();
+      s.repository.resendInvitation.mockResolvedValue({
+        outcome: 'resent',
+        member: { ...member, status: 'pending' },
+        notify,
+      });
+      await s.service.resendInvitation(OWNER_ID, FAMILY_ID, MEMBER_ID);
+      expect(s.notifications.notifyFamilyEvent).toHaveBeenCalledTimes(
+        notify ? 1 : 0,
+      );
+      if (notify)
+        expect(s.notifications.notifyFamilyEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            senderUserId: OWNER_ID,
+            recipientUserIds: [USER_ID],
+            type: 'family_invitation',
+            metadata: { invitationId: MEMBER_ID, familyId: FAMILY_ID },
+          }),
+        );
+    },
+  );
   it('renews a pending invitation that has expired', async () => {
     const s = setup();
     s.repository.findProfileByInvitationTarget.mockResolvedValue({
@@ -1362,7 +1431,86 @@ describe('FamiliesService: Figma family gaps', () => {
     ).resolves.toMatchObject({ id: FAMILY_ID, status: 'active' });
   });
 
-  it('gives the contact an invitation was sent to', async () => {
+  it.each([
+    [{ phoneNumber: '+84912345678' }, '***5678', null],
+    [{ email: 'minh@example.com' }, null, 'mi***@example.com'],
+    [{ email: 'u@example.com' }, null, '***@example.com'],
+  ] as const)(
+    'keeps only a masked hint for the entered target %j',
+    async (target, phone, email) => {
+      const { service, repository } = setup();
+      repository.findProfileByInvitationTarget.mockResolvedValue({
+        id: USER_ID,
+        accountStatus: 'active',
+        dateOfBirth: ADULT_DOB,
+      });
+      repository.findMembershipForUser.mockResolvedValue(null);
+      repository.createInvitation.mockImplementation(
+        (_family: string, _user: string, _actor: string, data: object) =>
+          Promise.resolve({
+            ...member,
+            ...data,
+            status: 'pending',
+            acceptedAt: null,
+            profile: {
+              ...member.profile,
+              phoneNumber: '+84999999999',
+              email: 'private@example.org',
+            },
+          }),
+      );
+      const result = await service.createInvitation(OWNER_ID, FAMILY_ID, {
+        ...target,
+        familyLabel: 'other',
+      });
+      expect(repository.createInvitation).toHaveBeenCalledWith(
+        FAMILY_ID,
+        USER_ID,
+        OWNER_ID,
+        expect.objectContaining({
+          invitationPhoneHint: phone,
+          invitationEmailHint: email,
+        }),
+      );
+      expect(result).toMatchObject({ phone, email });
+      expect(JSON.stringify(result)).not.toContain('private@example.org');
+      expect(JSON.stringify(result)).not.toContain('+84999999999');
+    },
+  );
+
+  it('lists the original masked channel even when profile details change', async () => {
+    const { service, repository } = setup();
+    repository.listSentInvitations.mockResolvedValue({
+      invitations: [
+        {
+          ...member,
+          status: 'pending',
+          inviter: null,
+          invitationPhoneHint: '***5678',
+          invitationEmailHint: null,
+          profile: {
+            ...member.profile,
+            phoneNumber: '+84999999999',
+            email: 'private@example.org',
+          },
+        },
+      ],
+      total: 1,
+    });
+    const { data } = await service.listSentInvitations(OWNER_ID, FAMILY_ID, {
+      page: 1,
+      limit: 20,
+    });
+    expect(data[0]).toMatchObject({
+      phone: '***5678',
+      email: null,
+      profile: { fullName: null },
+    });
+    expect(JSON.stringify(data[0])).not.toContain('private@example.org');
+    expect(JSON.stringify(data[0])).not.toContain('+84999999999');
+  });
+
+  it('does not reveal private contact details of pending members', async () => {
     const s = setup();
     s.repository.listSentInvitations.mockResolvedValue({
       invitations: [
@@ -1383,6 +1531,6 @@ describe('FamiliesService: Figma family gaps', () => {
       page: 1,
       limit: 20,
     });
-    expect(data[0]).toMatchObject({ phone: '+84901234567', email: null });
+    expect(data[0]).toMatchObject({ phone: null, email: null });
   });
 });

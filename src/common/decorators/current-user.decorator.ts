@@ -5,6 +5,8 @@ export interface AuthUser {
   email?: string;
   phone?: string;
   role?: string;
+  /** The Supabase Auth session of the token this request was made with. */
+  sessionId?: string;
   app_metadata?: Record<string, any>;
   user_metadata?: Record<string, any>;
 }

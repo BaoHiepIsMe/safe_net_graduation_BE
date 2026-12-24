@@ -65,6 +65,7 @@ const MAIN_ID_KEY: Partial<Record<string, (typeof ENTITY_ID_KEYS)[number]>> = {
   location_signal_lost: 'memberId',
   sim_balance_low: 'memberId',
   member_turning_18: 'memberId',
+  device_changed: 'memberId',
   dob_change_requested: 'requestId',
   geofence_enter: 'geofenceId',
   geofence_exit: 'geofenceId',

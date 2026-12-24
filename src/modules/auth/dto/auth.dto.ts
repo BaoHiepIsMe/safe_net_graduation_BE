@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  calendarDateSchema,
+  birthDateSchema,
   fullNameSchema,
   genderSchema,
   normalizedPhoneNumberSchema,
@@ -26,10 +26,7 @@ export const registerSchema = z
     phoneNumber: normalizedPhoneNumberSchema,
     fullName: fullNameSchema,
     gender: genderSchema,
-    dateOfBirth: calendarDateSchema.refine(
-      (value) => value <= new Date().toISOString().slice(0, 10),
-      'Ngày sinh không được ở tương lai',
-    ),
+    dateOfBirth: birthDateSchema,
     uiMode: registerUiModeSchema.optional(),
   })
   .strict();
@@ -38,14 +35,44 @@ export type RegisterDto = z.infer<typeof registerSchema>;
 
 const loginPasswordSchema = z.string().min(1).max(128);
 
-export const loginSchema = z.union([
-  z.object({ email: emailSchema, password: loginPasswordSchema }).strict(),
-  z
+const loginDeviceSchema = z
+  .object({
+    /** Made by the app once per install, before anyone signs in. */
+    installationId: z.string().uuid(),
+    name: z.string().trim().min(1).max(100).optional(),
+    platform: z.enum(['android', 'ios']),
+  })
+  .strict();
+
+export type LoginDeviceDto = z.infer<typeof loginDeviceSchema>;
+
+/** Absent from app versions that cannot ask for the e-mailed code. */
+const loginOnDevice = {
+  password: loginPasswordSchema,
+  device: loginDeviceSchema.optional(),
+  verification: z
     .object({
-      phoneNumber: normalizedPhoneNumberSchema,
-      password: loginPasswordSchema,
+      challengeId: z.string().uuid(),
+      code: z.string().regex(/^\d{6}$/, { message: 'Mã gồm 6 chữ số' }),
     })
-    .strict(),
+    .strict()
+    .optional(),
+};
+
+const verifiedOnItsDevice = (dto: {
+  device?: unknown;
+  verification?: unknown;
+}) => !dto.verification || !!dto.device;
+
+export const loginSchema = z.union([
+  z
+    .object({ email: emailSchema, ...loginOnDevice })
+    .strict()
+    .refine(verifiedOnItsDevice, { path: ['device'] }),
+  z
+    .object({ phoneNumber: normalizedPhoneNumberSchema, ...loginOnDevice })
+    .strict()
+    .refine(verifiedOnItsDevice, { path: ['device'] }),
 ]);
 
 export type LoginDto = z.infer<typeof loginSchema>;
@@ -67,3 +94,18 @@ export const resetPasswordSchema = z
   .strict();
 
 export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: loginPasswordSchema,
+    newPassword: passwordSchema
+      .regex(/[a-z]/, { message: 'Mật khẩu mới phải có chữ thường' })
+      .regex(/[A-Z]/, { message: 'Mật khẩu mới phải có chữ hoa' })
+      .regex(/\d/, { message: 'Mật khẩu mới phải có chữ số' })
+      .regex(/[^A-Za-z0-9]/, {
+        message: 'Mật khẩu mới phải có ký tự đặc biệt',
+      }),
+  })
+  .strict();
+
+export type ChangePasswordDto = z.infer<typeof changePasswordSchema>;

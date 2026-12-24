@@ -81,6 +81,9 @@ export const ModelName = {
   PhoneAppLimit: 'PhoneAppLimit',
   PhoneUsageLog: 'PhoneUsageLog',
   Profile: 'Profile',
+  AccountSession: 'AccountSession',
+  LoginChallenge: 'LoginChallenge',
+  LoginEmail: 'LoginEmail',
   ReminderLog: 'ReminderLog',
   ReminderResend: 'ReminderResend',
   ReminderTarget: 'ReminderTarget',
@@ -283,8 +286,10 @@ export const DeviceScalarFieldEnum = {
   installationId: 'installationId',
   fcmToken: 'fcmToken',
   batteryLevel: 'batteryLevel',
+  batteryRecordedAt: 'batteryRecordedAt',
   isActive: 'isActive',
   isPrimaryTracking: 'isPrimaryTracking',
+  authSessionId: 'authSessionId',
   lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -347,6 +352,8 @@ export const FamilyMemberScalarFieldEnum = {
   familyId: 'familyId',
   userId: 'userId',
   invitedByUserId: 'invitedByUserId',
+  invitationPhoneHint: 'invitationPhoneHint',
+  invitationEmailHint: 'invitationEmailHint',
   familyLabel: 'familyLabel',
   displayName: 'displayName',
   status: 'status',
@@ -384,6 +391,7 @@ export type FamilyMemberCareScopeScalarFieldEnum = (typeof FamilyMemberCareScope
 
 
 export const GeofenceEventScalarFieldEnum = {
+  notificationAttempts: 'notificationAttempts',
   notificationDueAt: 'notificationDueAt',
   id: 'id',
   family_id: 'family_id',
@@ -473,6 +481,7 @@ export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typ
 
 
 export const MessageScalarFieldEnum = {
+  notificationAttempts: 'notificationAttempts',
   notificationDueAt: 'notificationDueAt',
   id: 'id',
   conversationId: 'conversationId',
@@ -649,11 +658,61 @@ export const ProfileScalarFieldEnum = {
   uiMode: 'uiMode',
   accountStatus: 'accountStatus',
   lastSeenAt: 'lastSeenAt',
+  emailVerifiedAt: 'emailVerifiedAt',
+  phoneVerifiedAt: 'phoneVerifiedAt',
+  passwordChangedAt: 'passwordChangedAt',
+  deletionRequestedAt: 'deletionRequestedAt',
+  deletionDueAt: 'deletionDueAt',
+  deletionReason: 'deletionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const AccountSessionScalarFieldEnum = {
+  sessionId: 'sessionId',
+  userId: 'userId',
+  installationId: 'installationId',
+  deviceName: 'deviceName',
+  platform: 'platform',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  endReason: 'endReason',
+  replacedBy: 'replacedBy'
+} as const
+
+export type AccountSessionScalarFieldEnum = (typeof AccountSessionScalarFieldEnum)[keyof typeof AccountSessionScalarFieldEnum]
+
+
+export const LoginChallengeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  installationId: 'installationId',
+  codeHash: 'codeHash',
+  failedAttempts: 'failedAttempts',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  closedAt: 'closedAt'
+} as const
+
+export type LoginChallengeScalarFieldEnum = (typeof LoginChallengeScalarFieldEnum)[keyof typeof LoginChallengeScalarFieldEnum]
+
+
+export const LoginEmailScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  createdAt: 'createdAt',
+  sentAt: 'sentAt'
+} as const
+
+export type LoginEmailScalarFieldEnum = (typeof LoginEmailScalarFieldEnum)[keyof typeof LoginEmailScalarFieldEnum]
 
 
 export const ReminderLogScalarFieldEnum = {
@@ -695,6 +754,7 @@ export type ReminderTargetScalarFieldEnum = (typeof ReminderTargetScalarFieldEnu
 
 
 export const ReminderScalarFieldEnum = {
+  cancelledThrough: 'cancelledThrough',
   clientRequestId: 'clientRequestId',
   requestFingerprint: 'requestFingerprint',
   id: 'id',
@@ -754,6 +814,7 @@ export const SosEventScalarFieldEnum = {
   cancelledAt: 'cancelledAt',
   handledBy: 'handledBy',
   handledAt: 'handledAt',
+  resolvedBy: 'resolvedBy',
   note: 'note',
   pressedAt: 'pressedAt',
   latestLatitude: 'latestLatitude',

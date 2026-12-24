@@ -53,6 +53,7 @@ describe('SosService', () => {
       }),
       findAuthorized: jest.fn().mockResolvedValue(event()),
       transition: jest.fn(),
+      canResolve: jest.fn().mockResolvedValue(true),
       updateLocation: jest.fn(),
       listAuthorizedRecipientIds: jest.fn().mockResolvedValue([RECIPIENT]),
       listEventIdsMissingNotifications: jest.fn().mockResolvedValue([]),
@@ -376,6 +377,27 @@ describe('SosService', () => {
     });
     await expect(service.cancel(ACTOR, EVENT)).rejects.toMatchObject({
       code: ErrorCode.SOS_INVALID_STATE,
+    });
+  });
+
+  it('tells the sender who ended their SOS and refuses other recipients', async () => {
+    const { repository, realtime, service } = setup();
+    const resolver = { id: RECIPIENT, fullName: 'Mẹ', avatarUrl: null };
+    repository.transition.mockResolvedValue({
+      outcome: 'updated',
+      event: event({ status: 'resolved', resolvedAt: at, resolver }),
+    });
+    await expect(service.resolve(RECIPIENT, EVENT)).resolves.toMatchObject({
+      resolvedBy: resolver,
+    });
+    expect(realtime.emitToUser).toHaveBeenCalledWith(
+      ACTOR,
+      'sos.resolved',
+      expect.objectContaining({ status: 'resolved', resolvedBy: resolver }),
+    );
+    repository.transition.mockResolvedValue({ outcome: 'forbidden' });
+    await expect(service.resolve(RECIPIENT, EVENT)).rejects.toMatchObject({
+      code: ErrorCode.ACCESS_DENIED,
     });
   });
 

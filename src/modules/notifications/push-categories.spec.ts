@@ -4,10 +4,10 @@ import { isPushMuted, pushCategoryOf } from './push-categories';
 
 describe('push categories', () => {
   it('maps each type to the switch the app shows', () => {
-    for (const type of ['sos_alert', 'fall_detected']) {
+    for (const type of ['sos_alert', 'fall_detected', 'sos_sms_failed']) {
       expect(isPushMuted(type, ['emergency'])).toBe(true);
     }
-    for (const type of ['care_recipient_left', 'sos_sms_failed']) {
+    for (const type of ['care_recipient_left']) {
       expect(pushCategoryOf(type)).toBe('system');
       expect(isPushMuted(type, ['emergency'])).toBe(false);
       expect(isPushMuted(type, ['system'])).toBe(true);

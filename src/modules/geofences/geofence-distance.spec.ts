@@ -1,10 +1,16 @@
 import {
   EARTH_RADIUS_METERS,
+  transitionRadius,
   haversineDistanceMeters,
   isPointInsideCircularGeofence,
 } from './geofence-distance';
 
 describe('geofence distance', () => {
+  it('buffers transitions without shifting the initial position', () => {
+    expect(transitionRadius(100, 50, undefined)).toBe(100);
+    expect(transitionRadius(100, 50, true)).toBe(120);
+    expect(transitionRadius(100, 10, false)).toBe(90);
+  });
   it('uses the documented mean Earth radius', () => {
     expect(EARTH_RADIUS_METERS).toBe(6_371_000);
   });

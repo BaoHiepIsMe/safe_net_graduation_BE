@@ -45,6 +45,7 @@ export const notificationDataSchema = {
         'phone_time_limit',
         'phone_time_request',
         'phone_time_decided',
+        'device_changed',
       ],
     },
     title: {

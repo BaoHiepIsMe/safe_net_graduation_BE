@@ -127,11 +127,11 @@ export class ReminderSchedulerService
         const managers = await this.repository.managerUserIds(
           log.reminder.familyId,
           log.memberId,
-          { alertsOnly: true },
+          { alertsOnly: true, creatorUserId: log.reminder.creatorUserId },
         );
-        const recipients = [
-          ...new Set([...managers, log.reminder.creatorUserId]),
-        ].filter((id) => id && id !== log.member.userId);
+        const recipients = [...new Set(managers)].filter(
+          (id) => id && id !== log.member.userId,
+        );
         if (recipients.length === 0) continue;
         const memberName =
           log.member.displayName?.trim() ||

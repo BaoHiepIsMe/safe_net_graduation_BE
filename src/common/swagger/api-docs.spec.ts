@@ -1,7 +1,7 @@
 import {
   biometricDataSchema,
   livenessDataSchema,
-  loginSuccessDataSchema,
+  loginResultDataSchema,
   profileDataSchema,
   readinessDataSchema,
   refreshSuccessDataSchema,
@@ -12,7 +12,7 @@ import {
 describe('Phase 0 and Phase 1 Swagger success schemas', () => {
   it.each([
     ['register', registerSuccessDataSchema, ['user', 'session']],
-    ['login', loginSuccessDataSchema, ['user', 'session']],
+    ['login', loginResultDataSchema.oneOf[0], ['user', 'session']],
     ['refresh', refreshSuccessDataSchema, ['session']],
     ['profile', profileDataSchema, ['id', 'fullName', 'accountStatus']],
     ['settings', settingsDataSchema, ['userId', 'language']],

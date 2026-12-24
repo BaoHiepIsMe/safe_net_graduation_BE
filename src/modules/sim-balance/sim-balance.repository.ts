@@ -25,6 +25,13 @@ export const safeSimBalanceSelect = {
 export class SimBalanceRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async ownsActiveDevice(userId: string, id: string) {
+    return !!(await this.prisma.device.findFirst({
+      where: { userId, id, isActive: true },
+      select: { id: true },
+    }));
+  }
+
   /**
    * One row per user and day: a later check the same morning (a retry that
    * worked) replaces the earlier one.
