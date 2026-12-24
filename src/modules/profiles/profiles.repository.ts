@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PENDING_DELETION_STATUS } from '../../common/constants/account-status';
 import { isEffectiveCareRecipient } from '../../common/utils/age.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
@@ -38,6 +39,33 @@ export class ProfilesRepository {
     });
   }
 
+  async markPasswordChanged(userId: string) {
+    await this.prisma.profile.update({
+      where: { id: userId },
+      data: { passwordChangedAt: new Date() },
+      select: { id: true },
+    });
+  }
+
+  /** Reopens an account whose 30-day deletion wait has not run out. */
+  async cancelDeletion(userId: string, now: Date) {
+    const { count } = await this.prisma.profile.updateMany({
+      where: {
+        id: userId,
+        accountStatus: PENDING_DELETION_STATUS,
+        deletionDueAt: { gt: now },
+      },
+      data: {
+        accountStatus: 'active',
+        deletionRequestedAt: null,
+        deletionDueAt: null,
+        deletionReason: null,
+        updatedAt: now,
+      },
+    });
+    return count > 0;
+  }
+
   updateProfile(userId: string, dto: UpdateProfileDto) {
     return this.prisma.profile.update({
       where: { id: userId },
@@ -53,6 +81,18 @@ export class ProfilesRepository {
       },
       select: profileSelect,
     });
+  }
+
+  async managesFamily(userId: string) {
+    return !!(await this.prisma.familyMember.findFirst({
+      where: {
+        userId,
+        status: 'accepted',
+        canManageCare: true,
+        family: { status: 'active' },
+      },
+      select: { id: true },
+    }));
   }
 
   async hasActiveCareRecipientMembership(userId: string): Promise<boolean> {

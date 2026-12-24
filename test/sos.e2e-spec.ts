@@ -112,6 +112,12 @@ class InMemorySosRepository {
     return Promise.resolve(rows.slice(0, query.limit + 1));
   }
 
+  canResolve(userId: string, event: any) {
+    return Promise.resolve(
+      event.status === 'active' && event.actorUserId === userId,
+    );
+  }
+
   findAuthorized(userId: string, eventId: string) {
     return Promise.resolve(
       this.events.find(

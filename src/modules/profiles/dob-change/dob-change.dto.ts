@@ -9,6 +9,6 @@ export const rejectDobDecisionSchema = z
   .strict()
   .default({});
 /** Approval takes no body; rejection optionally records a reason. */
-export const emptyDobDecisionSchema = z.object({}).strict();
+export const emptyDobDecisionSchema = z.object({}).strict().default({});
 
 export type DobChangeRequestParam = z.infer<typeof dobChangeRequestParamSchema>;

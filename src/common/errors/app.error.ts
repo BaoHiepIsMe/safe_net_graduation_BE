@@ -25,6 +25,18 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+/** The account now runs on another device; [details] say which, if known. */
+export class SessionReplacedError extends AppError {
+  constructor(details: { deviceName: string | null; replacedAt: Date } | null) {
+    super(
+      ErrorCode.SESSION_REPLACED,
+      'Tài khoản đã đăng nhập trên thiết bị khác',
+      HttpStatus.UNAUTHORIZED,
+      details,
+    );
+  }
+}
+
 export class ForbiddenError extends AppError {
   constructor(
     message = 'Không có quyền truy cập',

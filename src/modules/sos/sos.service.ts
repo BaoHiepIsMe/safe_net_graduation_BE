@@ -5,6 +5,7 @@ import { ErrorCode } from '../../common/constants/error-codes';
 import {
   BusinessRuleError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   ValidationError,
 } from '../../common/errors/app.error';
@@ -183,7 +184,10 @@ export class SosService {
   async detail(userId: string, eventId: string) {
     const event = await this.repository.findAuthorized(userId, eventId);
     if (!event) this.eventNotFound();
-    return this.mapEvent(event, userId);
+    return {
+      ...this.mapEvent(event, userId),
+      canResolve: await this.repository.canResolve(userId, event),
+    };
   }
 
   async updateLocation(
@@ -225,6 +229,11 @@ export class SosService {
   private async transition(userId: string, eventId: string, target: SosStatus) {
     const result = await this.repository.transition(userId, eventId, target);
     if (result.outcome === 'not_found') this.eventNotFound();
+    if (result.outcome === 'forbidden') {
+      throw new ForbiddenError(
+        'Chỉ chủ nhóm hoặc người quản lý mới kết thúc được SOS này',
+      );
+    }
     if (result.outcome === 'invalid_state') {
       throw new BusinessRuleError(
         ErrorCode.SOS_INVALID_STATE,
@@ -242,6 +251,8 @@ export class SosService {
             target === 'resolved'
               ? result.event.resolvedAt
               : result.event.cancelledAt,
+          // Null when the sender ended it: only then are they known to be safe.
+          resolvedBy: result.event.resolver ?? null,
         },
       );
     }

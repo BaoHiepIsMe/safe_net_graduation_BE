@@ -261,6 +261,7 @@ describe('DobChangeRepository.decide', () => {
         update: requestUpdate,
       },
       familyMember: {
+        findFirst: jest.fn().mockResolvedValue(null),
         findMany: jest.fn(({ where }: any) =>
           Promise.resolve(
             where.canManageCare
@@ -368,6 +369,7 @@ describe('ProfilesService with date-of-birth approval', () => {
       updatedAt: NOW,
     };
     const repository = {
+      managesFamily: jest.fn().mockResolvedValue(false),
       findProfileById: jest.fn().mockResolvedValue(stored),
       updateProfile: jest.fn((_id: string, dto: any) =>
         Promise.resolve({

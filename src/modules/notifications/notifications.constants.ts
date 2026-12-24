@@ -31,6 +31,8 @@ export const NOTIFICATION_SOURCE_PROFILE_TURNED_ADULT = 'profile_turned_18';
 /** A date-of-birth change waiting for (or decided by) a care manager. */
 export const NOTIFICATION_SOURCE_PROFILE_CHANGE_REQUEST =
   'profile_change_request';
+/** An account that moved to another device (account_sessions.session_id). */
+export const NOTIFICATION_SOURCE_ACCOUNT_SESSION = 'account_session';
 /** Care managers hear about an 18th birthday this many days ahead. */
 export const ADULT_NOTICE_DAYS = 30;
 /** The greeting is still sent this many days after a missed birthday. */
@@ -88,6 +90,7 @@ export const NOTIFICATION_TYPES = [
   'phone_time_limit',
   'phone_time_request',
   'phone_time_decided',
+  'device_changed',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

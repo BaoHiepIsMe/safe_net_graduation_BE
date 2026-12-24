@@ -39,6 +39,9 @@ export class DailyStatusSchedulerService
     if (this.timer) clearInterval(this.timer);
   }
 
+  private after?: string;
+  private window?: string;
+
   async runDue(now = new Date()) {
     if (this.running) return;
     this.running = true;
@@ -51,11 +54,20 @@ export class DailyStatusSchedulerService
       const reportDate = dueReportDate(now, timezone, graceMinutes);
       if (!reportDate) return;
       const dateValue = new Date(`${reportDate}T00:00:00.000Z`);
+      if (this.window !== reportDate) {
+        this.window = reportDate;
+        this.after = undefined;
+      }
       const due = await this.repository.listEligibleMissing(
         dateValue,
         timezone,
         DAILY_STATUS_DUE_BATCH_SIZE,
+        ...(this.after ? [this.after] : []),
       );
+      this.after =
+        due.length === DAILY_STATUS_DUE_BATCH_SIZE
+          ? due[due.length - 1].id
+          : undefined;
       for (const member of due) {
         try {
           await this.service.generate(

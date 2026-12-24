@@ -14,10 +14,7 @@ import { kinLinkSpecSchema } from './kin-link.dto';
 
 const familyNameSchema = z.string().trim().min(2).max(100);
 const displayNameSchema = z.string().trim().min(1).max(100);
-const phoneSchema = z
-  .string()
-  .trim()
-  .regex(/^\+?[1-9]\d{7,14}$/, 'Số điện thoại không hợp lệ');
+import { normalizedPhoneNumberSchema as phoneSchema } from '../../../common/schemas/profile.schema';
 const careScopeMemberIdsSchema = z
   .array(z.string().uuid())
   .min(1)
@@ -151,7 +148,8 @@ export const approveJoinRequestSchema = z
     kinLink: kinLinkSpecSchema.optional(),
     careScopeMemberIds: careScopeMemberIdsSchema.optional(),
   })
-  .strict();
+  .strict()
+  .default({});
 
 export const transferOwnershipSchema = z
   .object({ memberId: z.string().uuid() })

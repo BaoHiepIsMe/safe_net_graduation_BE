@@ -347,6 +347,59 @@ describe('FamiliesRepository invitation expiry and age flag resolution', () => {
     expect(Date.now() - cutoff.getTime()).toBeCloseTo(7 * DAY, -4);
   });
 
+  it('creates and renews with only the latest masked channel', async () => {
+    const create = jest.fn().mockResolvedValue({ id: 'i' });
+    const update = jest.fn().mockResolvedValue({ id: 'i' });
+    const repo = repoWithTx({
+      familyMember: { create, update },
+      familyMemberCareScope: { deleteMany: jest.fn() },
+    });
+    const dto = {
+      familyLabel: 'other' as const,
+      canManageCare: false,
+      careGrantedBy: null,
+      isCareRecipient: false,
+      careRecipientSetBy: null,
+      isHired: false,
+      careScopeMemberIds: [],
+      invitationPhoneHint: '***5678',
+      invitationEmailHint: null,
+    };
+    await repo.createInvitation('f', 'target', 'sender', dto);
+    expect(create.mock.calls[0][0].data).toMatchObject({
+      invitationPhoneHint: '***5678',
+      invitationEmailHint: null,
+    });
+    await repo.renewInvitation('i', 'sender', {
+      ...dto,
+      invitationPhoneHint: null,
+      invitationEmailHint: 'mi***@example.com',
+    });
+    expect(update.mock.calls[0][0].data).toMatchObject({
+      displayName: null,
+      invitationPhoneHint: null,
+      invitationEmailHint: 'mi***@example.com',
+    });
+  });
+
+  it('does not select private phone or email for sent invitations', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const prisma = {
+      familyMember: { findMany, count: jest.fn().mockResolvedValue(0) },
+    } as unknown as PrismaService;
+    await new FamiliesRepository(prisma).listSentInvitations('f', {
+      page: 1,
+      limit: 20,
+    });
+    const select = findMany.mock.calls[0][0].select;
+    expect(select).toMatchObject({
+      invitationPhoneHint: true,
+      invitationEmailHint: true,
+    });
+    expect(select.profile.select).not.toHaveProperty('phoneNumber');
+    expect(select.profile.select).not.toHaveProperty('email');
+  });
+
   it('cancel only affects pending invitations of the family', async () => {
     const update = jest.fn().mockResolvedValue({});
     const find = jest.fn();
@@ -369,10 +422,35 @@ describe('FamiliesRepository invitation expiry and age flag resolution', () => {
     await expect(repo.cancelInvitation('f', 'i')).resolves.toEqual({
       outcome: 'cancelled',
     });
-    expect(update.mock.calls[0][0].data).toMatchObject({ status: 'removed' });
+    expect(update.mock.calls[0][0].data).toMatchObject({
+      status: 'removed',
+      invitationPhoneHint: null,
+      invitationEmailHint: null,
+    });
     expect(find.mock.calls[0][0].where).toEqual({ id: 'i', familyId: 'f' });
   });
 
+  it.each([
+    [10_000, false],
+    [65_000, true],
+  ] as const)(
+    'resends after %d ms, notifying only outside cooldown',
+    async (delay, notify) => {
+      const repo = repoWithTx({
+        familyMember: {
+          findFirst: jest.fn().mockResolvedValue({
+            id: 'i',
+            status: 'pending',
+            invitedAt: new Date(Date.now() - delay),
+          }),
+          update: jest.fn().mockResolvedValue({ id: 'i' }),
+        },
+      });
+      await expect(
+        repo.resendInvitation('f', 'i', 'actor'),
+      ).resolves.toMatchObject({ outcome: 'resent', notify });
+    },
+  );
   it('resend resets invitedAt and the sender', async () => {
     const update = jest.fn().mockResolvedValue({ id: 'i' });
     const repo = repoWithTx({
@@ -386,6 +464,12 @@ describe('FamiliesRepository invitation expiry and age flag resolution', () => {
       repo.resendInvitation('f', 'i', 'actor'),
     ).resolves.toMatchObject({ outcome: 'resent' });
     const data = update.mock.calls[0][0].data;
+    expect(update.mock.calls[0][0].select).toMatchObject({
+      invitationPhoneHint: true,
+      invitationEmailHint: true,
+    });
+    expect(data).not.toHaveProperty('invitationPhoneHint');
+    expect(data).not.toHaveProperty('invitationEmailHint');
     expect(data.invitedByUserId).toBe('actor');
     expect(data.invitedAt.getTime()).toBeGreaterThanOrEqual(before);
   });

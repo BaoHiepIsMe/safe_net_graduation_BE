@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
@@ -83,6 +83,7 @@ function formatCallSummary(
 
 @Injectable()
 export class CallsRepository {
+  private readonly logger = new Logger(CallsRepository.name);
   constructor(private readonly prisma: PrismaService) {}
 
   async create(
@@ -373,32 +374,65 @@ export class CallsRepository {
   }
 
   async expireDue(now: Date, limit: number) {
+    const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     const due = await this.prisma.callLog.findMany({
-      where: { status: 'ringing', expiresAt: { lte: now } },
-      select: { id: true },
+      where: {
+        OR: [
+          { status: 'ringing', expiresAt: { lte: now } },
+          { status: 'accepted', acceptedAt: { lte: cutoff } },
+        ],
+      },
+      select: { id: true, status: true, acceptedAt: true },
       orderBy: [{ expiresAt: 'asc' }, { id: 'asc' }],
       take: limit,
     });
     const expired = [];
     for (const item of due) {
-      const result = await this.prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
-          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`call-transition:${item.id}`}, 0))`,
+      try {
+        const result = await this.prisma.$transaction(async (tx) => {
+          await tx.$queryRaw(
+            Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`call-transition:${item.id}`}, 0))`,
+          );
+          const updated =
+            item.status === 'accepted' && item.acceptedAt
+              ? await tx.callLog.updateMany({
+                  where: {
+                    id: item.id,
+                    status: 'accepted',
+                    acceptedAt: { lte: cutoff },
+                  },
+                  data: {
+                    status: 'ended',
+                    durationSeconds: Math.floor(
+                      (now.getTime() - item.acceptedAt.getTime()) / 1000,
+                    ),
+                    terminalAt: now,
+                    updatedAt: now,
+                  },
+                })
+              : await tx.callLog.updateMany({
+                  where: {
+                    id: item.id,
+                    status: 'ringing',
+                    expiresAt: { lte: now },
+                  },
+                  data: { status: 'missed', terminalAt: now, updatedAt: now },
+                });
+          if (updated.count !== 1) return null;
+          const call = await tx.callLog.findUnique({
+            where: { id: item.id },
+            select: safeCallSelect,
+          });
+          if (!call) return null;
+          const callMessage = await this.createCallMessageTx(tx, call);
+          return { ...call, callMessage };
+        });
+        if (result) expired.push(result);
+      } catch {
+        this.logger.warn(
+          'Call timeout transaction failed, will retry on next sweep',
         );
-        const updated = await tx.callLog.updateMany({
-          where: { id: item.id, status: 'ringing', expiresAt: { lte: now } },
-          data: { status: 'missed', terminalAt: now, updatedAt: now },
-        });
-        if (updated.count !== 1) return null;
-        const call = await tx.callLog.findUnique({
-          where: { id: item.id },
-          select: safeCallSelect,
-        });
-        if (!call) return null;
-        const callMessage = await this.createCallMessageTx(tx, call);
-        return { ...call, callMessage };
-      });
-      if (result) expired.push(result);
+      }
     }
     return expired;
   }

@@ -96,9 +96,11 @@ describe('Foundation and Phase 1 security (e2e)', () => {
               : null,
           ),
         ),
+        replacementOf: jest.fn().mockResolvedValue(null),
       })
       .overrideProvider(PrismaService)
       .useValue({
+        accountSession: { findFirst: jest.fn().mockResolvedValue(null) },
         profile: {
           findUnique: jest.fn(
             ({ where }: { where: { id?: string; phoneNumber?: string } }) =>

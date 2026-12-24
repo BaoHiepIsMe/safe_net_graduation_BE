@@ -160,7 +160,11 @@ describe('ReminderSchedulerService', () => {
         reminder: { familyId: 'f', creatorUserId: 'user-son', title: 'Thuốc' },
       },
     ]);
-    repository.managerUserIds.mockResolvedValue(['user-dad', 'user-kid']);
+    repository.managerUserIds.mockResolvedValue([
+      'user-dad',
+      'user-kid',
+      'user-son',
+    ]);
     repository.kinshipWords.mockResolvedValue(
       new Map([
         ['user-dad', 'mother'],

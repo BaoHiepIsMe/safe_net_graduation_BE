@@ -241,8 +241,11 @@ model Device {
   installationId       String                 @unique(map: "devices_installation_id_key") @map("device_identifier")
   fcmToken             String?                @unique(map: "devices_fcm_token_key") @map("fcm_token")
   batteryLevel         Int?                   @map("battery_level")
+  batteryRecordedAt    DateTime?              @map("battery_recorded_at") @db.Timestamptz(6)
   isActive             Boolean                @default(true) @map("is_active")
   isPrimaryTracking    Boolean                @default(false) @map("is_primary_tracking")
+  /// The Supabase Auth session this device is signed in with.
+  authSessionId        String?                @map("auth_session_id") @db.Uuid
   lastSeenAt           DateTime               @default(now()) @map("last_seen_at") @db.Timestamptz(6)
   createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -348,6 +351,8 @@ model FamilyMember {
   familyId                  String                  @map("family_id") @db.Uuid
   userId                    String                  @map("user_id") @db.Uuid
   invitedByUserId           String?                 @map("invited_by_user_id") @db.Uuid
+  invitationPhoneHint       String?                 @map("invitation_phone_hint") @db.VarChar(7)
+  invitationEmailHint       String?                 @map("invitation_email_hint") @db.VarChar(160)
   familyLabel               String                  @map("family_label") @db.VarChar(50)
   displayName               String?                 @map("display_name") @db.VarChar(100)
   status                    String                  @default("pending") @db.VarChar(30)
@@ -424,6 +429,7 @@ model FamilyMemberCareScope {
 }
 
 model GeofenceEvent {
+  notificationAttempts Int @default(0) @map("notification_attempts")
   notificationDueAt DateTime?    @map("notification_due_at") @db.Timestamptz(6)
   id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   family_id         String       @db.Uuid
@@ -444,7 +450,7 @@ model GeofenceEvent {
   @@index([family_id, detected_at(sort: Desc)], map: "idx_geofence_events_family_time")
   @@index([geofence_id, detected_at(sort: Desc)], map: "idx_geofence_events_geofence_time")
   @@index([member_id, detected_at(sort: Desc)], map: "idx_geofence_events_member_time")
-  @@index([notificationDueAt, id], map: "geofence_events_notification_due_idx")
+  // Partial notification queue index is maintained in the SQL migration.
   @@map("geofence_events")
   @@schema("public")
 }
@@ -552,7 +558,8 @@ model Location {
 }
 
 model Message {
-  notificationDueAt  DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
+  notificationAttempts Int @default(0) @map("notification_attempts")
+  notificationDueAt DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
   id                 String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   conversationId     String                    @map("conversation_id") @db.Uuid
   senderUserId       String                    @map("sender_id") @db.Uuid
@@ -776,6 +783,7 @@ model PhoneUsageLog {
   @@unique([deviceId, clientRecordId], map: "phone_usage_device_record_key")
   @@index([memberId, startedAt(sort: Desc), id(sort: Desc)], map: "idx_phone_usage_member_time")
   @@index([deviceId, startedAt(sort: Desc), id(sort: Desc)], map: "idx_phone_usage_device_time")
+  @@index([memberId, endedAt], map: "idx_phone_usage_member_end")
   @@map("phone_usage_logs")
   @@schema("public")
 }
@@ -794,6 +802,13 @@ model Profile {
   uiMode                                                        String                    @default("adult") @map("ui_mode") @db.VarChar(20)
   accountStatus                                                 String?                   @default("active") @map("account_status") @db.VarChar(20)
   lastSeenAt                                                    DateTime?                 @map("last_seen_at") @db.Timestamptz(6)
+  emailVerifiedAt                                               DateTime?                 @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt                                               DateTime?                 @map("phone_verified_at") @db.Timestamptz(6)
+  passwordChangedAt                                             DateTime?                 @map("password_changed_at") @db.Timestamptz(6)
+  deletionRequestedAt                                           DateTime?                 @map("deletion_requested_at") @db.Timestamptz(6)
+  /// When a pending account is erased; signing in before then cancels it.
+  deletionDueAt                                                 DateTime?                 @map("deletion_due_at") @db.Timestamptz(6)
+  deletionReason                                                String?                   @map("deletion_reason") @db.VarChar(30)
   createdAt                                                     DateTime?                 @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                                                     DateTime?                 @default(now()) @map("updated_at") @db.Timestamptz(6)
   BiometricSetting                                              BiometricSetting?
@@ -826,6 +841,10 @@ model Profile {
   sosContactsLinked                                             SosContact[]              @relation("sos_contacts_linked_user")
   sosEventsTriggered                                            SosEvent[]                @relation("sos_events_actor")
   sosEventsHandled                                              SosEvent[]                @relation("sos_events_handled_by")
+  sosEventsResolved                                             SosEvent[]                @relation("sos_events_resolved_by")
+  accountSessions                                               AccountSession[]
+  loginChallenges                                               LoginChallenge[]
+  loginEmails                                                   LoginEmail[]
   sosDispatchesReceived                                         SosDispatch[]             @relation("sos_dispatches_target_user")
   simBalanceChecks                                              SimBalanceCheck[]
   profileChangeRequests                                         ProfileChangeRequest[]    @relation("profile_change_requests_user")
@@ -840,6 +859,62 @@ model Profile {
   @@index([email], map: "idx_profiles_email")
   @@index([phoneNumber], map: "idx_profiles_phone")
   @@map("profiles")
+  @@schema("public")
+}
+
+/// Who holds an account: at most one row per user has no `endedAt`.
+model AccountSession {
+  sessionId      String    @id @map("session_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  installationId String?   @map("installation_id") @db.Uuid
+  deviceName     String?   @map("device_name") @db.VarChar(100)
+  platform       String?   @db.VarChar(30)
+  startedAt      DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt        DateTime? @map("ended_at") @db.Timestamptz(6)
+  /// signed_out | replaced | not_enforced
+  endReason      String?   @map("end_reason") @db.VarChar(20)
+  replacedBy     String?   @map("replaced_by") @db.Uuid
+  user           Profile   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId, startedAt(sort: Desc)], map: "idx_account_sessions_user_time")
+  @@map("account_sessions")
+  @@schema("public")
+}
+
+/// An e-mailed code that lets one other device take the account over.
+model LoginChallenge {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  installationId String    @map("installation_id") @db.Uuid
+  codeHash       String    @map("code_hash") @db.VarChar(64)
+  failedAttempts Int       @default(0) @map("failed_attempts") @db.SmallInt
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  closedAt       DateTime? @map("closed_at") @db.Timestamptz(6)
+  user           Profile   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId, createdAt(sort: Desc)], map: "idx_login_challenges_user_time")
+  @@map("login_challenges")
+  @@schema("public")
+}
+
+/// E-mails about signing in, sent or waiting; never the address or a code.
+model LoginEmail {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  /// code | device_changed
+  kind          String    @db.VarChar(20)
+  payload       Json      @default("{}")
+  /// pending | sent | failed
+  status        String    @default("pending") @db.VarChar(20)
+  attempts      Int       @default(0) @db.SmallInt
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz(6)
+  user          Profile   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId], map: "idx_login_emails_user")
+  @@map("login_emails")
   @@schema("public")
 }
 
@@ -897,6 +972,8 @@ model ReminderTarget {
 }
 
 model Reminder {
+  /// Manual cancellation cutoff. Natural exhaustion keeps the last due log actionable.
+  cancelledThrough DateTime? @map("cancelled_through") @db.Timestamptz(6)
   clientRequestId    String?          @map("client_request_id") @db.Uuid
   requestFingerprint String?          @map("request_fingerprint") @db.VarChar(64)
   id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -972,6 +1049,8 @@ model SosEvent {
   cancelledAt        DateTime?      @map("cancelled_at") @db.Timestamptz(6)
   handledBy          String?        @map("handled_by") @db.Uuid
   handledAt          DateTime?      @map("handled_at") @db.Timestamptz(6)
+  /// The care manager who ended it; null when the sender did.
+  resolvedBy         String?        @map("resolved_by") @db.Uuid
   note               String?
   pressedAt          DateTime?      @map("pressed_at") @db.Timestamptz(6)
   latestLatitude     Decimal?       @map("latest_latitude") @db.Decimal(10, 7)
@@ -981,6 +1060,7 @@ model SosEvent {
   updatedAt          DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
   actor              Profile        @relation("sos_events_actor", fields: [actorUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   handler            Profile?       @relation("sos_events_handled_by", fields: [handledBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  resolver           Profile?       @relation("sos_events_resolved_by", fields: [resolvedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
   family             Family?        @relation(fields: [familyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   member             FamilyMember?  @relation(fields: [memberId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   sourceDevice       Device?        @relation(fields: [sourceDeviceId], references: [id], onDelete: SetNull, onUpdate: NoAction)

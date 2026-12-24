@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  calendarDateSchema,
+  birthDateSchema,
   fullNameSchema,
   genderSchema,
   uiModeSchema,
@@ -17,7 +17,7 @@ export const updateProfileSchema = z
   .object({
     fullName: fullNameSchema.optional(),
     avatarUrl: z.string().trim().url().max(2048).nullable().optional(),
-    dateOfBirth: calendarDateSchema.nullable().optional(),
+    dateOfBirth: birthDateSchema.nullable().optional(),
     gender: genderSchema.nullable().optional(),
     uiMode: uiModeSchema.optional(),
   })

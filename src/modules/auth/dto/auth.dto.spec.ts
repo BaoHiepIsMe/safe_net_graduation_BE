@@ -1,4 +1,4 @@
-import { loginSchema, registerSchema } from './auth.dto';
+import { changePasswordSchema, loginSchema, registerSchema } from './auth.dto';
 
 describe('auth request schemas', () => {
   const registration = {
@@ -106,5 +106,17 @@ describe('auth request schemas', () => {
     { email: 'user@example.com', password: 'password123', userId: 'injected' },
   ])('rejects invalid or ambiguous login input %#', (input) => {
     expect(loginSchema.safeParse(input).success).toBe(false);
+  });
+
+  it.each([
+    ['New@12345', true],
+    ['N@1aaaa', false],
+    ['new@12345', false],
+    ['NEW@12345', false],
+    ['New@abcde', false],
+    ['New112345', false],
+  ])('checks the strength of a new password: %s', (newPassword, ok) => {
+    const input = { currentPassword: 'old', newPassword };
+    expect(changePasswordSchema.safeParse(input).success).toBe(ok);
   });
 });

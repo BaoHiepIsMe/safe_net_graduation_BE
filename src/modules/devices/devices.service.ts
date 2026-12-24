@@ -18,9 +18,9 @@ import {
 export class DevicesService {
   constructor(private readonly devicesRepository: DevicesRepository) {}
 
-  async register(userId: string, dto: RegisterDeviceDto) {
+  async register(userId: string, dto: RegisterDeviceDto, sessionId?: string) {
     const result = await this.runMutation(() =>
-      this.devicesRepository.register(userId, dto),
+      this.devicesRepository.register(userId, dto, sessionId),
     );
     if (result.outcome === 'installation_conflict') {
       throw new ConflictError(
@@ -62,9 +62,14 @@ export class DevicesService {
     return result.device;
   }
 
-  async heartbeat(userId: string, deviceId: string, dto: DeviceHeartbeatDto) {
+  async heartbeat(
+    userId: string,
+    deviceId: string,
+    dto: DeviceHeartbeatDto,
+    sessionId?: string,
+  ) {
     const result = await this.runMutation(() =>
-      this.devicesRepository.heartbeatOwned(userId, deviceId, dto),
+      this.devicesRepository.heartbeatOwned(userId, deviceId, dto, sessionId),
     );
     if (result.outcome === 'not_found') this.throwNotFound();
     if (result.outcome === 'inactive') this.throwInactive();

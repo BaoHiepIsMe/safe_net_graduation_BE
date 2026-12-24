@@ -172,6 +172,12 @@ export class RemindersService {
       query,
       cursor,
       memberIds,
+      {
+        targets: reminder.targets
+          .filter((t) => t.member.status === 'accepted')
+          .map((t) => t.member.id),
+        cancelledThrough: reminder.cancelledThrough,
+      },
     );
     const hasMore = rows.length > query.limit;
     const pageRows = hasMore ? rows.slice(0, query.limit) : rows;
@@ -307,6 +313,14 @@ export class RemindersService {
     for (const reminder of reminders) {
       const logged = new Set<string>();
       for (const log of reminder.logs) {
+        if (
+          log.status === 'due' &&
+          ((reminder.cancelledThrough &&
+            log.scheduledAt <= reminder.cancelledThrough) ||
+            log.member.status !== 'accepted' ||
+            !reminder.targets.some((t) => t.member.id === log.memberId))
+        )
+          continue;
         logged.add(`${log.memberId}|${log.scheduledAt.toISOString()}`);
         if (!canSee(reminder.familyId, log.member)) continue;
         items.push(

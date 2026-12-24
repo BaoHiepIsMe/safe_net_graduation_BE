@@ -10,6 +10,7 @@ import {
   UpdateSosContactDto,
   UpdateSosLocationDto,
 } from './dto/sos.dto';
+import { findGuardianUserIds } from '../families/care-scope.util';
 import { NOTIFICATION_SOURCE_SOS_EVENT } from '../notifications/notifications.constants';
 import { SOS_TRANSACTION_RETRY_LIMIT, SosStatus } from './sos.constants';
 
@@ -47,6 +48,7 @@ export const safeSosSelect = {
   actor: { select: { id: true, fullName: true, avatarUrl: true } },
   sourceDevice: { select: { id: true, deviceName: true } },
   handler: { select: { id: true, fullName: true, avatarUrl: true } },
+  resolver: { select: { id: true, fullName: true, avatarUrl: true } },
   recipients: { select: { recipientUserId: true } },
 } as const satisfies Prisma.SosEventSelect;
 
@@ -189,7 +191,7 @@ export class SosRepository {
         select: { id: true, phone: true, contactUserId: true },
       });
       if (!existing) return { outcome: 'not_found' as const };
-      const contactUserId =
+      let contactUserId =
         dto.contactUserId === undefined
           ? existing.contactUserId
           : dto.contactUserId;
@@ -202,8 +204,11 @@ export class SosRepository {
             contactUserId,
           )
         : null;
-      if (contactUserId && !memberId)
-        return { outcome: 'invalid_link' as const };
+      if (contactUserId && !memberId) {
+        if (dto.isActive !== false || dto.contactUserId !== undefined)
+          return { outcome: 'invalid_link' as const };
+        contactUserId = null;
+      }
       const phone = dto.phone ?? existing.phone;
       const duplicate = await tx.sosContact.findFirst({
         where: {
@@ -219,7 +224,7 @@ export class SosRepository {
         data: {
           contactName: dto.contactName,
           phone: dto.phone,
-          contactUserId: dto.contactUserId,
+          contactUserId,
           memberId,
           priority: dto.priority,
           isActive: dto.isActive,
@@ -558,15 +563,29 @@ export class SosRepository {
     );
   }
 
-  transition(actorUserId: string, eventId: string, target: SosStatus) {
+  /**
+   * The sender ends their own SOS. A recipient who manages their care may
+   * resolve it too, but not cancel it: the sender's phone may be lost.
+   */
+  transition(userId: string, eventId: string, target: SosStatus) {
     return this.withTransactionRetry(() =>
       this.prisma.$transaction(
         async (tx) => {
           const existing = await tx.sosEvent.findFirst({
-            where: { id: eventId, actorUserId },
+            where:
+              target === 'resolved'
+                ? { id: eventId, ...sosHistoryScope(userId, 'all') }
+                : { id: eventId, actorUserId: userId },
             select: safeSosSelect,
           });
           if (!existing) return { outcome: 'not_found' as const };
+          const own = existing.actorUserId === userId;
+          if (
+            !own &&
+            !(await this.mayResolveFor(tx, userId, existing.actorUserId))
+          ) {
+            return { outcome: 'forbidden' as const };
+          }
           if (existing.status === target)
             return { outcome: 'unchanged' as const, event: existing };
           if (existing.status !== 'active') {
@@ -582,6 +601,7 @@ export class SosRepository {
               status: target,
               resolvedAt: target === 'resolved' ? now : null,
               cancelledAt: target === 'cancelled' ? now : null,
+              resolvedBy: own ? null : userId,
               updatedAt: now,
             },
             select: safeSosSelect,
@@ -591,6 +611,27 @@ export class SosRepository {
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       ),
     );
+  }
+
+  async canResolve(
+    userId: string,
+    event: { status: string; actorUserId: string },
+  ) {
+    if (event.status !== 'active') return false;
+    if (event.actorUserId === userId) return true;
+    return this.mayResolveFor(this.prisma, userId, event.actorUserId);
+  }
+
+  /** Whether [userId] may end an SOS that [actorUserId] sent. */
+  private async mayResolveFor(
+    db: Prisma.TransactionClient,
+    userId: string,
+    actorUserId: string,
+  ) {
+    const guardians = await findGuardianUserIds(db, actorUserId, {
+      alertsOnly: true,
+    });
+    return guardians.includes(userId);
   }
 
   private async findSharedAcceptedMembership(

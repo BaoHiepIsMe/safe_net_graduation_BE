@@ -374,7 +374,12 @@ export class DailyStatusRepository {
     });
   }
 
-  listEligibleMissing(reportDate: Date, timezone: string, limit: number) {
+  listEligibleMissing(
+    reportDate: Date,
+    timezone: string,
+    limit: number,
+    after?: string,
+  ) {
     return this.prisma.familyMember.findMany({
       where: {
         status: 'accepted',
@@ -383,6 +388,7 @@ export class DailyStatusRepository {
           effectiveCareRecipientWhere(),
           { canManageCare: true, isHired: false },
         ],
+        ...(after ? { id: { gt: after } } : {}),
         dailyStatusReports: {
           none: { reportDate, timezone },
         },

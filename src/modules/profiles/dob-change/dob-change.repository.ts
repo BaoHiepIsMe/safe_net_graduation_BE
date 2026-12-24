@@ -1,3 +1,6 @@
+import { ForbiddenError } from '../../../common/errors/app.error';
+import { ErrorCode } from '../../../common/constants/error-codes';
+import { birthDateSchema } from '../../../common/schemas/profile.schema';
 import { Injectable } from '@nestjs/common';
 import { isMinor, uiModeAfterDobChange } from '../../../common/utils/age.util';
 import { Prisma } from '../../../generated/prisma/client';
@@ -205,6 +208,27 @@ export class DobChangeRepository {
         return { outcome: 'closed' as const };
       }
       if (approve) {
+        const dob = request.requestedDateOfBirth;
+        if (
+          (dob &&
+            !birthDateSchema.safeParse(dob.toISOString().slice(0, 10))
+              .success) ||
+          (isMinor(dob, now) &&
+            (await tx.familyMember.findFirst({
+              where: {
+                userId: request.userId,
+                status: 'accepted',
+                canManageCare: true,
+                family: { status: 'active' },
+              },
+              select: { id: true },
+            })))
+        ) {
+          throw new ForbiddenError(
+            'Ngày sinh không phù hợp với vai trò quản lý hiện tại.',
+            ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
+          );
+        }
         const current = await tx.profile.findUnique({
           where: { id: request.userId },
           select: { uiMode: true },

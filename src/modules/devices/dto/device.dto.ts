@@ -49,7 +49,8 @@ export const deviceHeartbeatSchema = z
   .object({
     batteryLevel: batteryLevelSchema.nullable().optional(),
   })
-  .strict();
+  .strict()
+  .default({});
 
 export type DeviceIdParam = z.infer<typeof deviceIdParamSchema>;
 export type DevicePaginationDto = z.infer<typeof devicePaginationSchema>;

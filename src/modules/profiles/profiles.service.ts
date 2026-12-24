@@ -7,7 +7,11 @@ import {
 } from './dto/profile.dto';
 import { ForbiddenError, NotFoundError } from '../../common/errors/app.error';
 import { ErrorCode } from '../../common/constants/error-codes';
-import { isUnder13, uiModeAfterDobChange } from '../../common/utils/age.util';
+import {
+  isMinor,
+  isUnder13,
+  uiModeAfterDobChange,
+} from '../../common/utils/age.util';
 import { DobChangeService } from './dob-change/dob-change.service';
 
 @Injectable()
@@ -52,6 +56,16 @@ export class ProfilesService {
           ? null
           : new Date(`${dto.dateOfBirth}T00:00:00.000Z`)
         : profile.dateOfBirth;
+    if (
+      dto.dateOfBirth !== undefined &&
+      isMinor(requestedDob, now) &&
+      (await this.profilesRepository.managesFamily(userId))
+    ) {
+      throw new ForbiddenError(
+        'Cần chuyển quyền sở hữu và thôi quản lý trước khi đổi ngày sinh.',
+        ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
+      );
+    }
     // A minor's change, or one crossing 18, waits for a care manager.
     const dobPlan =
       dto.dateOfBirth !== undefined && this.dobChange
@@ -136,14 +150,15 @@ export class ProfilesService {
 
   async updateUserSettings(userId: string, dto: UpdateUserSettingsDto) {
     if (
-      dto.locationSharingEnabled === false &&
+      (dto.locationSharingEnabled === false ||
+        dto.notifyOnSignalLost === false) &&
       ((await this.profilesRepository.hasActiveCareRecipientMembership(
         userId,
       )) ||
         (await this.isChild(userId)))
     ) {
       throw new ForbiddenError(
-        'Người được chăm sóc không thể tự tắt chia sẻ vị trí',
+        'Người được chăm sóc không thể tự tắt chia sẻ vị trí hoặc cảnh báo mất tín hiệu',
         ErrorCode.CARE_RECIPIENT_CANNOT_DISABLE_LOCATION_SHARING,
       );
     }

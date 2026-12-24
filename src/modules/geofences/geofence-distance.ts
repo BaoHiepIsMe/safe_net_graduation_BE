@@ -18,6 +18,17 @@ export function haversineDistanceMeters(
   return EARTH_RADIUS_METERS * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/** Keep noisy fixes near the boundary from alternating enter and exit. */
+export function transitionRadius(
+  radius: number,
+  accuracy: number | null | undefined,
+  inside: boolean | undefined,
+) {
+  if (inside === undefined) return radius;
+  const buffer = Math.min(radius * 0.2, Math.max(0, accuracy ?? 0));
+  return inside ? radius + buffer : radius - buffer;
+}
+
 export function isPointInsideCircularGeofence(
   pointLatitude: number,
   pointLongitude: number,

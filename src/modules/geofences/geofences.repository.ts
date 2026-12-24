@@ -10,9 +10,15 @@ import {
   scheduleSelect,
 } from './geofence-schedule';
 import { Prisma } from '../../generated/prisma/client';
-import { findCareManagerUserIds } from '../families/care-scope.util';
+import {
+  visibleLocationWhere,
+  findCareManagerUserIds,
+} from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
-import { isPointInsideCircularGeofence } from './geofence-distance';
+import {
+  transitionRadius,
+  isPointInsideCircularGeofence,
+} from './geofence-distance';
 import { decideGeofenceTransition } from './geofence-transition';
 import {
   CreateGeofenceDto,
@@ -61,6 +67,7 @@ const geofenceSelect = {
 export interface CommittedLocationForGeofences {
   id: string;
   userId: string;
+  accuracy?: number | null;
   latitude: number;
   longitude: number;
   recordedAt: Date;
@@ -182,9 +189,28 @@ export class GeofencesRepository {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.geofence.findFirst({
         where: { id: geofenceId, family_id: familyId },
-        select: { id: true },
+        select: {
+          id: true,
+          center_latitude: true,
+          center_longitude: true,
+          radius_meters: true,
+          is_active: true,
+        },
       });
       if (!existing) return null;
+      if (
+        (dto.centerLatitude !== undefined &&
+          dto.centerLatitude !== Number(existing.center_latitude)) ||
+        (dto.centerLongitude !== undefined &&
+          dto.centerLongitude !== Number(existing.center_longitude)) ||
+        (dto.radiusMeters !== undefined &&
+          dto.radiusMeters !== Number(existing.radius_meters)) ||
+        (dto.isActive !== undefined && dto.isActive !== existing.is_active)
+      ) {
+        await tx.geofenceState.deleteMany({
+          where: { geofence_id: geofenceId },
+        });
+      }
       return tx.geofence.update({
         where: { id: geofenceId },
         data: {
@@ -217,6 +243,9 @@ export class GeofencesRepository {
     dto: ReplaceGeofenceMembersDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw(
+        Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${'zone-members:' + geofenceId}, 0))`,
+      );
       const geofence = await tx.geofence.findFirst({
         where: { id: geofenceId, family_id: familyId },
         select: { id: true },
@@ -230,12 +259,44 @@ export class GeofencesRepository {
       if (invalidMemberIds.length > 0) {
         return { outcome: 'invalid_members' as const, invalidMemberIds };
       }
-      await tx.geofenceMember.deleteMany({
+      const previous = await tx.geofenceMember.findMany({
         where: { geofence_id: geofenceId },
+        select: {
+          member_id: true,
+          notify_on_enter: true,
+          notify_on_exit: true,
+        },
       });
-      if (dto.members.length > 0) {
+      const byId = new Map(previous.map((row) => [row.member_id, row]));
+      const keep = new Set(dto.members.map((item) => item.memberId));
+      const removed = previous
+        .filter((row) => !keep.has(row.member_id))
+        .map((row) => row.member_id);
+      if (removed.length) {
+        const where = { geofence_id: geofenceId, member_id: { in: removed } };
+        await tx.geofenceState.deleteMany({ where });
+        await tx.geofenceMember.deleteMany({ where });
+      }
+      for (const item of dto.members) {
+        const old = byId.get(item.memberId);
+        if (
+          old &&
+          (old.notify_on_enter !== item.notifyOnEnter ||
+            old.notify_on_exit !== item.notifyOnExit)
+        ) {
+          await tx.geofenceMember.updateMany({
+            where: { geofence_id: geofenceId, member_id: item.memberId },
+            data: {
+              notify_on_enter: item.notifyOnEnter,
+              notify_on_exit: item.notifyOnExit,
+            },
+          });
+        }
+      }
+      const added = dto.members.filter((item) => !byId.has(item.memberId));
+      if (added.length > 0) {
         await tx.geofenceMember.createMany({
-          data: dto.members.map((item) => ({
+          data: added.map((item) => ({
             family_id: familyId,
             geofence_id: geofenceId,
             member_id: item.memberId,
@@ -257,6 +318,7 @@ export class GeofencesRepository {
     query: GeofenceEventQueryDto,
     cursor?: GeofenceEventCursor,
     scopeMemberIds: string[] | null = null,
+    viewer?: string,
   ) {
     const cursorWhere = cursor
       ? {
@@ -269,9 +331,10 @@ export class GeofencesRepository {
     const where: Prisma.GeofenceEventWhereInput = {
       family_id: familyId,
       Family: { status: 'active' },
-      // Zones watch any member a manager assigned; their sharing switches do
-      // not hide events from the people allowed to manage them.
-      FamilyMember: { status: 'accepted' },
+      FamilyMember: {
+        status: 'accepted',
+        ...(viewer ? visibleLocationWhere(viewer) : {}),
+      },
       member_id: { in: scopeMemberIds ?? undefined, equals: query.memberId },
       ...(query.geofenceId ? { geofence_id: query.geofenceId } : {}),
       ...(query.eventType ? { event_type: query.eventType } : {}),
@@ -314,38 +377,59 @@ export class GeofencesRepository {
     return { rows: events, totals: { entered, exited } };
   }
 
+  private assignments(tx: Prisma.TransactionClient, userId: string) {
+    return tx.geofenceMember.findMany({
+      where: {
+        FamilyMember: {
+          userId,
+          status: 'accepted',
+          family: { status: 'active' },
+        },
+        Geofence: { is_active: true, Family: { status: 'active' } },
+      },
+      select: {
+        family_id: true,
+        member_id: true,
+        notify_on_enter: true,
+        notify_on_exit: true,
+        Geofence: {
+          select: {
+            id: true,
+            name: true,
+            ...scheduleSelect,
+            center_latitude: true,
+            center_longitude: true,
+            radius_meters: true,
+          },
+        },
+      },
+      orderBy: [{ geofence_id: 'asc' }, { member_id: 'asc' }],
+    });
+  }
+
+  async evaluateBatch(
+    locations: CommittedLocationForGeofences[],
+    tx: Prisma.TransactionClient,
+  ) {
+    if (!locations.length) return [];
+    const assignments = await this.assignments(tx, locations[0].userId);
+    const events = [];
+    for (const point of locations) {
+      events.push(
+        ...(await this.evaluateCommittedLocation(point, tx, assignments)),
+      );
+    }
+    return events;
+  }
+
   evaluateCommittedLocation(
     location: CommittedLocationForGeofences,
     transaction?: Prisma.TransactionClient,
+    batchAssignments?: Awaited<ReturnType<GeofencesRepository['assignments']>>,
   ) {
     const work = async (tx: Prisma.TransactionClient) => {
-      const assignments = await tx.geofenceMember.findMany({
-        where: {
-          FamilyMember: {
-            userId: location.userId,
-            status: 'accepted',
-            family: { status: 'active' },
-          },
-          Geofence: { is_active: true, Family: { status: 'active' } },
-        },
-        select: {
-          family_id: true,
-          member_id: true,
-          notify_on_enter: true,
-          notify_on_exit: true,
-          Geofence: {
-            select: {
-              id: true,
-              name: true,
-              ...scheduleSelect,
-              center_latitude: true,
-              center_longitude: true,
-              radius_meters: true,
-            },
-          },
-        },
-        orderBy: [{ geofence_id: 'asc' }, { member_id: 'asc' }],
-      });
+      const assignments =
+        batchAssignments ?? (await this.assignments(tx, location.userId));
 
       const transitions: Array<{
         id: string;
@@ -378,7 +462,11 @@ export class GeofencesRepository {
           location.longitude,
           Number(assignment.Geofence.center_latitude),
           Number(assignment.Geofence.center_longitude),
-          assignment.Geofence.radius_meters,
+          transitionRadius(
+            assignment.Geofence.radius_meters,
+            location.accuracy,
+            state?.is_inside,
+          ),
         );
         const decision = decideGeofenceTransition(
           state
@@ -447,7 +535,7 @@ export class GeofencesRepository {
                 memberId: assignment.member_id,
                 userId: location.userId,
               },
-              { alertsOnly: true },
+              { alertsOnly: true, location: true },
             )
           : [];
         transitions.push({
@@ -476,8 +564,9 @@ export class GeofencesRepository {
 
   claimNotificationJobs() {
     return this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      UPDATE public.geofence_events SET notification_due_at = now() + interval '2 minutes'
-      WHERE id IN (SELECT id FROM public.geofence_events WHERE notification_due_at <= now()
+      UPDATE public.geofence_events SET notification_attempts = notification_attempts + 1,
+        notification_due_at = now() + interval '2 minutes' * (1 << LEAST(notification_attempts, 5))
+      WHERE id IN (SELECT id FROM public.geofence_events WHERE notification_due_at <= now() AND notification_attempts < 8
         ORDER BY notification_due_at, id LIMIT 50 FOR UPDATE SKIP LOCKED)
       RETURNING id
     `);

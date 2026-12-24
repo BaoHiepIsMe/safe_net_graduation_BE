@@ -255,6 +255,11 @@ export class CallsService {
     };
   }
 
+  async emitExpiredConnection(callId: string, callMessage?: any) {
+    await this.emitCurrent(callId, CALL_ENDED_EVENT);
+    if (callMessage) await this.emitCallMessage(callId, callMessage, false);
+  }
+
   async emitMissed(callId: string, callMessage?: any) {
     const resolved = await this.emitCurrent(callId, CALL_MISSED_EVENT);
     if (resolved) {

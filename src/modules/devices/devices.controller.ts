@@ -61,7 +61,7 @@ export class DevicesController {
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(registerDeviceSchema)) dto: RegisterDeviceDto,
   ) {
-    return this.devicesService.register(user.id, dto);
+    return this.devicesService.register(user.id, dto, user.sessionId);
   }
 
   @Get()
@@ -123,7 +123,12 @@ export class DevicesController {
     @Body(new ZodValidationPipe(deviceHeartbeatSchema))
     dto: DeviceHeartbeatDto,
   ) {
-    return this.devicesService.heartbeat(user.id, params.deviceId, dto);
+    return this.devicesService.heartbeat(
+      user.id,
+      params.deviceId,
+      dto,
+      user.sessionId,
+    );
   }
 
   @Post(':deviceId/claim-primary')

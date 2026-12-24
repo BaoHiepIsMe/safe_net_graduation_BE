@@ -71,7 +71,33 @@ export class RealtimeGateway
     @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
 
+  private readonly authenticating = new Map<string, Promise<void>>();
+  private auditTimer?: ReturnType<typeof setInterval>;
+  private auditing = false;
+
+  afterInit() {
+    this.auditTimer = setInterval(() => void this.checkSessions(), 60000);
+    this.auditTimer.unref();
+  }
+
+  private async checkSessions() {
+    if (this.auditing || !this.authenticatedUsers.size) return;
+    this.auditing = true;
+    try {
+      const ids = [...new Set(this.authenticatedUsers.values())];
+      const active = await this.supabaseService.activeUserIds(ids);
+      for (const id of ids)
+        if (!active.has(id))
+          this.server.in(`user:${id}`).disconnectSockets(true);
+    } catch {
+      this.logger.warn('Could not recheck realtime sessions');
+    } finally {
+      this.auditing = false;
+    }
+  }
+
   onModuleDestroy() {
+    clearInterval(this.auditTimer);
     for (const timer of this.offlineTimers.values()) {
       clearTimeout(timer);
     }
@@ -86,6 +112,16 @@ export class RealtimeGateway
   }
 
   async handleConnection(client: Socket) {
+    const auth = this.authenticate(client);
+    this.authenticating.set(client.id, auth);
+    try {
+      await auth;
+    } finally {
+      this.authenticating.delete(client.id);
+    }
+  }
+
+  private async authenticate(client: Socket) {
     try {
       const authHeader =
         client.handshake.auth?.token || client.handshake.headers?.authorization;
@@ -118,6 +154,7 @@ export class RealtimeGateway
       this.authenticatedUsers.set(client.id, user.id);
       // Automatically join user's private room
       void client.join(`user:${user.id}`);
+      if (user.sessionId) void client.join(`session:${user.sessionId}`);
       const prevCount = this.userConnectionCounts.get(user.id) ?? 0;
       this.userConnectionCounts.set(user.id, prevCount + 1);
       const pendingOffline = this.offlineTimers.get(user.id);
@@ -225,6 +262,7 @@ export class RealtimeGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: { room: string },
   ) {
+    await this.authenticating.get(client.id);
     const userId = this.authenticatedUsers.get(client.id);
     if (!userId) {
       return this.roomDenied();
@@ -252,6 +290,12 @@ export class RealtimeGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: { room: string },
   ) {
+    if (
+      typeof payload?.room !== 'string' ||
+      payload.room.startsWith('user:') ||
+      payload.room.startsWith('session:')
+    )
+      return { success: false };
     if (payload?.room) {
       void client.leave(payload.room);
     }
@@ -263,6 +307,7 @@ export class RealtimeGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: unknown,
   ) {
+    await this.authenticating.get(client.id);
     const userId = this.authenticatedUsers.get(client.id);
     if (!userId || !this.consumeSignalCapacity(client.id)) {
       return this.callSignalDenied();
@@ -299,6 +344,7 @@ export class RealtimeGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: unknown,
   ) {
+    await this.authenticating.get(client.id);
     const userId = this.authenticatedUsers.get(client.id);
     if (!userId) {
       return this.messageTypingDenied();
@@ -306,7 +352,8 @@ export class RealtimeGateway
     const parsed = messageTypingSchema.safeParse(payload);
     if (!parsed.success) return this.messageTypingInvalid();
 
-    const rateLimitKey = `${client.id}:${parsed.data.conversationId}`;
+    // Bound the window by socket even for invalid or rotating conversation ids.
+    const rateLimitKey = client.id;
     if (!this.consumeTypingCapacity(rateLimitKey)) {
       return this.messageTypingDenied();
     }
@@ -345,6 +392,7 @@ export class RealtimeGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: unknown,
   ) {
+    await this.authenticating.get(client.id);
     const userId = this.authenticatedUsers.get(client.id);
     if (!userId) {
       return this.messageDeliveredDenied();
@@ -398,6 +446,7 @@ export class RealtimeGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: unknown,
   ) {
+    await this.authenticating.get(client.id);
     const userId = this.authenticatedUsers.get(client.id);
     if (!userId) return this.roomDenied();
     const parsed = locationWatchPayloadSchema.safeParse(payload);
@@ -486,6 +535,18 @@ export class RealtimeGateway
       }
     }
     this.emitToUser(userId, FAMILY_MEMBERSHIP_REVOKED_EVENT, { familyId });
+  }
+
+  emitToSession(sessionId: string, event: string, data: unknown) {
+    this.server?.to(`session:${sessionId}`).emit(event, data);
+  }
+
+  /** Drops the sockets of sessions that were just signed out. */
+  disconnectSessions(sessionIds: string[]) {
+    if (!this.server || !sessionIds.length) return;
+    this.server
+      .in(sessionIds.map((id) => `session:${id}`))
+      .disconnectSockets(true);
   }
 
   // Broadcasters for domain services

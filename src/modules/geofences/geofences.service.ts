@@ -167,11 +167,22 @@ export class GeofencesService {
     );
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
     const scope = hiredScopeMemberIds(actor);
+    if (
+      actor.canManageCare &&
+      actor.canViewLocation === false &&
+      actor.family.ownerUserId !== userId
+    ) {
+      throw new ForbiddenError(
+        'Bạn không có quyền xem vị trí',
+        ErrorCode.FAMILY_ACCESS_DENIED,
+      );
+    }
     const { rows, totals } = await this.repository.listEvents(
       familyId,
       query,
       cursor,
       scope ? [...scope] : null,
+      userId,
     );
     const hasMore = rows.length > query.limit;
     const pageRows = hasMore ? rows.slice(0, query.limit) : rows;
@@ -217,6 +228,7 @@ export class GeofencesService {
     const row = await this.repository.findOne(familyId, geofenceId);
     if (!row) this.notFound();
     if (
+      !row.GeofenceMember.length ||
       !row.GeofenceMember.every((assignment) => scope.has(assignment.member_id))
     ) {
       throw new ForbiddenError(

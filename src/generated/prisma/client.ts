@@ -191,6 +191,21 @@ export type PhoneUsageLog = Prisma.PhoneUsageLogModel
  */
 export type Profile = Prisma.ProfileModel
 /**
+ * Model AccountSession
+ * Who holds an account: at most one row per user has no `endedAt`.
+ */
+export type AccountSession = Prisma.AccountSessionModel
+/**
+ * Model LoginChallenge
+ * An e-mailed code that lets one other device take the account over.
+ */
+export type LoginChallenge = Prisma.LoginChallengeModel
+/**
+ * Model LoginEmail
+ * E-mails about signing in, sent or waiting; never the address or a code.
+ */
+export type LoginEmail = Prisma.LoginEmailModel
+/**
  * Model ReminderLog
  * 
  */

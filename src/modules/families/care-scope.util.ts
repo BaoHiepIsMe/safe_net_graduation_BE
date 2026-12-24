@@ -49,6 +49,31 @@ export function effectiveCareRecipientWhere(
   };
 }
 
+/** Location history and battery projections follow the same sharing rules as live updates. */
+export function visibleLocationWhere(
+  viewer: string,
+): Prisma.FamilyMemberWhereInput {
+  return {
+    OR: [
+      { userId: viewer },
+      effectiveCareRecipientWhere(),
+      {
+        locationSharingEnabled: true,
+        profile: {
+          UserSetting: { locationSharingEnabled: true },
+          OR: [
+            { UserSetting: { locationVisibility: 'all' } },
+            {
+              UserSetting: { locationVisibility: 'selected' },
+              sharedLocationViewers: { some: { viewerUserId: viewer } },
+            },
+          ],
+        },
+      },
+    ],
+  };
+}
+
 /** Eligibility for reading family history, independent of write permissions. */
 export function hasCareHistory(
   member: Parameters<typeof isEffectiveCareRecipient>[0] & {
@@ -71,7 +96,7 @@ export async function findCareManagerUserIds(
   db: Prisma.TransactionClient,
   familyId: string,
   target: { memberId: string; userId: string },
-  options: { alertsOnly?: boolean } = {},
+  options: { alertsOnly?: boolean; location?: boolean } = {},
 ): Promise<string[]> {
   const managers = await db.familyMember.findMany({
     where: {
@@ -82,6 +107,13 @@ export async function findCareManagerUserIds(
       family: { status: 'active' },
       // "Nhận cảnh báo" off (02.9) silences routine alerts (safe zones,
       // lost signal, missed reminders); SOS and falls always go out.
+      ...(options.location
+        ? {
+            AND: [
+              { OR: [{ canViewLocation: null }, { canViewLocation: true }] },
+            ],
+          }
+        : {}),
       ...(options.alertsOnly
         ? { OR: [{ receivesAlerts: null }, { receivesAlerts: true }] }
         : {}),
@@ -100,4 +132,37 @@ export async function findCareManagerUserIds(
         .map((manager) => manager.userId),
     ),
   ];
+}
+
+/**
+ * The owner and the care managers (hired ones only within scope) of [userId]
+ * in every family they belong to. With `alertsOnly` these are the people who
+ * may end an SOS for them.
+ */
+export async function findGuardianUserIds(
+  db: Prisma.TransactionClient,
+  userId: string,
+  options: { alertsOnly?: boolean } = {},
+): Promise<string[]> {
+  const memberships = await db.familyMember.findMany({
+    where: { userId, status: 'accepted', family: { status: 'active' } },
+    select: {
+      id: true,
+      familyId: true,
+      family: { select: { ownerUserId: true } },
+    },
+  });
+  const ids = new Set<string>();
+  for (const membership of memberships) {
+    ids.add(membership.family.ownerUserId);
+    const managers = await findCareManagerUserIds(
+      db,
+      membership.familyId,
+      { memberId: membership.id, userId },
+      options,
+    );
+    managers.forEach((id) => ids.add(id));
+  }
+  ids.delete(userId);
+  return [...ids];
 }

@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { SupabaseService } from '../src/infrastructure/supabase/supabase.service';
+import { DailyStatusAiService } from '../src/modules/daily-status/daily-status-ai.service';
 import { DailyStatusRepository } from '../src/modules/daily-status/daily-status.repository';
 import { DailyStatusService } from '../src/modules/daily-status/daily-status.service';
 
@@ -176,6 +177,8 @@ describe('Phase 14 Daily Status (e2e)', () => {
       })
       .overrideProvider(PrismaService)
       .useValue({})
+      .overrideProvider(DailyStatusAiService)
+      .useValue({ summarize: jest.fn().mockResolvedValue(null) })
       .overrideProvider(DailyStatusRepository)
       .useValue(repository)
       .compile();

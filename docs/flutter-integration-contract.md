@@ -105,7 +105,102 @@ identity before returning a session. This neither sends SMS nor marks the phone
 verified, and it preserves Supabase's email-confirmation checks.
 An unknown phone, stale phone binding, or incorrect password returns the same
 `401 INVALID_CREDENTIALS` response. An inactive profile returns `403 ACCESS_DENIED`.
-Both login methods return the existing `user` and `session` response.
+Both login methods return the existing `user` and `session` response, with
+`status: "signed_in"`.
+
+#### One device per account
+
+Active when `SINGLE_DEVICE_LOGIN=true`. The app also sends the device it runs on:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "your-password",
+  "device": { "installationId": "<uuid>", "name": "Pixel 9", "platform": "android" },
+  "verification": { "challengeId": "<uuid>", "code": "123456" }
+}
+```
+
+`verification` is sent only to answer a `code_required` response and needs the
+same `device` that asked for the code. `data.status` says what happened:
+
+| `status` | Other fields | Meaning |
+| --- | --- | --- |
+| `signed_in` | `user`, `session` | This device holds the account; any other device is signed out |
+| `code_required` | `challengeId`, `email` (masked), `resendAfterSeconds`, `expiresInSeconds` | Another device holds the account; a code went to the account's email |
+| `sos_active` | none | The other device has an active SOS; no code is sent. Try again once it is over |
+
+To send another code, repeat the request without `verification`. Within 60
+seconds the current challenge is returned instead of a new code.
+
+| Error | HTTP | Meaning |
+| --- | --- | --- |
+| `LOGIN_CODE_INVALID` | 422 | Wrong code; `details.attemptsLeft` |
+| `LOGIN_CODE_EXPIRED` | 422 | Older than 10 minutes, already used, or 5 wrong tries |
+| `LOGIN_CODE_LIMIT` | 429 | More than 10 codes in 24 hours |
+| `LOGIN_CODE_NOT_SENT` | 503 | The mail server did not take the code |
+| `APP_UPDATE_REQUIRED` | 422 | The app sent no `device`, so it cannot enter a code |
+| `LOGIN_BLOCKED_BY_SOS` | 422 | Password reset while an SOS is active |
+
+Every request with a token of the signed-out device gets `401 SESSION_REPLACED`
+with `details: { deviceName, replacedAt }` (or none). It is final: do not
+refresh. That device also gets the `session.replaced` socket event and a
+data-only push `{ type: "session_replaced", userId, deviceName, replacedAt }`;
+both are hints, so ask the API before signing out.
+
+After the sign-in, owners and care managers of a minor or care recipient get a
+`device_changed` notification (`metadata.memberId`). Nothing is sent while a
+code is requested, wrong, or waiting for an SOS.
+
+### Changing the password
+
+`POST /auth/change-password` (signed in, 5 calls a minute):
+
+```json
+{ "currentPassword": "your-password", "newPassword": "your-new-password" }
+```
+
+The new password needs 8 to 128 characters with lower case, upper case, a digit
+and a special character (`400 VALIDATION_ERROR` otherwise). A wrong current
+password returns `422 CURRENT_PASSWORD_INCORRECT`, not `401`, which clients take
+for an expired session. The same password again returns
+`422 PASSWORD_UNCHANGED`. On success the calling session stays valid and the
+auth provider revokes every other session of the account.
+
+### Account security
+
+All need the bearer token. The password/code routes allow 5 calls a minute.
+
+| Route | Does |
+| --- | --- |
+| `GET /account/security` | Contacts and whether each was verified by a code, `passwordChangedAt`, `ownedFamilies` |
+| `GET /account/sessions` | Signed-in devices (`isCurrent` first) and `unidentifiedSessions` |
+| `DELETE /account/sessions` | Signs out every other device |
+| `DELETE /account/sessions/:deviceId` | Signs out one; `422 SESSION_IS_CURRENT`, `404 DEVICE_NOT_FOUND` |
+| `POST /account/contact-change` | `{channel, value, password}`: checks the password, sends a 6-digit code to the new contact |
+| `POST /account/contact-change/confirm` | `{channel, value, code}`: verifies and switches the sign-in contact |
+| `POST /account/deletion` | `{password, reason?}`: locks now, erased after 30 days |
+| `GET /account/export` | Personal data as JSON; `truncated` names shortened sections |
+
+- A device appears in the list once it has registered or sent a heartbeat with its
+  current session. A signed-out device gets `401` on its next request.
+- `contact-change` answers `code_sent`, or `changed` when Supabase auto-confirms.
+  Call it again to resend. Errors: `422 CURRENT_PASSWORD_INCORRECT`,
+  `422 CONTACT_UNCHANGED`, `409 USER_ALREADY_EXISTS`, `429`, and
+  `503 CONTACT_CODE_NOT_SENT` when the provider cannot send (see below).
+- `confirm` answers `changed`, or `current_code_required` when "Secure email
+  change" is on: send the code from the current address with `sentToCurrent: true`.
+  A wrong or expired code is `422 CONTACT_CODE_INVALID`.
+- `deletion` is refused with `422 ACCOUNT_OWNS_FAMILY` for the owner of an active
+  family and `403 CHILD_CANNOT_LEAVE_FAMILY` for a minor in one. Signing in before
+  `deletionDueAt` cancels it; login then returns `deletionCancelled: true`.
+
+Supabase Auth settings these routes depend on:
+
+- Email code: the "Change email address" template must contain `{{ .Token }}`,
+  the OTP length must be 6, and a custom SMTP server is needed to reach addresses
+  outside the project team.
+- SMS code: the Phone provider must be enabled with an SMS service.
 
 ### Profile birthday and UI mode
 
@@ -411,6 +506,25 @@ and replace the cached copies of those messages, so a message unsent while
 offline loses its text and its reactions are current. Messages older than
 that page keep their cached state until they are loaded again.
 
+`GET /messages/search?query&limit&cursor` searches the text history of every
+current conversation. Optional: `conversationId` (search only that one, also
+when it is hidden from the list), `filter` (`text` default; `all` adds shared
+locations; `pinned` keeps pinned messages) and `since`/`until` (ISO date-time,
+`since` inclusive, `until` exclusive). Each hit has `id`, `conversationId`,
+`conversationTitle`, `content`, `senderId`, `senderName`, `type` and
+`createdAt`, newest first. `pagination.total` counts all matches on the first
+page of a `conversationId` search, and is `null` otherwise. `query` may be
+left out only with `conversationId` and either `filter=pinned` or `since`.
+
+`GET /conversations/{conversationId}/messages?type=image|audio|location` lists
+only the shared items of that kind, without unsent ones, in the usual page
+shape (`limit`, `cursor`; not with `after`/`around`). The first page also has
+`pagination.total`.
+
+A `location` message has the content `Chia sẻ vị trí trực tiếp`, followed by
+` · {safe zone} (Bán kính {radius}m)` when the sender was inside a safe zone
+and every other member may see the sender's location.
+
 Sending an image or audio message is two steps:
 
 1. `POST /conversations/{conversationId}/attachments` with
@@ -522,7 +636,8 @@ Server events:
 | `location.updated` | Authorized location DTO after commit |
 | `geofence.entered`, `geofence.exited` | Safe geofence-event DTO |
 | `notification.created` | Persisted notification DTO/identifier |
-| `sos.created`, `sos.resolved`, `sos.cancelled` | Authorized incident DTO. `sos.created` carries `pressedAt`; `sos.resolved`/`sos.cancelled` (`{ id, status, occurredAt }`) also go to the sender's own devices |
+| `sos.created`, `sos.resolved`, `sos.cancelled` | Authorized incident DTO. `sos.created` carries `pressedAt`; `sos.resolved`/`sos.cancelled` (`{ id, status, occurredAt, resolvedBy }`) also go to the sender's own devices. `resolvedBy` (`{ id, fullName, avatarUrl }`) is null when the sender ended it; otherwise the sender's phone must not text that they are safe |
+| `session.replaced` | `{ deviceName, replacedAt }` to the one session that lost the account, right before its socket closes |
 | `sos.location_updated` | `{ id, status, locationAvailable, recordedAt }` to the sender and current recipients after `POST /sos/{id}/location`; re-read `GET /sos/{id}` for the coordinates |
 | `sos.acknowledged` | `{ id, status, handledBy: { id, fullName, avatarUrl }, handledAt }` to the sender and current recipients after `POST /sos/{id}/acknowledge` |
 | `camera.updated` | `{ familyId, cameraId }` to every accepted family member after a camera is added, changed or turned off; re-read the camera list |
@@ -644,7 +759,10 @@ or a Call was accepted.
 
 ## State machines and time semantics
 
-- SOS: `active -> resolved|cancelled`; terminal states do not reopen.
+- SOS: `active -> resolved|cancelled`; terminal states do not reopen. The
+  sender may do both. Family owners and care managers who were alerted may
+  resolve it for them (`PATCH /sos/{id}/resolve`); `GET /sos/{id}` returns
+  `canResolve` and `resolvedBy`.
 - Calls: `ringing -> accepted|rejected|cancelled|missed`, then
   `accepted -> ended`. Ring timeout defaults to 45 seconds and is server-owned.
   When the callee's phone receives a ringing Call (socket `call.created` or the

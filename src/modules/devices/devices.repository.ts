@@ -26,7 +26,7 @@ export const safeDeviceSelect = {
 export class DevicesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  register(actorUserId: string, dto: RegisterDeviceDto) {
+  register(actorUserId: string, dto: RegisterDeviceDto, sessionId?: string) {
     return this.withTransactionRetry(() =>
       this.prisma.$transaction(
         async (tx) => {
@@ -72,6 +72,8 @@ export class DevicesRepository {
                   platform: dto.platform,
                   operatingSystem: dto.operatingSystem,
                   batteryLevel: dto.batteryLevel,
+                  batteryRecordedAt:
+                    dto.batteryLevel === undefined ? undefined : new Date(),
                   ...(dto.fcmToken !== undefined
                     ? { fcmToken: dto.fcmToken }
                     : existing.userId !== actorUserId
@@ -79,6 +81,7 @@ export class DevicesRepository {
                       : {}),
                   isActive: true,
                   isPrimaryTracking: true,
+                  authSessionId: sessionId,
                   lastSeenAt: now,
                   updatedAt: now,
                 },
@@ -93,8 +96,11 @@ export class DevicesRepository {
                   operatingSystem: dto.operatingSystem,
                   fcmToken: dto.fcmToken,
                   batteryLevel: dto.batteryLevel,
+                  batteryRecordedAt:
+                    dto.batteryLevel === undefined ? undefined : new Date(),
                   isActive: true,
                   isPrimaryTracking: true,
+                  authSessionId: sessionId,
                   lastSeenAt: now,
                   updatedAt: now,
                 },
@@ -155,6 +161,8 @@ export class DevicesRepository {
               platform: dto.platform,
               operatingSystem: dto.operatingSystem,
               batteryLevel: dto.batteryLevel,
+              batteryRecordedAt:
+                dto.batteryLevel === undefined ? undefined : new Date(),
               ...(dto.fcmToken !== undefined ? { fcmToken: dto.fcmToken } : {}),
               updatedAt: new Date(),
             },
@@ -167,7 +175,12 @@ export class DevicesRepository {
     );
   }
 
-  heartbeatOwned(userId: string, deviceId: string, dto: DeviceHeartbeatDto) {
+  heartbeatOwned(
+    userId: string,
+    deviceId: string,
+    dto: DeviceHeartbeatDto,
+    sessionId?: string,
+  ) {
     return this.prisma.$transaction(
       async (tx) => {
         const existing = await tx.device.findFirst({
@@ -182,6 +195,9 @@ export class DevicesRepository {
           where: { id: deviceId },
           data: {
             batteryLevel: dto.batteryLevel,
+            batteryRecordedAt:
+              dto.batteryLevel === undefined ? undefined : new Date(),
+            authSessionId: sessionId,
             lastSeenAt: now,
             updatedAt: now,
           },

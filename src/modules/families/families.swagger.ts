@@ -503,8 +503,14 @@ export const sentInvitationDataSchema = {
     ...familyMemberDataSchema.properties,
     expiresAt: dateTime,
     isExpired: { type: 'boolean' },
-    phone: { ...nullableString, description: 'SĐT của người được mời' },
-    email: { ...nullableString, description: 'Email của người được mời' },
+    phone: {
+      ...nullableString,
+      description: 'Bốn số cuối của SĐT đã nhập khi mời, nếu có',
+    },
+    email: {
+      ...nullableString,
+      description: 'Email đã nhập khi mời, đã che một phần, nếu có',
+    },
     invitedBy: {
       type: 'object',
       nullable: true,

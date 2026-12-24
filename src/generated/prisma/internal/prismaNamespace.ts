@@ -427,6 +427,9 @@ export const ModelName = {
   PhoneAppLimit: 'PhoneAppLimit',
   PhoneUsageLog: 'PhoneUsageLog',
   Profile: 'Profile',
+  AccountSession: 'AccountSession',
+  LoginChallenge: 'LoginChallenge',
+  LoginEmail: 'LoginEmail',
   ReminderLog: 'ReminderLog',
   ReminderResend: 'ReminderResend',
   ReminderTarget: 'ReminderTarget',
@@ -456,7 +459,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2680,6 +2683,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AccountSession: {
+      payload: Prisma.$AccountSessionPayload<ExtArgs>
+      fields: Prisma.AccountSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>
+        }
+        findMany: {
+          args: Prisma.AccountSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>[]
+        }
+        create: {
+          args: Prisma.AccountSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>
+        }
+        createMany: {
+          args: Prisma.AccountSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>
+        }
+        update: {
+          args: Prisma.AccountSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountSession>
+        }
+        groupBy: {
+          args: Prisma.AccountSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginChallenge: {
+      payload: Prisma.$LoginChallengePayload<ExtArgs>
+      fields: Prisma.LoginChallengeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginChallengeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginChallengeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>
+        }
+        findFirst: {
+          args: Prisma.LoginChallengeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginChallengeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>
+        }
+        findMany: {
+          args: Prisma.LoginChallengeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>[]
+        }
+        create: {
+          args: Prisma.LoginChallengeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>
+        }
+        createMany: {
+          args: Prisma.LoginChallengeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginChallengeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>[]
+        }
+        delete: {
+          args: Prisma.LoginChallengeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>
+        }
+        update: {
+          args: Prisma.LoginChallengeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginChallengeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginChallengeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginChallengeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginChallengeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginChallengePayload>
+        }
+        aggregate: {
+          args: Prisma.LoginChallengeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginChallenge>
+        }
+        groupBy: {
+          args: Prisma.LoginChallengeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginChallengeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginChallengeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginChallengeCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginEmail: {
+      payload: Prisma.$LoginEmailPayload<ExtArgs>
+      fields: Prisma.LoginEmailFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginEmailFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginEmailFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>
+        }
+        findFirst: {
+          args: Prisma.LoginEmailFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginEmailFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>
+        }
+        findMany: {
+          args: Prisma.LoginEmailFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>[]
+        }
+        create: {
+          args: Prisma.LoginEmailCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>
+        }
+        createMany: {
+          args: Prisma.LoginEmailCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginEmailCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>[]
+        }
+        delete: {
+          args: Prisma.LoginEmailDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>
+        }
+        update: {
+          args: Prisma.LoginEmailUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginEmailDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginEmailUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginEmailUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginEmailUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginEmailPayload>
+        }
+        aggregate: {
+          args: Prisma.LoginEmailAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginEmail>
+        }
+        groupBy: {
+          args: Prisma.LoginEmailGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginEmailGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginEmailCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginEmailCountAggregateOutputType> | number
+        }
+      }
+    }
     ReminderLog: {
       payload: Prisma.$ReminderLogPayload<ExtArgs>
       fields: Prisma.ReminderLogFieldRefs
@@ -3925,8 +4150,10 @@ export const DeviceScalarFieldEnum = {
   installationId: 'installationId',
   fcmToken: 'fcmToken',
   batteryLevel: 'batteryLevel',
+  batteryRecordedAt: 'batteryRecordedAt',
   isActive: 'isActive',
   isPrimaryTracking: 'isPrimaryTracking',
+  authSessionId: 'authSessionId',
   lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3989,6 +4216,8 @@ export const FamilyMemberScalarFieldEnum = {
   familyId: 'familyId',
   userId: 'userId',
   invitedByUserId: 'invitedByUserId',
+  invitationPhoneHint: 'invitationPhoneHint',
+  invitationEmailHint: 'invitationEmailHint',
   familyLabel: 'familyLabel',
   displayName: 'displayName',
   status: 'status',
@@ -4026,6 +4255,7 @@ export type FamilyMemberCareScopeScalarFieldEnum = (typeof FamilyMemberCareScope
 
 
 export const GeofenceEventScalarFieldEnum = {
+  notificationAttempts: 'notificationAttempts',
   notificationDueAt: 'notificationDueAt',
   id: 'id',
   family_id: 'family_id',
@@ -4115,6 +4345,7 @@ export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typ
 
 
 export const MessageScalarFieldEnum = {
+  notificationAttempts: 'notificationAttempts',
   notificationDueAt: 'notificationDueAt',
   id: 'id',
   conversationId: 'conversationId',
@@ -4291,11 +4522,61 @@ export const ProfileScalarFieldEnum = {
   uiMode: 'uiMode',
   accountStatus: 'accountStatus',
   lastSeenAt: 'lastSeenAt',
+  emailVerifiedAt: 'emailVerifiedAt',
+  phoneVerifiedAt: 'phoneVerifiedAt',
+  passwordChangedAt: 'passwordChangedAt',
+  deletionRequestedAt: 'deletionRequestedAt',
+  deletionDueAt: 'deletionDueAt',
+  deletionReason: 'deletionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const AccountSessionScalarFieldEnum = {
+  sessionId: 'sessionId',
+  userId: 'userId',
+  installationId: 'installationId',
+  deviceName: 'deviceName',
+  platform: 'platform',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  endReason: 'endReason',
+  replacedBy: 'replacedBy'
+} as const
+
+export type AccountSessionScalarFieldEnum = (typeof AccountSessionScalarFieldEnum)[keyof typeof AccountSessionScalarFieldEnum]
+
+
+export const LoginChallengeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  installationId: 'installationId',
+  codeHash: 'codeHash',
+  failedAttempts: 'failedAttempts',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  closedAt: 'closedAt'
+} as const
+
+export type LoginChallengeScalarFieldEnum = (typeof LoginChallengeScalarFieldEnum)[keyof typeof LoginChallengeScalarFieldEnum]
+
+
+export const LoginEmailScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  createdAt: 'createdAt',
+  sentAt: 'sentAt'
+} as const
+
+export type LoginEmailScalarFieldEnum = (typeof LoginEmailScalarFieldEnum)[keyof typeof LoginEmailScalarFieldEnum]
 
 
 export const ReminderLogScalarFieldEnum = {
@@ -4337,6 +4618,7 @@ export type ReminderTargetScalarFieldEnum = (typeof ReminderTargetScalarFieldEnu
 
 
 export const ReminderScalarFieldEnum = {
+  cancelledThrough: 'cancelledThrough',
   clientRequestId: 'clientRequestId',
   requestFingerprint: 'requestFingerprint',
   id: 'id',
@@ -4396,6 +4678,7 @@ export const SosEventScalarFieldEnum = {
   cancelledAt: 'cancelledAt',
   handledBy: 'handledBy',
   handledAt: 'handledAt',
+  resolvedBy: 'resolvedBy',
   note: 'note',
   pressedAt: 'pressedAt',
   latestLatitude: 'latestLatitude',
@@ -4878,6 +5161,9 @@ export type GlobalOmitConfig = {
   phoneAppLimit?: Prisma.PhoneAppLimitOmit
   phoneUsageLog?: Prisma.PhoneUsageLogOmit
   profile?: Prisma.ProfileOmit
+  accountSession?: Prisma.AccountSessionOmit
+  loginChallenge?: Prisma.LoginChallengeOmit
+  loginEmail?: Prisma.LoginEmailOmit
   reminderLog?: Prisma.ReminderLogOmit
   reminderResend?: Prisma.ReminderResendOmit
   reminderTarget?: Prisma.ReminderTargetOmit

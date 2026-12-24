@@ -122,6 +122,16 @@ export class NotificationsService {
     return created;
   }
 
+  /** A cared-for user signed in on another device, for their managers. */
+  async processDeviceChanged(sessionId: string, now = new Date()) {
+    const created = await this.repository.createFromDeviceChange(
+      sessionId,
+      now,
+    );
+    await this.publishCommitted(created);
+    return created;
+  }
+
   /** The decision on a date-of-birth change, for the requester. */
   async processDobChangeDecision(requestId: string) {
     const created =
@@ -393,8 +403,14 @@ export class NotificationsService {
     delivery: {
       id: string;
       attemptCount: number;
-      device: { id: string; fcmToken: string | null; isActive: boolean };
+      device: {
+        id: string;
+        userId: string;
+        fcmToken: string | null;
+        isActive: boolean;
+      };
       notification: {
+        recipient_user_id: string;
         id: string;
         title: string;
         message: string;
@@ -431,7 +447,11 @@ export class NotificationsService {
       return;
     }
     const token = delivery.device.fcmToken;
-    if (!delivery.device.isActive || !token) {
+    if (
+      delivery.device.userId !== delivery.notification.recipient_user_id ||
+      !delivery.device.isActive ||
+      !token
+    ) {
       await this.safeRecord(
         delivery.id,
         leaseToken,

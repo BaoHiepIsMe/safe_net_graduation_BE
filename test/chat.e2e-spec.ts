@@ -147,6 +147,20 @@ class InMemoryChatRepository {
         })),
     );
   }
+  resolveConversationRecipients(
+    conversationId: string,
+    excludeUserId?: string,
+  ) {
+    const conversation = this.conversations.find(
+      (c) => c.id === conversationId,
+    );
+    if (!conversation) return Promise.resolve([]);
+    return Promise.resolve(
+      [...this.status.keys()].filter(
+        (id) => id !== excludeUserId && this.allowed(id, conversation),
+      ),
+    );
+  }
   listMembers(userId: string, conversationId: string) {
     return this.detail(userId, conversationId).then((x) => x?.members ?? null);
   }
@@ -180,7 +194,7 @@ class InMemoryChatRepository {
     if (!target || !c.activeMembers.has(target))
       return Promise.resolve({ outcome: 'not_found' });
     c.activeMembers.delete(target);
-    return Promise.resolve({ outcome: 'removed' });
+    return Promise.resolve({ outcome: 'removed', removedUserId: target });
   }
   sendMessage(
     userId: string,
@@ -476,10 +490,19 @@ describe('Phase 12 Chat/Messaging (e2e)', () => {
       .send({ title: 'Family', memberIds: [MEMBER_B] })
       .expect(201);
     const id = response.body.data.id;
+    realtime.emitToUser.mockClear();
     await request(app.getHttpServer())
       .delete(`/api/v1/conversations/${id}/members/${MEMBER_B}`)
       .set(auth('a'))
       .expect(204);
+    expect(await repository.resolveConversationRecipients(id)).toEqual([A]);
+    for (const userId of [A, B]) {
+      expect(realtime.emitToUser).toHaveBeenCalledWith(
+        userId,
+        'conversation.changed',
+        { conversationId: id },
+      );
+    }
     await request(app.getHttpServer())
       .get(`/api/v1/conversations/${id}`)
       .set(auth('b'))

@@ -38,8 +38,8 @@ describe('AuthController', () => {
   });
 
   it('rejects logout when the verified token context is absent', async () => {
-    await expect(controller.logout(undefined)).rejects.toBeInstanceOf(
-      UnauthorizedError,
-    );
+    await expect(
+      controller.logout({ id: 'usr-1' }, undefined),
+    ).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });

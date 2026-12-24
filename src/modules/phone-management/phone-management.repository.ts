@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { isMinor } from '../../common/utils/age.util';
+import { isMinor, minorBirthDateCutoff } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
 import { isWithinHiredScope } from '../families/care-scope.util';
 import { holdsPermission } from '../families/families.constants';
@@ -220,9 +220,9 @@ export class PhoneManagementRepository {
           where: { id: existing.id },
           data: {
             creatorUserId: actorUserId,
-            dailyLimitMinutes: data.dailyLimitMinutes,
-            bedtimeStart: data.bedtimeStart,
-            bedtimeEnd: data.bedtimeEnd,
+            dailyLimitMinutes: data.dailyLimitMinutes ?? null,
+            bedtimeStart: data.bedtimeStart ?? null,
+            bedtimeEnd: data.bedtimeEnd ?? null,
             isActive: true,
           },
           select: ruleSelect,
@@ -306,12 +306,20 @@ export class PhoneManagementRepository {
     };
   }
 
+  async confirmedAdult(userId: string) {
+    return !!(await this.prisma.profile.findFirst({
+      where: { id: userId, dateOfBirth: { lte: minorBirthDateCutoff() } },
+      select: { id: true },
+    }));
+  }
+
   listOwnRules(userId: string) {
     return this.prisma.phoneRule.findMany({
       where: {
         isActive: true,
         member: {
           userId,
+          profile: { dateOfBirth: { gt: minorBirthDateCutoff() } },
           status: 'accepted',
           family: { status: 'active' },
         },
@@ -473,6 +481,7 @@ export class PhoneManagementRepository {
         isActive: true,
         member: {
           userId,
+          profile: { dateOfBirth: { gt: minorBirthDateCutoff() } },
           status: 'accepted',
           family: { status: 'active' },
         },
@@ -573,6 +582,31 @@ export class PhoneManagementRepository {
     });
   }
 
+  // Expire outstanding commands in one query. A later grant must not revive them.
+  private cancelRevokedCommands(
+    db: Prisma.TransactionClient,
+    deviceId: string,
+  ) {
+    return db.$executeRaw(Prisma.sql`
+      UPDATE public.phone_commands c SET status='failed', result_code='ACCESS_REVOKED',
+        executed_at=now(), updated_at=now()
+      WHERE c.target_device_id=${deviceId}::uuid AND c.status IN ('pending','sent')
+      AND NOT EXISTS (
+        SELECT 1 FROM public.family_members target
+        JOIN public.profiles p ON p.id=target.user_id
+        JOIN public.families f ON f.id=target.family_id AND f.status='active'
+        JOIN public.family_members actor ON actor.family_id=f.id AND actor.user_id=c.created_by
+        WHERE target.id=c.member_id AND target.status='accepted' AND f.id=c.family_id
+          AND actor.status='accepted' AND actor.can_manage_care AND actor.user_id<>target.user_id
+          AND (NOT actor.is_hired OR EXISTS (
+            SELECT 1 FROM public.family_member_care_scopes scope
+            WHERE scope.member_id=actor.id AND scope.target_member_id=target.id))
+          AND CASE WHEN c.command_type='locate'
+            THEN actor.can_view_location IS NOT FALSE OR f.owner_user_id=actor.user_id
+            ELSE p.date_of_birth > ${minorBirthDateCutoff()}::date END
+      )`);
+  }
+
   async listDeviceCommands(
     userId: string,
     deviceId: string,
@@ -584,6 +618,7 @@ export class PhoneManagementRepository {
       select: { id: true },
     });
     if (!device) return { outcome: 'forbidden' as const };
+    await this.cancelRevokedCommands(this.prisma, deviceId);
     const commands = await this.listCommands(
       {
         targetDeviceId: deviceId,
@@ -632,6 +667,7 @@ export class PhoneManagementRepository {
         select: { id: true },
       });
       if (!device) return { outcome: 'forbidden' as const };
+      await this.cancelRevokedCommands(tx, deviceId);
       const command = await tx.phoneCommand.findFirst({
         where: {
           id: commandId,

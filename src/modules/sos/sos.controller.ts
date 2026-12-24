@@ -263,11 +263,14 @@ export class SosController {
   }
 
   @Patch(':sosEventId/resolve')
-  @ApiOperation({ summary: 'Idempotently resolve an owned active SOS' })
+  @ApiOperation({
+    summary:
+      'Idempotently resolve an active SOS: the sender, or the owner / a care manager among its recipients',
+  })
   @ApiParam({ name: 'sosEventId', format: 'uuid' })
   @ApiBody({ schema: emptySosBodySchema })
   @ApiResponse({ status: 200, schema: sosEventSuccessSchema })
-  @ApiStandardErrors(400, 401, 404, 422, 429, 500)
+  @ApiStandardErrors(400, 401, 403, 404, 422, 429, 500)
   resolve(
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(sosEventParamSchema)) params: SosEventParam,

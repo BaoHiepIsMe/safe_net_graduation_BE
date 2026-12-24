@@ -49,6 +49,13 @@ import type { KinLinkSpec } from './dto/kin-link.dto';
 import { KinLinksService } from './kin-links.service';
 import type { KinshipResult } from './kinship/kinship.codes';
 
+function invitationEmailHint(email?: string): string | null {
+  if (!email) return null;
+  const [local, domain] = email.split('@');
+  const visible = local.slice(0, Math.min(2, local.length - 1));
+  return `${visible}***@${domain}`;
+}
+
 @Injectable()
 export class FamiliesService {
   private readonly logger = new Logger(FamiliesService.name);
@@ -285,6 +292,13 @@ export class FamiliesService {
         familyId,
         memberId,
         resolved.data,
+        {
+          actorUserId,
+          ownerUserId,
+          actorManager: !!actor.canManageCare,
+          actorHired: !!actor.isHired,
+          targetUpdatedAt: target.updatedAt,
+        },
       );
     if (result.outcome === 'last_manager') {
       throw new BusinessRuleError(
@@ -488,6 +502,11 @@ export class FamiliesService {
         : null;
 
     const data: ResolvedInvitationData = {
+      // Never derive these hints from the target's private profile.
+      invitationPhoneHint: dto.phoneNumber
+        ? `***${dto.phoneNumber.slice(-4)}`
+        : null,
+      invitationEmailHint: invitationEmailHint(dto.email),
       familyLabel: dto.familyLabel,
       displayName: dto.displayName,
       canManageCare,
@@ -667,9 +686,6 @@ export class FamiliesService {
       data: invitations.map((invitation) => ({
         ...this.mapInvitation(invitation, actor.family?.ownerUserId),
         invitedBy: invitation.inviter,
-        // How the admin reached the person (02.3).
-        phone: invitation.profile.phoneNumber ?? null,
-        email: invitation.profile.email ?? null,
       })),
       pagination: this.page(pagination, total),
     };
@@ -706,6 +722,12 @@ export class FamiliesService {
       userId,
     );
     if (result.outcome === 'resent') {
+      if (result.notify)
+        await this.notifyInvitation(
+          result.member.userId,
+          userId,
+          result.member,
+        );
       return this.mapInvitation(result.member, actor.family?.ownerUserId);
     }
     return this.throwInvitationOutcome(result.outcome);
@@ -1365,7 +1387,10 @@ export class FamiliesService {
       // Hiring status carries permissions: only an admin may change it, and
       // never for themselves (unless owner), or a hired caregiver could relabel
       // themselves into a full manager.
-      if (!actorIsAdmin || (isSelf && !actorIsOwner)) {
+      if (
+        !actorIsAdmin ||
+        (!actorIsOwner && (isSelf || target.canManageCare))
+      ) {
         throw new ForbiddenError(
           'Chỉ chủ nhóm hoặc quản lý chính thức mới được đổi nhãn Người chăm sóc thuê',
           ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
@@ -1445,7 +1470,7 @@ export class FamiliesService {
           ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
         );
       }
-      if (isSelf) {
+      if (!actorIsOwner && (isSelf || targetIsOwner)) {
         throw new ForbiddenError(
           'Không thể tự bật hoặc tắt trạng thái cần được chăm sóc của chính mình',
           ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
@@ -1470,9 +1495,9 @@ export class FamiliesService {
     for (const permission of MANAGER_PERMISSIONS) {
       const value = dto[permission];
       if (value === undefined) continue;
-      if (!actorIsAdmin) {
+      if (!actorIsOwner || isSelf) {
         throw new ForbiddenError(
-          'Chỉ chủ nhóm hoặc quản lý chính thức mới được đổi quyền',
+          'Chỉ chủ nhóm mới được đổi quyền của quản lý khác',
           ErrorCode.MEMBER_ROLE_CHANGE_DENIED,
         );
       }
@@ -1669,11 +1694,31 @@ export class FamiliesService {
   }
 
   private mapInvitation(
-    member: Parameters<FamiliesService['mapMember']>[0],
+    member: Parameters<FamiliesService['mapMember']>[0] &
+      Pick<
+        ResolvedInvitationData,
+        'invitationPhoneHint' | 'invitationEmailHint'
+      >,
     ownerUserId?: string,
   ) {
     return {
-      ...this.mapMember(member, ownerUserId),
+      id: member.id,
+      familyId: member.familyId,
+      userId: member.userId,
+      familyLabel: member.familyLabel,
+      displayName: member.displayName,
+      status: member.status,
+      isOwner: ownerUserId === member.userId,
+      isHired: Boolean(member.isHired),
+      phone: member.invitationPhoneHint ?? null,
+      email: member.invitationEmailHint ?? null,
+      profile: {
+        id: member.userId,
+        fullName: member.displayName?.trim() || null,
+        avatarUrl: null,
+        gender: null,
+      },
+      invitedAt: member.invitedAt,
       expiresAt: this.expiresAt(member.invitedAt),
       isExpired: this.isExpired(member.invitedAt),
     };

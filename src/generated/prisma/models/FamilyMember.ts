@@ -29,6 +29,8 @@ export type FamilyMemberMinAggregateOutputType = {
   familyId: string | null
   userId: string | null
   invitedByUserId: string | null
+  invitationPhoneHint: string | null
+  invitationEmailHint: string | null
   familyLabel: string | null
   displayName: string | null
   status: string | null
@@ -59,6 +61,8 @@ export type FamilyMemberMaxAggregateOutputType = {
   familyId: string | null
   userId: string | null
   invitedByUserId: string | null
+  invitationPhoneHint: string | null
+  invitationEmailHint: string | null
   familyLabel: string | null
   displayName: string | null
   status: string | null
@@ -89,6 +93,8 @@ export type FamilyMemberCountAggregateOutputType = {
   familyId: number
   userId: number
   invitedByUserId: number
+  invitationPhoneHint: number
+  invitationEmailHint: number
   familyLabel: number
   displayName: number
   status: number
@@ -121,6 +127,8 @@ export type FamilyMemberMinAggregateInputType = {
   familyId?: true
   userId?: true
   invitedByUserId?: true
+  invitationPhoneHint?: true
+  invitationEmailHint?: true
   familyLabel?: true
   displayName?: true
   status?: true
@@ -151,6 +159,8 @@ export type FamilyMemberMaxAggregateInputType = {
   familyId?: true
   userId?: true
   invitedByUserId?: true
+  invitationPhoneHint?: true
+  invitationEmailHint?: true
   familyLabel?: true
   displayName?: true
   status?: true
@@ -181,6 +191,8 @@ export type FamilyMemberCountAggregateInputType = {
   familyId?: true
   userId?: true
   invitedByUserId?: true
+  invitationPhoneHint?: true
+  invitationEmailHint?: true
   familyLabel?: true
   displayName?: true
   status?: true
@@ -284,6 +296,8 @@ export type FamilyMemberGroupByOutputType = {
   familyId: string
   userId: string
   invitedByUserId: string | null
+  invitationPhoneHint: string | null
+  invitationEmailHint: string | null
   familyLabel: string
   displayName: string | null
   status: string
@@ -335,6 +349,8 @@ export type FamilyMemberWhereInput = {
   familyId?: Prisma.UuidFilter<"FamilyMember"> | string
   userId?: Prisma.UuidFilter<"FamilyMember"> | string
   invitedByUserId?: Prisma.UuidNullableFilter<"FamilyMember"> | string | null
+  invitationPhoneHint?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  invitationEmailHint?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
   familyLabel?: Prisma.StringFilter<"FamilyMember"> | string
   displayName?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
   status?: Prisma.StringFilter<"FamilyMember"> | string
@@ -391,6 +407,8 @@ export type FamilyMemberOrderByWithRelationInput = {
   familyId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitationPhoneHint?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitationEmailHint?: Prisma.SortOrderInput | Prisma.SortOrder
   familyLabel?: Prisma.SortOrder
   displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -451,6 +469,8 @@ export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
   familyId?: Prisma.UuidFilter<"FamilyMember"> | string
   userId?: Prisma.UuidFilter<"FamilyMember"> | string
   invitedByUserId?: Prisma.UuidNullableFilter<"FamilyMember"> | string | null
+  invitationPhoneHint?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  invitationEmailHint?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
   familyLabel?: Prisma.StringFilter<"FamilyMember"> | string
   displayName?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
   status?: Prisma.StringFilter<"FamilyMember"> | string
@@ -507,6 +527,8 @@ export type FamilyMemberOrderByWithAggregationInput = {
   familyId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitationPhoneHint?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitationEmailHint?: Prisma.SortOrderInput | Prisma.SortOrder
   familyLabel?: Prisma.SortOrder
   displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -543,6 +565,8 @@ export type FamilyMemberScalarWhereWithAggregatesInput = {
   familyId?: Prisma.UuidWithAggregatesFilter<"FamilyMember"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"FamilyMember"> | string
   invitedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"FamilyMember"> | string | null
+  invitationPhoneHint?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
+  invitationEmailHint?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
   familyLabel?: Prisma.StringWithAggregatesFilter<"FamilyMember"> | string
   displayName?: Prisma.StringNullableWithAggregatesFilter<"FamilyMember"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"FamilyMember"> | string
@@ -570,6 +594,8 @@ export type FamilyMemberScalarWhereWithAggregatesInput = {
 
 export type FamilyMemberCreateInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -624,6 +650,8 @@ export type FamilyMemberUncheckedCreateInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -672,6 +700,8 @@ export type FamilyMemberUncheckedCreateInput = {
 
 export type FamilyMemberUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -726,6 +756,8 @@ export type FamilyMemberUncheckedUpdateInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -777,6 +809,8 @@ export type FamilyMemberCreateManyInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -804,6 +838,8 @@ export type FamilyMemberCreateManyInput = {
 
 export type FamilyMemberUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -832,6 +868,8 @@ export type FamilyMemberUncheckedUpdateManyInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -887,6 +925,8 @@ export type FamilyMemberCountOrderByAggregateInput = {
   familyId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
+  invitationPhoneHint?: Prisma.SortOrder
+  invitationEmailHint?: Prisma.SortOrder
   familyLabel?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -917,6 +957,8 @@ export type FamilyMemberMaxOrderByAggregateInput = {
   familyId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
+  invitationPhoneHint?: Prisma.SortOrder
+  invitationEmailHint?: Prisma.SortOrder
   familyLabel?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -947,6 +989,8 @@ export type FamilyMemberMinOrderByAggregateInput = {
   familyId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
+  invitationPhoneHint?: Prisma.SortOrder
+  invitationEmailHint?: Prisma.SortOrder
   familyLabel?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -1488,6 +1532,8 @@ export type FamilyMemberUpdateOneRequiredWithoutPhoneTimeRequestNestedInput = {
 
 export type FamilyMemberCreateWithoutCameraMonitorsInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -1541,6 +1587,8 @@ export type FamilyMemberUncheckedCreateWithoutCameraMonitorsInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -1604,6 +1652,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutCameraMonitorsInput = {
 
 export type FamilyMemberUpdateWithoutCameraMonitorsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1657,6 +1707,8 @@ export type FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1704,6 +1756,8 @@ export type FamilyMemberUncheckedUpdateWithoutCameraMonitorsInput = {
 
 export type FamilyMemberCreateWithoutCurrentLocationInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -1757,6 +1811,8 @@ export type FamilyMemberUncheckedCreateWithoutCurrentLocationInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -1820,6 +1876,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutCurrentLocationInput = {
 
 export type FamilyMemberUpdateWithoutCurrentLocationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1873,6 +1931,8 @@ export type FamilyMemberUncheckedUpdateWithoutCurrentLocationInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1920,6 +1980,8 @@ export type FamilyMemberUncheckedUpdateWithoutCurrentLocationInput = {
 
 export type FamilyMemberCreateWithoutDailyStatusReportsInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -1973,6 +2035,8 @@ export type FamilyMemberUncheckedCreateWithoutDailyStatusReportsInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2036,6 +2100,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutDailyStatusReportsInput = {
 
 export type FamilyMemberUpdateWithoutDailyStatusReportsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2089,6 +2155,8 @@ export type FamilyMemberUncheckedUpdateWithoutDailyStatusReportsInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2136,6 +2204,8 @@ export type FamilyMemberUncheckedUpdateWithoutDailyStatusReportsInput = {
 
 export type FamilyMemberCreateWithoutFallEventInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2189,6 +2259,8 @@ export type FamilyMemberUncheckedCreateWithoutFallEventInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2252,6 +2324,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutFallEventInput = {
 
 export type FamilyMemberUpdateWithoutFallEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2305,6 +2379,8 @@ export type FamilyMemberUncheckedUpdateWithoutFallEventInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2352,6 +2428,8 @@ export type FamilyMemberUncheckedUpdateWithoutFallEventInput = {
 
 export type FamilyMemberCreateWithoutFamilyInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2404,6 +2482,8 @@ export type FamilyMemberUncheckedCreateWithoutFamilyInput = {
   id?: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2484,6 +2564,8 @@ export type FamilyMemberScalarWhereInput = {
   familyId?: Prisma.UuidFilter<"FamilyMember"> | string
   userId?: Prisma.UuidFilter<"FamilyMember"> | string
   invitedByUserId?: Prisma.UuidNullableFilter<"FamilyMember"> | string | null
+  invitationPhoneHint?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
+  invitationEmailHint?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
   familyLabel?: Prisma.StringFilter<"FamilyMember"> | string
   displayName?: Prisma.StringNullableFilter<"FamilyMember"> | string | null
   status?: Prisma.StringFilter<"FamilyMember"> | string
@@ -2511,6 +2593,8 @@ export type FamilyMemberScalarWhereInput = {
 
 export type FamilyMemberCreateWithoutCareScopesInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2564,6 +2648,8 @@ export type FamilyMemberUncheckedCreateWithoutCareScopesInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2616,6 +2702,8 @@ export type FamilyMemberCreateOrConnectWithoutCareScopesInput = {
 
 export type FamilyMemberCreateWithoutTargetedByCareScopesInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2669,6 +2757,8 @@ export type FamilyMemberUncheckedCreateWithoutTargetedByCareScopesInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2732,6 +2822,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutCareScopesInput = {
 
 export type FamilyMemberUpdateWithoutCareScopesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2785,6 +2877,8 @@ export type FamilyMemberUncheckedUpdateWithoutCareScopesInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2843,6 +2937,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutTargetedByCareScopesInput = {
 
 export type FamilyMemberUpdateWithoutTargetedByCareScopesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2896,6 +2992,8 @@ export type FamilyMemberUncheckedUpdateWithoutTargetedByCareScopesInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2943,6 +3041,8 @@ export type FamilyMemberUncheckedUpdateWithoutTargetedByCareScopesInput = {
 
 export type FamilyMemberCreateWithoutGeofenceEventInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -2996,6 +3096,8 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceEventInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3059,6 +3161,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutGeofenceEventInput = {
 
 export type FamilyMemberUpdateWithoutGeofenceEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3112,6 +3216,8 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceEventInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3159,6 +3265,8 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceEventInput = {
 
 export type FamilyMemberCreateWithoutGeofenceMemberInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3212,6 +3320,8 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceMemberInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3275,6 +3385,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutGeofenceMemberInput = {
 
 export type FamilyMemberUpdateWithoutGeofenceMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3328,6 +3440,8 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceMemberInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3375,6 +3489,8 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceMemberInput = {
 
 export type FamilyMemberCreateWithoutGeofenceStateInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3428,6 +3544,8 @@ export type FamilyMemberUncheckedCreateWithoutGeofenceStateInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3491,6 +3609,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutGeofenceStateInput = {
 
 export type FamilyMemberUpdateWithoutGeofenceStateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3544,6 +3664,8 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceStateInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3591,6 +3713,8 @@ export type FamilyMemberUncheckedUpdateWithoutGeofenceStateInput = {
 
 export type FamilyMemberCreateWithoutLocationInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3644,6 +3768,8 @@ export type FamilyMemberUncheckedCreateWithoutLocationInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3707,6 +3833,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutLocationInput = {
 
 export type FamilyMemberUpdateWithoutLocationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3760,6 +3888,8 @@ export type FamilyMemberUncheckedUpdateWithoutLocationInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3807,6 +3937,8 @@ export type FamilyMemberUncheckedUpdateWithoutLocationInput = {
 
 export type FamilyMemberCreateWithoutPhoneCommandInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3860,6 +3992,8 @@ export type FamilyMemberUncheckedCreateWithoutPhoneCommandInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -3923,6 +4057,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutPhoneCommandInput = {
 
 export type FamilyMemberUpdateWithoutPhoneCommandInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3976,6 +4112,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneCommandInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4023,6 +4161,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneCommandInput = {
 
 export type FamilyMemberCreateWithoutPhoneRuleInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4076,6 +4216,8 @@ export type FamilyMemberUncheckedCreateWithoutPhoneRuleInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4139,6 +4281,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutPhoneRuleInput = {
 
 export type FamilyMemberUpdateWithoutPhoneRuleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4192,6 +4336,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneRuleInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4239,6 +4385,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneRuleInput = {
 
 export type FamilyMemberCreateWithoutPhoneAppLimitInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4292,6 +4440,8 @@ export type FamilyMemberUncheckedCreateWithoutPhoneAppLimitInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4355,6 +4505,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutPhoneAppLimitInput = {
 
 export type FamilyMemberUpdateWithoutPhoneAppLimitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4408,6 +4560,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneAppLimitInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4455,6 +4609,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneAppLimitInput = {
 
 export type FamilyMemberCreateWithoutPhoneUsageLogInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4508,6 +4664,8 @@ export type FamilyMemberUncheckedCreateWithoutPhoneUsageLogInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4571,6 +4729,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutPhoneUsageLogInput = {
 
 export type FamilyMemberUpdateWithoutPhoneUsageLogInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4624,6 +4784,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneUsageLogInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4671,6 +4833,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneUsageLogInput = {
 
 export type FamilyMemberCreateWithoutInviterInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4723,6 +4887,8 @@ export type FamilyMemberUncheckedCreateWithoutInviterInput = {
   id?: string
   familyId: string
   userId: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4781,6 +4947,8 @@ export type FamilyMemberCreateManyInviterInputEnvelope = {
 
 export type FamilyMemberCreateWithoutCareGrantedByProfileInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4834,6 +5002,8 @@ export type FamilyMemberUncheckedCreateWithoutCareGrantedByProfileInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4891,6 +5061,8 @@ export type FamilyMemberCreateManyCareGrantedByProfileInputEnvelope = {
 
 export type FamilyMemberCreateWithoutCareRecipientSetByProfileInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -4944,6 +5116,8 @@ export type FamilyMemberUncheckedCreateWithoutCareRecipientSetByProfileInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5001,6 +5175,8 @@ export type FamilyMemberCreateManyCareRecipientSetByProfileInputEnvelope = {
 
 export type FamilyMemberCreateWithoutProfileInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5053,6 +5229,8 @@ export type FamilyMemberUncheckedCreateWithoutProfileInput = {
   id?: string
   familyId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5175,6 +5353,8 @@ export type FamilyMemberUpdateManyWithWhereWithoutProfileInput = {
 
 export type FamilyMemberCreateWithoutReminderLogsInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5228,6 +5408,8 @@ export type FamilyMemberUncheckedCreateWithoutReminderLogsInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5291,6 +5473,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutReminderLogsInput = {
 
 export type FamilyMemberUpdateWithoutReminderLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5344,6 +5528,8 @@ export type FamilyMemberUncheckedUpdateWithoutReminderLogsInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5391,6 +5577,8 @@ export type FamilyMemberUncheckedUpdateWithoutReminderLogsInput = {
 
 export type FamilyMemberCreateWithoutReminderTargetsInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5444,6 +5632,8 @@ export type FamilyMemberUncheckedCreateWithoutReminderTargetsInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5507,6 +5697,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutReminderTargetsInput = {
 
 export type FamilyMemberUpdateWithoutReminderTargetsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5560,6 +5752,8 @@ export type FamilyMemberUncheckedUpdateWithoutReminderTargetsInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5607,6 +5801,8 @@ export type FamilyMemberUncheckedUpdateWithoutReminderTargetsInput = {
 
 export type FamilyMemberCreateWithoutSosContactInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5660,6 +5856,8 @@ export type FamilyMemberUncheckedCreateWithoutSosContactInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5723,6 +5921,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutSosContactInput = {
 
 export type FamilyMemberUpdateWithoutSosContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5776,6 +5976,8 @@ export type FamilyMemberUncheckedUpdateWithoutSosContactInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5823,6 +6025,8 @@ export type FamilyMemberUncheckedUpdateWithoutSosContactInput = {
 
 export type FamilyMemberCreateWithoutSosEventInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5876,6 +6080,8 @@ export type FamilyMemberUncheckedCreateWithoutSosEventInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -5939,6 +6145,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutSosEventInput = {
 
 export type FamilyMemberUpdateWithoutSosEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5992,6 +6200,8 @@ export type FamilyMemberUncheckedUpdateWithoutSosEventInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6039,6 +6249,8 @@ export type FamilyMemberUncheckedUpdateWithoutSosEventInput = {
 
 export type FamilyMemberCreateWithoutKinLinksFromInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6092,6 +6304,8 @@ export type FamilyMemberUncheckedCreateWithoutKinLinksFromInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6144,6 +6358,8 @@ export type FamilyMemberCreateOrConnectWithoutKinLinksFromInput = {
 
 export type FamilyMemberCreateWithoutKinLinksToInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6197,6 +6413,8 @@ export type FamilyMemberUncheckedCreateWithoutKinLinksToInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6260,6 +6478,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutKinLinksFromInput = {
 
 export type FamilyMemberUpdateWithoutKinLinksFromInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6313,6 +6533,8 @@ export type FamilyMemberUncheckedUpdateWithoutKinLinksFromInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6371,6 +6593,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutKinLinksToInput = {
 
 export type FamilyMemberUpdateWithoutKinLinksToInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6424,6 +6648,8 @@ export type FamilyMemberUncheckedUpdateWithoutKinLinksToInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6471,6 +6697,8 @@ export type FamilyMemberUncheckedUpdateWithoutKinLinksToInput = {
 
 export type FamilyMemberCreateWithoutPhoneTimeRequestInput = {
   id?: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6524,6 +6752,8 @@ export type FamilyMemberUncheckedCreateWithoutPhoneTimeRequestInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6587,6 +6817,8 @@ export type FamilyMemberUpdateToOneWithWhereWithoutPhoneTimeRequestInput = {
 
 export type FamilyMemberUpdateWithoutPhoneTimeRequestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6640,6 +6872,8 @@ export type FamilyMemberUncheckedUpdateWithoutPhoneTimeRequestInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6689,6 +6923,8 @@ export type FamilyMemberCreateManyFamilyInput = {
   id?: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6716,6 +6952,8 @@ export type FamilyMemberCreateManyFamilyInput = {
 
 export type FamilyMemberUpdateWithoutFamilyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6768,6 +7006,8 @@ export type FamilyMemberUncheckedUpdateWithoutFamilyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6818,6 +7058,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutFamilyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6847,6 +7089,8 @@ export type FamilyMemberCreateManyInviterInput = {
   id?: string
   familyId: string
   userId: string
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6877,6 +7121,8 @@ export type FamilyMemberCreateManyCareGrantedByProfileInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6906,6 +7152,8 @@ export type FamilyMemberCreateManyCareRecipientSetByProfileInput = {
   familyId: string
   userId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6934,6 +7182,8 @@ export type FamilyMemberCreateManyProfileInput = {
   id?: string
   familyId: string
   invitedByUserId?: string | null
+  invitationPhoneHint?: string | null
+  invitationEmailHint?: string | null
   familyLabel: string
   displayName?: string | null
   status?: string
@@ -6961,6 +7211,8 @@ export type FamilyMemberCreateManyProfileInput = {
 
 export type FamilyMemberUpdateWithoutInviterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7013,6 +7265,8 @@ export type FamilyMemberUncheckedUpdateWithoutInviterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7063,6 +7317,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutInviterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7090,6 +7346,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutInviterInput = {
 
 export type FamilyMemberUpdateWithoutCareGrantedByProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7143,6 +7401,8 @@ export type FamilyMemberUncheckedUpdateWithoutCareGrantedByProfileInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7193,6 +7453,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7219,6 +7481,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutCareGrantedByProfileInput = {
 
 export type FamilyMemberUpdateWithoutCareRecipientSetByProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7272,6 +7536,8 @@ export type FamilyMemberUncheckedUpdateWithoutCareRecipientSetByProfileInput = {
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7322,6 +7588,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileInput
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7348,6 +7616,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutCareRecipientSetByProfileInput
 
 export type FamilyMemberUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7400,6 +7670,8 @@ export type FamilyMemberUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7450,6 +7722,8 @@ export type FamilyMemberUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   familyId?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationPhoneHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationEmailHint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyLabel?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7691,6 +7965,8 @@ export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.Internal
   familyId?: boolean
   userId?: boolean
   invitedByUserId?: boolean
+  invitationPhoneHint?: boolean
+  invitationEmailHint?: boolean
   familyLabel?: boolean
   displayName?: boolean
   status?: boolean
@@ -7748,6 +8024,8 @@ export type FamilyMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   familyId?: boolean
   userId?: boolean
   invitedByUserId?: boolean
+  invitationPhoneHint?: boolean
+  invitationEmailHint?: boolean
   familyLabel?: boolean
   displayName?: boolean
   status?: boolean
@@ -7783,6 +8061,8 @@ export type FamilyMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   familyId?: boolean
   userId?: boolean
   invitedByUserId?: boolean
+  invitationPhoneHint?: boolean
+  invitationEmailHint?: boolean
   familyLabel?: boolean
   displayName?: boolean
   status?: boolean
@@ -7818,6 +8098,8 @@ export type FamilyMemberSelectScalar = {
   familyId?: boolean
   userId?: boolean
   invitedByUserId?: boolean
+  invitationPhoneHint?: boolean
+  invitationEmailHint?: boolean
   familyLabel?: boolean
   displayName?: boolean
   status?: boolean
@@ -7843,7 +8125,7 @@ export type FamilyMemberSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FamilyMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "userId" | "invitedByUserId" | "familyLabel" | "displayName" | "status" | "canManageCare" | "careGrantedBy" | "isCareRecipient" | "careRecipientSetBy" | "isHired" | "locationSharingEnabled" | "joinMessage" | "joinInviteCode" | "joinRejectionReason" | "joinSource" | "isPrimary" | "canViewLocation" | "receivesAlerts" | "canApproveMembers" | "canManageZones" | "invitedAt" | "acceptedAt" | "removedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["familyMember"]>
+export type FamilyMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "userId" | "invitedByUserId" | "invitationPhoneHint" | "invitationEmailHint" | "familyLabel" | "displayName" | "status" | "canManageCare" | "careGrantedBy" | "isCareRecipient" | "careRecipientSetBy" | "isHired" | "locationSharingEnabled" | "joinMessage" | "joinInviteCode" | "joinRejectionReason" | "joinSource" | "isPrimary" | "canViewLocation" | "receivesAlerts" | "canApproveMembers" | "canManageZones" | "invitedAt" | "acceptedAt" | "removedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["familyMember"]>
 export type FamilyMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   CurrentLocation?: boolean | Prisma.FamilyMember$CurrentLocationArgs<ExtArgs>
   cameraMonitors?: boolean | Prisma.FamilyMember$cameraMonitorsArgs<ExtArgs>
@@ -7923,6 +8205,8 @@ export type $FamilyMemberPayload<ExtArgs extends runtime.Types.Extensions.Intern
     familyId: string
     userId: string
     invitedByUserId: string | null
+    invitationPhoneHint: string | null
+    invitationEmailHint: string | null
     familyLabel: string
     displayName: string | null
     status: string
@@ -8408,6 +8692,8 @@ export interface FamilyMemberFieldRefs {
   readonly familyId: Prisma.FieldRef<"FamilyMember", 'String'>
   readonly userId: Prisma.FieldRef<"FamilyMember", 'String'>
   readonly invitedByUserId: Prisma.FieldRef<"FamilyMember", 'String'>
+  readonly invitationPhoneHint: Prisma.FieldRef<"FamilyMember", 'String'>
+  readonly invitationEmailHint: Prisma.FieldRef<"FamilyMember", 'String'>
   readonly familyLabel: Prisma.FieldRef<"FamilyMember", 'String'>
   readonly displayName: Prisma.FieldRef<"FamilyMember", 'String'>
   readonly status: Prisma.FieldRef<"FamilyMember", 'String'>

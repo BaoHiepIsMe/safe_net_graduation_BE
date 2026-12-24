@@ -29,6 +29,7 @@ function fixture(type = 'group') {
       create: jest.fn(),
     },
     familyMember: { findFirst: jest.fn() },
+    userSetting: { findUnique: jest.fn() },
     conversationMessagePin: {
       deleteMany: jest.fn(),
       findMany: jest.fn(),
@@ -39,6 +40,7 @@ function fixture(type = 'group') {
       findFirst: jest.fn(),
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      count: jest.fn(),
       create: jest.fn(({ data }) => data),
       updateMany: jest.fn(),
     },
@@ -349,5 +351,121 @@ describe('Chat actions', () => {
     expect(chatSearchQuerySchema.safeParse({ query: '    ' }).success).toBe(
       false,
     );
+  });
+
+  it('validates the search scope and keeps the old text-only default', () => {
+    expect(chatSearchQuerySchema.parse({ query: 'a' }).filter).toBe('text');
+    const search = (extra: object) =>
+      chatSearchQuerySchema.safeParse({ query: 'a', ...extra }).success;
+    expect(
+      search({
+        conversationId: chatId,
+        filter: 'pinned',
+        since: '2026-12-01T00:00:00+07:00',
+        until: '2026-12-02T00:00:00+07:00',
+      }),
+    ).toBe(true);
+    expect(search({ conversationId: 'nope' })).toBe(false);
+    const listed = (extra: object) =>
+      chatSearchQuerySchema.safeParse(extra).success;
+    expect(listed({ conversationId: chatId, filter: 'pinned' })).toBe(true);
+    expect(
+      listed({ conversationId: chatId, since: '2026-12-01T00:00:00Z' }),
+    ).toBe(true);
+    expect(listed({ conversationId: chatId })).toBe(false);
+    expect(listed({ filter: 'pinned' })).toBe(false);
+    expect(search({ filter: 'audio' })).toBe(false);
+    expect(search({ since: '2026-12-01' })).toBe(false);
+    expect(
+      search({
+        since: '2026-12-02T00:00:00Z',
+        until: '2026-12-01T00:00:00Z',
+      }),
+    ).toBe(false);
+  });
+
+  it('lists shared items of one kind and counts them on the first page', async () => {
+    const { repo, tx } = fixture('direct');
+    tx.message.findMany.mockResolvedValue([]);
+    tx.message.count.mockResolvedValue(4);
+    const query = messageHistoryQuerySchema.parse({ type: 'image' });
+    await expect(repo.history(userId, chatId, query)).resolves.toMatchObject({
+      total: 4,
+    });
+    const where = tx.message.findMany.mock.calls[0][0].where;
+    expect(where).toMatchObject({ type: 'image', deletedAt: null });
+    expect(tx.message.count.mock.calls[0][0].where).toEqual(where);
+
+    const next = await repo.history(userId, chatId, query, {
+      createdAt: new Date(),
+      id: messageId,
+    });
+    expect(next).toMatchObject({ total: undefined });
+    expect(tx.message.count).toHaveBeenCalledTimes(1);
+
+    await repo.history(userId, chatId, messageHistoryQuerySchema.parse({}));
+    expect(tx.message.findMany.mock.calls[2][0].where).not.toHaveProperty(
+      'type',
+    );
+    expect(tx.message.count).toHaveBeenCalledTimes(1);
+
+    expect(messageHistoryQuerySchema.safeParse({ type: 'text' }).success).toBe(
+      false,
+    );
+    expect(
+      messageHistoryQuerySchema.safeParse({ type: 'image', after: messageId })
+        .success,
+    ).toBe(false);
+  });
+
+  it.each([
+    [[], 'Chia sẻ vị trí trực tiếp'],
+    [
+      [{ name: 'Trường học', radius: 300 }],
+      'Chia sẻ vị trí trực tiếp · Trường học (Bán kính 300m)',
+    ],
+  ])('names the safe zone of a shared location', async (places, content) => {
+    const { repo, tx } = fixture('direct');
+    tx.familyMember.findFirst.mockResolvedValue({ id: 'member' });
+    tx.userSetting.findUnique.mockResolvedValue({
+      locationSharingEnabled: true,
+    });
+    tx.$queryRaw.mockResolvedValue(places);
+    tx.message.findUnique.mockResolvedValue(null);
+    tx.message.findFirst.mockResolvedValue(null);
+    await repo
+      .startLocationShare(userId, chatId, messageId, 'fingerprint')
+      .catch(() => undefined);
+    expect(tx.message.create.mock.calls[0][0].data).toMatchObject({
+      type: 'location',
+      content,
+    });
+  });
+
+  it.each([
+    ['every conversation', {}, false, false],
+    ['one conversation', { conversationId: chatId }, true, false],
+    [
+      'pinned messages',
+      { conversationId: chatId, filter: 'pinned' },
+      true,
+      true,
+    ],
+  ])('searches %s', async (_, extra, scoped, pinned) => {
+    const { repo, tx } = fixture();
+    await repo.searchMessages(
+      userId,
+      chatSearchQuerySchema.parse({ query: '50%', ...extra }),
+    );
+    const sql = tx.$queryRaw.mock.calls[0][0] as {
+      text: string;
+      values: unknown[];
+    };
+    expect(sql.values).toContain('%50\\%%');
+    expect(sql.values.includes(chatId)).toBe(scoped);
+    // Only a search of one conversation reaches hidden ones and is counted.
+    expect(sql.text.includes('cm.hidden_at IS NULL')).toBe(!scoped);
+    expect(sql.text.includes('count(*) OVER ()')).toBe(scoped);
+    expect(sql.text.includes('conversation_message_pins')).toBe(pinned);
   });
 });

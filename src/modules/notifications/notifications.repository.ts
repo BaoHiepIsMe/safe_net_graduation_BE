@@ -5,7 +5,11 @@ import {
   isEffectiveCareRecipient,
 } from '../../common/utils/age.util';
 import { Prisma } from '../../generated/prisma/client';
-import { findCareManagerUserIds } from '../families/care-scope.util';
+import { REMINDER_CONFIRM_WINDOW_MS } from '../reminders/reminders.constants';
+import {
+  findCareManagerUserIds,
+  isWithinHiredScope,
+} from '../families/care-scope.util';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
   NotificationCursor,
@@ -51,6 +55,7 @@ import {
   createDobChangeDecidedNotifications,
   createDobChangeRequestedNotifications,
 } from './dob-change-notifications';
+import { createDeviceChangedNotifications } from './device-changed-notifications';
 
 export { safeNotificationSelect };
 
@@ -65,7 +70,9 @@ const HIDE_NON_CENTER_TYPES: Prisma.NotificationWhereInput = {
 const pendingDeliverySelect = {
   id: true,
   attemptCount: true,
-  device: { select: { id: true, fcmToken: true, isActive: true } },
+  device: {
+    select: { id: true, userId: true, fcmToken: true, isActive: true },
+  },
   notification: {
     select: {
       id: true,
@@ -118,7 +125,13 @@ export class NotificationsRepository {
   ) {
     if (type !== 'sos_alert' && type !== 'fall_detected') return false;
     const adult = await this.prisma.profile.findFirst({
-      where: { id: userId, dateOfBirth: { lte: minorBirthDateCutoff() } },
+      where: {
+        id: userId,
+        OR: [
+          { dateOfBirth: null },
+          { dateOfBirth: { lte: minorBirthDateCutoff() } },
+        ],
+      },
       select: { id: true },
     });
     if (!adult) return false;
@@ -568,6 +581,11 @@ export class NotificationsRepository {
         select: {
           userId: true,
           familyId: true,
+          canViewLocation: true,
+          receivesAlerts: true,
+          isHired: true,
+          family: { select: { ownerUserId: true } },
+          careScopes: { select: { targetMemberId: true } },
           profile: {
             select: {
               UserSetting: notificationSettings,
@@ -581,6 +599,15 @@ export class NotificationsRepository {
       });
       const seenUserIds = new Set<string>();
       const recipients = candidates.filter((candidate) => {
+        const subject = ownerMemberships.find(
+          (m) => m.familyId === candidate.familyId,
+        );
+        if (
+          !subject ||
+          candidate.receivesAlerts === false ||
+          !isWithinHiredScope(candidate, subject.id)
+        )
+          return false;
         const allowed = allowedByFamily.get(candidate.familyId);
         if (allowed === undefined) return false;
         if (allowed !== null && !allowed.has(candidate.userId)) return false;
@@ -637,8 +664,9 @@ export class NotificationsRepository {
               reason: input.reason,
               lastLocationAt: input.lastLocationAt.toISOString(),
               lastSeenAt: input.lastSeenAt.toISOString(),
-              latitude: input.latitude,
-              longitude: input.longitude,
+              ...(recipient.canViewLocation === false
+                ? {}
+                : { latitude: input.latitude, longitude: input.longitude }),
             },
           },
           select: safeNotificationSelect,
@@ -1058,6 +1086,13 @@ export class NotificationsRepository {
     );
   }
 
+  /** Managers of a cared-for user whose account moved to another device. */
+  createFromDeviceChange(sessionId: string, now: Date) {
+    return this.serializable((tx) =>
+      createDeviceChangedNotifications(tx, sessionId, now),
+    );
+  }
+
   /** The requester hears how their date-of-birth change was decided. */
   createFromDobChangeDecision(requestId: string) {
     return this.serializable((tx) =>
@@ -1092,7 +1127,7 @@ export class NotificationsRepository {
           reminder: {
             select: {
               id: true,
-              isActive: true,
+              cancelledThrough: true,
               familyId: true,
               creatorUserId: true,
               title: true,
@@ -1120,9 +1155,9 @@ export class NotificationsRepository {
       });
       if (
         !log ||
-        (Boolean(resendId) &&
-          (!log.reminder.isActive ||
-            log.scheduledAt.getTime() + 60 * 60_000 <= Date.now())) ||
+        (log.reminder.cancelledThrough &&
+          log.scheduledAt <= log.reminder.cancelledThrough) ||
+        log.scheduledAt.getTime() + REMINDER_CONFIRM_WINDOW_MS <= Date.now() ||
         log.status !== 'due' ||
         log.member.status !== 'accepted' ||
         log.member.familyId !== log.reminder.familyId ||

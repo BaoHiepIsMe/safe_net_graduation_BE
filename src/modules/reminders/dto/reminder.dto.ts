@@ -167,9 +167,17 @@ export const snoozeReminderLogSchema = z
       .int()
       .min(REMINDER_SNOOZE_MIN_MINUTES)
       .max(REMINDER_SNOOZE_MAX_MINUTES)
-      .default(REMINDER_SNOOZE_DEFAULT_MINUTES),
+      .optional(),
   })
-  .strict();
+  .strict()
+  .transform((value) => ({
+    ...value,
+    minutes:
+      value.minutes ??
+      (value.sendAt
+        ? REMINDER_SNOOZE_MAX_MINUTES
+        : REMINDER_SNOOZE_DEFAULT_MINUTES),
+  }));
 
 export const reminderAgendaQuerySchema = z
   .object({ date: localDate, timezone })

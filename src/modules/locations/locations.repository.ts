@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { GeofencesRepository } from '../geofences/geofences.repository';
 import {
   requestFingerprint,
@@ -111,7 +112,12 @@ export class LocationsRepository {
         async (tx) => {
           const device = await tx.device.findFirst({
             where: { id: deviceId, userId },
-            select: { id: true, isActive: true, isPrimaryTracking: true },
+            select: {
+              id: true,
+              isActive: true,
+              isPrimaryTracking: true,
+              batteryRecordedAt: true,
+            },
           });
           if (!device) return { outcome: 'not_found' as const };
           if (!device.isActive) return { outcome: 'inactive' as const };
@@ -227,8 +233,14 @@ export class LocationsRepository {
             where: { id: deviceId },
             data: {
               lastSeenAt: now,
-              ...(dto.batteryLevel !== undefined
-                ? { batteryLevel: dto.batteryLevel }
+              ...(projection.length > 0 &&
+              dto.batteryLevel !== undefined &&
+              (!device.batteryRecordedAt ||
+                dto.recordedAt >= device.batteryRecordedAt)
+                ? {
+                    batteryLevel: dto.batteryLevel,
+                    batteryRecordedAt: dto.recordedAt,
+                  }
                 : {}),
               updatedAt: now,
             },
@@ -249,6 +261,7 @@ export class LocationsRepository {
                     latitude: Number(history.latitude),
                     longitude: Number(history.longitude),
                     recordedAt: history.recordedAt,
+                    accuracy: history.accuracy,
                   },
                   tx,
                 )
@@ -272,7 +285,12 @@ export class LocationsRepository {
         async (tx) => {
           const device = await tx.device.findFirst({
             where: { id: deviceId, userId },
-            select: { id: true, isActive: true, isPrimaryTracking: true },
+            select: {
+              id: true,
+              isActive: true,
+              isPrimaryTracking: true,
+              batteryRecordedAt: true,
+            },
           });
           if (!device) return { outcome: 'not_found' as const };
           if (!device.isActive) return { outcome: 'inactive' as const };
@@ -334,25 +352,26 @@ export class LocationsRepository {
               currentUpdated: false,
               recipientUserIds: [],
             };
-          const storedRows = [];
-          for (const item of sorted) {
-            const row = await tx.location.create({
-              data: {
-                userId,
-                deviceId,
-                ...this.locationKey(item),
-                latitude: item.latitude,
-                longitude: item.longitude,
-                accuracy: item.accuracy,
-                speed: item.speed,
-                heading: item.heading,
-                batteryLevel: item.batteryLevel,
-                recordedAt: item.recordedAt,
-              },
-              select: locationHistorySelect,
-            });
-            storedRows.push(row);
-          }
+          // PostgreSQL does not promise RETURNING order. Correlate even unkeyed points.
+          const data = sorted.map((item) => ({
+            id: randomUUID(),
+            userId,
+            deviceId,
+            ...this.locationKey(item),
+            latitude: item.latitude,
+            longitude: item.longitude,
+            accuracy: item.accuracy,
+            speed: item.speed,
+            heading: item.heading,
+            batteryLevel: item.batteryLevel,
+            recordedAt: item.recordedAt,
+          }));
+          const inserted = await tx.location.createManyAndReturn({
+            data,
+            select: locationHistorySelect,
+          });
+          const byId = new Map(inserted.map((row) => [row.id, row]));
+          const storedRows = data.map((row) => byId.get(row.id)!);
 
           let reference = prevCurrent
             ? {
@@ -419,13 +438,20 @@ export class LocationsRepository {
               )
             : [];
 
-          const newestBattery = sorted.at(-1)?.batteryLevel;
+          const newestBattery = latestAcceptable?.batteryLevel;
           await tx.device.update({
             where: { id: deviceId },
             data: {
               lastSeenAt: now,
-              ...(newestBattery !== undefined
-                ? { batteryLevel: newestBattery }
+              ...(projection.length > 0 &&
+              newestBattery != null &&
+              latestAcceptable &&
+              (!device.batteryRecordedAt ||
+                latestAcceptable.recordedAt >= device.batteryRecordedAt)
+                ? {
+                    batteryLevel: newestBattery,
+                    batteryRecordedAt: latestAcceptable.recordedAt,
+                  }
                 : {}),
               updatedAt: now,
             },
@@ -437,21 +463,17 @@ export class LocationsRepository {
               ? await this.resolveLiveLocationRecipients(tx, userId)
               : [];
 
-          const geofenceTransitions = [];
-          for (const point of acceptedForGeofence) {
-            geofenceTransitions.push(
-              ...(await this.geofences.evaluateCommittedLocation(
-                {
-                  id: point.id,
-                  userId,
-                  latitude: Number(point.latitude),
-                  longitude: Number(point.longitude),
-                  recordedAt: point.recordedAt,
-                },
-                tx,
-              )),
-            );
-          }
+          const geofenceTransitions = await this.geofences.evaluateBatch(
+            acceptedForGeofence.map((point) => ({
+              id: point.id,
+              userId,
+              latitude: Number(point.latitude),
+              longitude: Number(point.longitude),
+              accuracy: point.accuracy,
+              recordedAt: point.recordedAt,
+            })),
+            tx,
+          );
           return {
             outcome: 'stored' as const,
             geofenceTransitions,
@@ -462,7 +484,10 @@ export class LocationsRepository {
             recipientUserIds,
           };
         },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+          timeout: 20000,
+        },
       ),
     );
   }
@@ -750,9 +775,8 @@ export class LocationsRepository {
         ON d."id" = c."device_id" AND d."is_active" = true
         AND d."device_type" <> 'ios'
       JOIN "public"."user_settings" us ON us."user_id" = c."user_id"
-      WHERE us."location_sharing_enabled" = true
-        AND us."notify_on_signal_lost" = true
-        AND c."updated_at" >= ${now}::timestamptz - make_interval(secs => ${maxAge}::double precision)
+      JOIN "public"."profiles" p ON p."id"=c."user_id"
+      WHERE c."updated_at" >= ${now}::timestamptz - make_interval(secs => ${maxAge}::double precision)
         AND c."updated_at" < ${now}::timestamptz - make_interval(
           secs => CASE us."sharing_mode"
             WHEN 'battery_saver' THEN ${saver}::double precision
@@ -770,7 +794,8 @@ export class LocationsRepository {
             AND other."status" = 'accepted'
           WHERE me."user_id" = c."user_id"
             AND me."status" = 'accepted'
-            AND me."location_sharing_enabled" = true
+            AND (me."is_care_recipient" OR p."date_of_birth" > ${minorBirthDateCutoff()}::date
+              OR (me."location_sharing_enabled" AND us."location_sharing_enabled" AND us."notify_on_signal_lost"))
         )
         AND NOT EXISTS (
           SELECT 1 FROM "public"."notifications" n

@@ -103,6 +103,8 @@ class Memory {
       userId,
       familyLabel: o.familyLabel,
       displayName: o.displayName ?? null,
+      invitationPhoneHint: o.invitationPhoneHint ?? null,
+      invitationEmailHint: o.invitationEmailHint ?? null,
       status: o.status,
       canManageCare: Boolean(o.canManageCare),
       careGrantedBy: o.careGrantedBy ?? null,
@@ -175,6 +177,8 @@ class Memory {
   renewInvitation(id: string, actor: string, dto: any) {
     const m = this.members.find((x) => x.id === id);
     Object.assign(m, {
+      invitationPhoneHint: dto.invitationPhoneHint,
+      invitationEmailHint: dto.invitationEmailHint,
       familyLabel: dto.familyLabel,
       canManageCare: dto.canManageCare,
       careGrantedBy: dto.careGrantedBy,
@@ -679,7 +683,12 @@ describe('Task 5.3 family flow over HTTP (e2e, in-memory repository)', () => {
       .set(as('a'))
       .expect(200);
     expect(sent.body.data).toHaveLength(1);
-    expect(sent.body.data[0]).toMatchObject({ isExpired: false });
+    expect(sent.body.data[0]).toMatchObject({
+      isExpired: false,
+      phone: null,
+      email: '***@example.com',
+      profile: { fullName: null },
+    });
     expect(sent.body.data[0].expiresAt).toBeTruthy();
     await http()
       .get(`/api/v1/families/${fid}/invitations`)

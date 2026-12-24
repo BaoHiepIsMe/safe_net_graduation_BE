@@ -53,6 +53,7 @@ describe('ChatService', () => {
         unreadCount: 0,
       }),
       listMembers: jest.fn().mockResolvedValue([]),
+      searchMessages: jest.fn().mockResolvedValue([]),
       addGroupMember: jest.fn().mockResolvedValue({
         outcome: 'added',
         message: { ...message, type: 'system', content: 'member_added' },
@@ -143,6 +144,54 @@ describe('ChatService', () => {
       ),
     };
   };
+
+  it('reports the total once, on the first page of a conversation search', async () => {
+    const { repository, service } = setup();
+    const query = { query: 'help', limit: 1, filter: 'all' as const };
+    const row = { id: MESSAGE, conversationId: CONVERSATION, createdAt: now };
+    repository.searchMessages.mockResolvedValue([
+      { ...row, total: 2 },
+      { ...row, id: CLIENT, total: 2 },
+    ]);
+
+    const first = await service.search(USER, {
+      ...query,
+      conversationId: CONVERSATION,
+    });
+    expect(first.data).toEqual([row]);
+    expect(first.pagination).toMatchObject({ total: 2, hasMore: true });
+    expect(first.pagination.nextCursor).not.toBeNull();
+
+    repository.searchMessages.mockResolvedValue([]);
+    const scoped = { ...query, conversationId: CONVERSATION };
+    const none = await service.search(USER, scoped);
+    expect(none.pagination.total).toBe(0);
+    const next = await service.search(USER, {
+      ...scoped,
+      cursor: first.pagination.nextCursor!,
+    });
+    expect(next.pagination.total).toBeNull();
+    const everywhere = await service.search(USER, query);
+    expect(everywhere.pagination.total).toBeNull();
+  });
+
+  it('passes on the total of shared items, and only when it was counted', async () => {
+    const { repository, service } = setup();
+    repository.history.mockResolvedValue({
+      outcome: 'listed',
+      messages: [],
+      total: 0,
+    });
+    const counted = await service.history(USER, CONVERSATION, {
+      limit: 1,
+      type: 'image',
+    });
+    expect(counted.pagination).toMatchObject({ total: 0 });
+
+    repository.history.mockResolvedValue({ outcome: 'listed', messages: [] });
+    const plain = await service.history(USER, CONVERSATION, { limit: 1 });
+    expect(plain.pagination).not.toHaveProperty('total');
+  });
 
   it('gets or creates a direct conversation from authenticated actor scope', async () => {
     const { repository, service } = setup();

@@ -136,18 +136,50 @@ export const messageDeliveredSchema = z
   .strict();
 
 export const chatListQuerySchema = z.object({ limit, cursor }).strict();
-export const chatSearchQuerySchema = chatListQuerySchema.extend({
-  query: z.string().trim().min(1).max(150),
-});
+export const chatSearchFilters = ['text', 'all', 'pinned'] as const;
+
+/**
+ * `text` (default) matches text messages only; `all` also matches shared
+ * locations; `pinned` keeps the pinned ones. `since` is inclusive and `until`
+ * exclusive. One conversation can be listed by pin or day without a `query`.
+ */
+export const chatSearchQuerySchema = chatListQuerySchema
+  .extend({
+    query: z.string().trim().min(1).max(150).optional(),
+    conversationId: uuid.optional(),
+    filter: z.enum(chatSearchFilters).default('text'),
+    since: z.iso.datetime({ offset: true }).optional(),
+    until: z.iso.datetime({ offset: true }).optional(),
+  })
+  .refine(
+    (q) => q.query || (q.conversationId && (q.filter === 'pinned' || q.since)),
+    { message: 'query is required', path: ['query'] },
+  )
+  .refine(
+    (q) => !q.since || !q.until || Date.parse(q.since) < Date.parse(q.until),
+    { message: 'since must be before until', path: ['since'] },
+  );
+
+export const chatSharedTypes = ['image', 'audio', 'location'] as const;
 
 /**
  * `cursor` pages back to older messages; `after` returns the messages newer
  * than a message the client already has, so a reconnecting client only
- * fetches what it missed.
+ * fetches what it missed. `type` lists only the shared items of that kind.
  */
 export const messageHistoryQuerySchema = z
-  .object({ limit, cursor, after: uuid.optional(), around: uuid.optional() })
+  .object({
+    limit,
+    cursor,
+    after: uuid.optional(),
+    around: uuid.optional(),
+    type: z.enum(chatSharedTypes).optional(),
+  })
   .strict()
+  .refine((q) => !q.type || (!q.after && !q.around), {
+    message: 'type cannot be combined with after or around',
+    path: ['type'],
+  })
   .refine((q) => [q.cursor, q.after, q.around].filter(Boolean).length <= 1, {
     message: 'Use only one of cursor, after or around',
     path: ['cursor'],

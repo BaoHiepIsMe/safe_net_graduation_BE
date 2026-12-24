@@ -96,10 +96,11 @@ export const registerSuccessDataSchema = {
   },
 };
 
-export const loginSuccessDataSchema = {
+const loginSuccessDataSchema = {
   type: 'object',
-  required: ['user', 'session'],
+  required: ['status', 'user', 'session'],
   properties: {
+    status: { type: 'string', enum: ['signed_in'] },
     user: {
       type: 'object',
       required: ['id', 'fullName', 'avatarUrl'],
@@ -110,8 +111,40 @@ export const loginSuccessDataSchema = {
         avatarUrl: nullableString,
       },
     },
+    deletionCancelled: {
+      type: 'boolean',
+      description: 'Lần đăng nhập này đã hủy yêu cầu xóa tài khoản',
+    },
     session: sessionSchema,
   },
+};
+
+export const loginResultDataSchema = {
+  oneOf: [
+    loginSuccessDataSchema,
+    {
+      type: 'object',
+      required: [
+        'status',
+        'challengeId',
+        'email',
+        'resendAfterSeconds',
+        'expiresInSeconds',
+      ],
+      properties: {
+        status: { type: 'string', enum: ['code_required'] },
+        challengeId: { type: 'string', format: 'uuid' },
+        email: { type: 'string', example: 'hi•••@gmail.com' },
+        resendAfterSeconds: { type: 'integer', minimum: 0 },
+        expiresInSeconds: { type: 'integer', minimum: 0 },
+      },
+    },
+    {
+      type: 'object',
+      required: ['status'],
+      properties: { status: { type: 'string', enum: ['sos_active'] } },
+    },
+  ],
 };
 
 export const refreshSuccessDataSchema = {
