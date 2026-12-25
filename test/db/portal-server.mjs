@@ -1,10 +1,12 @@
 // The real API on a throwaway database, for the portal's browser tests and
-// for trying the portal by hand. Synthetic people only; nothing is mailed or
-// pushed, and .env is never read.
+// for trying the portal by hand. Synthetic people only; nothing is pushed,
+// what would be mailed is only listed at http://localhost:3198, and .env is
+// never read.
 //
 //   npm run build && node test/db/portal-server.mjs
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,10 +101,18 @@ for (const [index, stars] of past.entries()) {
 }
 await db.end();
 
-const api = spawn(process.execPath, [join(backend, 'dist/src/main.js')], {
+const mails = [];
+const mailbox = createServer((_, response) => {
+  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+  response.end(JSON.stringify(mails));
+}).listen(Number(process.env.PORTAL_MAIL_PORT ?? 3198), '127.0.0.1');
+
+const sink = join(backend, 'test', 'db', 'mail-sink.cjs');
+const main = join(backend, 'dist/src/main.js');
+const api = spawn(process.execPath, ['--require', sink, main], {
   // Not the backend folder: the API must not find its .env.
   cwd: join(backend, 'test', 'db'),
-  stdio: ['ignore', 'pipe', 'inherit'],
+  stdio: ['ignore', 'pipe', 'inherit', 'ipc'],
   env: {
     PATH: process.env.PATH,
     SystemRoot: process.env.SystemRoot,
@@ -115,9 +125,9 @@ const api = spawn(process.execPath, [join(backend, 'dist/src/main.js')], {
     SUPABASE_URL: auth.url,
     SUPABASE_ANON_KEY: 'anon',
     SUPABASE_SERVICE_ROLE_KEY: 'service',
-    SMTP_HOST: '',
-    SMTP_USER: '',
-    SMTP_PASSWORD: '',
+    SMTP_HOST: 'sink.invalid',
+    SMTP_USER: 'safenet@sink.invalid',
+    SMTP_PASSWORD: 'unused',
     FIREBASE_PROJECT_ID: '',
     FIREBASE_CLIENT_EMAIL: '',
     FIREBASE_PRIVATE_KEY: '',
@@ -131,6 +141,7 @@ const api = spawn(process.execPath, [join(backend, 'dist/src/main.js')], {
     RATING_MIN_AGE: '18',
   },
 });
+api.on('message', (mail) => mails.push(mail));
 api.stdout.on(
   'data',
   (chunk) => process.env.PORTAL_VERBOSE && process.stdout.write(chunk),
@@ -141,6 +152,7 @@ async function stop() {
   if (stopping) return;
   stopping = true;
   api.kill();
+  mailbox.close();
   await auth.stop().catch(() => undefined);
   await cluster.stop().catch(() => undefined);
   process.exit(0);
