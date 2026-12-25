@@ -160,6 +160,8 @@ export class AccountErasureRepository {
         await tx.dailyStatusReport.deleteMany({
           where: { subjectUserId: userId },
         });
+        // Resends and snoozes hold their log (ON DELETE RESTRICT).
+        await tx.reminderResend.deleteMany({ where: { log: ofMember } });
         await tx.reminderLog.deleteMany({ where: ofMember });
         await tx.reminderTarget.deleteMany({ where: ofMember });
         await tx.reminderLog.updateMany({

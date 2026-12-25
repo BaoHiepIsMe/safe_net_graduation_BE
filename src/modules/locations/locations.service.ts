@@ -32,6 +32,7 @@ import {
   FamilyCurrentLocationRow,
   LocationsRepository,
 } from './locations.repository';
+import { newestBattery, type DeviceBattery } from './newest-battery';
 
 const cursorPayloadSchema = z
   .tuple([z.iso.datetime({ offset: true }), z.string().uuid()])
@@ -104,7 +105,14 @@ export class LocationsService {
       await this.geofenceEvaluation.publishCommittedTransitions(
         result.geofenceTransitions ?? [],
       );
-      this.emitLiveLocation(userId, location, result.recipientUserIds);
+      this.emitLiveLocation(
+        userId,
+        {
+          ...location,
+          batteryLevel: newestBattery(location, result.deviceBattery),
+        },
+        result.recipientUserIds,
+      );
     }
 
     return { ...location, currentUpdated: result.currentUpdated };
@@ -157,7 +165,14 @@ export class LocationsService {
       ? this.mapLocation(result.latestHistory)
       : null;
     if (result.currentUpdated && latest) {
-      this.emitLiveLocation(userId, latest, result.recipientUserIds);
+      this.emitLiveLocation(
+        userId,
+        {
+          ...latest,
+          batteryLevel: newestBattery(latest, result.deviceBattery),
+        },
+        result.recipientUserIds,
+      );
     }
 
     return {
@@ -411,6 +426,7 @@ export class LocationsService {
     batteryLevel: number | null;
     recordedAt: Date;
     updatedAt: Date;
+    device?: DeviceBattery | null;
   }) {
     return {
       latitude: Number(location.latitude),
@@ -418,7 +434,7 @@ export class LocationsService {
       accuracy: location.accuracy,
       speed: location.speed,
       heading: location.heading,
-      batteryLevel: location.batteryLevel,
+      batteryLevel: newestBattery(location, location.device),
       recordedAt: location.recordedAt,
       updatedAt: location.updatedAt,
     };

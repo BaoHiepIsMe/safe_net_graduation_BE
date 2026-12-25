@@ -19,8 +19,13 @@ import {
   UpdateFamilyDto,
 } from './dto/family.dto';
 import {
+  currentBatterySelect,
+  newestBattery,
+} from '../locations/newest-battery';
+import {
   ACTIVE_FAMILY_STATUS,
   ARCHIVED_FAMILY_STATUS,
+  INVITATION_RESEND_COOLDOWN_MS,
   INVITE_CODE_ALPHABET,
   INVITE_CODE_LENGTH,
   invitationCutoff,
@@ -530,7 +535,15 @@ export class FamiliesRepository {
       this.prisma.familyMember.findMany({
         where: {
           status: 'accepted',
-          profile: { CurrentLocation: { batteryLevel: { lt: lowBattery } } },
+          // Either reading may be the newer one; checked below.
+          profile: {
+            CurrentLocation: {
+              OR: [
+                { batteryLevel: { lt: lowBattery } },
+                { device: { batteryLevel: { lt: lowBattery } } },
+              ],
+            },
+          },
           AND: [
             visibleLocationWhere(userId),
             {
@@ -548,9 +561,18 @@ export class FamiliesRepository {
             },
           ],
         },
-        select: { familyId: true },
+        select: {
+          familyId: true,
+          profile: {
+            select: { CurrentLocation: { select: currentBatterySelect } },
+          },
+        },
       }),
     ]);
+    const low = battery.filter(({ profile: { CurrentLocation: fix } }) => {
+      const level = fix && newestBattery(fix, fix.device);
+      return level !== null && level < lowBattery;
+    });
     return memberships.map((m) => {
       const isManaged = managed.includes(m.familyId);
       const count = <T extends { _count: { _all: number } }>(
@@ -562,7 +584,7 @@ export class FamiliesRepository {
         openAlerts: isManaged
           ? count(falls, (r) => r.family_id) + count(sos, (r) => r.familyId)
           : null,
-        lowBatteryMembers: battery.filter((row) => row.familyId === m.familyId)
+        lowBatteryMembers: low.filter((row) => row.familyId === m.familyId)
           .length,
       };
     });
@@ -1121,7 +1143,11 @@ export class FamiliesRepository {
     });
   }
 
-  /** Resending restarts the 7-day window by resetting `invitedAt`. */
+  /**
+   * Resending restarts the 7-day window by resetting `invitedAt`. Within
+   * [INVITATION_RESEND_COOLDOWN_MS] of the last send nothing is sent and
+   * `invitedAt` stays, so pressing again never prolongs the wait.
+   */
   resendInvitation(
     familyId: string,
     invitationId: string,
@@ -1136,19 +1162,19 @@ export class FamiliesRepository {
       if (invitation.status !== 'pending') {
         return { outcome: 'invalid_state' as const };
       }
-      const member = await tx.familyMember.update({
-        where: { id: invitationId },
-        data: {
-          invitedAt: new Date(),
-          invitedByUserId: actorUserId,
-          updatedAt: new Date(),
-        },
-        select: sentInvitationSelect,
-      });
       // Serializable retries re-read the latest invitation time on contention.
+      const now = new Date();
       const notify =
         !invitation.invitedAt ||
-        Date.now() - invitation.invitedAt.getTime() >= 60_000;
+        now.getTime() - invitation.invitedAt.getTime() >=
+          INVITATION_RESEND_COOLDOWN_MS;
+      const member = await tx.familyMember.update({
+        where: { id: invitationId },
+        data: notify
+          ? { invitedAt: now, invitedByUserId: actorUserId, updatedAt: now }
+          : { updatedAt: now },
+        select: sentInvitationSelect,
+      });
       return { outcome: 'resent' as const, member, notify };
     });
   }

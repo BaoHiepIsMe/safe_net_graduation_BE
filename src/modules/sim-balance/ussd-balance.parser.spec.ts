@@ -42,6 +42,16 @@ describe('redactUssdText', () => {
     ['TK 090.000 31-12-2026', 'TK 090.000 31-12-2026'],
     ['TK 100 000 000 d', 'TK 100 000 000 d'],
     ['TK 0912345678', 'TK [SO]'],
+    ['SDT 09.12.20 2634', 'SDT [SO]'],
+    ['TB 09/12/2026/34', 'TB [SO]'],
+    ['09/12/2026/34', '[SO]'],
+    ['Thuê bao: 09-12-2026 34 con 5.000d', 'Thuê bao: [SO] con 5.000d'],
+    ['Số điện thoại 09.12.2026.34', 'Số điện thoại [SO]'],
+    ['090.000 31-12-2026', '090.000 31-12-2026'],
+    ['Con 050.000 01/02/2027.', 'Con 050.000 01/02/2027.'],
+    ['TB 09/12/2026 20.000d', 'TB 09/12/2026 20.000d'],
+    ['HSD 09/12/2026, TKC 20.000d', 'HSD 09/12/2026, TKC 20.000d'],
+    ['SDT 090.123 4567 het han 31/12/2026', 'SDT [SO] het han 31/12/2026'],
   ])('distinguishes numbers from carrier balances in %s', (input, expected) =>
     expect(redactUssdText(input)).toBe(expected),
   );

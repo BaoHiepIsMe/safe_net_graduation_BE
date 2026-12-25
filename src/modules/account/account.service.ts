@@ -153,6 +153,12 @@ export class AccountService {
         'Hãy chuyển quyền chủ nhóm hoặc giải tán gia đình trước khi xóa tài khoản',
       );
     }
+    if (outcome === 'sos_active') {
+      throw new BusinessRuleError(
+        ErrorCode.ACCOUNT_HAS_ACTIVE_SOS,
+        'Bạn đang có SOS chưa kết thúc. Hãy kết thúc SOS trước khi xóa tài khoản',
+      );
+    }
     if (outcome === 'child') {
       throw new ForbiddenError(
         'Trẻ em không thể tự xóa tài khoản khi đang ở trong gia đình',

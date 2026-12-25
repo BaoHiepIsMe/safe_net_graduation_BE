@@ -57,6 +57,7 @@ export const currentLocationSelect = {
   batteryLevel: true,
   recordedAt: true,
   updatedAt: true,
+  device: { select: { batteryLevel: true, batteryRecordedAt: true } },
 } as const;
 
 export interface FamilyCurrentLocationRow {
@@ -229,7 +230,7 @@ export class LocationsRepository {
               )
             : [];
 
-          await tx.device.update({
+          const reported = await tx.device.update({
             where: { id: deviceId },
             data: {
               lastSeenAt: now,
@@ -244,7 +245,7 @@ export class LocationsRepository {
                 : {}),
               updatedAt: now,
             },
-            select: { id: true },
+            select: { batteryLevel: true, batteryRecordedAt: true },
           });
 
           const recipientUserIds =
@@ -271,6 +272,7 @@ export class LocationsRepository {
             history,
             geofenceTransitions,
             currentUpdated: projection.length > 0,
+            deviceBattery: reported,
             recipientUserIds,
           };
         },
@@ -439,7 +441,7 @@ export class LocationsRepository {
             : [];
 
           const newestBattery = latestAcceptable?.batteryLevel;
-          await tx.device.update({
+          const reported = await tx.device.update({
             where: { id: deviceId },
             data: {
               lastSeenAt: now,
@@ -455,7 +457,7 @@ export class LocationsRepository {
                 : {}),
               updatedAt: now,
             },
-            select: { id: true },
+            select: { batteryLevel: true, batteryRecordedAt: true },
           });
 
           const recipientUserIds =
@@ -481,6 +483,7 @@ export class LocationsRepository {
             latestHistory: latestAcceptable ?? storedRows.at(-1) ?? null,
             acceptedForGeofence,
             currentUpdated: projection.length > 0,
+            deviceBattery: reported,
             recipientUserIds,
           };
         },
@@ -702,7 +705,13 @@ export class LocationsRepository {
         c."accuracy",
         c."speed",
         c."heading",
-        c."battery_level",
+        CASE
+          WHEN d."battery_level" IS NOT NULL
+            AND (c."battery_level" IS NULL
+              OR d."battery_recorded_at" >= c."recorded_at")
+          THEN d."battery_level"
+          ELSE c."battery_level"
+        END AS battery_level,
         d."device_name",
         c."recorded_at",
         c."updated_at"

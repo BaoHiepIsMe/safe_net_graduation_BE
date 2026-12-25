@@ -73,22 +73,39 @@ export function redactUssdText(text: string): string {
   }
   return result + redactNumbers(text.slice(start));
 }
+
+const DAY = String.raw`(?:0?[1-9]|[12]\d|3[01])`;
+const MONTH = String.raw`(?:0?[1-9]|1[0-2])`;
+const YEAR = String.raw`(?:\d{4}|\d{2})`;
+const FULL_DATE = `${DAY}[./-]${MONTH}[./-]${YEAR}`;
+const PHONE = String.raw`(?:\+?84(?:[ .-]*\(0\))?|0)[ ./()-]*(?:[35789](?:[ ./()-]*\d){8}|2(?:[ ./()-]*\d){9})`;
+
+/**
+ * "TB", "SDT", "Thue bao"... announce a subscriber number, so digits after
+ * them are one even when they are grouped like a date. The number must not
+ * run into an amount ("TB 09/12/2026 20.000d").
+ */
+const LABELLED_PHONE = new RegExp(
+  String.raw`(?<![\p{L}\d])((?:tb|sđt|sdt|đt|dt|thu[eê]\s*bao|(?:s[oố]\s*)?(?:đi[eệ]n|dien)\s*tho[aạ]i|phone)\s*[:=]?\s*)` +
+    PHONE +
+    String.raw`(?!\d|[.,]\d)`,
+  'giu',
+);
+
+/** "090.000 31-12-2026": a short grouped amount right before a full date. */
+const AMOUNT_BEFORE_DATE = String.raw`(?<![\d.,+/()-])(?<!\d )0\d{2}[.,]\d{3}(?=\s+${FULL_DATE}(?![\d-]|[./]\d))`;
+
 function redactNumbers(text: string): string {
   // Consume a full domestic number before looking for dates inside it.
   // A standalone expiry beginning with 09 must not absorb the next amount.
-  const date =
-    /(?<![\d.-])(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:\d{4}|\d{2})(?![\d.-])/;
-  const phone =
-    /(?<!\d)(?:\+?84(?:[ .-]*\(0\))?|0)[ ./()-]*(?:[35789](?:[ ./()-]*\d){8}|2(?:[ ./()-]*\d){9})(?!\d)/;
   const domestic = new RegExp(
-    '(' +
-      date.source +
-      String.raw`(?!\s+\d{2}(?:\s+\d{2})?(?![\d.,/-])))|` +
-      phone.source,
+    String.raw`(${AMOUNT_BEFORE_DATE}|(?<![\d.-])${FULL_DATE}(?![\d-]|[./]\d)` +
+      String.raw`(?!\s+\d{2}(?:\s+\d{2})?(?![\d.,/-])))|(?<!\d)${PHONE}(?!\d)`,
     'g',
   );
   return text
-    .replace(domestic, (_match, expiry: string | undefined) => expiry ?? '[SO]')
+    .replace(LABELLED_PHONE, '$1[SO]')
+    .replace(domestic, (_match, kept: string | undefined) => kept ?? '[SO]')
     .replace(
       /\+\d(?:[ ./()-]*\d){8,14}(?!\d)/g,
       (candidate, offset: number, source: string) => {

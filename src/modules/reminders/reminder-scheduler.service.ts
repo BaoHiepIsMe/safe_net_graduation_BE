@@ -10,6 +10,7 @@ import {
   REMINDER_CATCH_UP_WINDOW_MS,
   REMINDER_CONFIRM_WINDOW_MS,
   REMINDER_DUE_BATCH_SIZE,
+  REMINDER_MISSED_NOTICE_RETRY_MS,
   REMINDER_SCHEDULER_INTERVAL_MS,
 } from './reminders.constants';
 import { RemindersRepository } from './reminders.repository';
@@ -103,10 +104,19 @@ export class ReminderSchedulerService
           REMINDER_DUE_BATCH_SIZE,
         );
         await this.events.emitLogsUpdated(missed, now);
-        // Committed first: the notice never undoes the missed status.
-        await this.notifyMissed(missed);
       } catch {
         this.logger.warn('Reminder missed sweep failed');
+      }
+      // Committed first: the notice never undoes the missed status. One that
+      // fails stays owed and is tried again on the next run.
+      try {
+        const owed = await this.repository.listPendingMissedNotices(
+          new Date(now.getTime() - REMINDER_MISSED_NOTICE_RETRY_MS),
+          REMINDER_DUE_BATCH_SIZE,
+        );
+        await this.notifyMissed(owed);
+      } catch {
+        this.logger.warn('Missed reminder notice sweep failed');
       }
     } catch {
       this.logger.warn('Reminder due sweep failed');
@@ -132,7 +142,10 @@ export class ReminderSchedulerService
         const recipients = [...new Set(managers)].filter(
           (id) => id && id !== log.member.userId,
         );
-        if (recipients.length === 0) continue;
+        if (recipients.length === 0) {
+          await this.repository.markNotificationProcessed(log.id);
+          continue;
+        }
         const memberName =
           log.member.displayName?.trim() ||
           log.member.profile?.fullName?.trim();
@@ -169,8 +182,11 @@ export class ReminderSchedulerService
               reminderLogId: log.id,
               memberId: log.memberId,
             },
+            // A retry skips whoever was told before it failed.
+            onceBy: 'reminderLogId',
           });
         }
+        await this.repository.markNotificationProcessed(log.id);
       } catch {
         this.logger.warn('Missed reminder notification failed');
       }

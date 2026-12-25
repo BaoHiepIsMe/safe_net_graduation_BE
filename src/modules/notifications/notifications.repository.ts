@@ -1541,15 +1541,38 @@ export class NotificationsRepository {
     english?: { title: string; message: string };
     metadata?: Record<string, unknown>;
     metadataByRecipient?: Record<string, Record<string, unknown>>;
+    /**
+     * Name of a [metadata] id: whoever already has a [type] notification
+     * with the same id gets no second one, so a failed send can be retried.
+     */
+    onceBy?: string;
   }) {
     const uniqueRecipientIds = [...new Set(input.recipientUserIds)].filter(
       Boolean,
     );
     if (uniqueRecipientIds.length === 0) return [];
+    const onceId = input.onceBy
+      ? (input.metadata?.[input.onceBy] as string | undefined)
+      : undefined;
 
     return this.prisma.$transaction(async (tx) => {
+      const told = new Set<string>();
+      if (input.onceBy && onceId) {
+        await tx.$queryRaw(
+          Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`notification:${input.type}:${onceId}`}, 0))`,
+        );
+        const existing = await tx.notification.findMany({
+          where: {
+            recipient_user_id: { in: uniqueRecipientIds },
+            notification_type: input.type,
+            metadata: { path: [input.onceBy], equals: onceId },
+          },
+          select: { recipient_user_id: true },
+        });
+        for (const row of existing) told.add(row.recipient_user_id);
+      }
       const profiles = await tx.profile.findMany({
-        where: { id: { in: uniqueRecipientIds } },
+        where: { id: { in: uniqueRecipientIds.filter((id) => !told.has(id)) } },
         select: {
           id: true,
           UserSetting: notificationSettings,

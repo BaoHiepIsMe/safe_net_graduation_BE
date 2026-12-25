@@ -93,6 +93,9 @@ export function permissionNotOff(permission: ManagerPermission) {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** A resent invitation notifies again only this long after the last send. */
+export const INVITATION_RESEND_COOLDOWN_MS = 60_000;
+
 /** Invitations and join requests expire INVITATION_TTL_DAYS after the last send (`invitedAt`). */
 export function invitationExpiresAt(invitedAt: Date): Date {
   return new Date(invitedAt.getTime() + INVITATION_TTL_DAYS * DAY_MS);
