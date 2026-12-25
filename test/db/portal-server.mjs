@@ -54,17 +54,26 @@ for (const [email, name, role] of staff) {
 }
 
 // App users: three to act as in the browser tests, and a past to draw.
+const people = {};
 for (const [name, born] of [
   ['mai', '1990-01-15'],
   ['nam', '1985-06-02'],
   ['ha', '1992-11-20'],
 ]) {
-  await auth.createUser({
+  people[name] = await auth.createUser({
     email: `${name}@test.invalid`,
     password: PASSWORD,
     user_metadata: { full_name: `Riêng Tư ${name}`, date_of_birth: born },
   });
 }
+// Mai and Nam have met; Ha is a stranger to both.
+await db.query(`
+  WITH family AS (
+    INSERT INTO families (family_name, owner_user_id)
+    VALUES ('Nhà Riêng Tư', '${people.mai}') RETURNING id)
+  INSERT INTO family_members (family_id, user_id, family_label, status, can_manage_care)
+  SELECT family.id, person::uuid, 'other', 'accepted', true
+  FROM family, unnest(ARRAY['${people.mai}', '${people.nam}']) person`);
 const past = [5, 4, 5, 3, 5, 4, 2, 5, 4, 1, 5, 4, 3, 5, 5, 4, 2, 5, 4, 5];
 for (const [index, stars] of past.entries()) {
   const id = await auth.createUser({
