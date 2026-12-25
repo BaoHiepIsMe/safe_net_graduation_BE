@@ -259,3 +259,28 @@ export type LocationShareViewer = Prisma.LocationShareViewerModel
  * 
  */
 export type PhoneTimeRequest = Prisma.PhoneTimeRequestModel
+/**
+ * Model AdminStaff
+ * Someone who works in the admin portal; never an app user.
+ */
+export type AdminStaff = Prisma.AdminStaffModel
+/**
+ * Model AdminInvite
+ * 
+ */
+export type AdminInvite = Prisma.AdminInviteModel
+/**
+ * Model AdminSession
+ * A browser signed in to the admin portal.
+ */
+export type AdminSession = Prisma.AdminSessionModel
+/**
+ * Model AdminLoginThrottle
+ * 
+ */
+export type AdminLoginThrottle = Prisma.AdminLoginThrottleModel
+/**
+ * Model AdminAuditLog
+ * Append-only; the database fills in the id, the time and the hashes.
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel

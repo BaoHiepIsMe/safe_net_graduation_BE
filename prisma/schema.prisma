@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["public"]
+  schemas  = ["public", "admin"]
 }
 
 model BiometricSetting {
@@ -429,22 +429,22 @@ model FamilyMemberCareScope {
 }
 
 model GeofenceEvent {
-  notificationAttempts Int @default(0) @map("notification_attempts")
-  notificationDueAt DateTime?    @map("notification_due_at") @db.Timestamptz(6)
-  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  family_id         String       @db.Uuid
-  geofence_id       String       @db.Uuid
-  member_id         String       @db.Uuid
-  location_id       String?      @db.Uuid
-  event_type        String       @db.VarChar(20)
-  latitude          Decimal?     @db.Decimal(10, 7)
-  longitude         Decimal?     @db.Decimal(10, 7)
-  detected_at       DateTime     @default(now()) @db.Timestamptz(6)
-  created_at        DateTime     @default(now()) @db.Timestamptz(6)
-  Family            Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Geofence          Geofence     @relation(fields: [geofence_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  FamilyMember      FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Location          Location?    @relation(fields: [location_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  notificationAttempts Int          @default(0) @map("notification_attempts")
+  notificationDueAt    DateTime?    @map("notification_due_at") @db.Timestamptz(6)
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id            String       @db.Uuid
+  geofence_id          String       @db.Uuid
+  member_id            String       @db.Uuid
+  location_id          String?      @db.Uuid
+  event_type           String       @db.VarChar(20)
+  latitude             Decimal?     @db.Decimal(10, 7)
+  longitude            Decimal?     @db.Decimal(10, 7)
+  detected_at          DateTime     @default(now()) @db.Timestamptz(6)
+  created_at           DateTime     @default(now()) @db.Timestamptz(6)
+  Family               Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Geofence             Geofence     @relation(fields: [geofence_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  FamilyMember         FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Location             Location?    @relation(fields: [location_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([geofence_id, member_id, location_id])
   @@index([family_id, detected_at(sort: Desc)], map: "idx_geofence_events_family_time")
@@ -558,36 +558,36 @@ model Location {
 }
 
 model Message {
-  notificationAttempts Int @default(0) @map("notification_attempts")
-  notificationDueAt DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
-  id                 String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversationId     String                    @map("conversation_id") @db.Uuid
-  senderUserId       String                    @map("sender_id") @db.Uuid
-  clientMessageId    String                    @map("client_message_id") @db.Uuid
-  requestFingerprint String                    @map("request_fingerprint") @db.VarChar(64)
-  type               String                    @default("text") @map("message_type") @db.VarChar(20)
-  content            String
-  mediaUrl           String?                   @map("media_url")
-  mediaDurationMs    Int?                      @map("media_duration_ms")
-  callLogId          String?                   @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
-  replyToMessageId   String?                   @map("reply_to_message_id") @db.Uuid
-  deletedAt          DateTime?                 @map("deleted_at") @db.Timestamptz(6)
-  editedAt           DateTime?                 @map("edited_at") @db.Timestamptz(6)
-  isForwarded        Boolean                   @default(false) @map("is_forwarded")
-  locationExpiresAt  DateTime?                 @map("location_expires_at") @db.Timestamptz(6)
-  locationStoppedAt  DateTime?                 @map("location_stopped_at") @db.Timestamptz(6)
-  createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  legacyReadAt       DateTime?                 @map("read_at") @db.Timestamptz(6)
-  conversation       Conversation              @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  sender             Profile                   @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  callLog            CallLog?                  @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  replyTo            Message?                  @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  replies            Message[]                 @relation("message_replies")
-  reactions          MessageReaction[]
-  readCursors        ConversationMember[]      @relation("conversation_member_read_cursor")
-  deliveredCursors   ConversationMember[]      @relation("conversation_member_delivered_cursor")
-  pin                ConversationMessagePin?
-  privateHides       ConversationMessageHide[]
+  notificationAttempts Int                       @default(0) @map("notification_attempts")
+  notificationDueAt    DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
+  id                   String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId       String                    @map("conversation_id") @db.Uuid
+  senderUserId         String                    @map("sender_id") @db.Uuid
+  clientMessageId      String                    @map("client_message_id") @db.Uuid
+  requestFingerprint   String                    @map("request_fingerprint") @db.VarChar(64)
+  type                 String                    @default("text") @map("message_type") @db.VarChar(20)
+  content              String
+  mediaUrl             String?                   @map("media_url")
+  mediaDurationMs      Int?                      @map("media_duration_ms")
+  callLogId            String?                   @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
+  replyToMessageId     String?                   @map("reply_to_message_id") @db.Uuid
+  deletedAt            DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  editedAt             DateTime?                 @map("edited_at") @db.Timestamptz(6)
+  isForwarded          Boolean                   @default(false) @map("is_forwarded")
+  locationExpiresAt    DateTime?                 @map("location_expires_at") @db.Timestamptz(6)
+  locationStoppedAt    DateTime?                 @map("location_stopped_at") @db.Timestamptz(6)
+  createdAt            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  legacyReadAt         DateTime?                 @map("read_at") @db.Timestamptz(6)
+  conversation         Conversation              @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sender               Profile                   @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callLog              CallLog?                  @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  replyTo              Message?                  @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  replies              Message[]                 @relation("message_replies")
+  reactions            MessageReaction[]
+  readCursors          ConversationMember[]      @relation("conversation_member_read_cursor")
+  deliveredCursors     ConversationMember[]      @relation("conversation_member_delivered_cursor")
+  pin                  ConversationMessagePin?
+  privateHides         ConversationMessageHide[]
 
   @@unique([conversationId, senderUserId, clientMessageId], map: "messages_conversation_sender_client_key")
   @@unique([id, conversationId], map: "messages_id_conversation_key")
@@ -973,7 +973,7 @@ model ReminderTarget {
 
 model Reminder {
   /// Manual cancellation cutoff. Natural exhaustion keeps the last due log actionable.
-  cancelledThrough DateTime? @map("cancelled_through") @db.Timestamptz(6)
+  cancelledThrough   DateTime?        @map("cancelled_through") @db.Timestamptz(6)
   clientRequestId    String?          @map("client_request_id") @db.Uuid
   requestFingerprint String?          @map("request_fingerprint") @db.VarChar(64)
   id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1263,4 +1263,96 @@ model PhoneTimeRequest {
   @@index([memberId, day, status], map: "idx_phone_time_member_day")
   @@map("phone_time_requests")
   @@schema("public")
+}
+
+/// Someone who works in the admin portal; never an app user.
+model AdminStaff {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String         @unique(map: "staff_code_key") @default(dbgenerated("admin.random_code('NV'::text, 8)")) @db.VarChar(20)
+  authSubject String?        @unique(map: "staff_auth_subject_key") @map("auth_subject") @db.Uuid
+  email       String         @db.VarChar(150)
+  displayName String         @map("display_name") @db.VarChar(80)
+  /// super_admin | support | security | auditor
+  role        String         @db.VarChar(20)
+  /// invited | active | disabled
+  status      String         @default("invited") @db.VarChar(20)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  activatedAt DateTime?      @map("activated_at") @db.Timestamptz(6)
+  disabledAt  DateTime?      @map("disabled_at") @db.Timestamptz(6)
+  invites     AdminInvite[]
+  sessions    AdminSession[]
+
+  @@map("staff")
+  @@schema("admin")
+}
+
+model AdminInvite {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  staffId   String     @map("staff_id") @db.Uuid
+  tokenHash String     @unique(map: "staff_invites_token_hash_key") @map("token_hash") @db.VarChar(64)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime   @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?  @map("used_at") @db.Timestamptz(6)
+  staff     AdminStaff @relation(fields: [staffId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([staffId], map: "idx_staff_invites_staff")
+  @@map("staff_invites")
+  @@schema("admin")
+}
+
+/// A browser signed in to the admin portal.
+model AdminSession {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash     String     @unique(map: "sessions_token_hash_key") @map("token_hash") @db.VarChar(64)
+  staffId       String     @map("staff_id") @db.Uuid
+  /// mfa | active
+  stage         String     @db.VarChar(10)
+  authSessionId String     @map("auth_session_id") @db.Uuid
+  sealedTokens  String     @map("sealed_tokens")
+  mfaFailures   Int        @default(0) @map("mfa_failures") @db.SmallInt
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt    DateTime   @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt     DateTime   @map("expires_at") @db.Timestamptz(6)
+  stepUpAt      DateTime?  @map("step_up_at") @db.Timestamptz(6)
+  endedAt       DateTime?  @map("ended_at") @db.Timestamptz(6)
+  endReason     String?    @map("end_reason") @db.VarChar(20)
+  staff         AdminStaff @relation(fields: [staffId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([createdAt], map: "idx_admin_sessions_created")
+  @@map("sessions")
+  @@schema("admin")
+}
+
+model AdminLoginThrottle {
+  keyHash      String   @id @map("key_hash") @db.VarChar(64)
+  failures     Int      @db.SmallInt
+  windowEndsAt DateTime @map("window_ends_at") @db.Timestamptz(6)
+
+  @@map("login_throttles")
+  @@schema("admin")
+}
+
+/// Append-only; the database fills in the id, the time and the hashes.
+model AdminAuditLog {
+  id            BigInt   @id @default(0)
+  at            DateTime @default(now()) @db.Timestamptz(6)
+  staffId       String?  @map("staff_id") @db.Uuid
+  staffCode     String?  @map("staff_code") @db.VarChar(20)
+  staffRole     String?  @map("staff_role") @db.VarChar(20)
+  action        String   @db.VarChar(60)
+  objectType    String?  @map("object_type") @db.VarChar(40)
+  objectRef     String?  @map("object_ref") @db.VarChar(60)
+  caseRef       String?  @map("case_ref") @db.VarChar(60)
+  reasonCode    String?  @map("reason_code") @db.VarChar(40)
+  /// ok | denied | failed
+  result        String   @db.VarChar(10)
+  approverCode  String?  @map("approver_code") @db.VarChar(20)
+  correlationId String?  @map("correlation_id") @db.VarChar(128)
+  previousHash  String   @default("") @map("previous_hash") @db.VarChar(64)
+  hash          String   @default("") @db.VarChar(64)
+
+  @@index([at(sort: Desc), id(sort: Desc)], map: "idx_audit_logs_at")
+  @@index([staffId, id(sort: Desc)], map: "idx_audit_logs_staff")
+  @@map("audit_logs")
+  @@schema("admin")
 }

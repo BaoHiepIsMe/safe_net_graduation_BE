@@ -97,7 +97,12 @@ export const ModelName = {
   SimBalanceCheck: 'SimBalanceCheck',
   UserSetting: 'UserSetting',
   LocationShareViewer: 'LocationShareViewer',
-  PhoneTimeRequest: 'PhoneTimeRequest'
+  PhoneTimeRequest: 'PhoneTimeRequest',
+  AdminStaff: 'AdminStaff',
+  AdminInvite: 'AdminInvite',
+  AdminSession: 'AdminSession',
+  AdminLoginThrottle: 'AdminLoginThrottle',
+  AdminAuditLog: 'AdminAuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -970,6 +975,83 @@ export const PhoneTimeRequestScalarFieldEnum = {
 } as const
 
 export type PhoneTimeRequestScalarFieldEnum = (typeof PhoneTimeRequestScalarFieldEnum)[keyof typeof PhoneTimeRequestScalarFieldEnum]
+
+
+export const AdminStaffScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  authSubject: 'authSubject',
+  email: 'email',
+  displayName: 'displayName',
+  role: 'role',
+  status: 'status',
+  createdAt: 'createdAt',
+  activatedAt: 'activatedAt',
+  disabledAt: 'disabledAt'
+} as const
+
+export type AdminStaffScalarFieldEnum = (typeof AdminStaffScalarFieldEnum)[keyof typeof AdminStaffScalarFieldEnum]
+
+
+export const AdminInviteScalarFieldEnum = {
+  id: 'id',
+  staffId: 'staffId',
+  tokenHash: 'tokenHash',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt'
+} as const
+
+export type AdminInviteScalarFieldEnum = (typeof AdminInviteScalarFieldEnum)[keyof typeof AdminInviteScalarFieldEnum]
+
+
+export const AdminSessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  staffId: 'staffId',
+  stage: 'stage',
+  authSessionId: 'authSessionId',
+  sealedTokens: 'sealedTokens',
+  mfaFailures: 'mfaFailures',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  expiresAt: 'expiresAt',
+  stepUpAt: 'stepUpAt',
+  endedAt: 'endedAt',
+  endReason: 'endReason'
+} as const
+
+export type AdminSessionScalarFieldEnum = (typeof AdminSessionScalarFieldEnum)[keyof typeof AdminSessionScalarFieldEnum]
+
+
+export const AdminLoginThrottleScalarFieldEnum = {
+  keyHash: 'keyHash',
+  failures: 'failures',
+  windowEndsAt: 'windowEndsAt'
+} as const
+
+export type AdminLoginThrottleScalarFieldEnum = (typeof AdminLoginThrottleScalarFieldEnum)[keyof typeof AdminLoginThrottleScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  at: 'at',
+  staffId: 'staffId',
+  staffCode: 'staffCode',
+  staffRole: 'staffRole',
+  action: 'action',
+  objectType: 'objectType',
+  objectRef: 'objectRef',
+  caseRef: 'caseRef',
+  reasonCode: 'reasonCode',
+  result: 'result',
+  approverCode: 'approverCode',
+  correlationId: 'correlationId',
+  previousHash: 'previousHash',
+  hash: 'hash'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -36,6 +36,7 @@ import { ChatModule } from './modules/chat/chat.module';
 import { CallsModule } from './modules/calls/calls.module';
 import { DailyStatusModule } from './modules/daily-status/daily-status.module';
 import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
     CallsModule,
     DailyStatusModule,
     SimBalanceModule,
+    AdminModule,
   ],
   providers: [
     {

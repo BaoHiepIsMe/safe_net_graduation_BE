@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { SupabaseService } from '../../infrastructure/supabase/supabase.service';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { ALLOW_RECOVERY_SESSION_KEY } from '../decorators/allow-recovery-session.decorator';
+import { ADMIN_ROUTE_KEY } from '../constants/route-metadata';
 import { SessionReplacedError, UnauthorizedError } from '../errors/app.error';
 import { ErrorCode } from '../constants/error-codes';
 
@@ -20,6 +21,16 @@ export class SupabaseAuthGuard implements CanActivate {
     ]);
 
     if (isPublic) {
+      return true;
+    }
+    // Staff routes have their own sessions: AdminGuard, which runs next,
+    // decides those and refuses an admin route without a rule.
+    if (
+      this.reflector.getAllAndOverride<unknown>(ADMIN_ROUTE_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
       return true;
     }
 
