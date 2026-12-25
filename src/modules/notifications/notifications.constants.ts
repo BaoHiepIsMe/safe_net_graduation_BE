@@ -92,6 +92,7 @@ export const NOTIFICATION_TYPES = [
   'phone_time_decided',
   'device_changed',
   'support_reply',
+  'account_notice',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

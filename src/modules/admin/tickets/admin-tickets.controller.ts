@@ -35,6 +35,11 @@ import {
   updateTicketBody,
   type UpdateTicketDto,
 } from './admin-tickets.schemas';
+import {
+  escalateBody,
+  type EscalateDto,
+} from '../security/admin-security.schemas';
+import { AdminSecurityService } from '../security/admin-security.service';
 import { AdminTicketsService } from './admin-tickets.service';
 
 const ticketRef = zod(refSchema('HT'));
@@ -42,7 +47,10 @@ const ticketRef = zod(refSchema('HT'));
 @ApiTags('Admin: tickets')
 @Controller('admin/tickets')
 export class AdminTicketsController {
-  constructor(private readonly tickets: AdminTicketsService) {}
+  constructor(
+    private readonly tickets: AdminTicketsService,
+    private readonly security: AdminSecurityService,
+  ) {}
 
   @AdminRoute('tickets.read_assigned')
   @Get()
@@ -109,6 +117,20 @@ export class AdminTicketsController {
     @Body(zod(noteBody)) dto: z.infer<typeof noteBody>,
   ) {
     return this.tickets.addNote(actor, ref, dto.body);
+  }
+
+  @AdminRoute('tickets.escalate')
+  @Post(':ref/escalate')
+  @ApiOperation({
+    summary: 'Chuyển bộ phận bảo mật kèm tóm tắt; hội thoại không đi cùng',
+  })
+  @ApiZodBody(escalateBody)
+  escalate(
+    @Actor() actor: AdminActor,
+    @Param('ref', ticketRef) ref: string,
+    @Body(zod(escalateBody)) dto: EscalateDto,
+  ) {
+    return this.security.escalate(actor, ref, dto);
   }
 
   @AdminRoute('tickets.reply')

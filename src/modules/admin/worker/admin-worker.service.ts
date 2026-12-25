@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { MailService } from '../../../infrastructure/mail/mail.service';
 import { RESOLVED_CLOSES_AFTER_DAYS } from '../../support-tickets/support-tickets.constants';
 import { SupportTicketsService } from '../../support-tickets/support-tickets.service';
+import { RestrictionNoticesService } from '../security/restriction-notices.service';
 import { AdminDb } from '../core/admin-db.service';
 import { guidanceMail, ratingMail } from './admin-mail';
 import {
@@ -41,6 +42,7 @@ export class AdminWorkerService
     private readonly mail: MailService,
     private readonly tickets: SupportTicketsService,
     private readonly config: ConfigService,
+    private readonly restrictionNotices: RestrictionNoticesService,
   ) {}
 
   onApplicationBootstrap() {
@@ -58,7 +60,9 @@ export class AdminWorkerService
     const steps: [string, () => Promise<unknown>][] = [
       ['assignment', () => this.assignWaiting()],
       ['reply notices', () => this.tickets.notifyReplies(now)],
+      ['restriction notices', () => this.restrictionNotices.send(now)],
       ['mail', () => this.sendMail(now)],
+      ['old proposals', () => this.expireProposals(now)],
       ['closing', () => this.closeResolved(now)],
       ['clean-up', () => this.cleanUp(now)],
     ];
@@ -77,7 +81,8 @@ export class AdminWorkerService
   }
 
   private assignWaiting() {
-    return this.db.system.$queryRaw`SELECT admin.assign_waiting_support_work()`;
+    return this.db.system.$queryRaw`
+      SELECT admin.assign_waiting_support_work(), admin.assign_waiting_incidents()`;
   }
 
   async sendMail(now: Date) {
@@ -183,6 +188,14 @@ export class AdminWorkerService
       : null;
   }
 
+  /** Only a label: nobody can decide on one past its time anyway. */
+  private expireProposals(now: Date) {
+    return this.db.system.adminApproval.updateMany({
+      where: { status: 'pending', expiresAt: { lte: now } },
+      data: { status: 'expired', settledAt: now },
+    });
+  }
+
   private closeResolved(now: Date) {
     const before = new Date(
       now.getTime() - RESOLVED_CLOSES_AFTER_DAYS * DAY_MS,
@@ -225,6 +238,25 @@ export class AdminWorkerService
       tickets: (
         await system.supportTicket.deleteMany({
           where: { closedAt: { lt: before(RETENTION_DAYS.closedTickets) } },
+        })
+      ).count,
+      incidents: (
+        await system.adminIncident.deleteMany({
+          where: { closedAt: { lt: before(RETENTION_DAYS.closedIncidents) } },
+        })
+      ).count,
+      restrictions: (
+        await system.adminRestriction.deleteMany({
+          where: { endsAt: { lt: before(RETENTION_DAYS.restrictions) } },
+        })
+      ).count,
+      proposals: await system.$executeRaw`
+        DELETE FROM admin.approvals a
+        WHERE a.settled_at < ${before(RETENTION_DAYS.proposals)}
+          AND NOT EXISTS (SELECT 1 FROM admin.restrictions r WHERE r.approval_ref = a.ref)`,
+      counters: (
+        await system.adminServiceCounter.deleteMany({
+          where: { slot: { lt: before(RETENTION_DAYS.counters) } },
         })
       ).count,
       audit: (

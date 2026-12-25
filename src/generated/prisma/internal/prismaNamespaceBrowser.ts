@@ -110,7 +110,14 @@ export const ModelName = {
   SupportTicketMessage: 'SupportTicketMessage',
   AdminTicketNote: 'AdminTicketNote',
   AdminTicketEvent: 'AdminTicketEvent',
-  AdminMail: 'AdminMail'
+  AdminMail: 'AdminMail',
+  AdminServiceCounter: 'AdminServiceCounter',
+  AdminIncident: 'AdminIncident',
+  AdminIncidentNote: 'AdminIncidentNote',
+  AdminIncidentEvent: 'AdminIncidentEvent',
+  AdminApproval: 'AdminApproval',
+  AdminApprovalDecision: 'AdminApprovalDecision',
+  AdminRestriction: 'AdminRestriction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1164,6 +1171,112 @@ export const AdminMailScalarFieldEnum = {
 } as const
 
 export type AdminMailScalarFieldEnum = (typeof AdminMailScalarFieldEnum)[keyof typeof AdminMailScalarFieldEnum]
+
+
+export const AdminServiceCounterScalarFieldEnum = {
+  metric: 'metric',
+  slot: 'slot',
+  requests: 'requests',
+  failures: 'failures',
+  durationMs: 'durationMs',
+  slowestMs: 'slowestMs'
+} as const
+
+export type AdminServiceCounterScalarFieldEnum = (typeof AdminServiceCounterScalarFieldEnum)[keyof typeof AdminServiceCounterScalarFieldEnum]
+
+
+export const AdminIncidentScalarFieldEnum = {
+  id: 'id',
+  ref: 'ref',
+  kind: 'kind',
+  source: 'source',
+  ticketRef: 'ticketRef',
+  userId: 'userId',
+  accountRef: 'accountRef',
+  summary: 'summary',
+  status: 'status',
+  assigneeId: 'assigneeId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  closedAt: 'closedAt'
+} as const
+
+export type AdminIncidentScalarFieldEnum = (typeof AdminIncidentScalarFieldEnum)[keyof typeof AdminIncidentScalarFieldEnum]
+
+
+export const AdminIncidentNoteScalarFieldEnum = {
+  id: 'id',
+  incidentId: 'incidentId',
+  staffCode: 'staffCode',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminIncidentNoteScalarFieldEnum = (typeof AdminIncidentNoteScalarFieldEnum)[keyof typeof AdminIncidentNoteScalarFieldEnum]
+
+
+export const AdminIncidentEventScalarFieldEnum = {
+  id: 'id',
+  incidentId: 'incidentId',
+  kind: 'kind',
+  detail: 'detail',
+  staffCode: 'staffCode',
+  at: 'at'
+} as const
+
+export type AdminIncidentEventScalarFieldEnum = (typeof AdminIncidentEventScalarFieldEnum)[keyof typeof AdminIncidentEventScalarFieldEnum]
+
+
+export const AdminApprovalScalarFieldEnum = {
+  id: 'id',
+  ref: 'ref',
+  kind: 'kind',
+  subjectRef: 'subjectRef',
+  userId: 'userId',
+  caseRef: 'caseRef',
+  payload: 'payload',
+  payloadHash: 'payloadHash',
+  required: 'required',
+  status: 'status',
+  requesterId: 'requesterId',
+  clientRequestId: 'clientRequestId',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  settledAt: 'settledAt'
+} as const
+
+export type AdminApprovalScalarFieldEnum = (typeof AdminApprovalScalarFieldEnum)[keyof typeof AdminApprovalScalarFieldEnum]
+
+
+export const AdminApprovalDecisionScalarFieldEnum = {
+  approvalId: 'approvalId',
+  approverId: 'approverId',
+  decision: 'decision',
+  reasonCode: 'reasonCode',
+  at: 'at'
+} as const
+
+export type AdminApprovalDecisionScalarFieldEnum = (typeof AdminApprovalDecisionScalarFieldEnum)[keyof typeof AdminApprovalDecisionScalarFieldEnum]
+
+
+export const AdminRestrictionScalarFieldEnum = {
+  ref: 'ref',
+  userId: 'userId',
+  accountRef: 'accountRef',
+  incidentRef: 'incidentRef',
+  approvalRef: 'approvalRef',
+  level: 'level',
+  features: 'features',
+  reasonCode: 'reasonCode',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  liftedAt: 'liftedAt',
+  liftReason: 'liftReason',
+  notifiedAt: 'notifiedAt',
+  liftNotifiedAt: 'liftNotifiedAt'
+} as const
+
+export type AdminRestrictionScalarFieldEnum = (typeof AdminRestrictionScalarFieldEnum)[keyof typeof AdminRestrictionScalarFieldEnum]
 
 
 export const SortOrder = {

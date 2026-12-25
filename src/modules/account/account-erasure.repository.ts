@@ -209,6 +209,24 @@ export class AccountErasureRepository {
         // notes, queued mail and the code staff knew the account by.
         await tx.appRating.deleteMany({ where: { userId } });
         await tx.adminMail.deleteMany({ where: { userId } });
+        // Cases about this account, and those it reported that name nobody else.
+        const tickets = await tx.supportTicket.findMany({
+          where: { userId },
+          select: { ref: true },
+        });
+        await tx.adminIncident.deleteMany({
+          where: {
+            OR: [
+              { userId },
+              {
+                userId: null,
+                ticketRef: { in: tickets.map((ticket) => ticket.ref) },
+              },
+            ],
+          },
+        });
+        await tx.adminRestriction.deleteMany({ where: { userId } });
+        await tx.adminApproval.deleteMany({ where: { userId } });
         await tx.supportTicket.deleteMany({ where: { userId } });
         await tx.adminAccountRef.deleteMany({ where: { userId } });
         // Location history cascades from the devices that recorded it.

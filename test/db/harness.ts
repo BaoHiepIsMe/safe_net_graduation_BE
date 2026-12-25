@@ -83,7 +83,6 @@ export class TestApi {
       ADMIN_WEB_ORIGINS: ORIGIN,
       ADMIN_DATA_KEY: randomBytes(32).toString('base64'),
       ADMIN_STATS_MIN_GROUP: '1',
-      ADMIN_ACCOUNT_LOCK_ENABLED: 'false',
       RATING_MIN_AGE: '18',
       ...env,
     });

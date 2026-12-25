@@ -11,6 +11,7 @@ describe('GlobalExceptionFilter', () => {
   beforeEach(() => {
     filter = new GlobalExceptionFilter();
     mockResponse = {
+      locals: {},
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
     };

@@ -11,8 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { ErrorCode } from '../../../common/constants/error-codes';
-import { AppError, NotFoundError } from '../../../common/errors/app.error';
+import { NotFoundError } from '../../../common/errors/app.error';
 import { normalizedPhoneNumberSchema } from '../../../common/schemas/profile.schema';
 import {
   ApiZodBody,
@@ -24,6 +23,7 @@ import {
 } from '../../../common/swagger/zod-body';
 import { Prisma } from '../../../generated/prisma/client';
 import { AdminDb, type AdminTx } from '../core/admin-db.service';
+import { requireQuota } from '../core/admin-quota';
 import {
   Actor,
   type AdminActor,
@@ -124,7 +124,7 @@ export class AdminAccountsService {
       actor,
       { action, reasonCode, caseRef: 'caseRef' in dto ? dto.caseRef : null },
       async (tx) => {
-        await this.requireQuota(tx, actor, action, SEARCHES_AN_HOUR, '1 hour');
+        await requireQuota(tx, actor, action, SEARCHES_AN_HOUR, '1 hour');
         let ref: string | null = dto.value;
         if (dto.by !== 'ref') {
           const [match] = await tx.$queryRaw<{ ref: string | null }[]>`
@@ -142,13 +142,19 @@ export class AdminAccountsService {
       { action: 'accounts.read', objectType: 'account', objectRef: ref },
       async (tx) => {
         const account = await this.find(tx, ref);
+        // Each of the two holds only what is assigned to the caller.
+        const latest = { orderBy: { createdAt: 'desc' }, take: 20 } as const;
         const cases = await tx.supportTicket.findMany({
           where: { accountRef: ref },
           select: { ref: true, category: true, status: true, createdAt: true },
-          orderBy: { createdAt: 'desc' },
-          take: 20,
+          ...latest,
         });
-        return { ...account, cases };
+        const incidents = await tx.adminIncident.findMany({
+          where: { accountRef: ref },
+          select: { ref: true, kind: true, status: true, createdAt: true },
+          ...latest,
+        });
+        return { ...account, cases, incidents };
       },
     );
   }
@@ -170,7 +176,7 @@ export class AdminAccountsService {
         reasonCode: dto.guidance,
       },
       async (tx) => {
-        await this.requireQuota(tx, actor, action, GUIDES_A_DAY, '1 day');
+        await requireQuota(tx, actor, action, GUIDES_A_DAY, '1 day');
         const ticket = await tx.supportTicket.findFirst({
           where: { ref: dto.caseRef, accountRef: ref },
           select: { ref: true },
@@ -217,26 +223,6 @@ export class AdminAccountsService {
     const [account] = await tx.$queryRaw<VisibleAccount[]>`
       SELECT ${columns} FROM admin.visible_accounts WHERE ref = ${ref}`;
     return account ?? this.missing();
-  }
-
-  private async requireQuota(
-    tx: AdminTx,
-    actor: AdminActor,
-    action: string,
-    limit: number,
-    period: string,
-  ) {
-    const [{ used }] = await tx.$queryRaw<{ used: number }[]>`
-      SELECT count(*)::int AS used FROM admin.audit_logs
-      WHERE staff_id = ${actor.staffId}::uuid AND action = ${action}
-        AND at > now() - ${period}::interval`;
-    if (used >= limit) {
-      throw new AppError(
-        ErrorCode.RATE_LIMIT_EXCEEDED,
-        'Bạn đã dùng hết hạn mức cho thao tác này. Hãy thử lại sau',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
   }
 
   private missing(): never {

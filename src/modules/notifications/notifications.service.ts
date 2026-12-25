@@ -548,7 +548,8 @@ export class NotificationsService {
     return this.firebase.sendPushNotification({
       token,
       title: notification.title,
-      body: notification.message,
+      // A lock screen must not say why an account was restricted.
+      body: type === 'account_notice' ? 'SafeNet' : notification.message,
       data: {
         notificationId: notification.id,
         ...(notification.recipient_user_id

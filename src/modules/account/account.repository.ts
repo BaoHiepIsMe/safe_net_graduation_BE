@@ -127,6 +127,7 @@ export class AccountRepository {
       zoneEvents,
       dailyReports,
       supportTickets,
+      restrictions,
     ] = await Promise.all([
       this.prisma.profile.findUniqueOrThrow({
         where: { id: userId },
@@ -261,6 +262,20 @@ export class AccountRepository {
         orderBy: { createdAt: 'desc' },
         take,
       }),
+      this.prisma.adminRestriction.findMany({
+        where: { userId },
+        select: {
+          ref: true,
+          level: true,
+          features: true,
+          reasonCode: true,
+          startsAt: true,
+          endsAt: true,
+          liftedAt: true,
+        },
+        orderBy: { startsAt: 'desc' },
+        take,
+      }),
     ]);
     return {
       profile,
@@ -276,6 +291,7 @@ export class AccountRepository {
       zoneEvents,
       dailyReports,
       supportTickets,
+      restrictions,
     };
   }
 }

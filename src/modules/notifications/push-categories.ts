@@ -30,6 +30,8 @@ const ALWAYS_PUSHED = new Set([
   'device_changed',
   // An answer the user asked for, not system news.
   'support_reply',
+  // What was decided about the account, and how to object.
+  'account_notice',
 ]);
 
 /** The switch that mutes a push of [type], or null when none can. */

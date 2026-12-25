@@ -94,7 +94,6 @@ export default () => ({
     sessionMaxHours: parseInt(process.env.ADMIN_SESSION_MAX_HOURS || '8', 10),
     stepUpMinutes: parseInt(process.env.ADMIN_STEP_UP_MINUTES || '5', 10),
     statsMinGroup: parseInt(process.env.ADMIN_STATS_MIN_GROUP || '1', 10),
-    accountLockEnabled: process.env.ADMIN_ACCOUNT_LOCK_ENABLED === 'true',
   },
   support: {
     email: process.env.SUPPORT_EMAIL || process.env.SMTP_USER || '',

@@ -38,6 +38,7 @@ import { DailyStatusModule } from './modules/daily-status/daily-status.module';
 import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
 import { AppRatingsModule } from './modules/app-ratings/app-ratings.module';
 import { SupportTicketsModule } from './modules/support-tickets/support-tickets.module';
+import { MetricsModule } from './modules/metrics/metrics.module';
 import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
@@ -82,6 +83,7 @@ import { AdminModule } from './modules/admin/admin.module';
     SimBalanceModule,
     AppRatingsModule,
     SupportTicketsModule,
+    MetricsModule,
     AdminModule,
   ],
   providers: [

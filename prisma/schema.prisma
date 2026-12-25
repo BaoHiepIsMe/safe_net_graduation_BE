@@ -1490,3 +1490,138 @@ model AdminMail {
   @@map("mail_outbox")
   @@schema("admin")
 }
+
+/// How often something happened in five minutes; never who or from where.
+model AdminServiceCounter {
+  metric     String   @db.VarChar(40)
+  slot       DateTime @db.Timestamptz(6)
+  requests   Int      @default(0)
+  failures   Int      @default(0)
+  durationMs BigInt   @default(0) @map("duration_ms")
+  slowestMs  Int      @default(0) @map("slowest_ms")
+
+  @@id([metric, slot])
+  @@index([slot], map: "idx_service_counters_slot")
+  @@map("service_counters")
+  @@schema("admin")
+}
+
+model AdminIncident {
+  id         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref        String               @unique(map: "security_incidents_ref_key") @default(dbgenerated("admin.random_code('SC'::text)")) @db.VarChar(20)
+  /// takeover | code_abuse | spam | harassment | impersonation | appeal | other
+  kind       String               @db.VarChar(20)
+  /// ticket | signal
+  source     String               @db.VarChar(10)
+  ticketRef  String?              @map("ticket_ref") @db.VarChar(20)
+  /// The account it is about; null until it is known.
+  userId     String?              @map("user_id") @db.Uuid
+  accountRef String?              @map("account_ref") @db.VarChar(20)
+  summary    String
+  /// new | investigating | confirmed | dismissed | closed
+  status     String               @default("new") @db.VarChar(20)
+  assigneeId String?              @map("assignee_id") @db.Uuid
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  closedAt   DateTime?            @map("closed_at") @db.Timestamptz(6)
+  notes      AdminIncidentNote[]
+  events     AdminIncidentEvent[]
+
+  @@index([assigneeId, updatedAt(sort: Desc)], map: "idx_security_incidents_assignee")
+  @@index([userId], map: "idx_security_incidents_user")
+  @@map("security_incidents")
+  @@schema("admin")
+}
+
+model AdminIncidentNote {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidentId String        @map("incident_id") @db.Uuid
+  staffCode  String        @map("staff_code") @db.VarChar(20)
+  body       String
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  incident   AdminIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([incidentId, createdAt], map: "idx_incident_notes_incident")
+  @@map("incident_notes")
+  @@schema("admin")
+}
+
+model AdminIncidentEvent {
+  id         BigInt        @id @default(autoincrement())
+  incidentId String        @map("incident_id") @db.Uuid
+  /// opened | status | assigned | account | proposal
+  kind       String        @db.VarChar(20)
+  detail     String        @db.VarChar(40)
+  staffCode  String?       @map("staff_code") @db.VarChar(20)
+  at         DateTime      @default(now()) @db.Timestamptz(6)
+  incident   AdminIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([incidentId, id], map: "idx_incident_events_incident")
+  @@map("incident_events")
+  @@schema("admin")
+}
+
+/// A change that needs someone else's approval; its content never changes.
+model AdminApproval {
+  id              String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref             String                  @unique(map: "approvals_ref_key") @default(dbgenerated("admin.random_code('DX'::text)")) @db.VarChar(20)
+  /// restriction | restriction_lift | announcement | staff_change
+  kind            String                  @db.VarChar(20)
+  subjectRef      String                  @map("subject_ref") @db.VarChar(20)
+  userId          String?                 @map("user_id") @db.Uuid
+  caseRef         String?                 @map("case_ref") @db.VarChar(20)
+  payload         Json
+  payloadHash     String                  @map("payload_hash") @db.VarChar(64)
+  required        Int                     @db.SmallInt
+  /// pending | applied | rejected | withdrawn | expired
+  status          String                  @default("pending") @db.VarChar(10)
+  requesterId     String                  @map("requester_id") @db.Uuid
+  clientRequestId String                  @map("client_request_id") @db.Uuid
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt       DateTime                @default(dbgenerated("(now() + '7 days'::interval)")) @map("expires_at") @db.Timestamptz(6)
+  settledAt       DateTime?               @map("settled_at") @db.Timestamptz(6)
+  decisions       AdminApprovalDecision[]
+
+  @@unique([requesterId, clientRequestId], map: "approvals_requester_id_client_request_id_key")
+  @@index([createdAt(sort: Desc)], map: "idx_approvals_created")
+  @@index([userId], map: "idx_approvals_user")
+  @@map("approvals")
+  @@schema("admin")
+}
+
+model AdminApprovalDecision {
+  approvalId String        @map("approval_id") @db.Uuid
+  approverId String        @map("approver_id") @db.Uuid
+  /// approve | reject
+  decision   String        @db.VarChar(10)
+  reasonCode String?       @map("reason_code") @db.VarChar(40)
+  at         DateTime      @default(now()) @db.Timestamptz(6)
+  approval   AdminApproval @relation(fields: [approvalId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([approvalId, approverId])
+  @@map("approval_decisions")
+  @@schema("admin")
+}
+
+/// Applies only while now() is before endsAt; see admin.active_restriction.
+model AdminRestriction {
+  ref            String    @id @default(dbgenerated("admin.random_code('HC'::text)")) @db.VarChar(20)
+  userId         String    @map("user_id") @db.Uuid
+  accountRef     String    @map("account_ref") @db.VarChar(20)
+  incidentRef    String?   @map("incident_ref") @db.VarChar(20)
+  approvalRef    String    @unique(map: "restrictions_approval_ref_key") @map("approval_ref") @db.VarChar(20)
+  /// warning | feature | suspension | long_suspension
+  level          String    @db.VarChar(20)
+  features       String[]  @db.VarChar(20)
+  reasonCode     String    @map("reason_code") @db.VarChar(20)
+  startsAt       DateTime  @default(now()) @map("starts_at") @db.Timestamptz(6)
+  endsAt         DateTime  @map("ends_at") @db.Timestamptz(6)
+  liftedAt       DateTime? @map("lifted_at") @db.Timestamptz(6)
+  liftReason     String?   @map("lift_reason") @db.VarChar(20)
+  notifiedAt     DateTime? @map("notified_at") @db.Timestamptz(6)
+  liftNotifiedAt DateTime? @map("lift_notified_at") @db.Timestamptz(6)
+
+  @@index([userId, endsAt(sort: Desc)], map: "idx_restrictions_user")
+  @@map("restrictions")
+  @@schema("admin")
+}

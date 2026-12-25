@@ -10,5 +10,11 @@ export const RETENTION_DAYS = {
   sessions: 30,
   mail: 30,
   closedTickets: 365,
+  closedIncidents: 365,
+  /** After its end. */
+  restrictions: 180,
+  /** Unless a restriction that is kept came from it. */
+  proposals: 365,
+  counters: 90,
   audit: 365,
 } as const;

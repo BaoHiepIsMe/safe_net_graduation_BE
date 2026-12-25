@@ -46,6 +46,7 @@ export const notificationDataSchema = {
         'phone_time_request',
         'phone_time_decided',
         'support_reply',
+        'account_notice',
         'device_changed',
       ],
     },

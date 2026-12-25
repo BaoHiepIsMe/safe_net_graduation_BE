@@ -72,6 +72,12 @@ export class AdminDashboardService {
         }),
         ...(may('tickets.read_queue') && { ticketQueue: totals.tickets }),
         ...(may('tickets.read_assigned') && { myTickets: await myTickets(tx) }),
+        ...(may('security.read_assigned') && {
+          myIncidents: await myIncidents(tx),
+        }),
+        ...(may('approvals.decide') && {
+          pendingApprovals: await waitingFor(tx, actor),
+        }),
         ...(may('ratings.read_assigned_redacted') && {
           myFeedback: (
             await tx.adminRatingFeedback.count({
@@ -99,6 +105,31 @@ async function myTickets(tx: AdminTx) {
   return Object.fromEntries(
     groups.map((group) => [group.status, group._count.ref]),
   );
+}
+
+async function myIncidents(tx: AdminTx) {
+  const groups = await tx.adminIncident.groupBy({
+    by: ['status'],
+    where: { status: { notIn: ['dismissed', 'closed'] } },
+    _count: { ref: true },
+  });
+  return Object.fromEntries(
+    groups.map((group) => [group.status, group._count.ref]),
+  );
+}
+
+/** Proposals this Super Admin may still answer. */
+async function waitingFor(tx: AdminTx, actor: AdminActor) {
+  const waiting = await tx.adminApproval.count({
+    where: {
+      status: 'pending',
+      expiresAt: { gt: new Date() },
+      requesterId: { not: actor.staffId },
+      decisions: { none: { approverId: actor.staffId } },
+    },
+    select: { ref: true },
+  });
+  return waiting.ref;
 }
 
 @ApiTags('Admin: dashboard')

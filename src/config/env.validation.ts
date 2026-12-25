@@ -160,8 +160,6 @@ export const envSchema = z
     ADMIN_STEP_UP_MINUTES: z.coerce.number().int().min(1).max(15).default(5),
     /** People a rating or usage figure must cover before it is shown. */
     ADMIN_STATS_MIN_GROUP: z.coerce.number().int().min(1).max(100).default(1),
-    /** Signing a user out or suspending them also ends their SOS; see docs. */
-    ADMIN_ACCOUNT_LOCK_ENABLED: z.enum(['true', 'false']).default('false'),
     /** Mailbox that gets a copy of each app rating; empty: SMTP_USER. */
     SUPPORT_EMAIL: z.preprocess(
       (value) => (value === '' ? undefined : value),

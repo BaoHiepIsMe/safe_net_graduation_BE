@@ -1,8 +1,8 @@
 import { Controller, Get, Injectable, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { Prisma } from '../../../generated/prisma/client';
-import { AdminDb } from '../core/admin-db.service';
+import type { Prisma } from '../../../generated/prisma/client';
+import { AdminDb, type AdminTx } from '../core/admin-db.service';
 import {
   Actor,
   type AdminActor,
@@ -36,9 +36,11 @@ export class AdminAuditService {
   /** Newest first; reading the audit is audited too. */
   list(actor: AdminActor, query: AuditQuery) {
     const day = (value: string) => new Date(`${value}T00:00:00+07:00`);
-    const where: Prisma.AdminAuditLogWhereInput = {
+    const where = (
+      scope: Prisma.AdminAuditLogWhereInput,
+    ): Prisma.AdminAuditLogWhereInput => ({
       AND: [
-        this.scope(actor),
+        scope,
         {
           result: query.result,
           staffCode: query.staff,
@@ -48,10 +50,11 @@ export class AdminAuditService {
           },
         },
       ],
-    };
+    });
     return this.db.run(actor, { action: 'audit.read' }, async (tx) => {
+      const visible = where(await this.scope(tx, actor));
       const rows = await tx.adminAuditLog.findMany({
-        where,
+        where: visible,
         orderBy: { id: 'desc' },
         skip: (query.page - 1) * query.limit,
         take: query.limit,
@@ -69,7 +72,7 @@ export class AdminAuditService {
           approverCode: true,
         },
       });
-      const total = await tx.adminAuditLog.count({ where });
+      const total = await tx.adminAuditLog.count({ where: visible });
       return paged(
         rows.map((row) => ({ ...row, id: row.id.toString() })),
         total,
@@ -91,10 +94,21 @@ export class AdminAuditService {
   }
 
   /** Support sees their own actions, Security also those on their cases. */
-  private scope(actor: AdminActor): Prisma.AdminAuditLogWhereInput {
-    return actor.role === 'super_admin' || actor.role === 'auditor'
-      ? {}
-      : { staffId: actor.staffId };
+  private async scope(
+    tx: AdminTx,
+    actor: AdminActor,
+  ): Promise<Prisma.AdminAuditLogWhereInput> {
+    if (actor.role === 'super_admin' || actor.role === 'auditor') return {};
+    const own = { staffId: actor.staffId };
+    if (actor.role !== 'security') return own;
+    const incidents = await tx.adminIncident.findMany({
+      select: { ref: true },
+      orderBy: { updatedAt: 'desc' },
+      take: 200,
+    });
+    return {
+      OR: [own, { caseRef: { in: incidents.map((incident) => incident.ref) } }],
+    };
   }
 }
 

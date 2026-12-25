@@ -324,3 +324,38 @@ export type AdminTicketEvent = Prisma.AdminTicketEventModel
  * What to mail, never the text itself.
  */
 export type AdminMail = Prisma.AdminMailModel
+/**
+ * Model AdminServiceCounter
+ * How often something happened in five minutes; never who or from where.
+ */
+export type AdminServiceCounter = Prisma.AdminServiceCounterModel
+/**
+ * Model AdminIncident
+ * 
+ */
+export type AdminIncident = Prisma.AdminIncidentModel
+/**
+ * Model AdminIncidentNote
+ * 
+ */
+export type AdminIncidentNote = Prisma.AdminIncidentNoteModel
+/**
+ * Model AdminIncidentEvent
+ * 
+ */
+export type AdminIncidentEvent = Prisma.AdminIncidentEventModel
+/**
+ * Model AdminApproval
+ * A change that needs someone else's approval; its content never changes.
+ */
+export type AdminApproval = Prisma.AdminApprovalModel
+/**
+ * Model AdminApprovalDecision
+ * 
+ */
+export type AdminApprovalDecision = Prisma.AdminApprovalDecisionModel
+/**
+ * Model AdminRestriction
+ * Applies only while now() is before endsAt; see admin.active_restriction.
+ */
+export type AdminRestriction = Prisma.AdminRestrictionModel
