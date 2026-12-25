@@ -1,4 +1,10 @@
-import { carriesSecret, characters, cleanText, redact } from './sensitive-text';
+import {
+  carriesLink,
+  carriesSecret,
+  characters,
+  cleanText,
+  redact,
+} from './sensitive-text';
 
 describe('redact', () => {
   it.each([
@@ -60,4 +66,15 @@ it('spots secrets but not talk about them', () => {
 it('counts code points and drops control characters', () => {
   expect(characters('Tốt 👍')).toBe(5);
   expect(cleanText('  a\r\nb\u0000\u0007c\t ')).toBe('a\nbc');
+});
+
+describe('carriesLink', () => {
+  it.each(['Mở https://a.example', 'vào safenet.vn nhé', 'viết cho a@b.vn'])(
+    'finds the address in: %s',
+    (text) => expect(carriesLink(text)).toBe(true),
+  );
+  it.each(['Bản 2.1.0 đã có.', 'Từ 23:00 đến 24:00. SOS vẫn chạy.'])(
+    'lets through: %s',
+    (text) => expect(carriesLink(text)).toBe(false),
+  );
 });

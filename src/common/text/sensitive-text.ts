@@ -71,6 +71,12 @@ export function carriesSecret(text: string): boolean {
   return SECRET.test(plain(text));
 }
 
+/** Whether [text] holds a web or e-mail address. */
+export function carriesLink(text: string): boolean {
+  const source = plain(text);
+  return source.search(LINK) >= 0 || source.search(EMAIL) >= 0;
+}
+
 /** Line breaks kept, other control characters dropped, ends trimmed. */
 export function cleanText(text: string): string {
   return text

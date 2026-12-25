@@ -250,6 +250,11 @@ export class AdminWorkerService
           where: { endsAt: { lt: before(RETENTION_DAYS.restrictions) } },
         })
       ).count,
+      announcements: (
+        await system.adminAnnouncement.deleteMany({
+          where: { finishedAt: { lt: before(RETENTION_DAYS.announcements) } },
+        })
+      ).count,
       proposals: await system.$executeRaw`
         DELETE FROM admin.approvals a
         WHERE a.settled_at < ${before(RETENTION_DAYS.proposals)}

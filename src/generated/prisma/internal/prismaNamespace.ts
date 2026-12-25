@@ -463,7 +463,8 @@ export const ModelName = {
   AdminIncidentEvent: 'AdminIncidentEvent',
   AdminApproval: 'AdminApproval',
   AdminApprovalDecision: 'AdminApprovalDecision',
-  AdminRestriction: 'AdminRestriction'
+  AdminRestriction: 'AdminRestriction',
+  AdminAnnouncement: 'AdminAnnouncement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -479,7 +480,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest" | "adminStaff" | "adminInvite" | "adminSession" | "adminLoginThrottle" | "adminAuditLog" | "appRating" | "adminRatingFeedback" | "adminAccountRef" | "supportTicket" | "supportTicketMessage" | "adminTicketNote" | "adminTicketEvent" | "adminMail" | "adminServiceCounter" | "adminIncident" | "adminIncidentNote" | "adminIncidentEvent" | "adminApproval" | "adminApprovalDecision" | "adminRestriction"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest" | "adminStaff" | "adminInvite" | "adminSession" | "adminLoginThrottle" | "adminAuditLog" | "appRating" | "adminRatingFeedback" | "adminAccountRef" | "supportTicket" | "supportTicketMessage" | "adminTicketNote" | "adminTicketEvent" | "adminMail" | "adminServiceCounter" | "adminIncident" | "adminIncidentNote" | "adminIncidentEvent" | "adminApproval" | "adminApprovalDecision" | "adminRestriction" | "adminAnnouncement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5441,6 +5442,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminAnnouncement: {
+      payload: Prisma.$AdminAnnouncementPayload<ExtArgs>
+      fields: Prisma.AdminAnnouncementFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAnnouncementFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAnnouncementFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAnnouncementFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAnnouncementFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAnnouncementFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAnnouncementCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAnnouncementCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminAnnouncementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminAnnouncementDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>
+        }
+        update: {
+          args: Prisma.AdminAnnouncementUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAnnouncementDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAnnouncementUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminAnnouncementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminAnnouncementUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAnnouncementPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAnnouncementAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAnnouncement>
+        }
+        groupBy: {
+          args: Prisma.AdminAnnouncementGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAnnouncementGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAnnouncementCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAnnouncementCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -6623,6 +6698,31 @@ export const AdminRestrictionScalarFieldEnum = {
 export type AdminRestrictionScalarFieldEnum = (typeof AdminRestrictionScalarFieldEnum)[keyof typeof AdminRestrictionScalarFieldEnum]
 
 
+export const AdminAnnouncementScalarFieldEnum = {
+  id: 'id',
+  ref: 'ref',
+  category: 'category',
+  titleVi: 'titleVi',
+  bodyVi: 'bodyVi',
+  titleEn: 'titleEn',
+  bodyEn: 'bodyEn',
+  link: 'link',
+  sendAt: 'sendAt',
+  status: 'status',
+  authorId: 'authorId',
+  approvalRef: 'approvalRef',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  sentThrough: 'sentThrough',
+  recipients: 'recipients'
+} as const
+
+export type AdminAnnouncementScalarFieldEnum = (typeof AdminAnnouncementScalarFieldEnum)[keyof typeof AdminAnnouncementScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -6999,6 +7099,7 @@ export type GlobalOmitConfig = {
   adminApproval?: Prisma.AdminApprovalOmit
   adminApprovalDecision?: Prisma.AdminApprovalDecisionOmit
   adminRestriction?: Prisma.AdminRestrictionOmit
+  adminAnnouncement?: Prisma.AdminAnnouncementOmit
 }
 
 /* Types for Logging */

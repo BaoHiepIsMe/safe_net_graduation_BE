@@ -25,6 +25,11 @@ import {
   AdminRatingsController,
   AdminRatingsService,
 } from './ratings/admin-ratings.controller';
+import { AdminAnnouncementsController } from './announcements/admin-announcements.controller';
+import { AdminAnnouncementsService } from './announcements/admin-announcements.service';
+import { AnnouncementSenderService } from './announcements/announcement-sender.service';
+import { AdminHealthController } from './health/admin-health.controller';
+import { AdminHealthService } from './health/admin-health.service';
 import { AdminApprovalsController } from './approvals/admin-approvals.controller';
 import { AdminApprovalsService } from './approvals/admin-approvals.service';
 import { AdminRestrictionsService } from './security/admin-restrictions.service';
@@ -55,6 +60,8 @@ import { AdminGuard } from './core/admin.guard';
     AdminSecurityController,
     AdminRestrictionsController,
     AdminApprovalsController,
+    AdminAnnouncementsController,
+    AdminHealthController,
   ],
   providers: [
     AdminDb,
@@ -71,6 +78,9 @@ import { AdminGuard } from './core/admin.guard';
     AdminRestrictionsService,
     AdminApprovalsService,
     RestrictionNoticesService,
+    AdminAnnouncementsService,
+    AnnouncementSenderService,
+    AdminHealthService,
     AdminWorkerService,
     // Runs after the app's own guards, which AppModule registers first.
     { provide: APP_GUARD, useClass: AdminGuard },

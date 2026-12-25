@@ -34,7 +34,14 @@ export const decisionBody = z
     payloadHash: z.string().regex(/^[0-9a-f]{64}$/),
     decision: z.enum(['approve', 'reject']),
     reasonCode: z
-      .enum(['insufficient_evidence', 'disproportionate', 'wrong_target'])
+      .enum([
+        'insufficient_evidence',
+        'disproportionate',
+        'wrong_target',
+        'unclear_content',
+        'wrong_time',
+        'not_needed',
+      ])
       .optional(),
   })
   .refine((dto) => dto.decision === 'approve' || dto.reasonCode, {
@@ -228,6 +235,10 @@ function refuse(problem: string): never {
       return conflict('Người đề xuất không còn quyền đề xuất việc này');
     case 'subject':
       return conflict('Đối tượng đã thay đổi, đề xuất này không áp dụng được');
+    case 'stale':
+      return conflict('Nội dung đã đổi từ lúc bạn mở. Hãy tải lại');
+    case 'late':
+      return conflict('Giờ hẹn gửi đã qua. Hãy đặt lại giờ gửi');
     case 'pending':
       return conflict('Đã có một đề xuất đang chờ duyệt cho đối tượng này');
     case 'reused':

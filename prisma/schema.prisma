@@ -1625,3 +1625,34 @@ model AdminRestriction {
   @@map("restrictions")
   @@schema("admin")
 }
+
+/// An announcement to every user; see src/modules/admin/announcements.
+model AdminAnnouncement {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref         String    @unique(map: "announcements_ref_key") @default(dbgenerated("admin.random_code('TB'::text)")) @db.VarChar(20)
+  /// maintenance | app_update | security | guide
+  category    String    @db.VarChar(20)
+  titleVi     String    @map("title_vi") @db.VarChar(80)
+  bodyVi      String    @map("body_vi") @db.VarChar(600)
+  titleEn     String    @map("title_en") @db.VarChar(80)
+  bodyEn      String    @map("body_en") @db.VarChar(600)
+  /// help | support
+  link        String?   @db.VarChar(10)
+  sendAt      DateTime? @map("send_at") @db.Timestamptz(0)
+  /// draft | scheduled | sending | sent | cancelled
+  status      String    @default("draft") @db.VarChar(10)
+  authorId    String    @map("author_id") @db.Uuid
+  approvalRef String?   @unique(map: "announcements_approval_ref_key") @map("approval_ref") @db.VarChar(20)
+  revision    Int       @default(1)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  startedAt   DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(6)
+  sentThrough String?   @map("sent_through") @db.Uuid
+  recipients  Int       @default(0)
+
+  @@index([createdAt(sort: Desc)], map: "idx_announcements_created")
+  @@index([status, sendAt], map: "idx_announcements_due")
+  @@map("announcements")
+  @@schema("admin")
+}

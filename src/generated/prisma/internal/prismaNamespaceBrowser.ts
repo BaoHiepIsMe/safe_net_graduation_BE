@@ -117,7 +117,8 @@ export const ModelName = {
   AdminIncidentEvent: 'AdminIncidentEvent',
   AdminApproval: 'AdminApproval',
   AdminApprovalDecision: 'AdminApprovalDecision',
-  AdminRestriction: 'AdminRestriction'
+  AdminRestriction: 'AdminRestriction',
+  AdminAnnouncement: 'AdminAnnouncement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1277,6 +1278,31 @@ export const AdminRestrictionScalarFieldEnum = {
 } as const
 
 export type AdminRestrictionScalarFieldEnum = (typeof AdminRestrictionScalarFieldEnum)[keyof typeof AdminRestrictionScalarFieldEnum]
+
+
+export const AdminAnnouncementScalarFieldEnum = {
+  id: 'id',
+  ref: 'ref',
+  category: 'category',
+  titleVi: 'titleVi',
+  bodyVi: 'bodyVi',
+  titleEn: 'titleEn',
+  bodyEn: 'bodyEn',
+  link: 'link',
+  sendAt: 'sendAt',
+  status: 'status',
+  authorId: 'authorId',
+  approvalRef: 'approvalRef',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  sentThrough: 'sentThrough',
+  recipients: 'recipients'
+} as const
+
+export type AdminAnnouncementScalarFieldEnum = (typeof AdminAnnouncementScalarFieldEnum)[keyof typeof AdminAnnouncementScalarFieldEnum]
 
 
 export const SortOrder = {

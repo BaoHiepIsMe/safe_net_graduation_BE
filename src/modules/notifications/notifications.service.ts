@@ -16,7 +16,7 @@ import {
   NOTIFICATION_CREATED_EVENT,
 } from './notifications.constants';
 import { NotificationsRepository } from './notifications.repository';
-import { nextAttemptAt } from './delivery-retry';
+import { type DeliveryLane, nextAttemptAt } from './delivery-retry';
 import { isPushMuted } from './push-categories';
 import { pushIdsOf, pushStyleOf } from './push-style';
 
@@ -336,12 +336,17 @@ export class NotificationsService {
    * The retry sweep: claims due deliveries and tries each once more, unless
    * the push is no longer useful. Returns how many were claimed.
    */
-  async retryDueDeliveries(now = new Date(), limit = 50) {
+  async retryDueDeliveries(
+    now = new Date(),
+    limit = 50,
+    lane: DeliveryLane = 'alerts',
+  ) {
     const leaseToken = randomUUID();
     const ids = await this.repository.claimDueDeliveries(
       now,
       limit,
       leaseToken,
+      lane,
     );
     for (const id of ids) {
       try {
@@ -722,6 +727,7 @@ export class NotificationsService {
           'lastLocationAt',
           'lastSeenAt',
           'ticketRef',
+          'link',
         ]
           .filter((key) => typeof metadata[key] === 'string')
           .map((key) => [key, metadata[key]]),

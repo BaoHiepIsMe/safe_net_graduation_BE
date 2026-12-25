@@ -2,6 +2,7 @@
 
 exports[`database rights (real PostgreSQL) lets the portal’s role reach a fixed list and no private table 1`] = `
 [
+  "admin.announcements",
   "admin.approval_decisions",
   "admin.approvals",
   "admin.audit_logs",

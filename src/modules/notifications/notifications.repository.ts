@@ -38,6 +38,7 @@ import { openFallRecipients } from './fall-recipients';
 import { sosAlertMessage } from './sos-alert-message';
 import { notificationSettings, recipientText } from './notification-text';
 import {
+  type DeliveryLane,
   claimDueDeliveries,
   RetryNotification,
   staleReason,
@@ -1750,8 +1751,13 @@ export class NotificationsRepository {
     });
   }
 
-  claimDueDeliveries(now: Date, limit: number, leaseToken: string) {
-    return claimDueDeliveries(this.prisma, now, limit, leaseToken);
+  claimDueDeliveries(
+    now: Date,
+    limit: number,
+    leaseToken: string,
+    lane?: DeliveryLane,
+  ) {
+    return claimDueDeliveries(this.prisma, now, limit, leaseToken, lane);
   }
 
   async renewDeliveryLease(id: string, leaseToken: string) {

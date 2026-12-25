@@ -381,3 +381,8 @@ export type AdminApprovalDecision = Prisma.AdminApprovalDecisionModel
  * Applies only while now() is before endsAt; see admin.active_restriction.
  */
 export type AdminRestriction = Prisma.AdminRestrictionModel
+/**
+ * Model AdminAnnouncement
+ * An announcement to every user; see src/modules/admin/announcements.
+ */
+export type AdminAnnouncement = Prisma.AdminAnnouncementModel

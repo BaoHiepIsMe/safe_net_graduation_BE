@@ -15,6 +15,8 @@ export const RETENTION_DAYS = {
   restrictions: 180,
   /** Unless a restriction that is kept came from it. */
   proposals: 365,
+  /** After it was sent or cancelled. */
+  announcements: 730,
   counters: 90,
   audit: 365,
 } as const;

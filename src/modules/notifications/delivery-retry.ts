@@ -25,6 +25,12 @@ export function nextAttemptAt(attempts: number, now: Date): Date | null {
 }
 
 /**
+ * Announcements to everyone are retried apart, so that however many there are
+ * they never stand in front of an alert.
+ */
+export type DeliveryLane = 'alerts' | 'announcements';
+
+/**
  * Claims up to [limit] due deliveries for this sweep. `SKIP LOCKED` keeps
  * two sweeps (two instances) from taking the same row, and the lease hides
  * the claimed rows until their attempt is recorded.
@@ -34,15 +40,19 @@ export async function claimDueDeliveries(
   now: Date,
   limit: number,
   leaseToken: string,
+  lane: DeliveryLane = 'alerts',
 ): Promise<string[]> {
   const leaseUntil = new Date(now.getTime() + NOTIFICATION_RETRY_LEASE_MS);
   const rows = await db.$queryRaw<Array<{ id: string }>>`
     UPDATE "public"."notification_deliveries" AS d
     SET "lease_until" = ${leaseUntil}, "lease_token" = ${leaseToken}::uuid, "updated_at" = ${now}
     WHERE d."id" IN (
-      SELECT "id" FROM "public"."notification_deliveries"
+      SELECT "id" FROM "public"."notification_deliveries" AS due
       WHERE "status" = 'pending' AND "next_attempt_at" <= ${now}
         AND ("lease_until" IS NULL OR "lease_until" <= ${now})
+        AND EXISTS (SELECT 1 FROM "public"."notifications" AS n
+          WHERE n."id" = due."notification_id"
+            AND (n."notification_type" = 'announcement') = ${lane === 'announcements'})
       ORDER BY "next_attempt_at"
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
