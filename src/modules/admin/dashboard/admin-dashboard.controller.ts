@@ -79,17 +79,44 @@ export class AdminDashboardService {
           pendingApprovals: await waitingFor(tx, actor),
         }),
         ...(may('ratings.read_assigned_redacted') && {
-          myFeedback: (
-            await tx.adminRatingFeedback.count({
-              where: { status: { not: 'done' } },
-              select: { ref: true },
-            })
-          ).ref,
+          myFeedback: await openFeedback(tx),
         }),
         ...(may('ratings.read_summary') && {
           ratings: await this.ratings.readSummary(tx, 'all'),
         }),
         ...(actor.role !== 'auditor' && { pushes24h: totals.pushes24h }),
+      };
+    });
+  }
+
+  /** How much waits for the caller, for the bar above every page. */
+  work(actor: AdminActor) {
+    return this.db.run(actor, { action: 'dashboard.read_work' }, async (tx) => {
+      const may = (permission: Parameters<typeof isAllowed>[1]) =>
+        isAllowed(actor.role, permission);
+      return {
+        ...(may('approvals.decide') && {
+          approvals: await waitingFor(tx, actor),
+        }),
+        ...(may('tickets.read_assigned') && {
+          tickets: await tx.supportTicket
+            .count({
+              where: { status: { in: ['new', 'in_progress'] } },
+              select: { ref: true },
+            })
+            .then((open) => open.ref),
+        }),
+        ...(may('ratings.read_assigned_redacted') && {
+          feedback: await openFeedback(tx),
+        }),
+        ...(may('security.read_assigned') && {
+          incidents: await tx.adminIncident
+            .count({
+              where: { status: { notIn: ['dismissed', 'closed'] } },
+              select: { ref: true },
+            })
+            .then((open) => open.ref),
+        }),
       };
     });
   }
@@ -126,10 +153,21 @@ async function waitingFor(tx: AdminTx, actor: AdminActor) {
       expiresAt: { gt: new Date() },
       requesterId: { not: actor.staffId },
       decisions: { none: { approverId: actor.staffId } },
+      // Nobody decides about themselves.
+      NOT: { kind: 'staff_change', subjectRef: actor.code },
     },
     select: { ref: true },
   });
   return waiting.ref;
+}
+
+/** Filtered comments still to be handled by the caller. */
+async function openFeedback(tx: AdminTx) {
+  const open = await tx.adminRatingFeedback.count({
+    where: { status: { not: 'done' } },
+    select: { ref: true },
+  });
+  return open.ref;
 }
 
 @ApiTags('Admin: dashboard')
@@ -146,5 +184,12 @@ export class AdminDashboardController {
     @Query(zod(dashboardQuery)) query: z.infer<typeof dashboardQuery>,
   ) {
     return this.dashboard.read(actor, query.bucket);
+  }
+
+  @AdminRoute('dashboard.read')
+  @Get('work')
+  @ApiOperation({ summary: 'Số việc đang chờ người gọi' })
+  work(@Actor() actor: AdminActor) {
+    return this.dashboard.work(actor);
   }
 }

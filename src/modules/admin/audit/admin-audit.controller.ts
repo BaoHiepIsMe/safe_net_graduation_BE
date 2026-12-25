@@ -125,7 +125,7 @@ export class AdminAuditController {
     return this.audit.list(actor, query);
   }
 
-  @AdminRoute('audit.read')
+  @AdminRoute('audit.verify')
   @Get('integrity')
   @ApiOperation({ summary: 'Kiểm tra chuỗi băm của nhật ký' })
   integrity(@Actor() actor: AdminActor) {

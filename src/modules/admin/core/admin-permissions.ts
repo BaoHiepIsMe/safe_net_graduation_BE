@@ -30,6 +30,7 @@ const ROLE_PERMISSIONS = {
     'approvals.read',
     'approvals.decide',
     'audit.read',
+    'audit.verify',
   ],
   support: [
     'dashboard.read',
@@ -60,7 +61,7 @@ const ROLE_PERMISSIONS = {
     'health.read',
     'audit.read',
   ],
-  auditor: ['dashboard.read', 'health.read', 'audit.read'],
+  auditor: ['dashboard.read', 'health.read', 'audit.read', 'audit.verify'],
 } as const satisfies Record<AdminRole, readonly string[]>;
 
 export type AdminPermission =
