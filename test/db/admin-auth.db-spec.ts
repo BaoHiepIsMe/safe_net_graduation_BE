@@ -25,7 +25,7 @@ describe('admin sign-in and sessions (real PostgreSQL)', () => {
     expect(early.body.error.code).toBe('ADMIN_MFA_REQUIRED');
 
     const enrolled = await browser.post('/admin/auth/mfa/enroll');
-    expect(enrolled.body.data.qrSvg).toContain('<svg');
+    expect(enrolled.body.data.uri).toMatch(/^otpauth:\/\/totp\//);
     const wrong = await browser.post('/admin/auth/mfa/verify', {
       code: '000000',
     });

@@ -34,7 +34,7 @@ const userSchema = z.object({
 });
 const enrolledSchema = z.object({
   id: z.uuid(),
-  totp: z.object({ qr_code: z.string(), secret: z.string() }),
+  totp: z.object({ uri: z.string(), secret: z.string() }),
 });
 const claimsSchema = z.object({
   sub: z.uuid(),
@@ -118,8 +118,8 @@ export class AdminIdentityService {
     });
     const enrolled = enrolledSchema.safeParse(response.body);
     if (!response.ok || !enrolled.success) throw new ServiceUnavailableError();
-    const { qr_code: qrSvg, secret } = enrolled.data.totp;
-    return { qrSvg, secret };
+    // The page draws the QR code from the address itself.
+    return { uri: enrolled.data.totp.uri, secret: enrolled.data.totp.secret };
   }
 
   async removeFactor(accessToken: string, factorId: string) {
