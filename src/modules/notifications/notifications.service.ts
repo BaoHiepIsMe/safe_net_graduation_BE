@@ -720,6 +720,7 @@ export class NotificationsService {
           'reason',
           'lastLocationAt',
           'lastSeenAt',
+          'ticketRef',
         ]
           .filter((key) => typeof metadata[key] === 'string')
           .map((key) => [key, metadata[key]]),

@@ -117,6 +117,10 @@ export const notificationDataSchema = {
           format: 'uuid',
           description: 'Only on sos_sms_failed.',
         },
+        ticketRef: {
+          type: 'string',
+          description: 'Only on support_reply.',
+        },
         balanceVnd: {
           type: 'integer',
           description: 'Only on sim_balance_low with status low.',

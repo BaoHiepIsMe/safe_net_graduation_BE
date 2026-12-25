@@ -28,6 +28,8 @@ const ALWAYS_PUSHED = new Set([
   'dob_change_requested',
   'dob_change_decided',
   'device_changed',
+  // An answer the user asked for, not system news.
+  'support_reply',
 ]);
 
 /** The switch that mutes a push of [type], or null when none can. */
