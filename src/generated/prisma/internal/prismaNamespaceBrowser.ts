@@ -102,7 +102,15 @@ export const ModelName = {
   AdminInvite: 'AdminInvite',
   AdminSession: 'AdminSession',
   AdminLoginThrottle: 'AdminLoginThrottle',
-  AdminAuditLog: 'AdminAuditLog'
+  AdminAuditLog: 'AdminAuditLog',
+  AppRating: 'AppRating',
+  AdminRatingFeedback: 'AdminRatingFeedback',
+  AdminAccountRef: 'AdminAccountRef',
+  SupportTicket: 'SupportTicket',
+  SupportTicketMessage: 'SupportTicketMessage',
+  AdminTicketNote: 'AdminTicketNote',
+  AdminTicketEvent: 'AdminTicketEvent',
+  AdminMail: 'AdminMail'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1052,6 +1060,110 @@ export const AdminAuditLogScalarFieldEnum = {
 } as const
 
 export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const AppRatingScalarFieldEnum = {
+  userId: 'userId',
+  stars: 'stars',
+  highlights: 'highlights',
+  sealedComment: 'sealedComment',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppRatingScalarFieldEnum = (typeof AppRatingScalarFieldEnum)[keyof typeof AppRatingScalarFieldEnum]
+
+
+export const AdminRatingFeedbackScalarFieldEnum = {
+  ref: 'ref',
+  userId: 'userId',
+  comment: 'comment',
+  status: 'status',
+  assigneeId: 'assigneeId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminRatingFeedbackScalarFieldEnum = (typeof AdminRatingFeedbackScalarFieldEnum)[keyof typeof AdminRatingFeedbackScalarFieldEnum]
+
+
+export const AdminAccountRefScalarFieldEnum = {
+  userId: 'userId',
+  ref: 'ref'
+} as const
+
+export type AdminAccountRefScalarFieldEnum = (typeof AdminAccountRefScalarFieldEnum)[keyof typeof AdminAccountRefScalarFieldEnum]
+
+
+export const SupportTicketScalarFieldEnum = {
+  id: 'id',
+  ref: 'ref',
+  userId: 'userId',
+  accountRef: 'accountRef',
+  category: 'category',
+  priority: 'priority',
+  status: 'status',
+  assigneeId: 'assigneeId',
+  clientRequestId: 'clientRequestId',
+  fingerprint: 'fingerprint',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  resolvedAt: 'resolvedAt',
+  closedAt: 'closedAt'
+} as const
+
+export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportTicketMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  author: 'author',
+  body: 'body',
+  clientRequestId: 'clientRequestId',
+  createdAt: 'createdAt',
+  notifiedAt: 'notifiedAt'
+} as const
+
+export type SupportTicketMessageScalarFieldEnum = (typeof SupportTicketMessageScalarFieldEnum)[keyof typeof SupportTicketMessageScalarFieldEnum]
+
+
+export const AdminTicketNoteScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  staffCode: 'staffCode',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminTicketNoteScalarFieldEnum = (typeof AdminTicketNoteScalarFieldEnum)[keyof typeof AdminTicketNoteScalarFieldEnum]
+
+
+export const AdminTicketEventScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  kind: 'kind',
+  detail: 'detail',
+  staffCode: 'staffCode',
+  at: 'at'
+} as const
+
+export type AdminTicketEventScalarFieldEnum = (typeof AdminTicketEventScalarFieldEnum)[keyof typeof AdminTicketEventScalarFieldEnum]
+
+
+export const AdminMailScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  userId: 'userId',
+  revision: 'revision',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  createdAt: 'createdAt',
+  sentAt: 'sentAt'
+} as const
+
+export type AdminMailScalarFieldEnum = (typeof AdminMailScalarFieldEnum)[keyof typeof AdminMailScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1356,3 +1356,137 @@ model AdminAuditLog {
   @@map("audit_logs")
   @@schema("admin")
 }
+
+/// A user's current rating of the app: one row per account.
+model AppRating {
+  userId        String   @id @map("user_id") @db.Uuid
+  stars         Int      @db.SmallInt
+  highlights    String[] @default([]) @db.VarChar(20)
+  /// Encrypted: only the author gets it back.
+  sealedComment String?  @map("sealed_comment")
+  /// New on every write.
+  revision      String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([updatedAt], map: "idx_app_ratings_updated")
+  @@map("app_ratings")
+  @@schema("public")
+}
+
+/// The filtered comment of a rating, as Support sees it.
+model AdminRatingFeedback {
+  ref        String   @id @default(dbgenerated("admin.random_code('PH'::text)")) @db.VarChar(20)
+  userId     String   @unique(map: "rating_feedback_user_id_key") @map("user_id") @db.Uuid
+  comment    String
+  /// new | reviewing | done
+  status     String   @default("new") @db.VarChar(20)
+  assigneeId String?  @map("assignee_id") @db.Uuid
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([assigneeId, status], map: "idx_rating_feedback_assignee")
+  @@map("rating_feedback")
+  @@schema("admin")
+}
+
+/// The random code that stands for an account in the admin portal.
+model AdminAccountRef {
+  userId String @id @map("user_id") @db.Uuid
+  ref    String @unique(map: "account_refs_ref_key") @default(dbgenerated("admin.random_code('TK'::text)")) @db.VarChar(20)
+
+  @@map("account_refs")
+  @@schema("admin")
+}
+
+model SupportTicket {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref             String                 @unique @default(dbgenerated("admin.random_code('HT'::text)")) @db.VarChar(20)
+  userId          String                 @map("user_id") @db.Uuid
+  accountRef      String                 @map("account_ref") @db.VarChar(20)
+  category        String                 @db.VarChar(20)
+  /// low | normal | high
+  priority        String                 @default("normal") @db.VarChar(10)
+  /// new | in_progress | waiting_user | resolved | closed
+  status          String                 @default("new") @db.VarChar(20)
+  assigneeId      String?                @map("assignee_id") @db.Uuid
+  clientRequestId String                 @map("client_request_id") @db.Uuid
+  fingerprint     String                 @db.VarChar(64)
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  resolvedAt      DateTime?              @map("resolved_at") @db.Timestamptz(6)
+  closedAt        DateTime?              @map("closed_at") @db.Timestamptz(6)
+  messages        SupportTicketMessage[]
+  notes           AdminTicketNote[]
+  events          AdminTicketEvent[]
+
+  @@unique([userId, clientRequestId])
+  @@index([userId, updatedAt(sort: Desc)], map: "idx_support_tickets_user")
+  @@index([assigneeId, updatedAt(sort: Desc)], map: "idx_support_tickets_assignee")
+  @@map("support_tickets")
+  @@schema("public")
+}
+
+model SupportTicketMessage {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId        String        @map("ticket_id") @db.Uuid
+  /// user | staff
+  author          String        @db.VarChar(10)
+  body            String
+  clientRequestId String        @map("client_request_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  notifiedAt      DateTime?     @map("notified_at") @db.Timestamptz(6)
+  ticket          SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([ticketId, author, clientRequestId])
+  @@index([ticketId, createdAt], map: "idx_support_messages_ticket")
+  @@map("support_ticket_messages")
+  @@schema("public")
+}
+
+/// Between staff only: no app route reads it.
+model AdminTicketNote {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId  String        @map("ticket_id") @db.Uuid
+  staffCode String        @map("staff_code") @db.VarChar(20)
+  body      String
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ticketId, createdAt], map: "idx_ticket_notes_ticket")
+  @@map("ticket_notes")
+  @@schema("admin")
+}
+
+model AdminTicketEvent {
+  id        BigInt        @id @default(autoincrement())
+  ticketId  String        @map("ticket_id") @db.Uuid
+  /// status | assigned | priority | escalated
+  kind      String        @db.VarChar(20)
+  detail    String        @db.VarChar(40)
+  staffCode String?       @map("staff_code") @db.VarChar(20)
+  at        DateTime      @default(now()) @db.Timestamptz(6)
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ticketId, id], map: "idx_ticket_events_ticket")
+  @@map("ticket_events")
+  @@schema("admin")
+}
+
+/// What to mail, never the text itself.
+model AdminMail {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// rating | verify_email | recovery_guide
+  kind          String    @db.VarChar(20)
+  userId        String    @map("user_id") @db.Uuid
+  revision      String?   @unique(map: "mail_outbox_revision_key") @db.Uuid
+  /// pending | sent | failed | dropped
+  status        String    @default("pending") @db.VarChar(10)
+  attempts      Int       @default(0) @db.SmallInt
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz(6)
+
+  @@index([userId, kind, createdAt(sort: Desc)], map: "idx_admin_mail_user")
+  @@map("mail_outbox")
+  @@schema("admin")
+}

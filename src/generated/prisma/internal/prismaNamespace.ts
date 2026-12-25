@@ -448,7 +448,15 @@ export const ModelName = {
   AdminInvite: 'AdminInvite',
   AdminSession: 'AdminSession',
   AdminLoginThrottle: 'AdminLoginThrottle',
-  AdminAuditLog: 'AdminAuditLog'
+  AdminAuditLog: 'AdminAuditLog',
+  AppRating: 'AppRating',
+  AdminRatingFeedback: 'AdminRatingFeedback',
+  AdminAccountRef: 'AdminAccountRef',
+  SupportTicket: 'SupportTicket',
+  SupportTicketMessage: 'SupportTicketMessage',
+  AdminTicketNote: 'AdminTicketNote',
+  AdminTicketEvent: 'AdminTicketEvent',
+  AdminMail: 'AdminMail'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -464,7 +472,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest" | "adminStaff" | "adminInvite" | "adminSession" | "adminLoginThrottle" | "adminAuditLog"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest" | "adminStaff" | "adminInvite" | "adminSession" | "adminLoginThrottle" | "adminAuditLog" | "appRating" | "adminRatingFeedback" | "adminAccountRef" | "supportTicket" | "supportTicketMessage" | "adminTicketNote" | "adminTicketEvent" | "adminMail"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4316,6 +4324,598 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AppRating: {
+      payload: Prisma.$AppRatingPayload<ExtArgs>
+      fields: Prisma.AppRatingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppRatingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppRatingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>
+        }
+        findFirst: {
+          args: Prisma.AppRatingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppRatingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>
+        }
+        findMany: {
+          args: Prisma.AppRatingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>[]
+        }
+        create: {
+          args: Prisma.AppRatingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>
+        }
+        createMany: {
+          args: Prisma.AppRatingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppRatingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>[]
+        }
+        delete: {
+          args: Prisma.AppRatingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>
+        }
+        update: {
+          args: Prisma.AppRatingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppRatingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppRatingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppRatingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppRatingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppRatingPayload>
+        }
+        aggregate: {
+          args: Prisma.AppRatingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppRating>
+        }
+        groupBy: {
+          args: Prisma.AppRatingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppRatingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppRatingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppRatingCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminRatingFeedback: {
+      payload: Prisma.$AdminRatingFeedbackPayload<ExtArgs>
+      fields: Prisma.AdminRatingFeedbackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminRatingFeedbackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminRatingFeedbackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminRatingFeedbackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminRatingFeedbackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>
+        }
+        findMany: {
+          args: Prisma.AdminRatingFeedbackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>[]
+        }
+        create: {
+          args: Prisma.AdminRatingFeedbackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>
+        }
+        createMany: {
+          args: Prisma.AdminRatingFeedbackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminRatingFeedbackCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminRatingFeedbackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>
+        }
+        update: {
+          args: Prisma.AdminRatingFeedbackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminRatingFeedbackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminRatingFeedbackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminRatingFeedbackUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminRatingFeedbackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRatingFeedbackPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminRatingFeedbackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminRatingFeedback>
+        }
+        groupBy: {
+          args: Prisma.AdminRatingFeedbackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminRatingFeedbackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminRatingFeedbackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminRatingFeedbackCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminAccountRef: {
+      payload: Prisma.$AdminAccountRefPayload<ExtArgs>
+      fields: Prisma.AdminAccountRefFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAccountRefFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAccountRefFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAccountRefFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAccountRefFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAccountRefFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAccountRefCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAccountRefCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminAccountRefCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminAccountRefDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>
+        }
+        update: {
+          args: Prisma.AdminAccountRefUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAccountRefDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAccountRefUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminAccountRefUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminAccountRefUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountRefPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAccountRefAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAccountRef>
+        }
+        groupBy: {
+          args: Prisma.AdminAccountRefGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAccountRefGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAccountRefCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAccountRefCountAggregateOutputType> | number
+        }
+      }
+    }
+    SupportTicket: {
+      payload: Prisma.$SupportTicketPayload<ExtArgs>
+      fields: Prisma.SupportTicketFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportTicketFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportTicketFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>
+        }
+        findFirst: {
+          args: Prisma.SupportTicketFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportTicketFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>
+        }
+        findMany: {
+          args: Prisma.SupportTicketFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>[]
+        }
+        create: {
+          args: Prisma.SupportTicketCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>
+        }
+        createMany: {
+          args: Prisma.SupportTicketCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportTicketCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>[]
+        }
+        delete: {
+          args: Prisma.SupportTicketDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>
+        }
+        update: {
+          args: Prisma.SupportTicketUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportTicketDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportTicketUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportTicketUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportTicketUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketPayload>
+        }
+        aggregate: {
+          args: Prisma.SupportTicketAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportTicket>
+        }
+        groupBy: {
+          args: Prisma.SupportTicketGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportTicketGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportTicketCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportTicketCountAggregateOutputType> | number
+        }
+      }
+    }
+    SupportTicketMessage: {
+      payload: Prisma.$SupportTicketMessagePayload<ExtArgs>
+      fields: Prisma.SupportTicketMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportTicketMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportTicketMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.SupportTicketMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportTicketMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>
+        }
+        findMany: {
+          args: Prisma.SupportTicketMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>[]
+        }
+        create: {
+          args: Prisma.SupportTicketMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>
+        }
+        createMany: {
+          args: Prisma.SupportTicketMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportTicketMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.SupportTicketMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>
+        }
+        update: {
+          args: Prisma.SupportTicketMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportTicketMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportTicketMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportTicketMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportTicketMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportTicketMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.SupportTicketMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportTicketMessage>
+        }
+        groupBy: {
+          args: Prisma.SupportTicketMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportTicketMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportTicketMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportTicketMessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminTicketNote: {
+      payload: Prisma.$AdminTicketNotePayload<ExtArgs>
+      fields: Prisma.AdminTicketNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminTicketNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminTicketNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>
+        }
+        findFirst: {
+          args: Prisma.AdminTicketNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminTicketNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>
+        }
+        findMany: {
+          args: Prisma.AdminTicketNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>[]
+        }
+        create: {
+          args: Prisma.AdminTicketNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>
+        }
+        createMany: {
+          args: Prisma.AdminTicketNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminTicketNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>[]
+        }
+        delete: {
+          args: Prisma.AdminTicketNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>
+        }
+        update: {
+          args: Prisma.AdminTicketNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminTicketNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminTicketNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminTicketNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminTicketNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketNotePayload>
+        }
+        aggregate: {
+          args: Prisma.AdminTicketNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminTicketNote>
+        }
+        groupBy: {
+          args: Prisma.AdminTicketNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminTicketNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminTicketNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminTicketNoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminTicketEvent: {
+      payload: Prisma.$AdminTicketEventPayload<ExtArgs>
+      fields: Prisma.AdminTicketEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminTicketEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminTicketEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminTicketEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminTicketEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>
+        }
+        findMany: {
+          args: Prisma.AdminTicketEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>[]
+        }
+        create: {
+          args: Prisma.AdminTicketEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>
+        }
+        createMany: {
+          args: Prisma.AdminTicketEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminTicketEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminTicketEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>
+        }
+        update: {
+          args: Prisma.AdminTicketEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminTicketEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminTicketEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminTicketEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminTicketEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminTicketEventPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminTicketEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminTicketEvent>
+        }
+        groupBy: {
+          args: Prisma.AdminTicketEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminTicketEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminTicketEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminTicketEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminMail: {
+      payload: Prisma.$AdminMailPayload<ExtArgs>
+      fields: Prisma.AdminMailFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminMailFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminMailFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminMailFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminMailFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>
+        }
+        findMany: {
+          args: Prisma.AdminMailFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>[]
+        }
+        create: {
+          args: Prisma.AdminMailCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>
+        }
+        createMany: {
+          args: Prisma.AdminMailCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminMailCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminMailDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>
+        }
+        update: {
+          args: Prisma.AdminMailUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminMailDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminMailUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminMailUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminMailUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminMailPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminMailAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminMail>
+        }
+        groupBy: {
+          args: Prisma.AdminMailGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminMailGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminMailCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminMailCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5288,6 +5888,110 @@ export const AdminAuditLogScalarFieldEnum = {
 export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
 
 
+export const AppRatingScalarFieldEnum = {
+  userId: 'userId',
+  stars: 'stars',
+  highlights: 'highlights',
+  sealedComment: 'sealedComment',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppRatingScalarFieldEnum = (typeof AppRatingScalarFieldEnum)[keyof typeof AppRatingScalarFieldEnum]
+
+
+export const AdminRatingFeedbackScalarFieldEnum = {
+  ref: 'ref',
+  userId: 'userId',
+  comment: 'comment',
+  status: 'status',
+  assigneeId: 'assigneeId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminRatingFeedbackScalarFieldEnum = (typeof AdminRatingFeedbackScalarFieldEnum)[keyof typeof AdminRatingFeedbackScalarFieldEnum]
+
+
+export const AdminAccountRefScalarFieldEnum = {
+  userId: 'userId',
+  ref: 'ref'
+} as const
+
+export type AdminAccountRefScalarFieldEnum = (typeof AdminAccountRefScalarFieldEnum)[keyof typeof AdminAccountRefScalarFieldEnum]
+
+
+export const SupportTicketScalarFieldEnum = {
+  id: 'id',
+  ref: 'ref',
+  userId: 'userId',
+  accountRef: 'accountRef',
+  category: 'category',
+  priority: 'priority',
+  status: 'status',
+  assigneeId: 'assigneeId',
+  clientRequestId: 'clientRequestId',
+  fingerprint: 'fingerprint',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  resolvedAt: 'resolvedAt',
+  closedAt: 'closedAt'
+} as const
+
+export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportTicketMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  author: 'author',
+  body: 'body',
+  clientRequestId: 'clientRequestId',
+  createdAt: 'createdAt',
+  notifiedAt: 'notifiedAt'
+} as const
+
+export type SupportTicketMessageScalarFieldEnum = (typeof SupportTicketMessageScalarFieldEnum)[keyof typeof SupportTicketMessageScalarFieldEnum]
+
+
+export const AdminTicketNoteScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  staffCode: 'staffCode',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminTicketNoteScalarFieldEnum = (typeof AdminTicketNoteScalarFieldEnum)[keyof typeof AdminTicketNoteScalarFieldEnum]
+
+
+export const AdminTicketEventScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  kind: 'kind',
+  detail: 'detail',
+  staffCode: 'staffCode',
+  at: 'at'
+} as const
+
+export type AdminTicketEventScalarFieldEnum = (typeof AdminTicketEventScalarFieldEnum)[keyof typeof AdminTicketEventScalarFieldEnum]
+
+
+export const AdminMailScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  userId: 'userId',
+  revision: 'revision',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  createdAt: 'createdAt',
+  sentAt: 'sentAt'
+} as const
+
+export type AdminMailScalarFieldEnum = (typeof AdminMailScalarFieldEnum)[keyof typeof AdminMailScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5649,6 +6353,14 @@ export type GlobalOmitConfig = {
   adminSession?: Prisma.AdminSessionOmit
   adminLoginThrottle?: Prisma.AdminLoginThrottleOmit
   adminAuditLog?: Prisma.AdminAuditLogOmit
+  appRating?: Prisma.AppRatingOmit
+  adminRatingFeedback?: Prisma.AdminRatingFeedbackOmit
+  adminAccountRef?: Prisma.AdminAccountRefOmit
+  supportTicket?: Prisma.SupportTicketOmit
+  supportTicketMessage?: Prisma.SupportTicketMessageOmit
+  adminTicketNote?: Prisma.AdminTicketNoteOmit
+  adminTicketEvent?: Prisma.AdminTicketEventOmit
+  adminMail?: Prisma.AdminMailOmit
 }
 
 /* Types for Logging */

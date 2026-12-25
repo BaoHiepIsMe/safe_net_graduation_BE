@@ -18,7 +18,7 @@ import {
   AdminSignInRoute,
 } from '../core/admin-route.decorator';
 import type { AdminRequest } from '../core/admin.guard';
-import { ApiZodBody, zod } from '../core/zod-body';
+import { ApiZodBody, zod } from '../../../common/swagger/zod-body';
 import { AdminAuthService } from './admin-auth.service';
 import { clearCookie, cookieName, setCookie } from './admin-cookie';
 

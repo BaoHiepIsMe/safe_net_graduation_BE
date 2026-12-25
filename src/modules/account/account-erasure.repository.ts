@@ -205,6 +205,12 @@ export class AccountErasureRepository {
         await tx.accountSession.deleteMany({ where: { userId } });
         await tx.loginChallenge.deleteMany({ where: { userId } });
         await tx.loginEmail.deleteMany({ where: { userId } });
+        // What the user wrote to the SafeNet team, with the filtered copy,
+        // notes, queued mail and the code staff knew the account by.
+        await tx.appRating.deleteMany({ where: { userId } });
+        await tx.adminMail.deleteMany({ where: { userId } });
+        await tx.supportTicket.deleteMany({ where: { userId } });
+        await tx.adminAccountRef.deleteMany({ where: { userId } });
         // Location history cascades from the devices that recorded it.
         await tx.device.deleteMany({ where: { userId } });
         return true;

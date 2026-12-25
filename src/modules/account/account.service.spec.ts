@@ -46,6 +46,7 @@ function setup() {
     sessions as never,
     supabase as never,
     singleDevice as never,
+    { read: jest.fn().mockResolvedValue({ rating: null }) } as never,
   );
   return {
     repository,

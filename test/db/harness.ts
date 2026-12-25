@@ -40,7 +40,7 @@ export class TestApi {
   auth!: FakeGoTrue;
   /** Test set-up and checks, as the database's owner role. */
   db!: Client;
-  mails: { to: string; subject: string; text: string }[] = [];
+  mails: { to: string; subject: string; text: string; html: string }[] = [];
   private name = `t_${randomBytes(6).toString('hex')}`;
 
   static async start(env: Record<string, string> = {}) {
@@ -98,7 +98,10 @@ export class TestApi {
       .overrideProvider(MailService)
       .useValue({
         available: true,
-        send: (to: string, mail: { subject: string; text: string }) => {
+        send: (
+          to: string,
+          mail: { subject: string; text: string; html: string },
+        ) => {
           api.mails.push({ to, ...mail });
           return Promise.resolve();
         },

@@ -8,7 +8,12 @@ import {
   type AdminActor,
   AdminRoute,
 } from '../core/admin-route.decorator';
-import { ApiZodQuery, paged, pageQuery, zod } from '../core/zod-body';
+import {
+  ApiZodQuery,
+  paged,
+  pageQuery,
+  zod,
+} from '../../../common/swagger/zod-body';
 
 const auditQuery = z.strictObject({
   ...pageQuery,

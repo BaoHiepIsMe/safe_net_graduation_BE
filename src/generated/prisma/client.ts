@@ -306,3 +306,43 @@ export type AdminLoginThrottle = Prisma.AdminLoginThrottleModel
  * Append-only; the database fills in the id, the time and the hashes.
  */
 export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
+ * Model AppRating
+ * A user's current rating of the app: one row per account.
+ */
+export type AppRating = Prisma.AppRatingModel
+/**
+ * Model AdminRatingFeedback
+ * The filtered comment of a rating, as Support sees it.
+ */
+export type AdminRatingFeedback = Prisma.AdminRatingFeedbackModel
+/**
+ * Model AdminAccountRef
+ * The random code that stands for an account in the admin portal.
+ */
+export type AdminAccountRef = Prisma.AdminAccountRefModel
+/**
+ * Model SupportTicket
+ * 
+ */
+export type SupportTicket = Prisma.SupportTicketModel
+/**
+ * Model SupportTicketMessage
+ * 
+ */
+export type SupportTicketMessage = Prisma.SupportTicketMessageModel
+/**
+ * Model AdminTicketNote
+ * Between staff only: no app route reads it.
+ */
+export type AdminTicketNote = Prisma.AdminTicketNoteModel
+/**
+ * Model AdminTicketEvent
+ * 
+ */
+export type AdminTicketEvent = Prisma.AdminTicketEventModel
+/**
+ * Model AdminMail
+ * What to mail, never the text itself.
+ */
+export type AdminMail = Prisma.AdminMailModel
