@@ -65,7 +65,7 @@ có đúng một vai trò. Không có quyền "tất cả".
 
 | Nghiệp vụ | Super Admin | Support | Security | Auditor |
 |---|---|---|---|---|
-| Tổng quan | Số liệu chung | Số liệu hỗ trợ | Số liệu bảo mật | Số liệu kiểm toán |
+| Tổng quan | Số liệu chung | Số liệu hỗ trợ | Số liệu bảo mật | Số thao tác của nhân viên trong 7 ngày, theo kết quả |
 | Tài khoản đã che | Tài khoản trong đề xuất đang xem xét | Của yêu cầu được giao | Của sự cố được giao | Không |
 | Gửi hướng dẫn cho người dùng | Không | Yêu cầu được giao, tối đa 20 lần mỗi ngày | Không | Không |
 | Yêu cầu hỗ trợ | Chỉ mã, loại, tải công việc; phân công | Được giao | Chỉ bản tóm tắt khi được chuyển | Không |
@@ -335,7 +335,7 @@ người dùng tự đăng xuất thiết bị khác trong ứng dụng.
 
 | Tình huống | Việc cần làm |
 |---|---|
-| Nghi nhân viên bị chiếm tài khoản | Super Admin vô hiệu người đó trong trang Nhân viên; phiên bị cắt ngay. Từ chối đề xuất đang chờ của họ. Xem nhật ký theo mã nhân viên |
+| Nghi nhân viên bị chiếm tài khoản | Super Admin vô hiệu người đó trong trang Nhân viên; phiên bị cắt ngay. Xem nhật ký theo mã nhân viên |
 | Nghi Super Admin bị chiếm tài khoản khi chỉ có hai người | Người vận hành đặt `ADMIN_PORTAL_ENABLED=false`, rồi chạy `reset-mfa` cho người đó và đổi mật khẩu của họ trong Supabase |
 | Nhân viên mất điện thoại xác thực | Người vận hành xác minh trực tiếp, rồi chạy `node scripts/admin-bootstrap.mjs reset-mfa --env <tệp> --confirm <máy chủ DB> <mã NV>` |
 | Lời mời đầu tiên hết hạn | `node scripts/admin-bootstrap.mjs reinvite …` |
@@ -347,8 +347,8 @@ người dùng tự đăng xuất thiết bị khác trong ứng dụng.
 
 Vô hiệu Support, Security hoặc Auditor có hiệu lực ngay và không cần duyệt, vì chậm
 trễ nguy hiểm hơn. Vô hiệu một Super Admin cần Super Admin khác duyệt. Hệ thống kết
-thúc mọi phiên, hủy lời mời và giao lại công việc. Đề xuất mà người đó đã gửi không tự
-bị rút: người duyệt phải từ chối nếu nghi ngờ. Đổi vai trò và khôi phục cần người khác
+thúc mọi phiên, hủy lời mời và giao lại công việc. Đề xuất mà người đó đã gửi vẫn
+nằm trong danh sách nhưng không áp dụng được nữa, kể cả khi có người duyệt. Đổi vai trò và khôi phục cần người khác
 duyệt; đổi vai trò cũng kết thúc mọi phiên. Mỗi yêu cầu đều đọc lại vai trò từ cơ sở dữ liệu, nên tab đang mở mất quyền
 ở lần gọi kế tiếp.
 

@@ -182,6 +182,11 @@ describe('boundaries of the portal (real PostgreSQL)', () => {
     expect(await waiting('support')).toEqual({ tickets: 1, feedback: 1 });
     expect(await waiting('security')).toEqual({ incidents: 1 });
     expect(await waiting('auditor')).toEqual({});
+    const { audit7d } = (await staff.auditor.get('/admin/dashboard')).body.data;
+    // The one failure: an invite sent again to a code nobody has.
+    expect(audit7d).toMatchObject({ failed: 1, staff: 4 });
+    expect(audit7d.done).toBeGreaterThan(0);
+    expect(audit7d.denied).toBeGreaterThan(0);
 
     const forbidden = new RegExp(
       [

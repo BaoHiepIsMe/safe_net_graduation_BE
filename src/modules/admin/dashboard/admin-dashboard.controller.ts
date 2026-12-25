@@ -84,7 +84,9 @@ export class AdminDashboardService {
         ...(may('ratings.read_summary') && {
           ratings: await this.ratings.readSummary(tx, 'all'),
         }),
-        ...(actor.role !== 'auditor' && { pushes24h: totals.pushes24h }),
+        ...(actor.role === 'auditor'
+          ? { audit7d: await auditFigures(tx) }
+          : { pushes24h: totals.pushes24h }),
       };
     });
   }
@@ -120,6 +122,28 @@ export class AdminDashboardService {
       };
     });
   }
+}
+
+/** What staff did in the last seven days, as numbers. */
+async function auditFigures(tx: AdminTx) {
+  const at = { gt: new Date(Date.now() - 7 * 86_400_000) };
+  const results = await tx.adminAuditLog.groupBy({
+    by: ['result'],
+    where: { at },
+    _count: { id: true },
+  });
+  const staff = await tx.adminAuditLog.groupBy({
+    by: ['staffCode'],
+    where: { at, staffCode: { not: null } },
+  });
+  const count = (result: string) =>
+    results.find((row) => row.result === result)?._count.id ?? 0;
+  return {
+    done: count('ok'),
+    denied: count('denied'),
+    failed: count('failed'),
+    staff: staff.length,
+  };
 }
 
 /** The rows' own policy counts only what is assigned to the caller. */

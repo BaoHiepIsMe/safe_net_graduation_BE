@@ -329,6 +329,10 @@ describe('staff and their rights (real PostgreSQL)', () => {
          role = 'super_admin' WHERE code IN ($1, $2, $3, $4)`,
       [ann.staff.code, bob.staff.code, cat.staff.code, dan.staff.code],
     );
+    // Whoever lost their rights above lost their session too.
+    ann = Object.assign(api.browser(), { staff: ann.staff });
+    await ann.signIn(ann.staff.email);
+    await ann.stepUp(ann.staff.email);
     const last = await propose(ann, `${bob.staff.code}/disable`, {
       reasonCode: 'left',
     });
@@ -338,8 +342,6 @@ describe('staff and their rights (real PostgreSQL)', () => {
     );
     expect(problem).toBe('last_super_admins');
     expect(await active()).toHaveLength(2);
-    ann = Object.assign(api.browser(), { staff: ann.staff });
-    await ann.signIn(ann.staff.email);
     bob = Object.assign(api.browser(), { staff: bob.staff });
     await bob.signIn(bob.staff.email);
   });
