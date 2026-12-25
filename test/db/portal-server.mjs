@@ -21,6 +21,7 @@ const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 const staff = [
   ['an.nguyen@staff.invalid', 'Nguyễn An', 'super_admin'],
   ['binh.tran@staff.invalid', 'Trần Bình', 'super_admin'],
+  ['hoa.do@staff.invalid', 'Đỗ Hoa', 'super_admin'],
   ['chi.le@staff.invalid', 'Lê Chi', 'support'],
   ['dung.pham@staff.invalid', 'Phạm Dũng', 'security'],
   ['giang.vo@staff.invalid', 'Võ Giang', 'auditor'],
