@@ -1279,6 +1279,14 @@ model AdminStaff {
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   activatedAt DateTime?      @map("activated_at") @db.Timestamptz(6)
   disabledAt  DateTime?      @map("disabled_at") @db.Timestamptz(6)
+  /// Who proposed the invitation; never changes.
+  invitedById String?        @map("invited_by") @db.Uuid
+  invitedBy   AdminStaff?    @relation("StaffInviter", fields: [invitedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invited     AdminStaff[]   @relation("StaffInviter")
+  /// Who proposed the present role.
+  sponsorId   String?        @map("sponsor_id") @db.Uuid
+  sponsor     AdminStaff?    @relation("StaffSponsor", fields: [sponsorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sponsored   AdminStaff[]   @relation("StaffSponsor")
   invites     AdminInvite[]
   sessions    AdminSession[]
 
@@ -1287,13 +1295,16 @@ model AdminStaff {
 }
 
 model AdminInvite {
-  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  staffId   String     @map("staff_id") @db.Uuid
-  tokenHash String     @unique(map: "staff_invites_token_hash_key") @map("token_hash") @db.VarChar(64)
-  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  expiresAt DateTime   @map("expires_at") @db.Timestamptz(6)
-  usedAt    DateTime?  @map("used_at") @db.Timestamptz(6)
-  staff     AdminStaff @relation(fields: [staffId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  staffId      String     @map("staff_id") @db.Uuid
+  tokenHash    String     @unique(map: "staff_invites_token_hash_key") @map("token_hash") @db.VarChar(64)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt    DateTime   @map("expires_at") @db.Timestamptz(6)
+  usedAt       DateTime?  @map("used_at") @db.Timestamptz(6)
+  /// none | pending | sent | failed
+  mailState    String     @default("none") @map("mail_state") @db.VarChar(10)
+  mailAttempts Int        @default(0) @map("mail_attempts") @db.SmallInt
+  staff        AdminStaff @relation(fields: [staffId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([staffId], map: "idx_staff_invites_staff")
   @@map("staff_invites")

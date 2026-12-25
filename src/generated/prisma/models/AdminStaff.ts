@@ -35,6 +35,8 @@ export type AdminStaffMinAggregateOutputType = {
   createdAt: Date | null
   activatedAt: Date | null
   disabledAt: Date | null
+  invitedById: string | null
+  sponsorId: string | null
 }
 
 export type AdminStaffMaxAggregateOutputType = {
@@ -48,6 +50,8 @@ export type AdminStaffMaxAggregateOutputType = {
   createdAt: Date | null
   activatedAt: Date | null
   disabledAt: Date | null
+  invitedById: string | null
+  sponsorId: string | null
 }
 
 export type AdminStaffCountAggregateOutputType = {
@@ -61,6 +65,8 @@ export type AdminStaffCountAggregateOutputType = {
   createdAt: number
   activatedAt: number
   disabledAt: number
+  invitedById: number
+  sponsorId: number
   _all: number
 }
 
@@ -76,6 +82,8 @@ export type AdminStaffMinAggregateInputType = {
   createdAt?: true
   activatedAt?: true
   disabledAt?: true
+  invitedById?: true
+  sponsorId?: true
 }
 
 export type AdminStaffMaxAggregateInputType = {
@@ -89,6 +97,8 @@ export type AdminStaffMaxAggregateInputType = {
   createdAt?: true
   activatedAt?: true
   disabledAt?: true
+  invitedById?: true
+  sponsorId?: true
 }
 
 export type AdminStaffCountAggregateInputType = {
@@ -102,6 +112,8 @@ export type AdminStaffCountAggregateInputType = {
   createdAt?: true
   activatedAt?: true
   disabledAt?: true
+  invitedById?: true
+  sponsorId?: true
   _all?: true
 }
 
@@ -188,6 +200,8 @@ export type AdminStaffGroupByOutputType = {
   createdAt: Date
   activatedAt: Date | null
   disabledAt: Date | null
+  invitedById: string | null
+  sponsorId: string | null
   _count: AdminStaffCountAggregateOutputType | null
   _min: AdminStaffMinAggregateOutputType | null
   _max: AdminStaffMaxAggregateOutputType | null
@@ -222,6 +236,12 @@ export type AdminStaffWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"AdminStaff"> | Date | string
   activatedAt?: Prisma.DateTimeNullableFilter<"AdminStaff"> | Date | string | null
   disabledAt?: Prisma.DateTimeNullableFilter<"AdminStaff"> | Date | string | null
+  invitedById?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+  sponsorId?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+  invitedBy?: Prisma.XOR<Prisma.AdminStaffNullableScalarRelationFilter, Prisma.AdminStaffWhereInput> | null
+  invited?: Prisma.AdminStaffListRelationFilter
+  sponsor?: Prisma.XOR<Prisma.AdminStaffNullableScalarRelationFilter, Prisma.AdminStaffWhereInput> | null
+  sponsored?: Prisma.AdminStaffListRelationFilter
   invites?: Prisma.AdminInviteListRelationFilter
   sessions?: Prisma.AdminSessionListRelationFilter
 }
@@ -237,6 +257,12 @@ export type AdminStaffOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   disabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  sponsorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitedBy?: Prisma.AdminStaffOrderByWithRelationInput
+  invited?: Prisma.AdminStaffOrderByRelationAggregateInput
+  sponsor?: Prisma.AdminStaffOrderByWithRelationInput
+  sponsored?: Prisma.AdminStaffOrderByRelationAggregateInput
   invites?: Prisma.AdminInviteOrderByRelationAggregateInput
   sessions?: Prisma.AdminSessionOrderByRelationAggregateInput
 }
@@ -255,6 +281,12 @@ export type AdminStaffWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AdminStaff"> | Date | string
   activatedAt?: Prisma.DateTimeNullableFilter<"AdminStaff"> | Date | string | null
   disabledAt?: Prisma.DateTimeNullableFilter<"AdminStaff"> | Date | string | null
+  invitedById?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+  sponsorId?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+  invitedBy?: Prisma.XOR<Prisma.AdminStaffNullableScalarRelationFilter, Prisma.AdminStaffWhereInput> | null
+  invited?: Prisma.AdminStaffListRelationFilter
+  sponsor?: Prisma.XOR<Prisma.AdminStaffNullableScalarRelationFilter, Prisma.AdminStaffWhereInput> | null
+  sponsored?: Prisma.AdminStaffListRelationFilter
   invites?: Prisma.AdminInviteListRelationFilter
   sessions?: Prisma.AdminSessionListRelationFilter
 }, "id" | "code" | "authSubject">
@@ -270,6 +302,8 @@ export type AdminStaffOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   disabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  sponsorId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AdminStaffCountOrderByAggregateInput
   _max?: Prisma.AdminStaffMaxOrderByAggregateInput
   _min?: Prisma.AdminStaffMinOrderByAggregateInput
@@ -289,6 +323,8 @@ export type AdminStaffScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminStaff"> | Date | string
   activatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdminStaff"> | Date | string | null
   disabledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdminStaff"> | Date | string | null
+  invitedById?: Prisma.UuidNullableWithAggregatesFilter<"AdminStaff"> | string | null
+  sponsorId?: Prisma.UuidNullableWithAggregatesFilter<"AdminStaff"> | string | null
 }
 
 export type AdminStaffCreateInput = {
@@ -302,6 +338,10 @@ export type AdminStaffCreateInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedBy?: Prisma.AdminStaffCreateNestedOneWithoutInvitedInput
+  invited?: Prisma.AdminStaffCreateNestedManyWithoutInvitedByInput
+  sponsor?: Prisma.AdminStaffCreateNestedOneWithoutSponsoredInput
+  sponsored?: Prisma.AdminStaffCreateNestedManyWithoutSponsorInput
   invites?: Prisma.AdminInviteCreateNestedManyWithoutStaffInput
   sessions?: Prisma.AdminSessionCreateNestedManyWithoutStaffInput
 }
@@ -317,6 +357,10 @@ export type AdminStaffUncheckedCreateInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedById?: string | null
+  sponsorId?: string | null
+  invited?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput
+  sponsored?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutSponsorInput
   invites?: Prisma.AdminInviteUncheckedCreateNestedManyWithoutStaffInput
   sessions?: Prisma.AdminSessionUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -332,6 +376,10 @@ export type AdminStaffUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedBy?: Prisma.AdminStaffUpdateOneWithoutInvitedNestedInput
+  invited?: Prisma.AdminStaffUpdateManyWithoutInvitedByNestedInput
+  sponsor?: Prisma.AdminStaffUpdateOneWithoutSponsoredNestedInput
+  sponsored?: Prisma.AdminStaffUpdateManyWithoutSponsorNestedInput
   invites?: Prisma.AdminInviteUpdateManyWithoutStaffNestedInput
   sessions?: Prisma.AdminSessionUpdateManyWithoutStaffNestedInput
 }
@@ -347,6 +395,10 @@ export type AdminStaffUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invited?: Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput
+  sponsored?: Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput
   invites?: Prisma.AdminInviteUncheckedUpdateManyWithoutStaffNestedInput
   sessions?: Prisma.AdminSessionUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -362,6 +414,8 @@ export type AdminStaffCreateManyInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedById?: string | null
+  sponsorId?: string | null
 }
 
 export type AdminStaffUpdateManyMutationInput = {
@@ -388,6 +442,23 @@ export type AdminStaffUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type AdminStaffNullableScalarRelationFilter = {
+  is?: Prisma.AdminStaffWhereInput | null
+  isNot?: Prisma.AdminStaffWhereInput | null
+}
+
+export type AdminStaffListRelationFilter = {
+  every?: Prisma.AdminStaffWhereInput
+  some?: Prisma.AdminStaffWhereInput
+  none?: Prisma.AdminStaffWhereInput
+}
+
+export type AdminStaffOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type AdminStaffCountOrderByAggregateInput = {
@@ -401,6 +472,8 @@ export type AdminStaffCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
   disabledAt?: Prisma.SortOrder
+  invitedById?: Prisma.SortOrder
+  sponsorId?: Prisma.SortOrder
 }
 
 export type AdminStaffMaxOrderByAggregateInput = {
@@ -414,6 +487,8 @@ export type AdminStaffMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
   disabledAt?: Prisma.SortOrder
+  invitedById?: Prisma.SortOrder
+  sponsorId?: Prisma.SortOrder
 }
 
 export type AdminStaffMinOrderByAggregateInput = {
@@ -427,11 +502,129 @@ export type AdminStaffMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
   disabledAt?: Prisma.SortOrder
+  invitedById?: Prisma.SortOrder
+  sponsorId?: Prisma.SortOrder
 }
 
 export type AdminStaffScalarRelationFilter = {
   is?: Prisma.AdminStaffWhereInput
   isNot?: Prisma.AdminStaffWhereInput
+}
+
+export type AdminStaffCreateNestedOneWithoutInvitedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedInput>
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutInvitedInput
+  connect?: Prisma.AdminStaffWhereUniqueInput
+}
+
+export type AdminStaffCreateNestedManyWithoutInvitedByInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedByInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput> | Prisma.AdminStaffCreateWithoutInvitedByInput[] | Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput | Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput[]
+  createMany?: Prisma.AdminStaffCreateManyInvitedByInputEnvelope
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+}
+
+export type AdminStaffCreateNestedOneWithoutSponsoredInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsoredInput, Prisma.AdminStaffUncheckedCreateWithoutSponsoredInput>
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutSponsoredInput
+  connect?: Prisma.AdminStaffWhereUniqueInput
+}
+
+export type AdminStaffCreateNestedManyWithoutSponsorInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsorInput, Prisma.AdminStaffUncheckedCreateWithoutSponsorInput> | Prisma.AdminStaffCreateWithoutSponsorInput[] | Prisma.AdminStaffUncheckedCreateWithoutSponsorInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutSponsorInput | Prisma.AdminStaffCreateOrConnectWithoutSponsorInput[]
+  createMany?: Prisma.AdminStaffCreateManySponsorInputEnvelope
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+}
+
+export type AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedByInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput> | Prisma.AdminStaffCreateWithoutInvitedByInput[] | Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput | Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput[]
+  createMany?: Prisma.AdminStaffCreateManyInvitedByInputEnvelope
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+}
+
+export type AdminStaffUncheckedCreateNestedManyWithoutSponsorInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsorInput, Prisma.AdminStaffUncheckedCreateWithoutSponsorInput> | Prisma.AdminStaffCreateWithoutSponsorInput[] | Prisma.AdminStaffUncheckedCreateWithoutSponsorInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutSponsorInput | Prisma.AdminStaffCreateOrConnectWithoutSponsorInput[]
+  createMany?: Prisma.AdminStaffCreateManySponsorInputEnvelope
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+}
+
+export type AdminStaffUpdateOneWithoutInvitedNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedInput>
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutInvitedInput
+  upsert?: Prisma.AdminStaffUpsertWithoutInvitedInput
+  disconnect?: Prisma.AdminStaffWhereInput | boolean
+  delete?: Prisma.AdminStaffWhereInput | boolean
+  connect?: Prisma.AdminStaffWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdminStaffUpdateToOneWithWhereWithoutInvitedInput, Prisma.AdminStaffUpdateWithoutInvitedInput>, Prisma.AdminStaffUncheckedUpdateWithoutInvitedInput>
+}
+
+export type AdminStaffUpdateManyWithoutInvitedByNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedByInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput> | Prisma.AdminStaffCreateWithoutInvitedByInput[] | Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput | Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput[]
+  upsert?: Prisma.AdminStaffUpsertWithWhereUniqueWithoutInvitedByInput | Prisma.AdminStaffUpsertWithWhereUniqueWithoutInvitedByInput[]
+  createMany?: Prisma.AdminStaffCreateManyInvitedByInputEnvelope
+  set?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  disconnect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  delete?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  update?: Prisma.AdminStaffUpdateWithWhereUniqueWithoutInvitedByInput | Prisma.AdminStaffUpdateWithWhereUniqueWithoutInvitedByInput[]
+  updateMany?: Prisma.AdminStaffUpdateManyWithWhereWithoutInvitedByInput | Prisma.AdminStaffUpdateManyWithWhereWithoutInvitedByInput[]
+  deleteMany?: Prisma.AdminStaffScalarWhereInput | Prisma.AdminStaffScalarWhereInput[]
+}
+
+export type AdminStaffUpdateOneWithoutSponsoredNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsoredInput, Prisma.AdminStaffUncheckedCreateWithoutSponsoredInput>
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutSponsoredInput
+  upsert?: Prisma.AdminStaffUpsertWithoutSponsoredInput
+  disconnect?: Prisma.AdminStaffWhereInput | boolean
+  delete?: Prisma.AdminStaffWhereInput | boolean
+  connect?: Prisma.AdminStaffWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdminStaffUpdateToOneWithWhereWithoutSponsoredInput, Prisma.AdminStaffUpdateWithoutSponsoredInput>, Prisma.AdminStaffUncheckedUpdateWithoutSponsoredInput>
+}
+
+export type AdminStaffUpdateManyWithoutSponsorNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsorInput, Prisma.AdminStaffUncheckedCreateWithoutSponsorInput> | Prisma.AdminStaffCreateWithoutSponsorInput[] | Prisma.AdminStaffUncheckedCreateWithoutSponsorInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutSponsorInput | Prisma.AdminStaffCreateOrConnectWithoutSponsorInput[]
+  upsert?: Prisma.AdminStaffUpsertWithWhereUniqueWithoutSponsorInput | Prisma.AdminStaffUpsertWithWhereUniqueWithoutSponsorInput[]
+  createMany?: Prisma.AdminStaffCreateManySponsorInputEnvelope
+  set?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  disconnect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  delete?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  update?: Prisma.AdminStaffUpdateWithWhereUniqueWithoutSponsorInput | Prisma.AdminStaffUpdateWithWhereUniqueWithoutSponsorInput[]
+  updateMany?: Prisma.AdminStaffUpdateManyWithWhereWithoutSponsorInput | Prisma.AdminStaffUpdateManyWithWhereWithoutSponsorInput[]
+  deleteMany?: Prisma.AdminStaffScalarWhereInput | Prisma.AdminStaffScalarWhereInput[]
+}
+
+export type AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedByInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput> | Prisma.AdminStaffCreateWithoutInvitedByInput[] | Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput | Prisma.AdminStaffCreateOrConnectWithoutInvitedByInput[]
+  upsert?: Prisma.AdminStaffUpsertWithWhereUniqueWithoutInvitedByInput | Prisma.AdminStaffUpsertWithWhereUniqueWithoutInvitedByInput[]
+  createMany?: Prisma.AdminStaffCreateManyInvitedByInputEnvelope
+  set?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  disconnect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  delete?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  update?: Prisma.AdminStaffUpdateWithWhereUniqueWithoutInvitedByInput | Prisma.AdminStaffUpdateWithWhereUniqueWithoutInvitedByInput[]
+  updateMany?: Prisma.AdminStaffUpdateManyWithWhereWithoutInvitedByInput | Prisma.AdminStaffUpdateManyWithWhereWithoutInvitedByInput[]
+  deleteMany?: Prisma.AdminStaffScalarWhereInput | Prisma.AdminStaffScalarWhereInput[]
+}
+
+export type AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsorInput, Prisma.AdminStaffUncheckedCreateWithoutSponsorInput> | Prisma.AdminStaffCreateWithoutSponsorInput[] | Prisma.AdminStaffUncheckedCreateWithoutSponsorInput[]
+  connectOrCreate?: Prisma.AdminStaffCreateOrConnectWithoutSponsorInput | Prisma.AdminStaffCreateOrConnectWithoutSponsorInput[]
+  upsert?: Prisma.AdminStaffUpsertWithWhereUniqueWithoutSponsorInput | Prisma.AdminStaffUpsertWithWhereUniqueWithoutSponsorInput[]
+  createMany?: Prisma.AdminStaffCreateManySponsorInputEnvelope
+  set?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  disconnect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  delete?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  connect?: Prisma.AdminStaffWhereUniqueInput | Prisma.AdminStaffWhereUniqueInput[]
+  update?: Prisma.AdminStaffUpdateWithWhereUniqueWithoutSponsorInput | Prisma.AdminStaffUpdateWithWhereUniqueWithoutSponsorInput[]
+  updateMany?: Prisma.AdminStaffUpdateManyWithWhereWithoutSponsorInput | Prisma.AdminStaffUpdateManyWithWhereWithoutSponsorInput[]
+  deleteMany?: Prisma.AdminStaffScalarWhereInput | Prisma.AdminStaffScalarWhereInput[]
 }
 
 export type AdminStaffCreateNestedOneWithoutInvitesInput = {
@@ -462,6 +655,324 @@ export type AdminStaffUpdateOneRequiredWithoutSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdminStaffUpdateToOneWithWhereWithoutSessionsInput, Prisma.AdminStaffUpdateWithoutSessionsInput>, Prisma.AdminStaffUncheckedUpdateWithoutSessionsInput>
 }
 
+export type AdminStaffCreateWithoutInvitedInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedBy?: Prisma.AdminStaffCreateNestedOneWithoutInvitedInput
+  sponsor?: Prisma.AdminStaffCreateNestedOneWithoutSponsoredInput
+  sponsored?: Prisma.AdminStaffCreateNestedManyWithoutSponsorInput
+  invites?: Prisma.AdminInviteCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffUncheckedCreateWithoutInvitedInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedById?: string | null
+  sponsorId?: string | null
+  sponsored?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutSponsorInput
+  invites?: Prisma.AdminInviteUncheckedCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionUncheckedCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffCreateOrConnectWithoutInvitedInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedInput>
+}
+
+export type AdminStaffCreateWithoutInvitedByInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invited?: Prisma.AdminStaffCreateNestedManyWithoutInvitedByInput
+  sponsor?: Prisma.AdminStaffCreateNestedOneWithoutSponsoredInput
+  sponsored?: Prisma.AdminStaffCreateNestedManyWithoutSponsorInput
+  invites?: Prisma.AdminInviteCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffUncheckedCreateWithoutInvitedByInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  sponsorId?: string | null
+  invited?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput
+  sponsored?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutSponsorInput
+  invites?: Prisma.AdminInviteUncheckedCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionUncheckedCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffCreateOrConnectWithoutInvitedByInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedByInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput>
+}
+
+export type AdminStaffCreateManyInvitedByInputEnvelope = {
+  data: Prisma.AdminStaffCreateManyInvitedByInput | Prisma.AdminStaffCreateManyInvitedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type AdminStaffCreateWithoutSponsoredInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedBy?: Prisma.AdminStaffCreateNestedOneWithoutInvitedInput
+  invited?: Prisma.AdminStaffCreateNestedManyWithoutInvitedByInput
+  sponsor?: Prisma.AdminStaffCreateNestedOneWithoutSponsoredInput
+  invites?: Prisma.AdminInviteCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffUncheckedCreateWithoutSponsoredInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedById?: string | null
+  sponsorId?: string | null
+  invited?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput
+  invites?: Prisma.AdminInviteUncheckedCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionUncheckedCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffCreateOrConnectWithoutSponsoredInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsoredInput, Prisma.AdminStaffUncheckedCreateWithoutSponsoredInput>
+}
+
+export type AdminStaffCreateWithoutSponsorInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedBy?: Prisma.AdminStaffCreateNestedOneWithoutInvitedInput
+  invited?: Prisma.AdminStaffCreateNestedManyWithoutInvitedByInput
+  sponsored?: Prisma.AdminStaffCreateNestedManyWithoutSponsorInput
+  invites?: Prisma.AdminInviteCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffUncheckedCreateWithoutSponsorInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedById?: string | null
+  invited?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput
+  sponsored?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutSponsorInput
+  invites?: Prisma.AdminInviteUncheckedCreateNestedManyWithoutStaffInput
+  sessions?: Prisma.AdminSessionUncheckedCreateNestedManyWithoutStaffInput
+}
+
+export type AdminStaffCreateOrConnectWithoutSponsorInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsorInput, Prisma.AdminStaffUncheckedCreateWithoutSponsorInput>
+}
+
+export type AdminStaffCreateManySponsorInputEnvelope = {
+  data: Prisma.AdminStaffCreateManySponsorInput | Prisma.AdminStaffCreateManySponsorInput[]
+  skipDuplicates?: boolean
+}
+
+export type AdminStaffUpsertWithoutInvitedInput = {
+  update: Prisma.XOR<Prisma.AdminStaffUpdateWithoutInvitedInput, Prisma.AdminStaffUncheckedUpdateWithoutInvitedInput>
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedInput>
+  where?: Prisma.AdminStaffWhereInput
+}
+
+export type AdminStaffUpdateToOneWithWhereWithoutInvitedInput = {
+  where?: Prisma.AdminStaffWhereInput
+  data: Prisma.XOR<Prisma.AdminStaffUpdateWithoutInvitedInput, Prisma.AdminStaffUncheckedUpdateWithoutInvitedInput>
+}
+
+export type AdminStaffUpdateWithoutInvitedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedBy?: Prisma.AdminStaffUpdateOneWithoutInvitedNestedInput
+  sponsor?: Prisma.AdminStaffUpdateOneWithoutSponsoredNestedInput
+  sponsored?: Prisma.AdminStaffUpdateManyWithoutSponsorNestedInput
+  invites?: Prisma.AdminInviteUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUncheckedUpdateWithoutInvitedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsored?: Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput
+  invites?: Prisma.AdminInviteUncheckedUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUpsertWithWhereUniqueWithoutInvitedByInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  update: Prisma.XOR<Prisma.AdminStaffUpdateWithoutInvitedByInput, Prisma.AdminStaffUncheckedUpdateWithoutInvitedByInput>
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutInvitedByInput, Prisma.AdminStaffUncheckedCreateWithoutInvitedByInput>
+}
+
+export type AdminStaffUpdateWithWhereUniqueWithoutInvitedByInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  data: Prisma.XOR<Prisma.AdminStaffUpdateWithoutInvitedByInput, Prisma.AdminStaffUncheckedUpdateWithoutInvitedByInput>
+}
+
+export type AdminStaffUpdateManyWithWhereWithoutInvitedByInput = {
+  where: Prisma.AdminStaffScalarWhereInput
+  data: Prisma.XOR<Prisma.AdminStaffUpdateManyMutationInput, Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByInput>
+}
+
+export type AdminStaffScalarWhereInput = {
+  AND?: Prisma.AdminStaffScalarWhereInput | Prisma.AdminStaffScalarWhereInput[]
+  OR?: Prisma.AdminStaffScalarWhereInput[]
+  NOT?: Prisma.AdminStaffScalarWhereInput | Prisma.AdminStaffScalarWhereInput[]
+  id?: Prisma.UuidFilter<"AdminStaff"> | string
+  code?: Prisma.StringFilter<"AdminStaff"> | string
+  authSubject?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+  email?: Prisma.StringFilter<"AdminStaff"> | string
+  displayName?: Prisma.StringFilter<"AdminStaff"> | string
+  role?: Prisma.StringFilter<"AdminStaff"> | string
+  status?: Prisma.StringFilter<"AdminStaff"> | string
+  createdAt?: Prisma.DateTimeFilter<"AdminStaff"> | Date | string
+  activatedAt?: Prisma.DateTimeNullableFilter<"AdminStaff"> | Date | string | null
+  disabledAt?: Prisma.DateTimeNullableFilter<"AdminStaff"> | Date | string | null
+  invitedById?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+  sponsorId?: Prisma.UuidNullableFilter<"AdminStaff"> | string | null
+}
+
+export type AdminStaffUpsertWithoutSponsoredInput = {
+  update: Prisma.XOR<Prisma.AdminStaffUpdateWithoutSponsoredInput, Prisma.AdminStaffUncheckedUpdateWithoutSponsoredInput>
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsoredInput, Prisma.AdminStaffUncheckedCreateWithoutSponsoredInput>
+  where?: Prisma.AdminStaffWhereInput
+}
+
+export type AdminStaffUpdateToOneWithWhereWithoutSponsoredInput = {
+  where?: Prisma.AdminStaffWhereInput
+  data: Prisma.XOR<Prisma.AdminStaffUpdateWithoutSponsoredInput, Prisma.AdminStaffUncheckedUpdateWithoutSponsoredInput>
+}
+
+export type AdminStaffUpdateWithoutSponsoredInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedBy?: Prisma.AdminStaffUpdateOneWithoutInvitedNestedInput
+  invited?: Prisma.AdminStaffUpdateManyWithoutInvitedByNestedInput
+  sponsor?: Prisma.AdminStaffUpdateOneWithoutSponsoredNestedInput
+  invites?: Prisma.AdminInviteUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUncheckedUpdateWithoutSponsoredInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invited?: Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput
+  invites?: Prisma.AdminInviteUncheckedUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUpsertWithWhereUniqueWithoutSponsorInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  update: Prisma.XOR<Prisma.AdminStaffUpdateWithoutSponsorInput, Prisma.AdminStaffUncheckedUpdateWithoutSponsorInput>
+  create: Prisma.XOR<Prisma.AdminStaffCreateWithoutSponsorInput, Prisma.AdminStaffUncheckedCreateWithoutSponsorInput>
+}
+
+export type AdminStaffUpdateWithWhereUniqueWithoutSponsorInput = {
+  where: Prisma.AdminStaffWhereUniqueInput
+  data: Prisma.XOR<Prisma.AdminStaffUpdateWithoutSponsorInput, Prisma.AdminStaffUncheckedUpdateWithoutSponsorInput>
+}
+
+export type AdminStaffUpdateManyWithWhereWithoutSponsorInput = {
+  where: Prisma.AdminStaffScalarWhereInput
+  data: Prisma.XOR<Prisma.AdminStaffUpdateManyMutationInput, Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorInput>
+}
+
 export type AdminStaffCreateWithoutInvitesInput = {
   id?: string
   code?: string
@@ -473,6 +984,10 @@ export type AdminStaffCreateWithoutInvitesInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedBy?: Prisma.AdminStaffCreateNestedOneWithoutInvitedInput
+  invited?: Prisma.AdminStaffCreateNestedManyWithoutInvitedByInput
+  sponsor?: Prisma.AdminStaffCreateNestedOneWithoutSponsoredInput
+  sponsored?: Prisma.AdminStaffCreateNestedManyWithoutSponsorInput
   sessions?: Prisma.AdminSessionCreateNestedManyWithoutStaffInput
 }
 
@@ -487,6 +1002,10 @@ export type AdminStaffUncheckedCreateWithoutInvitesInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedById?: string | null
+  sponsorId?: string | null
+  invited?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput
+  sponsored?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutSponsorInput
   sessions?: Prisma.AdminSessionUncheckedCreateNestedManyWithoutStaffInput
 }
 
@@ -517,6 +1036,10 @@ export type AdminStaffUpdateWithoutInvitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedBy?: Prisma.AdminStaffUpdateOneWithoutInvitedNestedInput
+  invited?: Prisma.AdminStaffUpdateManyWithoutInvitedByNestedInput
+  sponsor?: Prisma.AdminStaffUpdateOneWithoutSponsoredNestedInput
+  sponsored?: Prisma.AdminStaffUpdateManyWithoutSponsorNestedInput
   sessions?: Prisma.AdminSessionUpdateManyWithoutStaffNestedInput
 }
 
@@ -531,6 +1054,10 @@ export type AdminStaffUncheckedUpdateWithoutInvitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invited?: Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput
+  sponsored?: Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput
   sessions?: Prisma.AdminSessionUncheckedUpdateManyWithoutStaffNestedInput
 }
 
@@ -545,6 +1072,10 @@ export type AdminStaffCreateWithoutSessionsInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedBy?: Prisma.AdminStaffCreateNestedOneWithoutInvitedInput
+  invited?: Prisma.AdminStaffCreateNestedManyWithoutInvitedByInput
+  sponsor?: Prisma.AdminStaffCreateNestedOneWithoutSponsoredInput
+  sponsored?: Prisma.AdminStaffCreateNestedManyWithoutSponsorInput
   invites?: Prisma.AdminInviteCreateNestedManyWithoutStaffInput
 }
 
@@ -559,6 +1090,10 @@ export type AdminStaffUncheckedCreateWithoutSessionsInput = {
   createdAt?: Date | string
   activatedAt?: Date | string | null
   disabledAt?: Date | string | null
+  invitedById?: string | null
+  sponsorId?: string | null
+  invited?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutInvitedByInput
+  sponsored?: Prisma.AdminStaffUncheckedCreateNestedManyWithoutSponsorInput
   invites?: Prisma.AdminInviteUncheckedCreateNestedManyWithoutStaffInput
 }
 
@@ -589,6 +1124,10 @@ export type AdminStaffUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedBy?: Prisma.AdminStaffUpdateOneWithoutInvitedNestedInput
+  invited?: Prisma.AdminStaffUpdateManyWithoutInvitedByNestedInput
+  sponsor?: Prisma.AdminStaffUpdateOneWithoutSponsoredNestedInput
+  sponsored?: Prisma.AdminStaffUpdateManyWithoutSponsorNestedInput
   invites?: Prisma.AdminInviteUpdateManyWithoutStaffNestedInput
 }
 
@@ -603,7 +1142,139 @@ export type AdminStaffUncheckedUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invited?: Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput
+  sponsored?: Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput
   invites?: Prisma.AdminInviteUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffCreateManyInvitedByInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  sponsorId?: string | null
+}
+
+export type AdminStaffCreateManySponsorInput = {
+  id?: string
+  code?: string
+  authSubject?: string | null
+  email: string
+  displayName: string
+  role: string
+  status?: string
+  createdAt?: Date | string
+  activatedAt?: Date | string | null
+  disabledAt?: Date | string | null
+  invitedById?: string | null
+}
+
+export type AdminStaffUpdateWithoutInvitedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invited?: Prisma.AdminStaffUpdateManyWithoutInvitedByNestedInput
+  sponsor?: Prisma.AdminStaffUpdateOneWithoutSponsoredNestedInput
+  sponsored?: Prisma.AdminStaffUpdateManyWithoutSponsorNestedInput
+  invites?: Prisma.AdminInviteUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUncheckedUpdateWithoutInvitedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invited?: Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput
+  sponsored?: Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput
+  invites?: Prisma.AdminInviteUncheckedUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUncheckedUpdateManyWithoutInvitedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sponsorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type AdminStaffUpdateWithoutSponsorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedBy?: Prisma.AdminStaffUpdateOneWithoutInvitedNestedInput
+  invited?: Prisma.AdminStaffUpdateManyWithoutInvitedByNestedInput
+  sponsored?: Prisma.AdminStaffUpdateManyWithoutSponsorNestedInput
+  invites?: Prisma.AdminInviteUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUncheckedUpdateWithoutSponsorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invited?: Prisma.AdminStaffUncheckedUpdateManyWithoutInvitedByNestedInput
+  sponsored?: Prisma.AdminStaffUncheckedUpdateManyWithoutSponsorNestedInput
+  invites?: Prisma.AdminInviteUncheckedUpdateManyWithoutStaffNestedInput
+  sessions?: Prisma.AdminSessionUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type AdminStaffUncheckedUpdateManyWithoutSponsorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  authSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -612,11 +1283,15 @@ export type AdminStaffUncheckedUpdateWithoutSessionsInput = {
  */
 
 export type AdminStaffCountOutputType = {
+  invited: number
+  sponsored: number
   invites: number
   sessions: number
 }
 
 export type AdminStaffCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invited?: boolean | AdminStaffCountOutputTypeCountInvitedArgs
+  sponsored?: boolean | AdminStaffCountOutputTypeCountSponsoredArgs
   invites?: boolean | AdminStaffCountOutputTypeCountInvitesArgs
   sessions?: boolean | AdminStaffCountOutputTypeCountSessionsArgs
 }
@@ -629,6 +1304,20 @@ export type AdminStaffCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
    * Select specific fields to fetch from the AdminStaffCountOutputType
    */
   select?: Prisma.AdminStaffCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AdminStaffCountOutputType without action
+ */
+export type AdminStaffCountOutputTypeCountInvitedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminStaffWhereInput
+}
+
+/**
+ * AdminStaffCountOutputType without action
+ */
+export type AdminStaffCountOutputTypeCountSponsoredArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminStaffWhereInput
 }
 
 /**
@@ -657,6 +1346,12 @@ export type AdminStaffSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   activatedAt?: boolean
   disabledAt?: boolean
+  invitedById?: boolean
+  sponsorId?: boolean
+  invitedBy?: boolean | Prisma.AdminStaff$invitedByArgs<ExtArgs>
+  invited?: boolean | Prisma.AdminStaff$invitedArgs<ExtArgs>
+  sponsor?: boolean | Prisma.AdminStaff$sponsorArgs<ExtArgs>
+  sponsored?: boolean | Prisma.AdminStaff$sponsoredArgs<ExtArgs>
   invites?: boolean | Prisma.AdminStaff$invitesArgs<ExtArgs>
   sessions?: boolean | Prisma.AdminStaff$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.AdminStaffCountOutputTypeDefaultArgs<ExtArgs>
@@ -673,6 +1368,10 @@ export type AdminStaffSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   createdAt?: boolean
   activatedAt?: boolean
   disabledAt?: boolean
+  invitedById?: boolean
+  sponsorId?: boolean
+  invitedBy?: boolean | Prisma.AdminStaff$invitedByArgs<ExtArgs>
+  sponsor?: boolean | Prisma.AdminStaff$sponsorArgs<ExtArgs>
 }, ExtArgs["result"]["adminStaff"]>
 
 export type AdminStaffSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -686,6 +1385,10 @@ export type AdminStaffSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   createdAt?: boolean
   activatedAt?: boolean
   disabledAt?: boolean
+  invitedById?: boolean
+  sponsorId?: boolean
+  invitedBy?: boolean | Prisma.AdminStaff$invitedByArgs<ExtArgs>
+  sponsor?: boolean | Prisma.AdminStaff$sponsorArgs<ExtArgs>
 }, ExtArgs["result"]["adminStaff"]>
 
 export type AdminStaffSelectScalar = {
@@ -699,20 +1402,36 @@ export type AdminStaffSelectScalar = {
   createdAt?: boolean
   activatedAt?: boolean
   disabledAt?: boolean
+  invitedById?: boolean
+  sponsorId?: boolean
 }
 
-export type AdminStaffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "authSubject" | "email" | "displayName" | "role" | "status" | "createdAt" | "activatedAt" | "disabledAt", ExtArgs["result"]["adminStaff"]>
+export type AdminStaffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "authSubject" | "email" | "displayName" | "role" | "status" | "createdAt" | "activatedAt" | "disabledAt" | "invitedById" | "sponsorId", ExtArgs["result"]["adminStaff"]>
 export type AdminStaffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invitedBy?: boolean | Prisma.AdminStaff$invitedByArgs<ExtArgs>
+  invited?: boolean | Prisma.AdminStaff$invitedArgs<ExtArgs>
+  sponsor?: boolean | Prisma.AdminStaff$sponsorArgs<ExtArgs>
+  sponsored?: boolean | Prisma.AdminStaff$sponsoredArgs<ExtArgs>
   invites?: boolean | Prisma.AdminStaff$invitesArgs<ExtArgs>
   sessions?: boolean | Prisma.AdminStaff$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.AdminStaffCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type AdminStaffIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type AdminStaffIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type AdminStaffIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invitedBy?: boolean | Prisma.AdminStaff$invitedByArgs<ExtArgs>
+  sponsor?: boolean | Prisma.AdminStaff$sponsorArgs<ExtArgs>
+}
+export type AdminStaffIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invitedBy?: boolean | Prisma.AdminStaff$invitedByArgs<ExtArgs>
+  sponsor?: boolean | Prisma.AdminStaff$sponsorArgs<ExtArgs>
+}
 
 export type $AdminStaffPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AdminStaff"
   objects: {
+    invitedBy: Prisma.$AdminStaffPayload<ExtArgs> | null
+    invited: Prisma.$AdminStaffPayload<ExtArgs>[]
+    sponsor: Prisma.$AdminStaffPayload<ExtArgs> | null
+    sponsored: Prisma.$AdminStaffPayload<ExtArgs>[]
     invites: Prisma.$AdminInvitePayload<ExtArgs>[]
     sessions: Prisma.$AdminSessionPayload<ExtArgs>[]
   }
@@ -733,6 +1452,14 @@ export type $AdminStaffPayload<ExtArgs extends runtime.Types.Extensions.Internal
     createdAt: Date
     activatedAt: Date | null
     disabledAt: Date | null
+    /**
+     * Who proposed the invitation; never changes.
+     */
+    invitedById: string | null
+    /**
+     * Who proposed the present role.
+     */
+    sponsorId: string | null
   }, ExtArgs["result"]["adminStaff"]>
   composites: {}
 }
@@ -1127,6 +1854,10 @@ readonly fields: AdminStaffFieldRefs;
  */
 export interface Prisma__AdminStaffClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  invitedBy<T extends Prisma.AdminStaff$invitedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminStaff$invitedByArgs<ExtArgs>>): Prisma.Prisma__AdminStaffClient<runtime.Types.Result.GetResult<Prisma.$AdminStaffPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  invited<T extends Prisma.AdminStaff$invitedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminStaff$invitedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminStaffPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sponsor<T extends Prisma.AdminStaff$sponsorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminStaff$sponsorArgs<ExtArgs>>): Prisma.Prisma__AdminStaffClient<runtime.Types.Result.GetResult<Prisma.$AdminStaffPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  sponsored<T extends Prisma.AdminStaff$sponsoredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminStaff$sponsoredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminStaffPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invites<T extends Prisma.AdminStaff$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminStaff$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.AdminStaff$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminStaff$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1168,6 +1899,8 @@ export interface AdminStaffFieldRefs {
   readonly createdAt: Prisma.FieldRef<"AdminStaff", 'DateTime'>
   readonly activatedAt: Prisma.FieldRef<"AdminStaff", 'DateTime'>
   readonly disabledAt: Prisma.FieldRef<"AdminStaff", 'DateTime'>
+  readonly invitedById: Prisma.FieldRef<"AdminStaff", 'String'>
+  readonly sponsorId: Prisma.FieldRef<"AdminStaff", 'String'>
 }
     
 
@@ -1422,6 +2155,10 @@ export type AdminStaffCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    */
   data: Prisma.AdminStaffCreateManyInput | Prisma.AdminStaffCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminStaffIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1492,6 +2229,10 @@ export type AdminStaffUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many AdminStaffs to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminStaffIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1558,6 +2299,92 @@ export type AdminStaffDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many AdminStaffs to delete.
    */
   limit?: number
+}
+
+/**
+ * AdminStaff.invitedBy
+ */
+export type AdminStaff$invitedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminStaff
+   */
+  select?: Prisma.AdminStaffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminStaff
+   */
+  omit?: Prisma.AdminStaffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminStaffInclude<ExtArgs> | null
+  where?: Prisma.AdminStaffWhereInput
+}
+
+/**
+ * AdminStaff.invited
+ */
+export type AdminStaff$invitedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminStaff
+   */
+  select?: Prisma.AdminStaffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminStaff
+   */
+  omit?: Prisma.AdminStaffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminStaffInclude<ExtArgs> | null
+  where?: Prisma.AdminStaffWhereInput
+  orderBy?: Prisma.AdminStaffOrderByWithRelationInput | Prisma.AdminStaffOrderByWithRelationInput[]
+  cursor?: Prisma.AdminStaffWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminStaffScalarFieldEnum | Prisma.AdminStaffScalarFieldEnum[]
+}
+
+/**
+ * AdminStaff.sponsor
+ */
+export type AdminStaff$sponsorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminStaff
+   */
+  select?: Prisma.AdminStaffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminStaff
+   */
+  omit?: Prisma.AdminStaffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminStaffInclude<ExtArgs> | null
+  where?: Prisma.AdminStaffWhereInput
+}
+
+/**
+ * AdminStaff.sponsored
+ */
+export type AdminStaff$sponsoredArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminStaff
+   */
+  select?: Prisma.AdminStaffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminStaff
+   */
+  omit?: Prisma.AdminStaffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminStaffInclude<ExtArgs> | null
+  where?: Prisma.AdminStaffWhereInput
+  orderBy?: Prisma.AdminStaffOrderByWithRelationInput | Prisma.AdminStaffOrderByWithRelationInput[]
+  cursor?: Prisma.AdminStaffWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminStaffScalarFieldEnum | Prisma.AdminStaffScalarFieldEnum[]
 }
 
 /**

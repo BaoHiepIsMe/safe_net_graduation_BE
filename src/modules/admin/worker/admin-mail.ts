@@ -43,6 +43,21 @@ export function ratingMail(rating: {
   );
 }
 
+/** The only copy of the link: it goes to the invited address and nowhere else. */
+export function staffInviteMail(name: string, link: string): MailContent {
+  return mail(
+    'Lời mời vào trang quản trị SafeNet',
+    [
+      `Chào ${name},`,
+      '',
+      'Bạn được mời làm việc trên trang quản trị SafeNet. Mở liên kết dưới đây để đặt mật khẩu, rồi cài ứng dụng xác thực:',
+      link,
+      '',
+      'Liên kết dùng một lần và hết hạn sau 48 giờ. Đừng chuyển thư này cho ai. Nếu bạn không chờ lời mời nào, hãy bỏ qua thư.',
+    ].join('\n'),
+  );
+}
+
 /** General guides without any code, link or account detail. */
 export function guidanceMail(
   kind: 'verify_email' | 'recovery_guide',

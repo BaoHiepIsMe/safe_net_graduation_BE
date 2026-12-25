@@ -15,6 +15,7 @@ exports[`database rights (real PostgreSQL) lets the portal’s role reach a fixe
   "admin.security_workload",
   "admin.service_counters",
   "admin.staff",
+  "admin.staff_invitations",
   "admin.support_workload",
   "admin.ticket_events",
   "admin.ticket_notes",

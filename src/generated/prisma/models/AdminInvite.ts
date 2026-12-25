@@ -20,8 +20,18 @@ export type AdminInviteModel = runtime.Types.Result.DefaultSelection<Prisma.$Adm
 
 export type AggregateAdminInvite = {
   _count: AdminInviteCountAggregateOutputType | null
+  _avg: AdminInviteAvgAggregateOutputType | null
+  _sum: AdminInviteSumAggregateOutputType | null
   _min: AdminInviteMinAggregateOutputType | null
   _max: AdminInviteMaxAggregateOutputType | null
+}
+
+export type AdminInviteAvgAggregateOutputType = {
+  mailAttempts: number | null
+}
+
+export type AdminInviteSumAggregateOutputType = {
+  mailAttempts: number | null
 }
 
 export type AdminInviteMinAggregateOutputType = {
@@ -31,6 +41,8 @@ export type AdminInviteMinAggregateOutputType = {
   createdAt: Date | null
   expiresAt: Date | null
   usedAt: Date | null
+  mailState: string | null
+  mailAttempts: number | null
 }
 
 export type AdminInviteMaxAggregateOutputType = {
@@ -40,6 +52,8 @@ export type AdminInviteMaxAggregateOutputType = {
   createdAt: Date | null
   expiresAt: Date | null
   usedAt: Date | null
+  mailState: string | null
+  mailAttempts: number | null
 }
 
 export type AdminInviteCountAggregateOutputType = {
@@ -49,9 +63,19 @@ export type AdminInviteCountAggregateOutputType = {
   createdAt: number
   expiresAt: number
   usedAt: number
+  mailState: number
+  mailAttempts: number
   _all: number
 }
 
+
+export type AdminInviteAvgAggregateInputType = {
+  mailAttempts?: true
+}
+
+export type AdminInviteSumAggregateInputType = {
+  mailAttempts?: true
+}
 
 export type AdminInviteMinAggregateInputType = {
   id?: true
@@ -60,6 +84,8 @@ export type AdminInviteMinAggregateInputType = {
   createdAt?: true
   expiresAt?: true
   usedAt?: true
+  mailState?: true
+  mailAttempts?: true
 }
 
 export type AdminInviteMaxAggregateInputType = {
@@ -69,6 +95,8 @@ export type AdminInviteMaxAggregateInputType = {
   createdAt?: true
   expiresAt?: true
   usedAt?: true
+  mailState?: true
+  mailAttempts?: true
 }
 
 export type AdminInviteCountAggregateInputType = {
@@ -78,6 +106,8 @@ export type AdminInviteCountAggregateInputType = {
   createdAt?: true
   expiresAt?: true
   usedAt?: true
+  mailState?: true
+  mailAttempts?: true
   _all?: true
 }
 
@@ -119,6 +149,18 @@ export type AdminInviteAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AdminInviteAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AdminInviteSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AdminInviteMinAggregateInputType
@@ -149,6 +191,8 @@ export type AdminInviteGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: AdminInviteCountAggregateInputType | true
+  _avg?: AdminInviteAvgAggregateInputType
+  _sum?: AdminInviteSumAggregateInputType
   _min?: AdminInviteMinAggregateInputType
   _max?: AdminInviteMaxAggregateInputType
 }
@@ -160,7 +204,11 @@ export type AdminInviteGroupByOutputType = {
   createdAt: Date
   expiresAt: Date
   usedAt: Date | null
+  mailState: string
+  mailAttempts: number
   _count: AdminInviteCountAggregateOutputType | null
+  _avg: AdminInviteAvgAggregateOutputType | null
+  _sum: AdminInviteSumAggregateOutputType | null
   _min: AdminInviteMinAggregateOutputType | null
   _max: AdminInviteMaxAggregateOutputType | null
 }
@@ -190,6 +238,8 @@ export type AdminInviteWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"AdminInvite"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"AdminInvite"> | Date | string
   usedAt?: Prisma.DateTimeNullableFilter<"AdminInvite"> | Date | string | null
+  mailState?: Prisma.StringFilter<"AdminInvite"> | string
+  mailAttempts?: Prisma.IntFilter<"AdminInvite"> | number
   staff?: Prisma.XOR<Prisma.AdminStaffScalarRelationFilter, Prisma.AdminStaffWhereInput>
 }
 
@@ -200,6 +250,8 @@ export type AdminInviteOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mailState?: Prisma.SortOrder
+  mailAttempts?: Prisma.SortOrder
   staff?: Prisma.AdminStaffOrderByWithRelationInput
 }
 
@@ -213,6 +265,8 @@ export type AdminInviteWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AdminInvite"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"AdminInvite"> | Date | string
   usedAt?: Prisma.DateTimeNullableFilter<"AdminInvite"> | Date | string | null
+  mailState?: Prisma.StringFilter<"AdminInvite"> | string
+  mailAttempts?: Prisma.IntFilter<"AdminInvite"> | number
   staff?: Prisma.XOR<Prisma.AdminStaffScalarRelationFilter, Prisma.AdminStaffWhereInput>
 }, "id" | "tokenHash">
 
@@ -223,9 +277,13 @@ export type AdminInviteOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mailState?: Prisma.SortOrder
+  mailAttempts?: Prisma.SortOrder
   _count?: Prisma.AdminInviteCountOrderByAggregateInput
+  _avg?: Prisma.AdminInviteAvgOrderByAggregateInput
   _max?: Prisma.AdminInviteMaxOrderByAggregateInput
   _min?: Prisma.AdminInviteMinOrderByAggregateInput
+  _sum?: Prisma.AdminInviteSumOrderByAggregateInput
 }
 
 export type AdminInviteScalarWhereWithAggregatesInput = {
@@ -238,6 +296,8 @@ export type AdminInviteScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminInvite"> | Date | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"AdminInvite"> | Date | string
   usedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdminInvite"> | Date | string | null
+  mailState?: Prisma.StringWithAggregatesFilter<"AdminInvite"> | string
+  mailAttempts?: Prisma.IntWithAggregatesFilter<"AdminInvite"> | number
 }
 
 export type AdminInviteCreateInput = {
@@ -246,6 +306,8 @@ export type AdminInviteCreateInput = {
   createdAt?: Date | string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  mailState?: string
+  mailAttempts?: number
   staff: Prisma.AdminStaffCreateNestedOneWithoutInvitesInput
 }
 
@@ -256,6 +318,8 @@ export type AdminInviteUncheckedCreateInput = {
   createdAt?: Date | string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  mailState?: string
+  mailAttempts?: number
 }
 
 export type AdminInviteUpdateInput = {
@@ -264,6 +328,8 @@ export type AdminInviteUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   staff?: Prisma.AdminStaffUpdateOneRequiredWithoutInvitesNestedInput
 }
 
@@ -274,6 +340,8 @@ export type AdminInviteUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AdminInviteCreateManyInput = {
@@ -283,6 +351,8 @@ export type AdminInviteCreateManyInput = {
   createdAt?: Date | string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  mailState?: string
+  mailAttempts?: number
 }
 
 export type AdminInviteUpdateManyMutationInput = {
@@ -291,6 +361,8 @@ export type AdminInviteUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AdminInviteUncheckedUpdateManyInput = {
@@ -300,6 +372,8 @@ export type AdminInviteUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AdminInviteListRelationFilter = {
@@ -319,6 +393,12 @@ export type AdminInviteCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrder
+  mailState?: Prisma.SortOrder
+  mailAttempts?: Prisma.SortOrder
+}
+
+export type AdminInviteAvgOrderByAggregateInput = {
+  mailAttempts?: Prisma.SortOrder
 }
 
 export type AdminInviteMaxOrderByAggregateInput = {
@@ -328,6 +408,8 @@ export type AdminInviteMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrder
+  mailState?: Prisma.SortOrder
+  mailAttempts?: Prisma.SortOrder
 }
 
 export type AdminInviteMinOrderByAggregateInput = {
@@ -337,6 +419,12 @@ export type AdminInviteMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrder
+  mailState?: Prisma.SortOrder
+  mailAttempts?: Prisma.SortOrder
+}
+
+export type AdminInviteSumOrderByAggregateInput = {
+  mailAttempts?: Prisma.SortOrder
 }
 
 export type AdminInviteCreateNestedManyWithoutStaffInput = {
@@ -387,6 +475,8 @@ export type AdminInviteCreateWithoutStaffInput = {
   createdAt?: Date | string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  mailState?: string
+  mailAttempts?: number
 }
 
 export type AdminInviteUncheckedCreateWithoutStaffInput = {
@@ -395,6 +485,8 @@ export type AdminInviteUncheckedCreateWithoutStaffInput = {
   createdAt?: Date | string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  mailState?: string
+  mailAttempts?: number
 }
 
 export type AdminInviteCreateOrConnectWithoutStaffInput = {
@@ -433,6 +525,8 @@ export type AdminInviteScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"AdminInvite"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"AdminInvite"> | Date | string
   usedAt?: Prisma.DateTimeNullableFilter<"AdminInvite"> | Date | string | null
+  mailState?: Prisma.StringFilter<"AdminInvite"> | string
+  mailAttempts?: Prisma.IntFilter<"AdminInvite"> | number
 }
 
 export type AdminInviteCreateManyStaffInput = {
@@ -441,6 +535,8 @@ export type AdminInviteCreateManyStaffInput = {
   createdAt?: Date | string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  mailState?: string
+  mailAttempts?: number
 }
 
 export type AdminInviteUpdateWithoutStaffInput = {
@@ -449,6 +545,8 @@ export type AdminInviteUpdateWithoutStaffInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AdminInviteUncheckedUpdateWithoutStaffInput = {
@@ -457,6 +555,8 @@ export type AdminInviteUncheckedUpdateWithoutStaffInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AdminInviteUncheckedUpdateManyWithoutStaffInput = {
@@ -465,6 +565,8 @@ export type AdminInviteUncheckedUpdateManyWithoutStaffInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailState?: Prisma.StringFieldUpdateOperationsInput | string
+  mailAttempts?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -476,6 +578,8 @@ export type AdminInviteSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  mailState?: boolean
+  mailAttempts?: boolean
   staff?: boolean | Prisma.AdminStaffDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminInvite"]>
 
@@ -486,6 +590,8 @@ export type AdminInviteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  mailState?: boolean
+  mailAttempts?: boolean
   staff?: boolean | Prisma.AdminStaffDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminInvite"]>
 
@@ -496,6 +602,8 @@ export type AdminInviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  mailState?: boolean
+  mailAttempts?: boolean
   staff?: boolean | Prisma.AdminStaffDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminInvite"]>
 
@@ -506,9 +614,11 @@ export type AdminInviteSelectScalar = {
   createdAt?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  mailState?: boolean
+  mailAttempts?: boolean
 }
 
-export type AdminInviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "staffId" | "tokenHash" | "createdAt" | "expiresAt" | "usedAt", ExtArgs["result"]["adminInvite"]>
+export type AdminInviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "staffId" | "tokenHash" | "createdAt" | "expiresAt" | "usedAt" | "mailState" | "mailAttempts", ExtArgs["result"]["adminInvite"]>
 export type AdminInviteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   staff?: boolean | Prisma.AdminStaffDefaultArgs<ExtArgs>
 }
@@ -531,6 +641,11 @@ export type $AdminInvitePayload<ExtArgs extends runtime.Types.Extensions.Interna
     createdAt: Date
     expiresAt: Date
     usedAt: Date | null
+    /**
+     * none | pending | sent | failed
+     */
+    mailState: string
+    mailAttempts: number
   }, ExtArgs["result"]["adminInvite"]>
   composites: {}
 }
@@ -961,6 +1076,8 @@ export interface AdminInviteFieldRefs {
   readonly createdAt: Prisma.FieldRef<"AdminInvite", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"AdminInvite", 'DateTime'>
   readonly usedAt: Prisma.FieldRef<"AdminInvite", 'DateTime'>
+  readonly mailState: Prisma.FieldRef<"AdminInvite", 'String'>
+  readonly mailAttempts: Prisma.FieldRef<"AdminInvite", 'Int'>
 }
     
 

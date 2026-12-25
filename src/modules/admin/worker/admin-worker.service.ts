@@ -9,6 +9,7 @@ import { MailService } from '../../../infrastructure/mail/mail.service';
 import { RESOLVED_CLOSES_AFTER_DAYS } from '../../support-tickets/support-tickets.constants';
 import { SupportTicketsService } from '../../support-tickets/support-tickets.service';
 import { RestrictionNoticesService } from '../security/restriction-notices.service';
+import { StaffInvitesService } from '../staff/staff-invites.service';
 import { AdminDb } from '../core/admin-db.service';
 import { guidanceMail, ratingMail } from './admin-mail';
 import {
@@ -43,6 +44,7 @@ export class AdminWorkerService
     private readonly tickets: SupportTicketsService,
     private readonly config: ConfigService,
     private readonly restrictionNotices: RestrictionNoticesService,
+    private readonly staffInvites: StaffInvitesService,
   ) {}
 
   onApplicationBootstrap() {
@@ -61,6 +63,7 @@ export class AdminWorkerService
       ['assignment', () => this.assignWaiting()],
       ['reply notices', () => this.tickets.notifyReplies(now)],
       ['restriction notices', () => this.restrictionNotices.send(now)],
+      ['staff invitations', () => this.staffInvites.send(now)],
       ['mail', () => this.sendMail(now)],
       ['old proposals', () => this.expireProposals(now)],
       ['closing', () => this.closeResolved(now)],

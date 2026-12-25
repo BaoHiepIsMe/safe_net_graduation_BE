@@ -6421,7 +6421,9 @@ export const AdminStaffScalarFieldEnum = {
   status: 'status',
   createdAt: 'createdAt',
   activatedAt: 'activatedAt',
-  disabledAt: 'disabledAt'
+  disabledAt: 'disabledAt',
+  invitedById: 'invitedById',
+  sponsorId: 'sponsorId'
 } as const
 
 export type AdminStaffScalarFieldEnum = (typeof AdminStaffScalarFieldEnum)[keyof typeof AdminStaffScalarFieldEnum]
@@ -6433,7 +6435,9 @@ export const AdminInviteScalarFieldEnum = {
   tokenHash: 'tokenHash',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
-  usedAt: 'usedAt'
+  usedAt: 'usedAt',
+  mailState: 'mailState',
+  mailAttempts: 'mailAttempts'
 } as const
 
 export type AdminInviteScalarFieldEnum = (typeof AdminInviteScalarFieldEnum)[keyof typeof AdminInviteScalarFieldEnum]

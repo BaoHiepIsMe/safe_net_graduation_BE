@@ -66,6 +66,10 @@ const rowSelect = {
   },
 } as const satisfies Prisma.AdminApprovalSelect;
 type Row = Prisma.AdminApprovalGetPayload<{ select: typeof rowSelect }>;
+type Staff = Map<
+  string,
+  { code: string; invitedById: string | null; sponsorId: string | null }
+>;
 
 /**
  * Every change that takes two people: restrictions and their early end,
@@ -103,7 +107,7 @@ export class AdminApprovalsService {
         where,
         select: { ref: true },
       });
-      const codes = await this.codes(tx, rows);
+      const codes = await this.codes(tx, actor, rows);
       return paged(
         rows.map((row) => this.view(actor, row, codes)),
         total.ref,
@@ -132,7 +136,25 @@ export class AdminApprovalsService {
         >`SELECT admin.decide_approval(${ref}, ${dto.payloadHash},
             ${dto.decision}, ${dto.reasonCode ?? null}) AS result`;
         if (result.error) refuse(result.error);
-        return this.detail(tx, actor, ref);
+        const now = await this.detail(tx, actor, ref);
+        if (now.kind === 'staff_change' && now.status === 'applied') {
+          // The answer names the proposal; this row names whom it changed.
+          await this.db.recordSystem(
+            {
+              action: 'staff.changed',
+              objectType: 'staff',
+              objectRef: now.subjectRef,
+              caseRef: ref,
+              reasonCode: (now.payload as { change: string }).change,
+              approverCode: actor.code,
+              staff: { id: actor.staffId, code: actor.code, role: actor.role },
+            },
+            'ok',
+            actor.correlationId,
+            tx,
+          );
+        }
+        return now;
       },
     );
   }
@@ -154,31 +176,41 @@ export class AdminApprovalsService {
     if (!row) refuse('missing');
     const { payload, payloadHash } = row;
     return {
-      ...this.view(actor, row, await this.codes(tx, [row])),
+      ...this.view(actor, row, await this.codes(tx, actor, [row])),
       payload,
       payloadHash,
     };
   }
 
-  private async codes(tx: AdminTx, rows: Row[]) {
+  private async codes(tx: AdminTx, actor: AdminActor, rows: Row[]) {
     const ids = rows.flatMap((row) => [
       row.requesterId,
       ...row.decisions.map((decision) => decision.approverId),
     ]);
     const staff = await tx.adminStaff.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, code: true },
+      where: { id: { in: [...ids, actor.staffId] } },
+      select: { id: true, code: true, invitedById: true, sponsorId: true },
     });
-    return new Map(staff.map((member) => [member.id, member.code]));
+    return new Map(staff.map((member) => [member.id, member]));
   }
 
-  private view(actor: AdminActor, row: Row, codes: Map<string, string>) {
+  private view(actor: AdminActor, row: Row, codes: Staff) {
     const over = row.status === 'pending' && row.expiresAt <= new Date();
     const status = over ? 'expired' : row.status;
     const mine = row.requesterId === actor.staffId;
     const answered = row.decisions.some(
       (decision) => decision.approverId === actor.staffId,
     );
+    // As admin.decide_approval would answer.
+    const broughtInBy = (member: string, other: string) => {
+      const staff = codes.get(member);
+      return staff?.invitedById === other || staff?.sponsorId === other;
+    };
+    const tied =
+      row.kind === 'staff_change' &&
+      (row.subjectRef === actor.code ||
+        broughtInBy(row.requesterId, actor.staffId) ||
+        broughtInBy(actor.staffId, row.requesterId));
     return {
       ref: row.ref,
       kind: row.kind,
@@ -186,18 +218,19 @@ export class AdminApprovalsService {
       caseRef: row.caseRef,
       status,
       required: row.required,
-      requesterCode: codes.get(row.requesterId) ?? null,
+      requesterCode: codes.get(row.requesterId)?.code ?? null,
       createdAt: row.createdAt,
       expiresAt: row.expiresAt,
       settledAt: row.settledAt,
       decisions: row.decisions.map(({ approverId, ...decision }) => ({
         ...decision,
-        approverCode: codes.get(approverId) ?? null,
+        approverCode: codes.get(approverId)?.code ?? null,
       })),
       mayDecide:
         status === 'pending' &&
         actor.role === 'super_admin' &&
         !mine &&
+        !tied &&
         !answered,
       mayWithdraw: status === 'pending' && mine,
     };
@@ -220,11 +253,29 @@ function refuse(problem: string): never {
   switch (problem) {
     case 'missing':
       throw new NotFoundError('Không tìm thấy đề xuất trong phạm vi của bạn');
+    case 'not_allowed':
+      throw new ForbiddenError('Bạn không còn quyền duyệt');
     case 'self':
       throw new ForbiddenError(
         'Bạn không thể duyệt đề xuất của chính mình',
         ErrorCode.ADMIN_SELF_APPROVAL,
       );
+    case 'own':
+      throw new ForbiddenError(
+        'Bạn không thể thay đổi quyền của chính mình',
+        ErrorCode.ADMIN_SELF_APPROVAL,
+      );
+    case 'related':
+      throw new ForbiddenError(
+        'Một trong hai người đã giới thiệu người kia nên không thể duyệt thay đổi nhân viên của nhau. Cần một Super Admin khác',
+        ErrorCode.ADMIN_SELF_APPROVAL,
+      );
+    case 'known':
+      return conflict(
+        'Đã có nhân viên dùng hộp thư này. Nếu người đó đã bị vô hiệu, hãy khôi phục',
+      );
+    case 'last_super_admins':
+      return conflict('Phải luôn còn ít nhất hai Super Admin đang hoạt động');
     case 'twice':
       return conflict('Bạn đã trả lời đề xuất này');
     case 'settled':
