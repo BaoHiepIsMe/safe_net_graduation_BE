@@ -52,6 +52,41 @@ for (const [email, name, role] of staff) {
     [id, SECRET],
   );
 }
+
+// App users: three to act as in the browser tests, and a past to draw.
+for (const [name, born] of [
+  ['mai', '1990-01-15'],
+  ['nam', '1985-06-02'],
+  ['ha', '1992-11-20'],
+]) {
+  await auth.createUser({
+    email: `${name}@test.invalid`,
+    password: PASSWORD,
+    user_metadata: { full_name: `Riêng Tư ${name}`, date_of_birth: born },
+  });
+}
+const past = [5, 4, 5, 3, 5, 4, 2, 5, 4, 1, 5, 4, 3, 5, 5, 4, 2, 5, 4, 5];
+for (const [index, stars] of past.entries()) {
+  const id = await auth.createUser({
+    email: `past${index}@test.invalid`,
+    password: PASSWORD,
+    user_metadata: { full_name: 'Người Cũ', date_of_birth: '1980-01-01' },
+  });
+  await db.query(
+    "UPDATE profiles SET created_at = now() - $2 * interval '9 days' WHERE id = $1",
+    [id, index],
+  );
+  await db.query(
+    `INSERT INTO app_ratings (user_id, stars, highlights, updated_at)
+     VALUES ($1, $2, $3, now() - $4 * interval '8 days')`,
+    [
+      id,
+      stars,
+      stars > 3 ? ['easyToUse', ...(index % 2 ? ['fastAlerts'] : [])] : [],
+      index,
+    ],
+  );
+}
 await db.end();
 
 const api = spawn(process.execPath, [join(backend, 'dist/src/main.js')], {
@@ -109,4 +144,5 @@ console.log(`Portal API: http://localhost:${port}/api/v1`);
 console.log(
   `Staff: ${staff.map(([email, , role]) => `${email} (${role})`).join(', ')}`,
 );
+console.log('App users: mai, nam and ha @test.invalid');
 console.log(`Password: ${PASSWORD}   Authenticator key: ${SECRET}`);
