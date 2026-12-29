@@ -46,6 +46,7 @@ function setup() {
     sessions as never,
     supabase as never,
     singleDevice as never,
+    { read: jest.fn().mockResolvedValue({ rating: null }) } as never,
   );
   return {
     repository,
@@ -237,6 +238,7 @@ describe('AccountService', () => {
     it.each([
       ['owner', ErrorCode.ACCOUNT_OWNS_FAMILY],
       ['child', ErrorCode.CHILD_CANNOT_LEAVE_FAMILY],
+      ['sos_active', ErrorCode.ACCOUNT_HAS_ACTIVE_SOS],
     ])('refuses the %s and keeps them signed in', async (outcome, code) => {
       const { service, repository, sessions } = setup();
       repository.requestDeletion.mockResolvedValue(outcome);

@@ -45,7 +45,12 @@ export const notificationDataSchema = {
         'phone_time_limit',
         'phone_time_request',
         'phone_time_decided',
+        'support_reply',
+        'account_notice',
+        'announcement',
         'device_changed',
+        'camera_monitoring',
+        'camera_lying',
       ],
     },
     title: {
@@ -115,6 +120,15 @@ export const notificationDataSchema = {
           type: 'string',
           format: 'uuid',
           description: 'Only on sos_sms_failed.',
+        },
+        ticketRef: {
+          type: 'string',
+          description: 'Only on support_reply.',
+        },
+        link: {
+          type: 'string',
+          enum: ['help', 'support'],
+          description: 'Only on announcement: the screen it leads to.',
         },
         balanceVnd: {
           type: 'integer',

@@ -28,6 +28,7 @@ import {
 } from './reminder-schedule';
 import {
   REMINDER_AGENDA_MAX_REMINDERS,
+  REMINDER_CATCH_UP_WINDOW_MS,
   REMINDER_CONFIRM_WINDOW_MS,
   REMINDER_LOG_COMPLETED,
   REMINDER_LOG_DUE,
@@ -889,7 +890,11 @@ export class RemindersRepository {
       data: { notificationProcessedAt: new Date() },
     });
   }
-  /** Due occurrences nobody confirmed before [cutoff] become missed. */
+  /**
+   * Due occurrences nobody confirmed before [cutoff] become missed. The same
+   * write clears `notification_processed_at`: the managers' notice is now
+   * owed, until [markNotificationProcessed].
+   */
   async markUnconfirmedMissed(cutoff: Date, limit: number) {
     // Filter before LIMIT so cancelled rows cannot starve valid occurrences.
     // A naturally exhausted one-off reminder still has an actionable last log.
@@ -909,11 +914,34 @@ export class RemindersRepository {
         LIMIT ${limit}
         FOR UPDATE OF l SKIP LOCKED
       )
-      UPDATE public.reminder_logs l SET status = ${REMINDER_LOG_MISSED}
+      UPDATE public.reminder_logs l
+      SET status = ${REMINDER_LOG_MISSED}, notification_processed_at = NULL
       FROM eligible WHERE l.id = eligible.id AND l.status = ${REMINDER_LOG_DUE}
       RETURNING l.id
     `);
     return missed.map(({ id }) => id);
+  }
+
+  /**
+   * Missed occurrences since [since] whose managers were not told yet, newest
+   * first. An occurrence first claimed after the catch-up window was missed
+   * by the server, not by the person, so nobody is told about it.
+   */
+  async listPendingMissedNotices(since: Date, limit: number) {
+    const rows = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT l.id
+      FROM public.reminder_logs l
+      JOIN public.reminders r ON r.id = l.reminder_id
+      JOIN public.families f ON f.id = r.family_id AND f.status = 'active'
+      WHERE l.status = ${REMINDER_LOG_MISSED}
+        AND l.notification_processed_at IS NULL
+        AND l.scheduled_at >= ${since}
+        AND l.responded_at <= l.scheduled_at
+          + ${REMINDER_CATCH_UP_WINDOW_MS}::double precision * interval '1 millisecond'
+      ORDER BY l.scheduled_at DESC, l.id
+      LIMIT ${limit}
+    `);
+    return rows.map(({ id }) => id);
   }
 
   findLogsForBroadcast(logIds: string[]) {

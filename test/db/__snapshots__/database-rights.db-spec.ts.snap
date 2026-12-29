@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`database rights (real PostgreSQL) lets the portal’s role reach a fixed list and no private table 1`] = `
+[
+  "admin.announcements",
+  "admin.approval_decisions",
+  "admin.approvals",
+  "admin.audit_logs",
+  "admin.incident_events",
+  "admin.incident_notes",
+  "admin.incident_queue",
+  "admin.rating_feedback",
+  "admin.restrictions",
+  "admin.security_incidents",
+  "admin.security_workload",
+  "admin.service_counters",
+  "admin.staff",
+  "admin.staff_invitations",
+  "admin.support_workload",
+  "admin.ticket_events",
+  "admin.ticket_notes",
+  "admin.ticket_queue",
+  "admin.visible_accounts",
+  "public.support_ticket_messages",
+  "public.support_tickets",
+]
+`;

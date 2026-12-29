@@ -82,6 +82,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       details = null;
     }
 
+    // For the request counters, which know a failure by its code.
+    response.locals.errorCode = code;
     response.status(status).json({
       success: false,
       error: {

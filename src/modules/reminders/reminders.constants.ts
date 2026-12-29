@@ -24,6 +24,9 @@ export const REMINDER_LOG_MISSED = 'missed';
 /** How long a recipient has to confirm a due occurrence before it is missed. */
 export const REMINDER_CONFIRM_WINDOW_MS = 60 * 60_000;
 
+/** A missed notice that could not be stored is retried for this long. */
+export const REMINDER_MISSED_NOTICE_RETRY_MS = 24 * 60 * 60_000;
+
 /** "Nhắc 10p": how long the recipient may put off a due reminder. */
 export const REMINDER_SNOOZE_DEFAULT_MINUTES = 10;
 export const REMINDER_SNOOZE_MIN_MINUTES = 5;

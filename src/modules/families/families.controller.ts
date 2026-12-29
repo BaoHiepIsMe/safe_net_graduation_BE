@@ -55,6 +55,7 @@ import type {
   TransferOwnershipDto,
   UpdateFamilyDto,
 } from './dto/family.dto';
+import { RestrictedFeature } from '../restrictions/restricted-feature.guard';
 import { FamiliesService } from './families.service';
 import {
   approveJoinRequestBodySchema,
@@ -437,6 +438,7 @@ export class FamiliesController {
     );
   }
 
+  @RestrictedFeature('family_invite')
   @Post(':familyId/invitations/:invitationId/resend')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Quản lý gửi lại lời mời, tính lại hạn 7 ngày' })
@@ -456,6 +458,7 @@ export class FamiliesController {
     );
   }
 
+  @RestrictedFeature('family_invite')
   @Get(':familyId/invite-code')
   @ApiOperation({
     summary: 'Quản lý xem mã mời; tạo mã mới nếu chưa có hoặc đã hết hạn',
@@ -470,6 +473,7 @@ export class FamiliesController {
     return this.familiesService.getInviteCode(user.id, params.familyId);
   }
 
+  @RestrictedFeature('family_invite')
   @Post(':familyId/invite-code/regenerate')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Quản lý tạo mã mời mới; mã cũ hết hiệu lực ngay' })
@@ -548,6 +552,7 @@ export class FamiliesController {
     );
   }
 
+  @RestrictedFeature('family_invite')
   @Post(':familyId/invitations')
   @ApiOperation({
     summary: 'Quản lý gửi lời mời bằng email hoặc số điện thoại',

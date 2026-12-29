@@ -451,6 +451,35 @@ describe('FamiliesRepository invitation expiry and age flag resolution', () => {
       ).resolves.toMatchObject({ outcome: 'resent', notify });
     },
   );
+  it('pressing resend again and again does not prolong the cooldown', async () => {
+    const start = Date.now();
+    const row = { id: 'i', status: 'pending', invitedAt: new Date(start) };
+    const update = jest.fn(({ data }: { data: object }) =>
+      Promise.resolve(Object.assign(row, data)),
+    );
+    const repo = repoWithTx({
+      familyMember: {
+        findFirst: jest.fn(() => Promise.resolve({ ...row })),
+        update,
+      },
+    });
+    jest.useFakeTimers({ now: start });
+    try {
+      for (const seconds of [20, 40, 59]) {
+        jest.setSystemTime(start + seconds * 1000);
+        await expect(
+          repo.resendInvitation('f', 'i', 'actor'),
+        ).resolves.toMatchObject({ notify: false });
+      }
+      jest.setSystemTime(start + 60_000);
+      await expect(
+        repo.resendInvitation('f', 'i', 'actor'),
+      ).resolves.toMatchObject({ notify: true });
+      expect(row.invitedAt.getTime()).toBe(start + 60_000);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
   it('resend resets invitedAt and the sender', async () => {
     const update = jest.fn().mockResolvedValue({ id: 'i' });
     const repo = repoWithTx({

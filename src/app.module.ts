@@ -36,6 +36,10 @@ import { ChatModule } from './modules/chat/chat.module';
 import { CallsModule } from './modules/calls/calls.module';
 import { DailyStatusModule } from './modules/daily-status/daily-status.module';
 import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
+import { AppRatingsModule } from './modules/app-ratings/app-ratings.module';
+import { SupportTicketsModule } from './modules/support-tickets/support-tickets.module';
+import { MetricsModule } from './modules/metrics/metrics.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -77,6 +81,10 @@ import { SimBalanceModule } from './modules/sim-balance/sim-balance.module';
     CallsModule,
     DailyStatusModule,
     SimBalanceModule,
+    AppRatingsModule,
+    SupportTicketsModule,
+    MetricsModule,
+    AdminModule,
   ],
   providers: [
     {

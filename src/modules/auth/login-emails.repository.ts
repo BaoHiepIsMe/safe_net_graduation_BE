@@ -37,8 +37,13 @@ export class LoginEmailsRepository {
     });
   }
 
-  sentSince(since: Date) {
-    return this.prisma.loginEmail.count({ where: { sentAt: { gt: since } } });
+  /** Everything this mailbox sent, the admin portal's mail included. */
+  async sentSince(since: Date) {
+    const where = { sentAt: { gt: since } };
+    return (
+      (await this.prisma.loginEmail.count({ where })) +
+      (await this.prisma.adminMail.count({ where }))
+    );
   }
 
   /** Takes due e-mails; the lease keeps another instance off them. */

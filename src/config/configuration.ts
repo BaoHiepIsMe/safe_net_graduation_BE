@@ -78,6 +78,27 @@ export default () => ({
     viewTokenSecret: process.env.CAMERA_VIEW_TOKEN_SECRET || '',
     credentialKey: process.env.CAMERA_CREDENTIAL_KEY || '',
   },
+  admin: {
+    enabled: process.env.ADMIN_PORTAL_ENABLED === 'true',
+    databaseUrl:
+      process.env.ADMIN_DATABASE_URL || process.env.DATABASE_URL || '',
+    webOrigins: (process.env.ADMIN_WEB_ORIGINS || 'http://localhost:5173')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    dataKey: process.env.ADMIN_DATA_KEY || '',
+    sessionIdleMinutes: parseInt(
+      process.env.ADMIN_SESSION_IDLE_MINUTES || '15',
+      10,
+    ),
+    sessionMaxHours: parseInt(process.env.ADMIN_SESSION_MAX_HOURS || '8', 10),
+    stepUpMinutes: parseInt(process.env.ADMIN_STEP_UP_MINUTES || '5', 10),
+    statsMinGroup: parseInt(process.env.ADMIN_STATS_MIN_GROUP || '1', 10),
+  },
+  support: {
+    email: process.env.SUPPORT_EMAIL || process.env.SMTP_USER || '',
+    ratingMinAge: parseInt(process.env.RATING_MIN_AGE || '18', 10),
+  },
   dailyStatus: {
     defaultTimezone:
       process.env.DAILY_STATUS_DEFAULT_TIMEZONE || 'Asia/Ho_Chi_Minh',

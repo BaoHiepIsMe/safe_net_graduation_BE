@@ -20,6 +20,8 @@ export const NOTIFICATION_SOURCE_MESSAGE = 'message';
 export const NOTIFICATION_SOURCE_CALL = 'call_log';
 export const NOTIFICATION_SOURCE_LOCATION_SIGNAL = 'location_signal';
 export const NOTIFICATION_SOURCE_FAMILY_MEMBER = 'family_member';
+export const NOTIFICATION_SOURCE_CAMERA_LYING = 'camera_lying';
+export const NOTIFICATION_SOURCE_CAMERA_MONITORING = 'camera_monitoring';
 export const NOTIFICATION_SOURCE_FALL_EVENT = 'fall_event';
 export const NOTIFICATION_SOURCE_SOS_DISPATCH = 'sos_dispatch';
 export const NOTIFICATION_SOURCE_SIM_BALANCE_CHECK = 'sim_balance_check';
@@ -91,6 +93,11 @@ export const NOTIFICATION_TYPES = [
   'phone_time_request',
   'phone_time_decided',
   'device_changed',
+  'camera_monitoring',
+  'camera_lying',
+  'support_reply',
+  'account_notice',
+  'announcement',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

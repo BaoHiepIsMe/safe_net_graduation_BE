@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["public"]
+  schemas  = ["public", "admin"]
 }
 
 model BiometricSetting {
@@ -67,6 +67,16 @@ model CallActiveParticipant {
   @@schema("public")
 }
 
+/// Latest complete stream inventory from each internal service. No history.
+model CameraServicePulse {
+  service         String   @id @db.VarChar(12)
+  heardAt         DateTime @map("heard_at") @db.Timestamptz(6)
+  activeCameraIds String[] @map("active_camera_ids") @db.Uuid
+
+  @@map("camera_service_pulses")
+  @@schema("public")
+}
+
 model Camera {
   clientRequestId      String?                 @map("client_request_id") @db.Uuid
   requestFingerprint   String?                 @map("request_fingerprint") @db.VarChar(64)
@@ -77,6 +87,8 @@ model Camera {
   locationLabel        String?                 @map("location_name") @db.VarChar(100)
   connectionUrl        String?                 @map("stream_url")
   fallDetectionEnabled Boolean                 @default(false) @map("is_fall_detection_enabled")
+  floorZones           Int[]                   @default([]) @map("floor_zones")
+  floorConfigId        String?                 @map("floor_config_id") @db.Uuid
   familyAlertsEnabled  Boolean                 @default(true) @map("family_alerts_enabled")
   status               String                  @default("active") @db.VarChar(20)
   lastOnlineAt         DateTime?               @map("last_online_at") @db.Timestamptz(6)
@@ -89,6 +101,9 @@ model Camera {
   model                String?                 @db.VarChar(64)
   /// `pending`, `online` or `offline` for gateway cameras; null for generic.
   connectionStatus     String?                 @map("connection_status") @db.VarChar(20)
+  monitoringStatus     String?                 @map("monitoring_status") @db.VarChar(24)
+  monitoringSince      DateTime?               @map("monitoring_since") @db.Timestamptz(6)
+  monitoringEventId    String?                 @map("monitoring_event_id") @db.Uuid
   pairingExpiresAt     DateTime?               @map("pairing_expires_at") @db.Timestamptz(6)
   /// Login the gateway signs in to the camera with; never returned to clients.
   gatewayUsername      String?                 @map("gateway_username") @db.VarChar(64)
@@ -429,22 +444,22 @@ model FamilyMemberCareScope {
 }
 
 model GeofenceEvent {
-  notificationAttempts Int @default(0) @map("notification_attempts")
-  notificationDueAt DateTime?    @map("notification_due_at") @db.Timestamptz(6)
-  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  family_id         String       @db.Uuid
-  geofence_id       String       @db.Uuid
-  member_id         String       @db.Uuid
-  location_id       String?      @db.Uuid
-  event_type        String       @db.VarChar(20)
-  latitude          Decimal?     @db.Decimal(10, 7)
-  longitude         Decimal?     @db.Decimal(10, 7)
-  detected_at       DateTime     @default(now()) @db.Timestamptz(6)
-  created_at        DateTime     @default(now()) @db.Timestamptz(6)
-  Family            Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Geofence          Geofence     @relation(fields: [geofence_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  FamilyMember      FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  Location          Location?    @relation(fields: [location_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  notificationAttempts Int          @default(0) @map("notification_attempts")
+  notificationDueAt    DateTime?    @map("notification_due_at") @db.Timestamptz(6)
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id            String       @db.Uuid
+  geofence_id          String       @db.Uuid
+  member_id            String       @db.Uuid
+  location_id          String?      @db.Uuid
+  event_type           String       @db.VarChar(20)
+  latitude             Decimal?     @db.Decimal(10, 7)
+  longitude            Decimal?     @db.Decimal(10, 7)
+  detected_at          DateTime     @default(now()) @db.Timestamptz(6)
+  created_at           DateTime     @default(now()) @db.Timestamptz(6)
+  Family               Family       @relation(fields: [family_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Geofence             Geofence     @relation(fields: [geofence_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  FamilyMember         FamilyMember @relation(fields: [member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Location             Location?    @relation(fields: [location_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([geofence_id, member_id, location_id])
   @@index([family_id, detected_at(sort: Desc)], map: "idx_geofence_events_family_time")
@@ -558,36 +573,36 @@ model Location {
 }
 
 model Message {
-  notificationAttempts Int @default(0) @map("notification_attempts")
-  notificationDueAt DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
-  id                 String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversationId     String                    @map("conversation_id") @db.Uuid
-  senderUserId       String                    @map("sender_id") @db.Uuid
-  clientMessageId    String                    @map("client_message_id") @db.Uuid
-  requestFingerprint String                    @map("request_fingerprint") @db.VarChar(64)
-  type               String                    @default("text") @map("message_type") @db.VarChar(20)
-  content            String
-  mediaUrl           String?                   @map("media_url")
-  mediaDurationMs    Int?                      @map("media_duration_ms")
-  callLogId          String?                   @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
-  replyToMessageId   String?                   @map("reply_to_message_id") @db.Uuid
-  deletedAt          DateTime?                 @map("deleted_at") @db.Timestamptz(6)
-  editedAt           DateTime?                 @map("edited_at") @db.Timestamptz(6)
-  isForwarded        Boolean                   @default(false) @map("is_forwarded")
-  locationExpiresAt  DateTime?                 @map("location_expires_at") @db.Timestamptz(6)
-  locationStoppedAt  DateTime?                 @map("location_stopped_at") @db.Timestamptz(6)
-  createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  legacyReadAt       DateTime?                 @map("read_at") @db.Timestamptz(6)
-  conversation       Conversation              @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  sender             Profile                   @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  callLog            CallLog?                  @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  replyTo            Message?                  @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  replies            Message[]                 @relation("message_replies")
-  reactions          MessageReaction[]
-  readCursors        ConversationMember[]      @relation("conversation_member_read_cursor")
-  deliveredCursors   ConversationMember[]      @relation("conversation_member_delivered_cursor")
-  pin                ConversationMessagePin?
-  privateHides       ConversationMessageHide[]
+  notificationAttempts Int                       @default(0) @map("notification_attempts")
+  notificationDueAt    DateTime?                 @map("notification_due_at") @db.Timestamptz(6)
+  id                   String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId       String                    @map("conversation_id") @db.Uuid
+  senderUserId         String                    @map("sender_id") @db.Uuid
+  clientMessageId      String                    @map("client_message_id") @db.Uuid
+  requestFingerprint   String                    @map("request_fingerprint") @db.VarChar(64)
+  type                 String                    @default("text") @map("message_type") @db.VarChar(20)
+  content              String
+  mediaUrl             String?                   @map("media_url")
+  mediaDurationMs      Int?                      @map("media_duration_ms")
+  callLogId            String?                   @unique(map: "messages_call_log_id_key") @map("call_log_id") @db.Uuid
+  replyToMessageId     String?                   @map("reply_to_message_id") @db.Uuid
+  deletedAt            DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  editedAt             DateTime?                 @map("edited_at") @db.Timestamptz(6)
+  isForwarded          Boolean                   @default(false) @map("is_forwarded")
+  locationExpiresAt    DateTime?                 @map("location_expires_at") @db.Timestamptz(6)
+  locationStoppedAt    DateTime?                 @map("location_stopped_at") @db.Timestamptz(6)
+  createdAt            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  legacyReadAt         DateTime?                 @map("read_at") @db.Timestamptz(6)
+  conversation         Conversation              @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sender               Profile                   @relation(fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  callLog              CallLog?                  @relation(fields: [callLogId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  replyTo              Message?                  @relation("message_replies", fields: [replyToMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  replies              Message[]                 @relation("message_replies")
+  reactions            MessageReaction[]
+  readCursors          ConversationMember[]      @relation("conversation_member_read_cursor")
+  deliveredCursors     ConversationMember[]      @relation("conversation_member_delivered_cursor")
+  pin                  ConversationMessagePin?
+  privateHides         ConversationMessageHide[]
 
   @@unique([conversationId, senderUserId, clientMessageId], map: "messages_conversation_sender_client_key")
   @@unique([id, conversationId], map: "messages_id_conversation_key")
@@ -973,7 +988,7 @@ model ReminderTarget {
 
 model Reminder {
   /// Manual cancellation cutoff. Natural exhaustion keeps the last due log actionable.
-  cancelledThrough DateTime? @map("cancelled_through") @db.Timestamptz(6)
+  cancelledThrough   DateTime?        @map("cancelled_through") @db.Timestamptz(6)
   clientRequestId    String?          @map("client_request_id") @db.Uuid
   requestFingerprint String?          @map("request_fingerprint") @db.VarChar(64)
   id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1263,4 +1278,407 @@ model PhoneTimeRequest {
   @@index([memberId, day, status], map: "idx_phone_time_member_day")
   @@map("phone_time_requests")
   @@schema("public")
+}
+
+/// Someone who works in the admin portal; never an app user.
+model AdminStaff {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String         @unique(map: "staff_code_key") @default(dbgenerated("admin.random_code('NV'::text, 8)")) @db.VarChar(20)
+  authSubject String?        @unique(map: "staff_auth_subject_key") @map("auth_subject") @db.Uuid
+  email       String         @db.VarChar(150)
+  displayName String         @map("display_name") @db.VarChar(80)
+  /// super_admin | support | security | auditor
+  role        String         @db.VarChar(20)
+  /// invited | active | disabled
+  status      String         @default("invited") @db.VarChar(20)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  activatedAt DateTime?      @map("activated_at") @db.Timestamptz(6)
+  disabledAt  DateTime?      @map("disabled_at") @db.Timestamptz(6)
+  /// Who proposed the invitation; never changes.
+  invitedById String?        @map("invited_by") @db.Uuid
+  invitedBy   AdminStaff?    @relation("StaffInviter", fields: [invitedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invited     AdminStaff[]   @relation("StaffInviter")
+  /// Who proposed the present role.
+  sponsorId   String?        @map("sponsor_id") @db.Uuid
+  sponsor     AdminStaff?    @relation("StaffSponsor", fields: [sponsorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sponsored   AdminStaff[]   @relation("StaffSponsor")
+  invites     AdminInvite[]
+  sessions    AdminSession[]
+
+  @@map("staff")
+  @@schema("admin")
+}
+
+model AdminInvite {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  staffId      String     @map("staff_id") @db.Uuid
+  tokenHash    String     @unique(map: "staff_invites_token_hash_key") @map("token_hash") @db.VarChar(64)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt    DateTime   @map("expires_at") @db.Timestamptz(6)
+  usedAt       DateTime?  @map("used_at") @db.Timestamptz(6)
+  /// none | pending | sent | failed
+  mailState    String     @default("none") @map("mail_state") @db.VarChar(10)
+  mailAttempts Int        @default(0) @map("mail_attempts") @db.SmallInt
+  staff        AdminStaff @relation(fields: [staffId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([staffId], map: "idx_staff_invites_staff")
+  @@map("staff_invites")
+  @@schema("admin")
+}
+
+/// A browser signed in to the admin portal.
+model AdminSession {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash     String     @unique(map: "sessions_token_hash_key") @map("token_hash") @db.VarChar(64)
+  staffId       String     @map("staff_id") @db.Uuid
+  /// mfa | active
+  stage         String     @db.VarChar(10)
+  authSessionId String     @map("auth_session_id") @db.Uuid
+  sealedTokens  String     @map("sealed_tokens")
+  mfaFailures   Int        @default(0) @map("mfa_failures") @db.SmallInt
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt    DateTime   @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt     DateTime   @map("expires_at") @db.Timestamptz(6)
+  stepUpAt      DateTime?  @map("step_up_at") @db.Timestamptz(6)
+  endedAt       DateTime?  @map("ended_at") @db.Timestamptz(6)
+  endReason     String?    @map("end_reason") @db.VarChar(20)
+  staff         AdminStaff @relation(fields: [staffId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([createdAt], map: "idx_admin_sessions_created")
+  @@map("sessions")
+  @@schema("admin")
+}
+
+model AdminLoginThrottle {
+  keyHash      String   @id @map("key_hash") @db.VarChar(64)
+  failures     Int      @db.SmallInt
+  windowEndsAt DateTime @map("window_ends_at") @db.Timestamptz(6)
+
+  @@map("login_throttles")
+  @@schema("admin")
+}
+
+/// Append-only; the database fills in the id, the time and the hashes.
+model AdminAuditLog {
+  id            BigInt   @id @default(0)
+  at            DateTime @default(now()) @db.Timestamptz(6)
+  staffId       String?  @map("staff_id") @db.Uuid
+  staffCode     String?  @map("staff_code") @db.VarChar(20)
+  staffRole     String?  @map("staff_role") @db.VarChar(20)
+  action        String   @db.VarChar(60)
+  objectType    String?  @map("object_type") @db.VarChar(40)
+  objectRef     String?  @map("object_ref") @db.VarChar(60)
+  caseRef       String?  @map("case_ref") @db.VarChar(60)
+  reasonCode    String?  @map("reason_code") @db.VarChar(40)
+  /// ok | denied | failed
+  result        String   @db.VarChar(10)
+  approverCode  String?  @map("approver_code") @db.VarChar(20)
+  correlationId String?  @map("correlation_id") @db.VarChar(128)
+  previousHash  String   @default("") @map("previous_hash") @db.VarChar(64)
+  hash          String   @default("") @db.VarChar(64)
+
+  @@index([at(sort: Desc), id(sort: Desc)], map: "idx_audit_logs_at")
+  @@index([staffId, id(sort: Desc)], map: "idx_audit_logs_staff")
+  @@map("audit_logs")
+  @@schema("admin")
+}
+
+/// A user's current rating of the app: one row per account.
+model AppRating {
+  userId        String   @id @map("user_id") @db.Uuid
+  stars         Int      @db.SmallInt
+  highlights    String[] @default([]) @db.VarChar(20)
+  /// Encrypted: only the author gets it back.
+  sealedComment String?  @map("sealed_comment")
+  /// New on every write.
+  revision      String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([updatedAt], map: "idx_app_ratings_updated")
+  @@map("app_ratings")
+  @@schema("public")
+}
+
+/// The filtered comment of a rating, as Support sees it.
+model AdminRatingFeedback {
+  ref        String   @id @default(dbgenerated("admin.random_code('PH'::text)")) @db.VarChar(20)
+  userId     String   @unique(map: "rating_feedback_user_id_key") @map("user_id") @db.Uuid
+  comment    String
+  /// new | reviewing | done
+  status     String   @default("new") @db.VarChar(20)
+  assigneeId String?  @map("assignee_id") @db.Uuid
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([assigneeId, status], map: "idx_rating_feedback_assignee")
+  @@map("rating_feedback")
+  @@schema("admin")
+}
+
+/// The random code that stands for an account in the admin portal.
+model AdminAccountRef {
+  userId String @id @map("user_id") @db.Uuid
+  ref    String @unique(map: "account_refs_ref_key") @default(dbgenerated("admin.random_code('TK'::text)")) @db.VarChar(20)
+
+  @@map("account_refs")
+  @@schema("admin")
+}
+
+model SupportTicket {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref             String                 @unique @default(dbgenerated("admin.random_code('HT'::text)")) @db.VarChar(20)
+  userId          String                 @map("user_id") @db.Uuid
+  accountRef      String                 @map("account_ref") @db.VarChar(20)
+  category        String                 @db.VarChar(20)
+  /// low | normal | high
+  priority        String                 @default("normal") @db.VarChar(10)
+  /// new | in_progress | waiting_user | resolved | closed
+  status          String                 @default("new") @db.VarChar(20)
+  assigneeId      String?                @map("assignee_id") @db.Uuid
+  clientRequestId String                 @map("client_request_id") @db.Uuid
+  fingerprint     String                 @db.VarChar(64)
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  resolvedAt      DateTime?              @map("resolved_at") @db.Timestamptz(6)
+  closedAt        DateTime?              @map("closed_at") @db.Timestamptz(6)
+  messages        SupportTicketMessage[]
+  notes           AdminTicketNote[]
+  events          AdminTicketEvent[]
+
+  @@unique([userId, clientRequestId])
+  @@index([userId, updatedAt(sort: Desc)], map: "idx_support_tickets_user")
+  @@index([assigneeId, updatedAt(sort: Desc)], map: "idx_support_tickets_assignee")
+  @@map("support_tickets")
+  @@schema("public")
+}
+
+model SupportTicketMessage {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId        String        @map("ticket_id") @db.Uuid
+  /// user | staff
+  author          String        @db.VarChar(10)
+  body            String
+  clientRequestId String        @map("client_request_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  notifiedAt      DateTime?     @map("notified_at") @db.Timestamptz(6)
+  ticket          SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([ticketId, author, clientRequestId])
+  @@index([ticketId, createdAt], map: "idx_support_messages_ticket")
+  @@map("support_ticket_messages")
+  @@schema("public")
+}
+
+/// Between staff only: no app route reads it.
+model AdminTicketNote {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId  String        @map("ticket_id") @db.Uuid
+  staffCode String        @map("staff_code") @db.VarChar(20)
+  body      String
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ticketId, createdAt], map: "idx_ticket_notes_ticket")
+  @@map("ticket_notes")
+  @@schema("admin")
+}
+
+model AdminTicketEvent {
+  id        BigInt        @id @default(autoincrement())
+  ticketId  String        @map("ticket_id") @db.Uuid
+  /// status | assigned | priority | escalated
+  kind      String        @db.VarChar(20)
+  detail    String        @db.VarChar(40)
+  staffCode String?       @map("staff_code") @db.VarChar(20)
+  at        DateTime      @default(now()) @db.Timestamptz(6)
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ticketId, id], map: "idx_ticket_events_ticket")
+  @@map("ticket_events")
+  @@schema("admin")
+}
+
+/// What to mail, never the text itself.
+model AdminMail {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// rating | verify_email | recovery_guide
+  kind          String    @db.VarChar(20)
+  userId        String    @map("user_id") @db.Uuid
+  revision      String?   @unique(map: "mail_outbox_revision_key") @db.Uuid
+  /// pending | sent | failed | dropped
+  status        String    @default("pending") @db.VarChar(10)
+  attempts      Int       @default(0) @db.SmallInt
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz(6)
+
+  @@index([userId, kind, createdAt(sort: Desc)], map: "idx_admin_mail_user")
+  @@map("mail_outbox")
+  @@schema("admin")
+}
+
+/// How often something happened in five minutes; never who or from where.
+model AdminServiceCounter {
+  metric     String   @db.VarChar(40)
+  slot       DateTime @db.Timestamptz(6)
+  requests   Int      @default(0)
+  failures   Int      @default(0)
+  durationMs BigInt   @default(0) @map("duration_ms")
+  slowestMs  Int      @default(0) @map("slowest_ms")
+
+  @@id([metric, slot])
+  @@index([slot], map: "idx_service_counters_slot")
+  @@map("service_counters")
+  @@schema("admin")
+}
+
+model AdminIncident {
+  id         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref        String               @unique(map: "security_incidents_ref_key") @default(dbgenerated("admin.random_code('SC'::text)")) @db.VarChar(20)
+  /// takeover | code_abuse | spam | harassment | impersonation | appeal | other
+  kind       String               @db.VarChar(20)
+  /// ticket | signal
+  source     String               @db.VarChar(10)
+  ticketRef  String?              @map("ticket_ref") @db.VarChar(20)
+  /// The account it is about; null until it is known.
+  userId     String?              @map("user_id") @db.Uuid
+  accountRef String?              @map("account_ref") @db.VarChar(20)
+  summary    String
+  /// new | investigating | confirmed | dismissed | closed
+  status     String               @default("new") @db.VarChar(20)
+  assigneeId String?              @map("assignee_id") @db.Uuid
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  closedAt   DateTime?            @map("closed_at") @db.Timestamptz(6)
+  notes      AdminIncidentNote[]
+  events     AdminIncidentEvent[]
+
+  @@index([assigneeId, updatedAt(sort: Desc)], map: "idx_security_incidents_assignee")
+  @@index([userId], map: "idx_security_incidents_user")
+  @@map("security_incidents")
+  @@schema("admin")
+}
+
+model AdminIncidentNote {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidentId String        @map("incident_id") @db.Uuid
+  staffCode  String        @map("staff_code") @db.VarChar(20)
+  body       String
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  incident   AdminIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([incidentId, createdAt], map: "idx_incident_notes_incident")
+  @@map("incident_notes")
+  @@schema("admin")
+}
+
+model AdminIncidentEvent {
+  id         BigInt        @id @default(autoincrement())
+  incidentId String        @map("incident_id") @db.Uuid
+  /// opened | status | assigned | account | proposal
+  kind       String        @db.VarChar(20)
+  detail     String        @db.VarChar(40)
+  staffCode  String?       @map("staff_code") @db.VarChar(20)
+  at         DateTime      @default(now()) @db.Timestamptz(6)
+  incident   AdminIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([incidentId, id], map: "idx_incident_events_incident")
+  @@map("incident_events")
+  @@schema("admin")
+}
+
+/// A change that needs someone else's approval; its content never changes.
+model AdminApproval {
+  id              String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref             String                  @unique(map: "approvals_ref_key") @default(dbgenerated("admin.random_code('DX'::text)")) @db.VarChar(20)
+  /// restriction | restriction_lift | announcement | staff_change
+  kind            String                  @db.VarChar(20)
+  subjectRef      String                  @map("subject_ref") @db.VarChar(20)
+  userId          String?                 @map("user_id") @db.Uuid
+  caseRef         String?                 @map("case_ref") @db.VarChar(20)
+  payload         Json
+  payloadHash     String                  @map("payload_hash") @db.VarChar(64)
+  required        Int                     @db.SmallInt
+  /// pending | applied | rejected | withdrawn | expired
+  status          String                  @default("pending") @db.VarChar(10)
+  requesterId     String                  @map("requester_id") @db.Uuid
+  clientRequestId String                  @map("client_request_id") @db.Uuid
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt       DateTime                @default(dbgenerated("(now() + '7 days'::interval)")) @map("expires_at") @db.Timestamptz(6)
+  settledAt       DateTime?               @map("settled_at") @db.Timestamptz(6)
+  decisions       AdminApprovalDecision[]
+
+  @@unique([requesterId, clientRequestId], map: "approvals_requester_id_client_request_id_key")
+  @@index([createdAt(sort: Desc)], map: "idx_approvals_created")
+  @@index([userId], map: "idx_approvals_user")
+  @@map("approvals")
+  @@schema("admin")
+}
+
+model AdminApprovalDecision {
+  approvalId String        @map("approval_id") @db.Uuid
+  approverId String        @map("approver_id") @db.Uuid
+  /// approve | reject
+  decision   String        @db.VarChar(10)
+  reasonCode String?       @map("reason_code") @db.VarChar(40)
+  at         DateTime      @default(now()) @db.Timestamptz(6)
+  approval   AdminApproval @relation(fields: [approvalId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([approvalId, approverId])
+  @@map("approval_decisions")
+  @@schema("admin")
+}
+
+/// Applies only while now() is before endsAt; see admin.active_restriction.
+model AdminRestriction {
+  ref            String    @id @default(dbgenerated("admin.random_code('HC'::text)")) @db.VarChar(20)
+  userId         String    @map("user_id") @db.Uuid
+  accountRef     String    @map("account_ref") @db.VarChar(20)
+  incidentRef    String?   @map("incident_ref") @db.VarChar(20)
+  approvalRef    String    @unique(map: "restrictions_approval_ref_key") @map("approval_ref") @db.VarChar(20)
+  /// warning | feature | suspension | long_suspension
+  level          String    @db.VarChar(20)
+  features       String[]  @db.VarChar(20)
+  reasonCode     String    @map("reason_code") @db.VarChar(20)
+  startsAt       DateTime  @default(now()) @map("starts_at") @db.Timestamptz(6)
+  endsAt         DateTime  @map("ends_at") @db.Timestamptz(6)
+  liftedAt       DateTime? @map("lifted_at") @db.Timestamptz(6)
+  liftReason     String?   @map("lift_reason") @db.VarChar(20)
+  notifiedAt     DateTime? @map("notified_at") @db.Timestamptz(6)
+  liftNotifiedAt DateTime? @map("lift_notified_at") @db.Timestamptz(6)
+
+  @@index([userId, endsAt(sort: Desc)], map: "idx_restrictions_user")
+  @@map("restrictions")
+  @@schema("admin")
+}
+
+/// An announcement to every user; see src/modules/admin/announcements.
+model AdminAnnouncement {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref         String    @unique(map: "announcements_ref_key") @default(dbgenerated("admin.random_code('TB'::text)")) @db.VarChar(20)
+  /// maintenance | app_update | security | guide
+  category    String    @db.VarChar(20)
+  titleVi     String    @map("title_vi") @db.VarChar(80)
+  bodyVi      String    @map("body_vi") @db.VarChar(600)
+  titleEn     String    @map("title_en") @db.VarChar(80)
+  bodyEn      String    @map("body_en") @db.VarChar(600)
+  /// help | support
+  link        String?   @db.VarChar(10)
+  sendAt      DateTime? @map("send_at") @db.Timestamptz(0)
+  /// draft | scheduled | sending | sent | cancelled
+  status      String    @default("draft") @db.VarChar(10)
+  authorId    String    @map("author_id") @db.Uuid
+  approvalRef String?   @unique(map: "announcements_approval_ref_key") @map("approval_ref") @db.VarChar(20)
+  revision    Int       @default(1)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  startedAt   DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(6)
+  sentThrough String?   @map("sent_through") @db.Uuid
+  recipients  Int       @default(0)
+
+  @@index([createdAt(sort: Desc)], map: "idx_announcements_created")
+  @@index([status, sendAt], map: "idx_announcements_due")
+  @@map("announcements")
+  @@schema("admin")
 }

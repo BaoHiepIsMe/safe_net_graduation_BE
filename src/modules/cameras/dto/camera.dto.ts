@@ -67,6 +67,30 @@ export const createCameraSchema = z
     }
   });
 
+// Up to five rectangles, normalized to ten-thousandths of the full video.
+export const floorZonesSchema = z
+  .array(z.number().int().min(0).max(10000))
+  .max(20)
+  .refine(
+    (v) => {
+      if (v.length % 4) return false;
+      for (let i = 0; i < v.length; i += 4)
+        if (v[i + 2] - v[i] < 200 || v[i + 3] - v[i + 1] < 200) return false;
+      return true;
+    },
+    { message: 'Invalid floor rectangles' },
+  );
+
+export const lyingAlertSchema = z
+  .object({
+    cameraId: uuid,
+    floorConfigId: uuid,
+    clientRequestId: uuid,
+    detectedAt: z.string().datetime({ offset: true }),
+  })
+  .strict();
+export type LyingAlertDto = z.infer<typeof lyingAlertSchema>;
+
 export const updateCameraSchema = z
   .object({
     name: trimmed(100).optional(),
@@ -77,6 +101,7 @@ export const updateCameraSchema = z
     memberIds: memberIdsSchema.optional(),
     fallDetectionEnabled: z.boolean().optional(),
     familyAlertsEnabled: z.boolean().optional(),
+    floorZones: floorZonesSchema.optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
@@ -136,6 +161,32 @@ export const cameraConnectionSchema = z
   })
   .strict();
 
+const total = z.number().int().min(0).max(1_000_000);
+
+// Optional for workers deployed before per-camera monitoring.
+const inventory = z.array(z.string().uuid()).max(10000).optional();
+export const cameraHeartbeatSchema = z.discriminatedUnion('service', [
+  z.strictObject({
+    service: z.literal('ai'),
+    activeCameraIds: inventory,
+    /** Cameras whose picture is being analysed right now. */
+    reading: total,
+    /** Of those, too slow for the model to be reliable. */
+    slow: total,
+    crashes24h: total,
+    pendingAlerts: total,
+    oldestPendingSeconds: total,
+    lostAlerts24h: total,
+  }),
+  z.strictObject({
+    service: z.literal('gateway'),
+    activeCameraIds: inventory,
+    /** Streams with fall detection on that the gateway passes on now. */
+    streams: total,
+    diskFreePercent: z.number().int().min(0).max(100),
+  }),
+]);
+
 /**
  * What the media server sends to check a request (MediaMTX HTTP auth).
  * Unknown fields are ignored: the media server may add more.
@@ -158,6 +209,7 @@ export type CameraListQueryDto = z.infer<typeof cameraListQuerySchema>;
 export type CameraDeviceParam = z.infer<typeof cameraDeviceParamSchema>;
 export type CameraLoginDto = z.infer<typeof cameraLoginSchema>;
 export type CameraConnectionDto = z.infer<typeof cameraConnectionSchema>;
+export type CameraHeartbeatDto = z.infer<typeof cameraHeartbeatSchema>;
 export type MediaAuthDto = z.infer<typeof mediaAuthSchema>;
 
 export interface CameraCursor {

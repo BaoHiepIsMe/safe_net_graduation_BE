@@ -18,10 +18,13 @@ export class RequestIdInterceptor implements NestInterceptor {
     const candidate = Array.isArray(headerRequestId)
       ? headerRequestId[0]
       : headerRequestId;
+    // A guard that already recorded this request has given it an id.
+    const assigned = (request as { requestId?: string }).requestId;
     const requestId =
-      candidate && /^[A-Za-z0-9._-]{1,128}$/.test(candidate)
+      assigned ??
+      (candidate && /^[A-Za-z0-9._-]{1,128}$/.test(candidate)
         ? candidate
-        : randomUUID();
+        : randomUUID());
 
     (request as any).requestId = requestId;
     if (response.setHeader) {

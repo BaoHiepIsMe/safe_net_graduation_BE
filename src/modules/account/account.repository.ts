@@ -59,7 +59,10 @@ export class AccountRepository {
     });
   }
 
-  /** Locks the account until [dueAt]; ownership is rechecked in the same write. */
+  /**
+   * Locks the account until [dueAt]; ownership and a running SOS are
+   * rechecked in the same write.
+   */
   requestDeletion(
     userId: string,
     now: Date,
@@ -76,6 +79,12 @@ export class AccountRepository {
         select: { id: true },
       });
       if (owned) return 'owner' as const;
+      // Signing out would stop the SOS's position updates, SMS and calls.
+      const sos = await tx.sosEvent.findFirst({
+        where: { actorUserId: userId, status: 'active' },
+        select: { id: true },
+      });
+      if (sos) return 'sos_active' as const;
       // The same rule as leaving a family: a child cannot end the care.
       if (
         isMinor(profile.dateOfBirth, now) &&
@@ -117,6 +126,8 @@ export class AccountRepository {
       fallEvents,
       zoneEvents,
       dailyReports,
+      supportTickets,
+      restrictions,
     ] = await Promise.all([
       this.prisma.profile.findUniqueOrThrow({
         where: { id: userId },
@@ -236,6 +247,35 @@ export class AccountRepository {
         orderBy: { reportDate: 'desc' },
         take,
       }),
+      this.prisma.supportTicket.findMany({
+        where: { userId },
+        select: {
+          ref: true,
+          category: true,
+          status: true,
+          createdAt: true,
+          messages: {
+            select: { author: true, body: true, createdAt: true },
+            orderBy: { createdAt: 'asc' },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take,
+      }),
+      this.prisma.adminRestriction.findMany({
+        where: { userId },
+        select: {
+          ref: true,
+          level: true,
+          features: true,
+          reasonCode: true,
+          startsAt: true,
+          endsAt: true,
+          liftedAt: true,
+        },
+        orderBy: { startsAt: 'desc' },
+        take,
+      }),
     ]);
     return {
       profile,
@@ -250,6 +290,8 @@ export class AccountRepository {
       fallEvents,
       zoneEvents,
       dailyReports,
+      supportTickets,
+      restrictions,
     };
   }
 }

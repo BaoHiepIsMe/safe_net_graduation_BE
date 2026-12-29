@@ -27,6 +27,7 @@ import {
   ApiStandardErrors,
   successSchema,
 } from '../../common/swagger/api-docs';
+import { RestrictedFeature } from '../restrictions/restricted-feature.guard';
 import { ChatService } from './chat.service';
 import {
   addGroupMemberSchema,
@@ -377,6 +378,7 @@ export class ConversationsController {
     await this.service.removeMember(user.id, p.conversationId, p.memberId);
   }
 
+  @RestrictedFeature('chat_send')
   @Post(':conversationId/attachments')
   @ApiOperation({
     summary: 'Issue a signed upload URL for a private chat image or audio file',
@@ -396,6 +398,7 @@ export class ConversationsController {
     return this.service.createAttachment(user.id, p.conversationId, dto);
   }
 
+  @RestrictedFeature('chat_send')
   @Post(':conversationId/messages')
   @ApiOperation({
     summary: 'Persist one idempotent text message, then deliver it',
@@ -526,6 +529,7 @@ export class MessagesController {
     return this.service.search(user.id, query);
   }
 
+  @RestrictedFeature('chat_send')
   @Patch(':messageId')
   @ApiOperation({ summary: 'Edit a text message sent by the signed-in user' })
   @ApiBody({
@@ -547,6 +551,7 @@ export class MessagesController {
     return this.service.editText(user.id, p.messageId, dto.content);
   }
 
+  @RestrictedFeature('chat_send')
   @Post(':messageId/forward')
   @HttpCode(200)
   @ApiOperation({

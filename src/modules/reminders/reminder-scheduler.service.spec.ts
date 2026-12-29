@@ -19,6 +19,7 @@ describe('ReminderSchedulerService', () => {
       listPendingNotificationLogs: jest.fn().mockResolvedValue([]),
       markNotificationProcessed: jest.fn().mockResolvedValue({ count: 1 }),
       markUnconfirmedMissed: jest.fn().mockResolvedValue([]),
+      listPendingMissedNotices: jest.fn().mockResolvedValue([]),
       findLogsForBroadcast: jest.fn().mockResolvedValue([]),
       managerUserIds: jest.fn().mockResolvedValue([]),
       kinshipWords: jest.fn().mockResolvedValue(new Map()),
@@ -110,7 +111,7 @@ describe('ReminderSchedulerService', () => {
 
   it('tells the managers and the creator, not the member, about a missed reminder', async () => {
     const { repository, notifications, service } = setup();
-    repository.markUnconfirmedMissed.mockResolvedValue([LOG]);
+    repository.listPendingMissedNotices.mockResolvedValue([LOG]);
     repository.findLogsForBroadcast.mockResolvedValue([
       {
         id: LOG,
@@ -149,7 +150,7 @@ describe('ReminderSchedulerService', () => {
 
   it('names the member as each recipient calls them', async () => {
     const { repository, notifications, service } = setup();
-    repository.markUnconfirmedMissed.mockResolvedValue([LOG]);
+    repository.listPendingMissedNotices.mockResolvedValue([LOG]);
     repository.findLogsForBroadcast.mockResolvedValue([
       {
         id: LOG,
@@ -187,7 +188,7 @@ describe('ReminderSchedulerService', () => {
 
   it('sends nothing when only the member would hear about it', async () => {
     const { repository, notifications, service } = setup();
-    repository.markUnconfirmedMissed.mockResolvedValue([LOG]);
+    repository.listPendingMissedNotices.mockResolvedValue([LOG]);
     repository.findLogsForBroadcast.mockResolvedValue([
       {
         id: LOG,
@@ -200,5 +201,54 @@ describe('ReminderSchedulerService', () => {
     ]);
     await service.runDue(now);
     expect(notifications.notifyFamilyEvent).not.toHaveBeenCalled();
+  });
+
+  describe('a missed notice that could not be stored', () => {
+    const grandma = {
+      id: LOG,
+      reminderId: REMINDER,
+      memberId: 'm',
+      scheduledAt: new Date('2030-01-01T01:00:00Z'),
+      member: { userId: 'u', displayName: 'Bà', profile: null },
+      reminder: { familyId: 'f', creatorUserId: 'u', title: 'Thuốc' },
+    };
+
+    it('stays owed and is sent on the next run', async () => {
+      const { repository, notifications, service } = setup();
+      const owed = new Set([LOG]);
+      repository.listPendingMissedNotices.mockImplementation(() =>
+        Promise.resolve([...owed]),
+      );
+      repository.markNotificationProcessed.mockImplementation((id: string) => {
+        owed.delete(id);
+        return Promise.resolve({ count: 1 });
+      });
+      repository.findLogsForBroadcast.mockImplementation((ids: string[]) =>
+        Promise.resolve(ids.map(() => grandma)),
+      );
+      repository.managerUserIds.mockResolvedValue(['user-dad']);
+      notifications.notifyFamilyEvent.mockRejectedValueOnce(new Error('db'));
+
+      await service.runDue(now);
+      expect(owed).toEqual(new Set([LOG]));
+      await service.runDue(now);
+      expect(owed.size).toBe(0);
+      expect(notifications.notifyFamilyEvent).toHaveBeenCalledTimes(2);
+      expect(notifications.notifyFamilyEvent).toHaveBeenLastCalledWith(
+        expect.objectContaining({ onceBy: 'reminderLogId' }),
+      );
+      await service.runDue(now);
+      expect(notifications.notifyFamilyEvent).toHaveBeenCalledTimes(2);
+    });
+
+    it('is still sent when marking new missed occurrences fails', async () => {
+      const { repository, notifications, service } = setup();
+      repository.markUnconfirmedMissed.mockRejectedValue(new Error('db'));
+      repository.listPendingMissedNotices.mockResolvedValue([LOG]);
+      repository.findLogsForBroadcast.mockResolvedValue([grandma]);
+      repository.managerUserIds.mockResolvedValue(['user-dad']);
+      await service.runDue(now);
+      expect(notifications.notifyFamilyEvent).toHaveBeenCalledTimes(1);
+    });
   });
 });

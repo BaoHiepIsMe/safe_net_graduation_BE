@@ -12,6 +12,7 @@ import {
 import { SupabaseService } from '../../infrastructure/supabase/supabase.service';
 import { AuthService } from '../auth/auth.service';
 import { SessionsService } from '../auth/sessions.service';
+import { AppRatingsService } from '../app-ratings/app-ratings.service';
 import { SingleDeviceService } from '../auth/single-device.service';
 import {
   CONTACT_CODE_RESEND_SECONDS,
@@ -38,6 +39,7 @@ export class AccountService {
     private readonly sessions: SessionsService,
     private readonly supabase: SupabaseService,
     private readonly singleDevice: SingleDeviceService,
+    private readonly ratings: AppRatingsService,
   ) {}
 
   async security(user: AuthUser) {
@@ -153,6 +155,12 @@ export class AccountService {
         'Hãy chuyển quyền chủ nhóm hoặc giải tán gia đình trước khi xóa tài khoản',
       );
     }
+    if (outcome === 'sos_active') {
+      throw new BusinessRuleError(
+        ErrorCode.ACCOUNT_HAS_ACTIVE_SOS,
+        'Bạn đang có SOS chưa kết thúc. Hãy kết thúc SOS trước khi xóa tài khoản',
+      );
+    }
     if (outcome === 'child') {
       throw new ForbiddenError(
         'Trẻ em không thể tự xóa tài khoản khi đang ở trong gia đình',
@@ -176,7 +184,8 @@ export class AccountService {
               : EXPORT_SECTION_LIMIT),
       )
       .map(([section]) => section);
-    return { exportedAt: now, truncated, ...data };
+    const { rating } = await this.ratings.read(userId);
+    return { exportedAt: now, truncated, ...data, appRating: rating };
   }
 
   private async saveContact(

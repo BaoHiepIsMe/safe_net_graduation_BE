@@ -103,6 +103,24 @@ describe('RemindersRepository', () => {
       /l.scheduled_at > r.cancelled_through[\s\S]+LIMIT[\s\S]+FOR UPDATE OF l SKIP LOCKED/,
     );
     expect(query.sql).not.toContain('r.is_active');
+    // The managers' notice is owed from the same write on.
+    expect(query.sql).toContain('notification_processed_at = NULL');
+  });
+
+  it('lists only recent missed occurrences still owing a notice', async () => {
+    const $queryRaw = jest.fn().mockResolvedValue([{ id: 'one' }]);
+    const repo = new RemindersRepository({
+      $queryRaw,
+    } as unknown as PrismaService);
+    await expect(
+      repo.listPendingMissedNotices(occurrence, 50),
+    ).resolves.toEqual(['one']);
+    const query = $queryRaw.mock.calls[0][0] as {
+      sql: string;
+      values: unknown[];
+    };
+    expect(query.values).toEqual(['missed', occurrence, 15 * 60_000, 50]);
+    expect(query.sql).toContain('l.notification_processed_at IS NULL');
   });
 
   const dto = {

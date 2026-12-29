@@ -1,6 +1,7 @@
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { CamerasRepository } from './cameras.repository';
 
+const MEMBER = '44444444-4444-4444-8444-444444444444';
 const USER = '11111111-1111-4111-8111-111111111111';
 const FAMILY = '22222222-2222-4222-8222-222222222222';
 const CAMERA = '33333333-3333-4333-8333-333333333333';
@@ -32,7 +33,8 @@ describe('CamerasRepository', () => {
           vendor: 'generic',
           fallDetectionEnabled: false,
           connectionStatus: null,
-          _count: { monitoredMembers: 0 },
+          monitoredMembers: [],
+          floorZones: [],
         }),
         findUniqueOrThrow: jest.fn().mockResolvedValue(row),
         update: jest.fn().mockResolvedValue(row),
@@ -120,6 +122,35 @@ describe('CamerasRepository', () => {
     expect(data).not.toHaveProperty('fallDetectionEnabled');
   });
 
+  it('only gateway cameras take floor rectangles and changing the setting invalidates stale reports', async () => {
+    const { tx, repository } = setup();
+    const floorZones = [0, 5000, 10000, 10000];
+    await expect(
+      repository.update(USER, FAMILY, CAMERA, { floorZones }),
+    ).resolves.toEqual({ outcome: 'invalid_configuration' });
+    tx.camera.findFirst.mockResolvedValue({
+      id: CAMERA,
+      status: 'active',
+      vendor: 'dahua',
+      fallDetectionEnabled: true,
+      familyAlertsEnabled: true,
+      monitoredMembers: [{ memberId: MEMBER }],
+      floorZones,
+    });
+    await repository.update(USER, FAMILY, CAMERA, { floorZones });
+    await repository.update(USER, FAMILY, CAMERA, {
+      familyAlertsEnabled: false,
+    });
+    await repository.update(USER, FAMILY, CAMERA, { floorZones: [] });
+    const writes = tx.camera.update.mock.calls.map((call) => call[0].data);
+    expect(writes[0]).toMatchObject({
+      floorZones,
+      floorConfigId: expect.any(String),
+    });
+    expect(writes[1].floorConfigId).not.toBe(writes[0].floorConfigId);
+    expect(writes[2]).toMatchObject({ floorZones: [], floorConfigId: null });
+  });
+
   it('deactivates a camera without removing watched members needed to review old alerts', async () => {
     const { tx, repository } = setup();
     tx.camera.findFirst.mockResolvedValue({
@@ -128,7 +159,8 @@ describe('CamerasRepository', () => {
       vendor: 'dahua',
       fallDetectionEnabled: true,
       connectionStatus: 'online',
-      _count: { monitoredMembers: 2 },
+      monitoredMembers: [{ memberId: MEMBER }, { memberId: USER }],
+      floorZones: [],
     });
     await expect(
       repository.deactivate(USER, FAMILY, CAMERA),
@@ -169,7 +201,6 @@ describe('CamerasRepository', () => {
   });
 
   describe('gateway cameras', () => {
-    const MEMBER = '44444444-4444-4444-8444-444444444444';
     const pairing = {
       deviceId: 'sn-0123456789abcdef',
       expiresAt: new Date('2030-01-01T00:30:00Z'),
@@ -249,7 +280,8 @@ describe('CamerasRepository', () => {
         status: 'active',
         vendor: 'dahua',
         fallDetectionEnabled: true,
-        _count: { monitoredMembers: 1 },
+        monitoredMembers: [{ memberId: MEMBER }],
+        floorZones: [],
       });
       await repository.update(USER, FAMILY, CAMERA, {
         familyAlertsEnabled: false,
@@ -271,7 +303,8 @@ describe('CamerasRepository', () => {
         status: 'active',
         vendor: 'dahua',
         fallDetectionEnabled: false,
-        _count: { monitoredMembers: 0 },
+        monitoredMembers: [],
+        floorZones: [],
       });
       await expect(
         repository.update(USER, FAMILY, CAMERA, { fallDetectionEnabled: true }),
@@ -299,7 +332,8 @@ describe('CamerasRepository', () => {
         status: 'active',
         vendor: 'dahua',
         fallDetectionEnabled: false,
-        _count: { monitoredMembers: 1 },
+        monitoredMembers: [{ memberId: MEMBER }],
+        floorZones: [],
       });
       await expect(
         repository.update(USER, FAMILY, CAMERA, { connectionUrl: secret }),

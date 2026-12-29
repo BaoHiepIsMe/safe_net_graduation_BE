@@ -1106,6 +1106,33 @@ Camera DTO fields: `vendor` (`generic` | `dahua`), `connectivityStatus`
 null). The DTO
 omits the camera's LAN IP, serial number and stream address.
 
+For an active paired Dahua camera, `monitoringStatus` is `checking`,
+`protecting`, `disabled`, `camera_offline`, `gateway_down` or `ai_down`.
+Other cameras return null. Older servers may omit this field. Use
+`connectivityStatus` for live viewing. Both `camera_offline` and
+`gateway_down` imply offline video. With `ai_down`, live video may still
+work. Re-read the list on `camera.updated` and on resume.
+
+Camera admins can set `floorZones` in the camera PATCH and read it on
+Dahua cameras. Send a flat list of up to five rectangles, each encoded as
+`[left, top, right, bottom]` in integer units from 0 to 10000 relative to
+the full decoded video. Width and height must each span at least 200 units.
+Omit the field to preserve it, or send `[]` to disable the feature (default).
+Re-pairing or removing a camera clears the list.
+
+With both AI and family alerts enabled, the worker receives the areas and
+their revision through registrations. After observing 60 seconds of lying
+inside an area, it posts `cameraId`, `floorConfigId`, `clientRequestId` and
+`detectedAt` to `POST /internal/cameras/lying-alerts` using the camera service
+token. Reports over five minutes old or with obsolete revisions are ignored.
+The `camera_lying` notification opens the family's camera list. It carries
+no image or fall score and creates no fall event.
+
+The `camera_monitoring` notification opens the family's camera list.
+After a sustained interruption (120 seconds), eligible care managers can
+receive one interruption notice and one recovery notice. Both require
+detection and family alerts to be enabled. System push preferences apply.
+
 `PATCH .../cameras/{cameraId}` also takes `memberIds` (replaces the list)
 and `fallDetectionEnabled`. Fall detection turns on only for a `dahua`
 camera with at least one watched member (`422 CAMERA_INVALID_CONFIGURATION`

@@ -128,6 +128,45 @@ export const envSchema = z
         )
         .optional(),
     ),
+    /** Serves /admin; off, those routes answer 404. */
+    ADMIN_PORTAL_ENABLED: z.enum(['true', 'false']).default('false'),
+    /** Optional separate login for the portal; it only needs `safenet_admin`. */
+    ADMIN_DATABASE_URL: optionalUrl,
+    /** Where the admin web page is served, comma separated. */
+    ADMIN_WEB_ORIGINS: optionalNonEmptyString,
+    /**
+     * 32 bytes, base64: seals staff sign-in tokens and rating comments.
+     * `openssl rand -base64 32`. Losing it signs staff out and makes the
+     * stored comments unreadable.
+     */
+    ADMIN_DATA_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .trim()
+        .refine(
+          (value) => Buffer.from(value, 'base64').length === 32,
+          'Must be 32 bytes, base64',
+        )
+        .optional(),
+    ),
+    ADMIN_SESSION_IDLE_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(60)
+      .default(15),
+    ADMIN_SESSION_MAX_HOURS: z.coerce.number().int().min(1).max(12).default(8),
+    ADMIN_STEP_UP_MINUTES: z.coerce.number().int().min(1).max(15).default(5),
+    /** People a rating or usage figure must cover before it is shown. */
+    ADMIN_STATS_MIN_GROUP: z.coerce.number().int().min(1).max(100).default(1),
+    /** Mailbox that gets a copy of each app rating; empty: SMTP_USER. */
+    SUPPORT_EMAIL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.email().optional(),
+    ),
+    /** Youngest age that may rate the app, until the rules are settled. */
+    RATING_MIN_AGE: z.coerce.number().int().min(0).max(18).default(18),
     DAILY_STATUS_DEFAULT_TIMEZONE: z
       .string()
       .trim()
@@ -161,6 +200,21 @@ export const envSchema = z
           code: 'custom',
           path: [field],
           message: `${field} is required when SINGLE_DEVICE_LOGIN is true`,
+        });
+      }
+    }
+
+    if (config.ADMIN_PORTAL_ENABLED === 'true') {
+      const required = ['ADMIN_DATA_KEY'] as (
+        'ADMIN_DATA_KEY' | 'ADMIN_WEB_ORIGINS'
+      )[];
+      if (config.NODE_ENV === 'production') required.push('ADMIN_WEB_ORIGINS');
+      for (const field of required) {
+        if (config[field]) continue;
+        ctx.addIssue({
+          code: 'custom',
+          path: [field],
+          message: `${field} is required when ADMIN_PORTAL_ENABLED is true`,
         });
       }
     }

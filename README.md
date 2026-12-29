@@ -16,7 +16,9 @@ unverified. The backend does not claim that these capabilities exist.
 The authoritative Flutter handoff is
 [`docs/flutter-integration-contract.md`](docs/flutter-integration-contract.md).
 Operational limitations and accepted debt are tracked in
-[`docs/technical-debt.md`](docs/technical-debt.md). Swagger is available at
+[`docs/technical-debt.md`](docs/technical-debt.md). The staff
+portal (`src/modules/admin`) is described in
+[`docs/admin-portal.md`](docs/admin-portal.md). Swagger is available at
 `/api/docs`.
 
 ## Stack

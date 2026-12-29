@@ -237,6 +237,11 @@ export class CamerasService {
         deviceId: row.registerDeviceId,
         streamPath: row.id,
         fallDetectionEnabled: row.fallDetectionEnabled,
+        ...(row.floorConfigId &&
+        row.familyAlertsEnabled &&
+        row.fallDetectionEnabled
+          ? { floorZones: row.floorZones, floorConfigId: row.floorConfigId }
+          : {}),
         login,
       };
     });
@@ -317,7 +322,7 @@ export class CamerasService {
   }
 
   /** After the write committed; a delivery failure never undoes it. */
-  private async broadcast(familyId: string, cameraId: string) {
+  async broadcast(familyId: string, cameraId: string) {
     try {
       const userIds = await this.repository.memberUserIds(familyId);
       for (const userId of userIds) {
@@ -375,18 +380,27 @@ export class CamerasService {
    * Safe metadata only: never the stream address or the serial number.
    * The device id to pair with goes only to camera admins, while pairing.
    */
-  private mapCamera(row: InternalCameraRow, includePairing: boolean) {
+  private mapCamera(row: InternalCameraRow, admin: boolean) {
     const gateway = row.vendor === 'dahua';
     const pairingOpen =
       gateway &&
       row.connectionStatus === 'pending' &&
       row.pairingExpiresAt !== null &&
       row.pairingExpiresAt.getTime() > Date.now();
+    const paired =
+      gateway && row.status === 'active' && row.connectionStatus !== 'pending';
+    const monitoringStatus = paired
+      ? (row.monitoringStatus ??
+        (row.fallDetectionEnabled ? 'checking' : 'disabled'))
+      : null;
     const connectivityStatus = !gateway
       ? ('unknown' as const)
       : row.connectionStatus === 'pending' && !pairingOpen
         ? ('pairing_expired' as const)
-        : (row.connectionStatus as 'pending' | 'online' | 'offline');
+        : monitoringStatus === 'gateway_down' ||
+            monitoringStatus === 'camera_offline'
+          ? 'offline'
+          : (row.connectionStatus as 'pending' | 'online' | 'offline');
     return {
       id: row.id,
       familyId: row.familyId,
@@ -395,16 +409,18 @@ export class CamerasService {
       vendor: row.vendor,
       isActive: row.status === 'active',
       connectivityStatus,
+      monitoringStatus,
       lastOnlineAt: row.lastOnlineAt,
       model: row.model,
       fallDetectionEnabled: row.fallDetectionEnabled,
       familyAlertsEnabled: row.familyAlertsEnabled,
+      ...(admin && gateway ? { floorZones: row.floorZones } : {}),
       monitoredMemberIds: row.monitoredMembers.map((m) => m.memberId),
       hasConnectionConfiguration: gateway || Boolean(row.connectionUrl),
       /** The gateway has a login for this camera (never the login itself). */
       hasLogin: gateway && row.gatewayUsername !== null,
       pairing:
-        includePairing && pairingOpen
+        admin && pairingOpen
           ? {
               deviceId: row.registerDeviceId,
               gatewayHost: this.cameraConfig('gatewayHost'),

@@ -1,5 +1,9 @@
 import { Prisma } from '../../generated/prisma/client';
 import { authorizedSosRecipients } from '../sos/sos.repository';
+import {
+  lyingRecipients,
+  monitoringRecipients,
+} from './camera-monitoring-notifications';
 import { openFallRecipients } from './fall-recipients';
 import {
   NOTIFICATION_DELIVERY_BACKOFF_MS,
@@ -7,6 +11,8 @@ import {
   NOTIFICATION_DELIVERY_MAX_ATTEMPTS,
   NOTIFICATION_RETRY_LEASE_MS,
   NOTIFICATION_SOURCE_FALL_EVENT,
+  NOTIFICATION_SOURCE_CAMERA_MONITORING,
+  NOTIFICATION_SOURCE_CAMERA_LYING,
   NOTIFICATION_SOURCE_MESSAGE,
   NOTIFICATION_SOURCE_SOS_EVENT,
 } from './notifications.constants';
@@ -25,6 +31,12 @@ export function nextAttemptAt(attempts: number, now: Date): Date | null {
 }
 
 /**
+ * Announcements to everyone are retried apart, so that however many there are
+ * they never stand in front of an alert.
+ */
+export type DeliveryLane = 'alerts' | 'announcements';
+
+/**
  * Claims up to [limit] due deliveries for this sweep. `SKIP LOCKED` keeps
  * two sweeps (two instances) from taking the same row, and the lease hides
  * the claimed rows until their attempt is recorded.
@@ -34,15 +46,19 @@ export async function claimDueDeliveries(
   now: Date,
   limit: number,
   leaseToken: string,
+  lane: DeliveryLane = 'alerts',
 ): Promise<string[]> {
   const leaseUntil = new Date(now.getTime() + NOTIFICATION_RETRY_LEASE_MS);
   const rows = await db.$queryRaw<Array<{ id: string }>>`
     UPDATE "public"."notification_deliveries" AS d
     SET "lease_until" = ${leaseUntil}, "lease_token" = ${leaseToken}::uuid, "updated_at" = ${now}
     WHERE d."id" IN (
-      SELECT "id" FROM "public"."notification_deliveries"
+      SELECT "id" FROM "public"."notification_deliveries" AS due
       WHERE "status" = 'pending' AND "next_attempt_at" <= ${now}
         AND ("lease_until" IS NULL OR "lease_until" <= ${now})
+        AND EXISTS (SELECT 1 FROM "public"."notifications" AS n
+          WHERE n."id" = due."notification_id"
+            AND (n."notification_type" = 'announcement') = ${lane === 'announcements'})
       ORDER BY "next_attempt_at"
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
@@ -104,6 +120,33 @@ export async function staleReason(
       const current = await openFallRecipients(db, id);
       if (!current) return 'source_closed';
       return current.managerUserIds.has(notification.recipient_user_id)
+        ? null
+        : 'access_revoked';
+    }
+    case NOTIFICATION_SOURCE_CAMERA_LYING: {
+      const meta = notification.metadata as Record<string, unknown> | null;
+      if (
+        typeof meta?.cameraId !== 'string' ||
+        typeof meta.floorConfigId !== 'string' ||
+        typeof meta.occurredAt !== 'string'
+      )
+        return 'source_closed';
+      if (now.getTime() - Date.parse(meta.occurredAt) > 300_000)
+        return 'expired';
+      const current = await lyingRecipients(
+        db,
+        meta.cameraId,
+        meta.floorConfigId,
+      );
+      if (!current.cameras.length) return 'source_closed';
+      return current.recipients.has(notification.recipient_user_id)
+        ? null
+        : 'access_revoked';
+    }
+    case NOTIFICATION_SOURCE_CAMERA_MONITORING: {
+      const current = await monitoringRecipients(db, id);
+      if (!current.cameras.length) return 'source_closed';
+      return current.recipients.has(notification.recipient_user_id)
         ? null
         : 'access_revoked';
     }
