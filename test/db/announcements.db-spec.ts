@@ -1,3 +1,5 @@
+import { ConfigService } from '@nestjs/config';
+import request from 'supertest';
 import { AnnouncementSenderService } from '../../src/modules/admin/announcements/announcement-sender.service';
 import { ServiceCountersService } from '../../src/modules/metrics/service-counters.service';
 import { NotificationsService } from '../../src/modules/notifications/notifications.service';
@@ -316,11 +318,45 @@ describe('announcements and health (real PostgreSQL)', () => {
       database: { state: 'ok' },
       auth: { state: 'ok' },
       cameras: { state: 'no_data', latencyMs: null },
+      cameraGateway: { state: 'no_data', heardAt: null, problems: [] },
+      cameraAi: { state: 'no_data', heardAt: null, problems: [] },
       push: { state: 'no_data', configured: false },
       realtime: { state: 'no_data' },
     });
     expect(data.hours).toHaveLength(24);
     expect(data.hours[0].measured).toBe(false);
     expect(data.hours.at(-1)).toMatchObject({ requests: 10, measured: true });
+  });
+
+  it('tells a Super Admin what the camera services report', async () => {
+    const token = 'camera-service-token-of-this-test-only';
+    api.app.get(ConfigService).set('cameras.serviceToken', token);
+    const beat = (body: object, bearer = token) =>
+      request(api.app.getHttpServer())
+        .post('/api/v1/internal/cameras/heartbeat')
+        .set('Authorization', `Bearer ${bearer}`)
+        .send(body);
+    const ai = {
+      service: 'ai',
+      reading: 1,
+      slow: 0,
+      crashes24h: 2,
+      pendingAlerts: 0,
+      oldestPendingSeconds: 0,
+      lostAlerts24h: 0,
+    };
+    const gateway = { service: 'gateway', streams: 1, diskFreePercent: 55 };
+    expect((await beat(ai, 'wrong')).status).toBe(401);
+    expect((await beat({ ...ai, cameraId: uuid() })).status).toBe(400);
+    expect((await beat(ai)).status).toBe(204);
+    expect((await beat(gateway)).status).toBe(204);
+    const { services } = (await boss.get('/admin/health')).body.data;
+    expect(services.cameraAi).toMatchObject({
+      state: 'trouble',
+      problems: [{ code: 'crashed', count: 2 }],
+    });
+    expect(services.cameraGateway).toMatchObject({ state: 'ok', problems: [] });
+    const work = (await boss.get('/admin/dashboard/work')).body.data;
+    expect(work.system).toBe(1);
   });
 });

@@ -246,6 +246,27 @@ describe('CamerasService', () => {
   });
 
   describe('gateway cameras', () => {
+    it.each([
+      ['gateway_down', 'offline'],
+      ['camera_offline', 'offline'],
+      ['ai_down', 'online'],
+      ['protecting', 'online'],
+    ])(
+      'maps %s without confusing stream and AI health',
+      async (monitoringStatus, connectivityStatus) => {
+        const { repository, service } = setup();
+        repository.find.mockResolvedValue(
+          gatewayRow({
+            connectionStatus: 'online',
+            monitoringStatus,
+            fallDetectionEnabled: true,
+          }),
+        );
+        await expect(
+          service.detail(USER, FAMILY, CAMERA),
+        ).resolves.toMatchObject({ monitoringStatus, connectivityStatus });
+      },
+    );
     it('issues a device id and returns pairing details to the admin', async () => {
       const { repository, service } = setup();
       repository.create.mockImplementation(
@@ -513,6 +534,28 @@ describe('CamerasService', () => {
         service.saveLogin(USER, FAMILY, CAMERA, login),
       ).rejects.toMatchObject({ status: 503 });
       expect(repository.saveLogin).not.toHaveBeenCalled();
+    });
+
+    it('shares the floor configuration with the worker only while both toggles are enabled', async () => {
+      const { repository, service } = setup();
+      const floorZones = [0, 500, 9000, 9500];
+      const entry = {
+        id: CAMERA,
+        registerDeviceId: 'demo',
+        floorConfigId: USER,
+        floorZones,
+        fallDetectionEnabled: true,
+        familyAlertsEnabled: true,
+      };
+      repository.listRegistrations.mockResolvedValue([
+        entry,
+        { ...entry, fallDetectionEnabled: false },
+        { ...entry, familyAlertsEnabled: false },
+      ]);
+      const [active, disabled, muted] = await service.listRegistrations();
+      expect(active).toMatchObject({ floorZones, floorConfigId: USER });
+      expect(disabled).not.toHaveProperty('floorConfigId');
+      expect(muted).not.toHaveProperty('floorZones');
     });
 
     it('hands the gateway the opened login, null when absent or foreign', async () => {

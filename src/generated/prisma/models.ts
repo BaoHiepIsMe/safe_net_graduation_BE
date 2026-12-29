@@ -11,6 +11,7 @@
 export type * from './models/BiometricSetting.js'
 export type * from './models/CallLog.js'
 export type * from './models/CallActiveParticipant.js'
+export type * from './models/CameraServicePulse.js'
 export type * from './models/Camera.js'
 export type * from './models/CameraMonitoredMember.js'
 export type * from './models/ConversationMember.js'

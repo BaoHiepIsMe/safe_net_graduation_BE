@@ -24,16 +24,24 @@ import { ApiStandardErrors } from '../../common/swagger/api-docs';
 import {
   cameraConnectionSchema,
   cameraDeviceParamSchema,
+  cameraHeartbeatSchema,
+  lyingAlertSchema,
   mediaAuthSchema,
 } from './dto/camera.dto';
 import type {
   CameraConnectionDto,
   CameraDeviceParam,
+  CameraHeartbeatDto,
+  LyingAlertDto,
   MediaAuthDto,
 } from './dto/camera.dto';
+import { CameraServicesHealthService } from './camera-services-health.service';
+import { CameraMonitoringService } from './camera-monitoring.service';
+import { CameraMonitoringRepository } from './camera-monitoring.repository';
 import { CamerasService } from './cameras.service';
 import {
   cameraConnectionBodySchema,
+  cameraHeartbeatBodySchema,
   cameraRegistrationListSuccessSchema,
   cameraRegistrationSchema,
 } from './cameras.swagger';
@@ -49,7 +57,55 @@ import {
 @ApiTags('Camera gateway (internal)')
 @Controller('internal/cameras')
 export class CamerasInternalController {
-  constructor(private readonly service: CamerasService) {}
+  constructor(
+    private readonly service: CamerasService,
+    private readonly health: CameraServicesHealthService,
+    private readonly monitoring: CameraMonitoringRepository,
+    private readonly alerts: CameraMonitoringService,
+  ) {}
+
+  @Post('heartbeat')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'The gateway or the fall AI says it runs, and what it measured',
+  })
+  @ApiBody({ schema: cameraHeartbeatBodySchema })
+  @ApiResponse({ status: 204 })
+  @ApiStandardErrors(400, 401, 503)
+  heartbeat(
+    @Body(new ZodValidationPipe(cameraHeartbeatSchema))
+    dto: CameraHeartbeatDto,
+  ) {
+    this.health.heard(dto);
+    if (dto.activeCameraIds)
+      return this.monitoring.record(dto.service, dto.activeCameraIds);
+  }
+
+  @Post('lying-alerts')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Report 60 seconds of lying inside a configured camera floor area',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['cameraId', 'floorConfigId', 'clientRequestId', 'detectedAt'],
+      properties: {
+        cameraId: { type: 'string', format: 'uuid' },
+        floorConfigId: { type: 'string', format: 'uuid' },
+        clientRequestId: { type: 'string', format: 'uuid' },
+        detectedAt: { type: 'string', format: 'date-time' },
+      },
+    },
+  })
+  @ApiResponse({ status: 204 })
+  @ApiStandardErrors(400, 401, 503)
+  lyingAlert(
+    @Body(new ZodValidationPipe(lyingAlertSchema)) dto: LyingAlertDto,
+  ) {
+    return this.alerts.reportLying(dto);
+  }
 
   @Get('registrations')
   @ApiOperation({ summary: 'Device ids the gateway should accept now' })

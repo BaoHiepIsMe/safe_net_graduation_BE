@@ -33,6 +33,11 @@ export type CallLog = Prisma.CallLogModel
  */
 export type CallActiveParticipant = Prisma.CallActiveParticipantModel
 /**
+ * Model CameraServicePulse
+ * Latest complete stream inventory from each internal service. No history.
+ */
+export type CameraServicePulse = Prisma.CameraServicePulseModel
+/**
  * Model Camera
  * 
  */

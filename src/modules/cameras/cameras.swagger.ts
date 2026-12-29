@@ -1,5 +1,13 @@
+import type { SchemaObject } from '@nestjs/swagger';
 import { successSchema } from '../../common/swagger/api-docs';
 
+const floorZones = {
+  type: 'array',
+  items: { type: 'integer', minimum: 0, maximum: 10000 },
+  maxItems: 20,
+  description:
+    'Up to 5 rectangles [left, top, right, bottom] flattened in full video coordinates. Each side spans at least 200 units. Empty disables prolonged lying alerts.',
+};
 export const cameraDataSchema = {
   type: 'object',
   additionalProperties: false,
@@ -11,6 +19,7 @@ export const cameraDataSchema = {
     'isActive',
     'vendor',
     'connectivityStatus',
+    'monitoringStatus',
     'lastOnlineAt',
     'model',
     'fallDetectionEnabled',
@@ -33,6 +42,18 @@ export const cameraDataSchema = {
       description: '`dahua`: the camera connects out to the SafeNet gateway.',
     },
     isActive: { type: 'boolean' },
+    monitoringStatus: {
+      type: 'string',
+      nullable: true,
+      enum: [
+        'checking',
+        'disabled',
+        'protecting',
+        'ai_down',
+        'camera_offline',
+        'gateway_down',
+      ],
+    },
     connectivityStatus: {
       type: 'string',
       enum: ['unknown', 'pending', 'pairing_expired', 'online', 'offline'],
@@ -43,6 +64,7 @@ export const cameraDataSchema = {
     model: { type: 'string', maxLength: 64, nullable: true },
     fallDetectionEnabled: { type: 'boolean' },
     familyAlertsEnabled: { type: 'boolean' },
+    floorZones,
     monitoredMemberIds: {
       type: 'array',
       maxItems: 5,
@@ -124,6 +146,7 @@ export const updateCameraBodySchema = {
   minProperties: 1,
   properties: {
     ...updatableProperties,
+    floorZones,
     familyAlertsEnabled: {
       type: 'boolean',
       description:
@@ -165,6 +188,55 @@ export const cameraConnectionBodySchema = {
   },
 };
 
+const total = { type: 'integer', minimum: 0, maximum: 1_000_000 };
+
+export const cameraHeartbeatBodySchema: SchemaObject = {
+  oneOf: [
+    {
+      type: 'object',
+      additionalProperties: false,
+      required: [
+        'service',
+        'reading',
+        'slow',
+        'crashes24h',
+        'pendingAlerts',
+        'oldestPendingSeconds',
+        'lostAlerts24h',
+      ],
+      properties: {
+        service: { type: 'string', enum: ['ai'] },
+        activeCameraIds: {
+          type: 'array',
+          maxItems: 10000,
+          items: { type: 'string', format: 'uuid' },
+        },
+        reading: total,
+        slow: total,
+        crashes24h: total,
+        pendingAlerts: total,
+        oldestPendingSeconds: total,
+        lostAlerts24h: total,
+      },
+    },
+    {
+      type: 'object',
+      additionalProperties: false,
+      required: ['service', 'streams', 'diskFreePercent'],
+      properties: {
+        service: { type: 'string', enum: ['gateway'] },
+        activeCameraIds: {
+          type: 'array',
+          maxItems: 10000,
+          items: { type: 'string', format: 'uuid' },
+        },
+        streams: total,
+        diskFreePercent: { type: 'integer', minimum: 0, maximum: 100 },
+      },
+    },
+  ],
+};
+
 export const cameraRegistrationSchema = {
   type: 'object',
   required: ['cameraId', 'streamPath', 'fallDetectionEnabled', 'login'],
@@ -173,6 +245,8 @@ export const cameraRegistrationSchema = {
     deviceId: { type: 'string' },
     streamPath: { type: 'string' },
     fallDetectionEnabled: { type: 'boolean' },
+    floorZones,
+    floorConfigId: { type: 'string', format: 'uuid' },
     login: {
       type: 'object',
       nullable: true,

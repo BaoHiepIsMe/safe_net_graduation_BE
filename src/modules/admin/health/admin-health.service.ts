@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FirebaseService } from '../../../infrastructure/firebase/firebase.service';
 import { RealtimeGateway } from '../../../infrastructure/realtime/realtime.gateway';
+import { CameraServicesHealthService } from '../../cameras/camera-services-health.service';
 import { AdminDb } from '../core/admin-db.service';
 import type { AdminActor } from '../core/admin-route.decorator';
 
@@ -48,6 +49,7 @@ export class AdminHealthService {
     private readonly config: ConfigService,
     private readonly firebase: FirebaseService,
     private readonly realtime: RealtimeGateway,
+    private readonly cameraServices: CameraServicesHealthService,
   ) {}
 
   async read(actor: AdminActor) {
@@ -95,6 +97,7 @@ export class AdminHealthService {
       >`SELECT admin.push_health() AS push`;
       const counted = (area: string, period: string) =>
         areas.find((row) => row.area === area && row.period === period);
+      const cameraServices = this.cameraServices.read();
       return {
         checkedAt: new Date(),
         measuredSince: since,
@@ -103,6 +106,8 @@ export class AdminHealthService {
           database,
           auth,
           cameras,
+          cameraGateway: cameraServices.gateway,
+          cameraAi: cameraServices.ai,
           push: { ...pushState(this.firebase.available, push), ...push },
           realtime: { state: this.realtimeState() },
         },

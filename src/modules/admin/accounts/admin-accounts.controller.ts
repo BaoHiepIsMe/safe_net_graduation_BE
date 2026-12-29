@@ -11,7 +11,10 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { NotFoundError } from '../../../common/errors/app.error';
+import {
+  NotFoundError,
+  ValidationError,
+} from '../../../common/errors/app.error';
 import { normalizedPhoneNumberSchema } from '../../../common/schemas/profile.schema';
 import {
   ApiZodBody,
@@ -39,13 +42,16 @@ const listQuery = z.strictObject({
   to: z.iso.date().optional(),
   sort: z.enum(['newest', 'oldest']).default('newest'),
 });
-/** In the body, never the address: nothing searched for reaches a log. */
+/**
+ * In the body, never the address: nothing searched for reaches a log. Only a
+ * Super Admin may leave the case out.
+ */
 const searchBody = z.discriminatedUnion('by', [
   z.strictObject({ by: z.literal('ref'), value: accountRef }),
   z.strictObject({
     by: z.literal('email'),
     value: z.string().trim().toLowerCase().pipe(z.email().max(150)),
-    caseRef,
+    caseRef: caseRef.optional(),
   }),
   z.strictObject({
     by: z.literal('phone'),
@@ -54,7 +60,7 @@ const searchBody = z.discriminatedUnion('by', [
       .trim()
       .transform((phone) => phone.replace(/^0/, '+84'))
       .pipe(normalizedPhoneNumberSchema),
-    caseRef,
+    caseRef: caseRef.optional(),
   }),
 ]);
 const guidanceBody = z.strictObject({
@@ -120,15 +126,19 @@ export class AdminAccountsService {
   async search(actor: AdminActor, dto: z.infer<typeof searchBody>) {
     const action = 'accounts.search';
     const reasonCode = `by_${dto.by}`;
+    const forCase = dto.by === 'ref' ? null : (dto.caseRef ?? null);
+    if (dto.by !== 'ref' && !forCase && actor.role !== 'super_admin') {
+      throw new ValidationError(undefined, 'Hãy nhập mã vụ việc bạn đang giữ');
+    }
     return this.db.run(
       actor,
-      { action, reasonCode, caseRef: 'caseRef' in dto ? dto.caseRef : null },
+      { action, reasonCode, caseRef: forCase },
       async (tx) => {
         await requireQuota(tx, actor, action, SEARCHES_AN_HOUR, '1 hour');
         let ref: string | null = dto.value;
         if (dto.by !== 'ref') {
           const [match] = await tx.$queryRaw<{ ref: string | null }[]>`
-            SELECT admin.match_account(${dto.caseRef}, ${dto.by}, ${dto.value}) AS ref`;
+            SELECT admin.match_account(${forCase}, ${dto.by}, ${dto.value}) AS ref`;
           ref = match.ref;
         }
         return this.find(tx, ref);
@@ -142,7 +152,7 @@ export class AdminAccountsService {
       { action: 'accounts.read', objectType: 'account', objectRef: ref },
       async (tx) => {
         const account = await this.find(tx, ref);
-        // Each of the two holds only what is assigned to the caller.
+        // Each of the two holds only the cases the caller may handle.
         const latest = { orderBy: { createdAt: 'desc' }, take: 20 } as const;
         const cases = await tx.supportTicket.findMany({
           where: { accountRef: ref },

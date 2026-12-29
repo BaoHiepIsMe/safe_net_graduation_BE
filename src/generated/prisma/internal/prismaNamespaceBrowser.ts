@@ -54,6 +54,7 @@ export const ModelName = {
   BiometricSetting: 'BiometricSetting',
   CallLog: 'CallLog',
   CallActiveParticipant: 'CallActiveParticipant',
+  CameraServicePulse: 'CameraServicePulse',
   Camera: 'Camera',
   CameraMonitoredMember: 'CameraMonitoredMember',
   ConversationMember: 'ConversationMember',
@@ -179,6 +180,15 @@ export const CallActiveParticipantScalarFieldEnum = {
 export type CallActiveParticipantScalarFieldEnum = (typeof CallActiveParticipantScalarFieldEnum)[keyof typeof CallActiveParticipantScalarFieldEnum]
 
 
+export const CameraServicePulseScalarFieldEnum = {
+  service: 'service',
+  heardAt: 'heardAt',
+  activeCameraIds: 'activeCameraIds'
+} as const
+
+export type CameraServicePulseScalarFieldEnum = (typeof CameraServicePulseScalarFieldEnum)[keyof typeof CameraServicePulseScalarFieldEnum]
+
+
 export const CameraScalarFieldEnum = {
   clientRequestId: 'clientRequestId',
   requestFingerprint: 'requestFingerprint',
@@ -189,6 +199,8 @@ export const CameraScalarFieldEnum = {
   locationLabel: 'locationLabel',
   connectionUrl: 'connectionUrl',
   fallDetectionEnabled: 'fallDetectionEnabled',
+  floorZones: 'floorZones',
+  floorConfigId: 'floorConfigId',
   familyAlertsEnabled: 'familyAlertsEnabled',
   status: 'status',
   lastOnlineAt: 'lastOnlineAt',
@@ -197,6 +209,9 @@ export const CameraScalarFieldEnum = {
   serialNumber: 'serialNumber',
   model: 'model',
   connectionStatus: 'connectionStatus',
+  monitoringStatus: 'monitoringStatus',
+  monitoringSince: 'monitoringSince',
+  monitoringEventId: 'monitoringEventId',
   pairingExpiresAt: 'pairingExpiresAt',
   gatewayUsername: 'gatewayUsername',
   gatewaySecret: 'gatewaySecret',

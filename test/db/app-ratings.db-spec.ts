@@ -141,7 +141,11 @@ describe('app ratings, from the app to the portal (real PostgreSQL)', () => {
     // One star is an opinion, not a case.
     expect(await api.sql('SELECT 1 FROM support_tickets')).toEqual([]);
 
-    for (const role of ['super_admin', 'security', 'auditor'] as const) {
+    // A Super Admin reads the same filtered words, of every comment.
+    const all = await boss.get('/admin/ratings/comments');
+    expect(all.body.data).toEqual(reply.body.data);
+
+    for (const role of ['security', 'auditor'] as const) {
       const other = await api.signedIn(role);
       expect((await other.get('/admin/ratings/comments')).status).toBe(403);
     }

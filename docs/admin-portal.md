@@ -66,12 +66,14 @@ có đúng một vai trò. Không có quyền "tất cả".
 | Nghiệp vụ | Super Admin | Support | Security | Auditor |
 |---|---|---|---|---|
 | Tổng quan | Số liệu chung | Số liệu hỗ trợ | Số liệu bảo mật | Số thao tác của nhân viên trong 7 ngày, theo kết quả |
-| Tài khoản đã che | Tài khoản trong đề xuất đang xem xét | Của yêu cầu được giao | Của sự cố được giao | Không |
-| Gửi hướng dẫn cho người dùng | Không | Yêu cầu được giao, tối đa 20 lần mỗi ngày | Không | Không |
-| Yêu cầu hỗ trợ | Chỉ mã, loại, tải công việc; phân công | Được giao | Chỉ bản tóm tắt khi được chuyển | Không |
-| Đánh giá ứng dụng | Thống kê | Thống kê và nhận xét đã lọc được giao | Không | Không |
-| Sự cố | Chỉ mã và số lượng; phân công | Chuyển từ yêu cầu | Được giao | Không |
-| Hạn chế tính năng | Duyệt | Không | Đề xuất, đề nghị gỡ | Không |
+| Tài khoản đã che | Mọi tài khoản chưa xóa | Của yêu cầu được giao | Của sự cố được giao | Không |
+| Tra bằng email, số điện thoại | Mọi tài khoản, phải nhập đúng cả địa chỉ hoặc số | Của yêu cầu được giao | Của sự cố được giao | Không |
+| Gửi hướng dẫn cho người dùng | Mọi yêu cầu đang mở, tối đa 20 lần mỗi ngày | Yêu cầu được giao, tối đa 20 lần mỗi ngày | Không | Không |
+| Danh sách chờ xóa, chỉ đọc | Mọi tài khoản chờ xóa | Của yêu cầu được giao | Không | Không |
+| Yêu cầu hỗ trợ | Đọc, trả lời mọi yêu cầu; phân công | Được giao | Chỉ bản tóm tắt khi được chuyển | Không |
+| Đánh giá ứng dụng | Thống kê và mọi nhận xét đã lọc | Thống kê và nhận xét đã lọc được giao | Không | Không |
+| Sự cố | Xử lý mọi sự cố; phân công | Chuyển từ yêu cầu | Được giao | Không |
+| Hạn chế tính năng | Đề xuất, đề nghị gỡ, duyệt đề xuất của người khác | Không | Đề xuất, đề nghị gỡ | Không |
 | Thông báo | Soạn, gửi duyệt, duyệt bài của người khác | Không | Không | Không |
 | Nhân viên | Đề xuất, duyệt chéo | Không | Không | Không |
 | Nhật ký | Toàn bộ | Thao tác của mình | Của mình và của sự cố phụ trách | Toàn bộ |
@@ -80,6 +82,17 @@ có đúng một vai trò. Không có quyền "tất cả".
 
 Trường được trả về cho một tài khoản: mã `TK-…`, email và số điện thoại đã che,
 đã xác minh hay chưa, trạng thái, tháng tạo, các vụ việc mà người xem phụ trách.
+Super Admin xem được danh sách mọi tài khoản theo quyết định của chủ dự án ngày
+26/12/2026; trước đó chỉ thấy tài khoản trong đề xuất chờ duyệt. Cùng ngày, chủ dự
+án cho Super Admin làm việc của Support và Security trên mọi vụ việc mà không cần
+được giao, và tra tài khoản bằng email hay số điện thoại mà không cần mã vụ việc.
+Vì nhật ký cũng ghi mã `TK-…`, họ đối chiếu được một thao tác với email đã che của
+tài khoản đó.
+
+Hệ thống vẫn chỉ tự giao việc cho Support và Security. Super Admin làm thay mà
+không phải nhận việc; nhật ký ghi ai đã làm. Chuông báo của họ chỉ đếm việc chưa
+có người phụ trách.
+
 Không bao giờ trả về họ tên, ngày sinh, giới tính, ảnh, địa chỉ mạng, thiết bị,
 lần trực tuyến gần nhất, quan hệ gia đình hay mã nội bộ.
 
@@ -123,33 +136,33 @@ phải nhập lại mã trong `ADMIN_STEP_UP_MINUTES` phút gần nhất, nếu 
 | `POST /me/sessions/end-others` | SHAK | Kết thúc phiên khác của mình | | | `me.end_sessions` |
 | `GET /dashboard` | SHAK | Số liệu theo vai trò | | | `dashboard.read` |
 | `GET /dashboard/work` | SHAK | Số việc đang chờ mình | | | `dashboard.read_work` |
-| `GET /accounts` | SHA | Tài khoản đã che trong phạm vi | | | `accounts.list` |
-| `POST /accounts/search` | HA | Mã tài khoản nếu email hoặc số khớp chính xác vụ việc được giao | | 30 mỗi giờ | `accounts.search` |
+| `GET /accounts` | SHA | Tài khoản đã che trong phạm vi; S thấy mọi tài khoản chưa xóa | | | `accounts.list` |
+| `POST /accounts/search` | SHA | Mã tài khoản nếu email hoặc số khớp chính xác vụ việc được giao; S không cần mã vụ việc | | 30 mỗi giờ | `accounts.search` |
 | `GET /accounts/{ref}` | SHA | Một tài khoản đã che | | | `accounts.read` |
-| `POST /accounts/{ref}/guidance` | H | Thư hướng dẫn tới địa chỉ đã lưu | | 20 mỗi ngày; mỗi loại một lần mỗi tài khoản mỗi ngày | `accounts.send_guidance` |
-| `GET /deletion-requests` | H | Tài khoản chờ xóa trong phạm vi, chỉ đọc | | | `deletions.read` |
-| `GET /tickets`, `GET /tickets/{ref}` | H | Yêu cầu được giao | | | `tickets.list`, `tickets.read` |
+| `POST /accounts/{ref}/guidance` | SH | Thư hướng dẫn tới địa chỉ đã lưu | | 20 mỗi ngày; mỗi loại một lần mỗi tài khoản mỗi ngày | `accounts.send_guidance` |
+| `GET /deletion-requests` | SH | Tài khoản chờ xóa trong phạm vi, chỉ đọc; S thấy mọi tài khoản chờ xóa | | | `deletions.read` |
+| `GET /tickets`, `GET /tickets/{ref}` | SH | Yêu cầu được giao; S thấy mọi yêu cầu | | | `tickets.list`, `tickets.read` |
 | `GET /tickets/queue` | S | Mã, loại, mức ưu tiên, người phụ trách, tải công việc | | | `tickets.read_queue` |
 | `POST /tickets/{ref}/assign` | S | Giao cho một Support; người cũ mất quyền ngay | | | `tickets.assign` |
-| `POST /tickets/{ref}/replies` | H | Trả lời hiện trong ứng dụng; gửi lại cùng mã không tạo bản thứ hai | | | `tickets.reply` |
-| `POST /tickets/{ref}/notes` | H | Ghi chú nội bộ, người dùng không thấy | | | `tickets.note` |
-| `PATCH /tickets/{ref}` | H | Trạng thái, mức ưu tiên; kiểm tra trạng thái cũ | | | `tickets.update` |
-| `POST /tickets/{ref}/escalate` | H | Tạo sự cố từ bản tóm tắt do Support viết | | | `tickets.escalate` |
+| `POST /tickets/{ref}/replies` | SH | Trả lời hiện trong ứng dụng; gửi lại cùng mã không tạo bản thứ hai | | | `tickets.reply` |
+| `POST /tickets/{ref}/notes` | SH | Ghi chú nội bộ, người dùng không thấy | | | `tickets.note` |
+| `PATCH /tickets/{ref}` | SH | Trạng thái, mức ưu tiên; kiểm tra trạng thái cũ | | | `tickets.update` |
+| `POST /tickets/{ref}/escalate` | SH | Tạo sự cố từ bản tóm tắt do nhân viên viết | | | `tickets.escalate` |
 | `GET /ratings/summary` | SH | Số phiếu, điểm trung bình, phân bố | | | `ratings.read_summary` |
-| `GET /ratings/comments` | H | Nhận xét đã lọc được giao, không có tác giả | | | `ratings.read_comments` |
-| `PATCH /ratings/comments/{ref}/status` | H | Trạng thái xử lý; không đổi được số sao | | | `ratings.update_status` |
+| `GET /ratings/comments` | SH | Nhận xét đã lọc được giao, không có tác giả; S thấy mọi nhận xét đã lọc | | | `ratings.read_comments` |
+| `PATCH /ratings/comments/{ref}/status` | SH | Trạng thái xử lý; không đổi được số sao | | | `ratings.update_status` |
 | `GET /security/summary` | SA | Số lượng và tín hiệu tổng hợp | | | `security.read_summary` |
-| `GET /security/incidents`, `GET /security/incidents/{ref}` | A | Sự cố được giao | | | `incidents.list`, `incidents.read` |
+| `GET /security/incidents`, `GET /security/incidents/{ref}` | SA | Sự cố được giao; S thấy mọi sự cố | | | `incidents.list`, `incidents.read` |
 | `GET /security/incidents/queue` | S | Mã, loại, người phụ trách | | | `incidents.read_queue` |
-| `POST /security/incidents` | A | Mở sự cố kỹ thuật | | | `incidents.open` |
-| `PATCH /security/incidents/{ref}` | A | Trạng thái theo thứ tự | | | `incidents.update` |
-| `POST /security/incidents/{ref}/notes` | A | Ghi chú | | | `incidents.note` |
-| `POST /security/incidents/{ref}/account` | A | Gắn tài khoản bị báo cáo, chỉ trong số người mà người báo cáo từng tiếp xúc | | 20 mỗi giờ | `incidents.link_account` |
+| `POST /security/incidents` | SA | Mở sự cố kỹ thuật; của S thì giao cho Security nếu có | | | `incidents.open` |
+| `PATCH /security/incidents/{ref}` | SA | Trạng thái theo thứ tự | | | `incidents.update` |
+| `POST /security/incidents/{ref}/notes` | SA | Ghi chú | | | `incidents.note` |
+| `POST /security/incidents/{ref}/account` | SA | Gắn tài khoản bị báo cáo, chỉ trong số người mà người báo cáo từng tiếp xúc | | 20 mỗi giờ | `incidents.link_account` |
 | `POST /security/incidents/{ref}/assign` | S | Giao cho một Security | | | `incidents.assign` |
 | `POST /security/incidents/{ref}/revoke-sessions` | A | Luôn trả `403 ADMIN_FEATURE_LOCKED`, xem mục 9 | Có | | `sessions.revoke` |
 | `GET /restrictions`, `GET /restrictions/{ref}` | SA | Hạn chế trong phạm vi | | | `restrictions.list`, `restrictions.read` |
-| `POST /restrictions` | A | Đề xuất hạn chế có ngày kết thúc | Có | | `restrictions.propose` |
-| `POST /restrictions/{ref}/lift` | A | Đề xuất gỡ sớm | Có | | `restrictions.propose_lift` |
+| `POST /restrictions` | SA | Đề xuất hạn chế có ngày kết thúc | Có | | `restrictions.propose` |
+| `POST /restrictions/{ref}/lift` | SA | Đề xuất gỡ sớm | Có | | `restrictions.propose_lift` |
 | `GET /approvals`, `GET /approvals/{ref}` | SA | S: mọi đề xuất. A: của mình | | | `approvals.list`, `approvals.read` |
 | `POST /approvals/{ref}/decision` | S | Duyệt hoặc từ chối đề xuất của người khác | Có | | `approvals.decide`, `staff.changed` |
 | `POST /approvals/{ref}/withdraw` | SA | Rút đề xuất của mình | | | `approvals.withdraw` |
@@ -222,15 +235,18 @@ nền dọn dẹp mỗi giờ và ghi số lượng đã xóa; không nhân viê
 
 | Đề xuất | Người đề xuất | Số người duyệt |
 |---|---|---|
-| Cảnh cáo, hiện 90 ngày, không khóa gì | Security | 1 |
-| Khóa một tính năng, 1 đến 30 ngày | Security | 1 |
-| Khóa cả hai tính năng, 1 đến 14 ngày | Security | 1 |
-| Khóa cả hai tính năng, 15 đến 180 ngày | Security | 2 |
-| Gỡ hạn chế sớm | Security | 1 |
+| Cảnh cáo, hiện 90 ngày, không khóa gì | Security, Super Admin | 1 |
+| Khóa một tính năng, 1 đến 30 ngày | Security, Super Admin | 1 |
+| Khóa cả hai tính năng, 1 đến 14 ngày | Security, Super Admin | 1 |
+| Khóa cả hai tính năng, 15 đến 180 ngày | Security, Super Admin | 2 |
+| Gỡ hạn chế sớm | Security, Super Admin | 1 |
 | Phát hành thông báo | Super Admin | 1 |
 | Mời, đổi vai trò, khôi phục nhân viên; vô hiệu một Super Admin | Super Admin | 1 |
 
 Đề xuất không ai xử lý sẽ hết hạn sau 7 ngày.
+
+Khi chỉ có hai Super Admin, đề xuất khóa từ 15 ngày trở lên do một Super Admin gửi
+sẽ không đủ hai người duyệt. Để Security đề xuất, hoặc mời thêm Super Admin.
 
 Người đề xuất, người được đề xuất thay đổi và người có quan hệ mời với một trong
 hai không được duyệt. Hạn chế chỉ chạm hai tính năng: gửi tin nhắn và mời người
@@ -244,8 +260,9 @@ thật sang đó.
 
 1. Tạo khóa: `openssl rand -base64 32`, đặt vào `ADMIN_DATA_KEY`.
 2. Đặt `ADMIN_WEB_ORIGINS` đúng địa chỉ của trang, ví dụ `https://admin.example.com`.
-3. Sao lưu cơ sở dữ liệu, rồi chạy `npx prisma migrate deploy`. Năm migration
-   `20261225…` chỉ thêm bảng, view và hàm, không sửa hay xóa cột đang dùng.
+3. Sao lưu cơ sở dữ liệu, rồi chạy `npx prisma migrate deploy`. Tám migration
+   `20261225…` và `20261226…` chỉ thêm bảng, view và hàm, sửa quy tắc của phần quản
+   trị, không sửa hay xóa cột đang dùng.
 4. Trong Supabase: bật xác thực TOTP và giữ schema `admin` ngoài danh sách
    "Exposed schemas".
 5. Khởi tạo hai Super Admin. Công cụ chỉ chạy được một lần và cần tên máy chủ cơ
@@ -319,7 +336,7 @@ Quay lui:
 - **Cơ sở dữ liệu:** không chạy migration ngược. Sửa lỗi bằng migration mới.
 - **Dừng một thông báo:** hủy trước giờ gửi. Khi đã gửi, tắt API để dừng các lô
   còn lại; phần đã gửi không thu hồi được.
-- **Dừng một hạn chế:** Security đề xuất gỡ và Super Admin duyệt. Mọi hạn chế đều
+- **Dừng một hạn chế:** Security hoặc Super Admin đề xuất gỡ, một Super Admin khác duyệt. Mọi hạn chế đều
   tự hết theo ngày kết thúc, kể cả khi portal tắt.
 
 ## 9. Chức năng đang khóa
@@ -359,6 +376,12 @@ duyệt; đổi vai trò cũng kết thúc mọi phiên. Mỗi yêu cầu đều
   lô 25 người. Nhiều bản API chạy cùng lúc không gửi trùng.
 - Thư của portal tối đa 100 mỗi ngày và luôn nhường thư mã đăng nhập.
 - Trang Tình trạng hệ thống chỉ hiện số đo thật. Mục nào không đo được ghi rõ.
+- AI té ngã và cổng kết nối camera tự báo về mỗi 30 giây. Có trục trặc khi im lặng
+  quá 2 phút, AI bị lỗi phải chạy lại trong 24 giờ qua, AI không đọc được hình quá 2
+  phút, AI xử lý dưới 10 khung hình mỗi giây, cảnh báo chờ gửi quá 2 phút, có cảnh
+  báo bị mất trong 24 giờ qua, hoặc ổ đĩa còn dưới 10%. Chuông báo của Super Admin
+  đếm các trục trặc này. Chỉ có số tổng, không nêu camera hay gia đình nào. Số đo giữ
+  trong bộ nhớ, nên sau khi API khởi động lại sẽ trống tới lần báo kế tiếp.
 - Theo dõi log `Portal worker step failed` và `An admin audit row could not be written`.
 
 ## 13. Kiểm thử
@@ -377,8 +400,9 @@ nên không có gì ra ngoài mạng. Kiểm thử trình duyệt: xem `admin-we
 `node test/db/portal-server.mjs` (sau `npm run build`) mở API thử với bốn nhân viên
 giả; cách dùng có trong đầu tệp.
 
-- **Super Admin:** thấy số liệu đánh giá nhưng không thấy nhận xét. Mục Điều phối chỉ
-  có mã. Không duyệt được đề xuất của mình. Không vô hiệu được khi chỉ còn hai người.
+- **Super Admin:** mở và trả lời được mọi yêu cầu, xử lý được mọi sự cố, đọc nhận xét
+  đã lọc mà không thấy tên. Tra email không cần mã vụ việc. Không duyệt được đề xuất
+  của mình. Không vô hiệu được khi chỉ còn hai người.
 - **Support:** chỉ thấy yêu cầu được giao. Dán mã của yêu cầu khác vào "Mở theo mã"
   thì báo không tìm thấy. Trả lời hiện trong ứng dụng, ghi chú thì không.
 - **Security:** không mở được yêu cầu hỗ trợ. Đề xuất hạn chế cần mã xác thực. Nút
@@ -395,5 +419,7 @@ giả; cách dùng có trong đầu tệp.
 - Thư qua SMTP thật và push qua Firebase thật.
 - Ứng dụng trên thiết bị thật với các màn hình đánh giá và yêu cầu hỗ trợ.
 - Tải lớn. Mọi kiểm thử dùng dữ liệu tổng hợp ít.
+  Riêng danh sách tài khoản của Super Admin đã đo với 50.000 tài khoản giả: khoảng
+  2,6 giây mỗi trang, tăng theo số tài khoản. Cần tối ưu trước khi vượt mức đó.
 - Nội dung chính sách quyền riêng tư và quy định về dữ liệu trẻ em: cần người có
   chuyên môn duyệt trước khi phát hành.

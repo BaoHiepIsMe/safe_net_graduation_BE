@@ -372,6 +372,18 @@ describe('Phase 10 Camera Management (e2e)', () => {
       .post(`/api/v1/internal/cameras/${FAMILY_A}/fall-events`)
       .send({})
       .expect(503);
+    await request(app.getHttpServer())
+      .post('/api/v1/internal/cameras/heartbeat')
+      .send({ service: 'gateway', streams: 0, diskFreePercent: 50 })
+      .expect(503);
+  });
+
+  it('rejects camera lying reports from family accounts without a service configuration', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/internal/cameras/lying-alerts')
+      .set(auth('manager-a'))
+      .send({})
+      .expect(503);
   });
 
   it('denies media access without a valid view token', async () => {

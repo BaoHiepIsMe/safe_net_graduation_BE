@@ -191,7 +191,7 @@ describe('incidents, approvals and restrictions (real PostgreSQL)', () => {
     expect((await propose(incident, { days: 31 })).status).toBe(400);
     expect((await propose(incident, { days: undefined })).status).toBe(400);
     expect((await propose(incident, { feature: 'sos' })).status).toBe(400);
-    expect((await propose(incident, {}, boss)).status).toBe(403);
+    expect((await propose(incident, {}, support)).status).toBe(403);
 
     // The proposer, a changed content and a missing second factor are refused.
     expect((await decide(security, ref)).status).toBe(403);
@@ -214,7 +214,6 @@ describe('incidents, approvals and restrictions (real PostgreSQL)', () => {
       ),
     ).rejects.toThrow(/cannot be changed/);
 
-    // The approver sees the masked account while the proposal waits.
     const { accountRef } = (
       await security.get(`/admin/security/incidents/${incident}`)
     ).body.data;
@@ -227,7 +226,8 @@ describe('incidents, approvals and restrictions (real PostgreSQL)', () => {
         [ref],
       ),
     ).toHaveLength(1);
-    expect((await boss.get(`/admin/accounts/${accountRef}`)).status).toBe(404);
+    // Unlike Security, an approver keeps seeing the masked account.
+    expect((await boss.get(`/admin/accounts/${accountRef}`)).status).toBe(200);
 
     expect(await chat()).toBe('FEATURE_RESTRICTED');
     expect(await invite()).not.toBe('FEATURE_RESTRICTED');
@@ -281,6 +281,74 @@ describe('incidents, approvals and restrictions (real PostgreSQL)', () => {
       "UPDATE admin.restrictions SET starts_at = now() - interval '8 days', ends_at = now() - interval '1 second'",
     );
     expect(await chat()).not.toBe('FEATURE_RESTRICTED');
+  });
+
+  it('lets a Super Admin handle an incident, never approve their own proposal', async () => {
+    const { a, b } = await family();
+    const ticket = await ticketOf(a);
+    const { ref } = (
+      await boss.post(`/admin/tickets/${ticket}/escalate`, {
+        kind: 'harassment',
+        summary: 'Người gửi báo bị làm phiền',
+      })
+    ).body.data;
+    const at = `/admin/security/incidents/${ref}`;
+    const linked = await boss.post(`${at}/account`, {
+      by: 'email',
+      value: b.email,
+    });
+    expect(linked.status).toBe(200);
+    for (const [from, status] of [
+      ['new', 'investigating'],
+      ['investigating', 'confirmed'],
+    ]) {
+      expect((await boss.patch(at, { from, status })).status).toBe(200);
+    }
+    // It is still Security's: given to them, and theirs to read.
+    expect((await security.get(at)).status).toBe(200);
+
+    const made = await propose(ref, {}, boss);
+    expect(made.status).toBe(201);
+    const proposal = made.body.data.ref as string;
+    const own = await decide(boss, proposal);
+    expect(own.status).toBe(403);
+    expect(
+      await api.sql(
+        'SELECT 1 FROM admin.restrictions WHERE approval_ref = $1',
+        [proposal],
+      ),
+    ).toEqual([]);
+    const other = await decide(boss2, proposal);
+    expect(other.body.data).toMatchObject({ status: 'applied' });
+
+    // Lifting it early takes another person as well.
+    const [{ ref: restriction }] = await api.sql<{ ref: string }>(
+      'SELECT ref FROM admin.restrictions WHERE approval_ref = $1',
+      [proposal],
+    );
+    const lift = await boss.post(`/admin/restrictions/${restriction}/lift`, {
+      clientRequestId: uuid(),
+      reasonCode: 'appeal_accepted',
+      rationale: 'Khiếu nại có căn cứ',
+    });
+    expect(lift.status).toBe(201);
+    expect((await decide(boss, lift.body.data.ref)).status).toBe(403);
+    expect((await decide(boss2, lift.body.data.ref)).body.data).toMatchObject({
+      status: 'applied',
+    });
+  });
+
+  it('hands a finding of a Super Admin to Security', async () => {
+    const made = await boss.post('/admin/security/incidents', {
+      kind: 'code_abuse',
+      summary: 'Đăng nhập sai tăng bất thường',
+    });
+    expect(made.status).toBe(201);
+    const [{ assignee_id: assignee }] = await api.sql(
+      'SELECT assignee_id FROM admin.security_incidents WHERE ref = $1',
+      [made.body.data.ref],
+    );
+    expect(assignee).toBe(security.staff.id);
   });
 
   it('takes two approvers for a long suspension, both still in office', async () => {

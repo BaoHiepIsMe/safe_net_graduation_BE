@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ApiZodQuery, zod } from '../../../common/swagger/zod-body';
+import { CameraServicesHealthService } from '../../cameras/camera-services-health.service';
 import { AdminDb, type AdminTx } from '../core/admin-db.service';
 import { isAllowed } from '../core/admin-permissions';
 import {
@@ -36,6 +37,7 @@ export class AdminDashboardService {
     private readonly db: AdminDb,
     private readonly ratings: AdminRatingsService,
     private readonly config: ConfigService,
+    private readonly cameraServices: CameraServicesHealthService,
   ) {}
 
   read(actor: AdminActor, bucket: 'day' | 'week' | 'month') {
@@ -71,8 +73,9 @@ export class AdminDashboardService {
           },
         }),
         ...(may('tickets.read_queue') && { ticketQueue: totals.tickets }),
-        ...(may('tickets.read_assigned') && { myTickets: await myTickets(tx) }),
-        ...(may('security.read_assigned') && {
+        // Every case is a Super Admin's to handle, but none is assigned to them.
+        ...(actor.role === 'support' && { myTickets: await myTickets(tx) }),
+        ...(actor.role === 'security' && {
           myIncidents: await myIncidents(tx),
         }),
         ...(may('approvals.decide') && {
@@ -96,6 +99,8 @@ export class AdminDashboardService {
     return this.db.run(actor, { action: 'dashboard.read_work' }, async (tx) => {
       const may = (permission: Parameters<typeof isAllowed>[1]) =>
         isAllowed(actor.role, permission);
+      // Of all the cases, a Super Admin is told of those nobody has.
+      const theirs = actor.role === 'super_admin' ? { assigneeId: null } : {};
       return {
         ...(may('approvals.decide') && {
           approvals: await waitingFor(tx, actor),
@@ -103,21 +108,25 @@ export class AdminDashboardService {
         ...(may('tickets.read_assigned') && {
           tickets: await tx.supportTicket
             .count({
-              where: { status: { in: ['new', 'in_progress'] } },
+              where: { status: { in: ['new', 'in_progress'] }, ...theirs },
               select: { ref: true },
             })
             .then((open) => open.ref),
         }),
         ...(may('ratings.read_assigned_redacted') && {
-          feedback: await openFeedback(tx),
+          feedback: await openFeedback(tx, theirs),
         }),
         ...(may('security.read_assigned') && {
           incidents: await tx.adminIncident
             .count({
-              where: { status: { notIn: ['dismissed', 'closed'] } },
+              where: { status: { notIn: ['dismissed', 'closed'] }, ...theirs },
               select: { ref: true },
             })
             .then((open) => open.ref),
+        }),
+        // Only they can have the camera servers looked after.
+        ...(actor.role === 'super_admin' && {
+          system: this.cameraServices.problemCount(),
         }),
       };
     });
@@ -186,9 +195,9 @@ async function waitingFor(tx: AdminTx, actor: AdminActor) {
 }
 
 /** Filtered comments still to be handled by the caller. */
-async function openFeedback(tx: AdminTx) {
+async function openFeedback(tx: AdminTx, theirs: { assigneeId?: null } = {}) {
   const open = await tx.adminRatingFeedback.count({
-    where: { status: { not: 'done' } },
+    where: { status: { not: 'done' }, ...theirs },
     select: { ref: true },
   });
   return open.ref;

@@ -10,6 +10,7 @@ import { AdminAuthService } from './auth/admin-auth.service';
 import { AdminIdentityService } from './auth/admin-identity.service';
 import { AdminSessionsRepository } from './auth/admin-sessions.repository';
 import { AdminMeController, AdminMeService } from './auth/admin-me.controller';
+import { CameraServicesHealthModule } from '../cameras/camera-services-health.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { SupportTicketsModule } from '../support-tickets/support-tickets.module';
 import {
@@ -50,7 +51,12 @@ import { AdminGuard } from './core/admin.guard';
 
 /** The staff portal's API, under /admin. See docs/admin-portal.md. */
 @Module({
-  imports: [CryptoModule, NotificationsModule, SupportTicketsModule],
+  imports: [
+    CryptoModule,
+    NotificationsModule,
+    SupportTicketsModule,
+    CameraServicesHealthModule,
+  ],
   controllers: [
     AdminAuthController,
     AdminMeController,

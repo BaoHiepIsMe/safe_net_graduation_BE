@@ -241,13 +241,9 @@ describe('staff and their rights (real PostgreSQL)', () => {
   it('ends the sessions of someone whose rights changed, and hands their work on', async () => {
     const support = await api.signedIn('support');
     const person = await api.user();
-    await api.sql(
-      `INSERT INTO admin.account_refs (user_id, ref) VALUES ($1, 'TK-TESTONLY') ON CONFLICT DO NOTHING`,
-      [person.id],
-    );
     const [ticket] = await api.sql(
       `INSERT INTO support_tickets (user_id, account_ref, category, priority, client_request_id, fingerprint, assignee_id)
-       SELECT $1, 'TK-TESTONLY', 'app_error', 'normal', gen_random_uuid(), repeat('0', 64), id FROM admin.staff WHERE code = $2
+       SELECT $1, admin.account_ref_of($1), 'app_error', 'normal', gen_random_uuid(), repeat('0', 64), id FROM admin.staff WHERE code = $2
        RETURNING id`,
       [person.id, support.staff.code],
     );

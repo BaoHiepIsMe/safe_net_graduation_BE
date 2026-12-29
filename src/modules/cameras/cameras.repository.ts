@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { serializableWrite } from '../../infrastructure/database/serializable-write';
 import {
   requestFingerprint,
@@ -24,8 +25,10 @@ export const internalCameraSelect = {
   vendor: true,
   fallDetectionEnabled: true,
   familyAlertsEnabled: true,
+  floorZones: true,
   registerDeviceId: true,
   connectionStatus: true,
+  monitoringStatus: true,
   pairingExpiresAt: true,
   /** Only whether a login is on file; the sealed secret is never selected here. */
   gatewayUsername: true,
@@ -223,7 +226,9 @@ export class CamerasRepository {
           status: true,
           vendor: true,
           fallDetectionEnabled: true,
-          _count: { select: { monitoredMembers: true } },
+          floorZones: true,
+          familyAlertsEnabled: true,
+          monitoredMembers: { select: { memberId: true } },
         },
       });
       if (!existing) return { outcome: 'not_found' as const };
@@ -245,18 +250,37 @@ export class CamerasRepository {
         return { outcome: 'invalid_members' as const };
       }
       const gateway = existing.vendor === 'dahua';
-      if (gateway && dto.connectionUrl) {
+      if (
+        (!gateway && dto.floorZones !== undefined) ||
+        (gateway && dto.connectionUrl)
+      ) {
         return { outcome: 'invalid_configuration' as const };
       }
       // Fall detection runs only on gateway cameras, for named members.
       const memberCount = dto.memberIds
         ? dto.memberIds.length
-        : existing._count.monitoredMembers;
+        : existing.monitoredMembers.length;
       const detecting =
         dto.fallDetectionEnabled ?? existing.fallDetectionEnabled;
       if (detecting && (!gateway || memberCount === 0)) {
         return { outcome: 'invalid_configuration' as const };
       }
+      const changedMembers =
+        dto.memberIds &&
+        (dto.memberIds.length !== existing.monitoredMembers.length ||
+          existing.monitoredMembers.some(
+            (m) => !dto.memberIds?.includes(m.memberId),
+          ));
+      const zones =
+        dto.isActive === false ? [] : (dto.floorZones ?? existing.floorZones);
+      const renewZones =
+        gateway &&
+        (dto.floorZones !== undefined ||
+          dto.isActive === false ||
+          detecting !== existing.fallDetectionEnabled ||
+          changedMembers ||
+          (dto.familyAlertsEnabled !== undefined &&
+            dto.familyAlertsEnabled !== existing.familyAlertsEnabled));
       if (dto.memberIds) {
         await tx.cameraMonitoredMember.deleteMany({ where: { cameraId } });
         await tx.cameraMonitoredMember.createMany({
@@ -266,6 +290,22 @@ export class CamerasRepository {
       const camera = await tx.camera.update({
         where: { id: cameraId },
         data: {
+          ...(renewZones
+            ? {
+                floorZones: zones,
+                floorConfigId: zones.length ? randomUUID() : null,
+              }
+            : {}),
+          ...((dto.fallDetectionEnabled !== undefined &&
+            detecting !== existing.fallDetectionEnabled) ||
+          dto.isActive === false ||
+          dto.familyAlertsEnabled === false
+            ? {
+                monitoringStatus: null,
+                monitoringSince: null,
+                monitoringEventId: null,
+              }
+            : {}),
           name: dto.name,
           locationLabel: dto.locationLabel,
           connectionUrl: gateway ? undefined : dto.connectionUrl,
@@ -321,7 +361,12 @@ export class CamerasRepository {
         where: { id: cameraId },
         data: {
           registerDeviceId: pairing.deviceId,
+          floorZones: [],
+          floorConfigId: null,
           connectionStatus: 'pending',
+          monitoringStatus: null,
+          monitoringSince: null,
+          monitoringEventId: null,
           pairingExpiresAt: pairing.expiresAt,
           updatedAt: new Date(),
         },
@@ -340,6 +385,9 @@ export class CamerasRepository {
         familyId: true,
         registerDeviceId: true,
         fallDetectionEnabled: true,
+        familyAlertsEnabled: true,
+        floorZones: true,
+        floorConfigId: true,
         gatewaySecret: true,
       },
       orderBy: { id: 'asc' },

@@ -400,6 +400,7 @@ export const ModelName = {
   BiometricSetting: 'BiometricSetting',
   CallLog: 'CallLog',
   CallActiveParticipant: 'CallActiveParticipant',
+  CameraServicePulse: 'CameraServicePulse',
   Camera: 'Camera',
   CameraMonitoredMember: 'CameraMonitoredMember',
   ConversationMember: 'ConversationMember',
@@ -480,7 +481,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest" | "adminStaff" | "adminInvite" | "adminSession" | "adminLoginThrottle" | "adminAuditLog" | "appRating" | "adminRatingFeedback" | "adminAccountRef" | "supportTicket" | "supportTicketMessage" | "adminTicketNote" | "adminTicketEvent" | "adminMail" | "adminServiceCounter" | "adminIncident" | "adminIncidentNote" | "adminIncidentEvent" | "adminApproval" | "adminApprovalDecision" | "adminRestriction" | "adminAnnouncement"
+    modelProps: "biometricSetting" | "callLog" | "callActiveParticipant" | "cameraServicePulse" | "camera" | "cameraMonitoredMember" | "conversationMember" | "conversation" | "currentLocation" | "dailyStatusReport" | "device" | "fallEvent" | "family" | "familyMember" | "familyMemberCareScope" | "geofenceEvent" | "geofenceMember" | "geofence" | "geofenceState" | "location" | "message" | "conversationMessagePin" | "conversationMessageHide" | "messageReaction" | "notification" | "notificationDelivery" | "phoneCommand" | "phoneRule" | "phoneAppLimit" | "phoneUsageLog" | "profile" | "accountSession" | "loginChallenge" | "loginEmail" | "reminderLog" | "reminderResend" | "reminderTarget" | "reminder" | "sosContact" | "sosEvent" | "sosRecipient" | "sosDispatch" | "familyKinLink" | "profileChangeRequest" | "simBalanceCheck" | "userSetting" | "locationShareViewer" | "phoneTimeRequest" | "adminStaff" | "adminInvite" | "adminSession" | "adminLoginThrottle" | "adminAuditLog" | "appRating" | "adminRatingFeedback" | "adminAccountRef" | "supportTicket" | "supportTicketMessage" | "adminTicketNote" | "adminTicketEvent" | "adminMail" | "adminServiceCounter" | "adminIncident" | "adminIncidentNote" | "adminIncidentEvent" | "adminApproval" | "adminApprovalDecision" | "adminRestriction" | "adminAnnouncement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -703,6 +704,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CallActiveParticipantCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CallActiveParticipantCountAggregateOutputType> | number
+        }
+      }
+    }
+    CameraServicePulse: {
+      payload: Prisma.$CameraServicePulsePayload<ExtArgs>
+      fields: Prisma.CameraServicePulseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CameraServicePulseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CameraServicePulseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>
+        }
+        findFirst: {
+          args: Prisma.CameraServicePulseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CameraServicePulseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>
+        }
+        findMany: {
+          args: Prisma.CameraServicePulseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>[]
+        }
+        create: {
+          args: Prisma.CameraServicePulseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>
+        }
+        createMany: {
+          args: Prisma.CameraServicePulseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CameraServicePulseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>[]
+        }
+        delete: {
+          args: Prisma.CameraServicePulseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>
+        }
+        update: {
+          args: Prisma.CameraServicePulseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>
+        }
+        deleteMany: {
+          args: Prisma.CameraServicePulseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CameraServicePulseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CameraServicePulseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>[]
+        }
+        upsert: {
+          args: Prisma.CameraServicePulseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CameraServicePulsePayload>
+        }
+        aggregate: {
+          args: Prisma.CameraServicePulseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCameraServicePulse>
+        }
+        groupBy: {
+          args: Prisma.CameraServicePulseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CameraServicePulseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CameraServicePulseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CameraServicePulseCountAggregateOutputType> | number
         }
       }
     }
@@ -5597,6 +5672,15 @@ export const CallActiveParticipantScalarFieldEnum = {
 export type CallActiveParticipantScalarFieldEnum = (typeof CallActiveParticipantScalarFieldEnum)[keyof typeof CallActiveParticipantScalarFieldEnum]
 
 
+export const CameraServicePulseScalarFieldEnum = {
+  service: 'service',
+  heardAt: 'heardAt',
+  activeCameraIds: 'activeCameraIds'
+} as const
+
+export type CameraServicePulseScalarFieldEnum = (typeof CameraServicePulseScalarFieldEnum)[keyof typeof CameraServicePulseScalarFieldEnum]
+
+
 export const CameraScalarFieldEnum = {
   clientRequestId: 'clientRequestId',
   requestFingerprint: 'requestFingerprint',
@@ -5607,6 +5691,8 @@ export const CameraScalarFieldEnum = {
   locationLabel: 'locationLabel',
   connectionUrl: 'connectionUrl',
   fallDetectionEnabled: 'fallDetectionEnabled',
+  floorZones: 'floorZones',
+  floorConfigId: 'floorConfigId',
   familyAlertsEnabled: 'familyAlertsEnabled',
   status: 'status',
   lastOnlineAt: 'lastOnlineAt',
@@ -5615,6 +5701,9 @@ export const CameraScalarFieldEnum = {
   serialNumber: 'serialNumber',
   model: 'model',
   connectionStatus: 'connectionStatus',
+  monitoringStatus: 'monitoringStatus',
+  monitoringSince: 'monitoringSince',
+  monitoringEventId: 'monitoringEventId',
   pairingExpiresAt: 'pairingExpiresAt',
   gatewayUsername: 'gatewayUsername',
   gatewaySecret: 'gatewaySecret',
@@ -7039,6 +7128,7 @@ export type GlobalOmitConfig = {
   biometricSetting?: Prisma.BiometricSettingOmit
   callLog?: Prisma.CallLogOmit
   callActiveParticipant?: Prisma.CallActiveParticipantOmit
+  cameraServicePulse?: Prisma.CameraServicePulseOmit
   camera?: Prisma.CameraOmit
   cameraMonitoredMember?: Prisma.CameraMonitoredMemberOmit
   conversationMember?: Prisma.ConversationMemberOmit

@@ -49,6 +49,8 @@ export const notificationDataSchema = {
         'account_notice',
         'announcement',
         'device_changed',
+        'camera_monitoring',
+        'camera_lying',
       ],
     },
     title: {

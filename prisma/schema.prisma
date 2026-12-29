@@ -67,6 +67,16 @@ model CallActiveParticipant {
   @@schema("public")
 }
 
+/// Latest complete stream inventory from each internal service. No history.
+model CameraServicePulse {
+  service         String   @id @db.VarChar(12)
+  heardAt         DateTime @map("heard_at") @db.Timestamptz(6)
+  activeCameraIds String[] @map("active_camera_ids") @db.Uuid
+
+  @@map("camera_service_pulses")
+  @@schema("public")
+}
+
 model Camera {
   clientRequestId      String?                 @map("client_request_id") @db.Uuid
   requestFingerprint   String?                 @map("request_fingerprint") @db.VarChar(64)
@@ -77,6 +87,8 @@ model Camera {
   locationLabel        String?                 @map("location_name") @db.VarChar(100)
   connectionUrl        String?                 @map("stream_url")
   fallDetectionEnabled Boolean                 @default(false) @map("is_fall_detection_enabled")
+  floorZones           Int[]                   @default([]) @map("floor_zones")
+  floorConfigId        String?                 @map("floor_config_id") @db.Uuid
   familyAlertsEnabled  Boolean                 @default(true) @map("family_alerts_enabled")
   status               String                  @default("active") @db.VarChar(20)
   lastOnlineAt         DateTime?               @map("last_online_at") @db.Timestamptz(6)
@@ -89,6 +101,9 @@ model Camera {
   model                String?                 @db.VarChar(64)
   /// `pending`, `online` or `offline` for gateway cameras; null for generic.
   connectionStatus     String?                 @map("connection_status") @db.VarChar(20)
+  monitoringStatus     String?                 @map("monitoring_status") @db.VarChar(24)
+  monitoringSince      DateTime?               @map("monitoring_since") @db.Timestamptz(6)
+  monitoringEventId    String?                 @map("monitoring_event_id") @db.Uuid
   pairingExpiresAt     DateTime?               @map("pairing_expires_at") @db.Timestamptz(6)
   /// Login the gateway signs in to the camera with; never returned to clients.
   gatewayUsername      String?                 @map("gateway_username") @db.VarChar(64)

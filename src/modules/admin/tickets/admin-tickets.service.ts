@@ -51,7 +51,8 @@ export interface QueueRow {
 
 /**
  * Tickets as staff see them. The database returns only those assigned to the
- * caller, so a reassigned ticket is gone for its previous owner at once.
+ * caller, so a reassigned ticket is gone for its previous owner at once. To a
+ * Super Admin it returns them all.
  */
 @Injectable()
 export class AdminTicketsService {
