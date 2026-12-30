@@ -261,6 +261,15 @@ async function startFakeGoTrue(databaseUrl, { port = 0 } = {}) {
       }
     },
     'GET /admin/users/:id': async ({ id }) => [200, await userOf(id)],
+    // Sessions stay: signing them out is the API's own job in the tests.
+    'PUT /admin/users/:id': async ({ id, body }) => {
+      if (body.password)
+        await db.query(
+          'UPDATE auth.users SET encrypted_password = $2 WHERE id = $1',
+          [id, hash(body.password)],
+        );
+      return [200, await userOf(id)];
+    },
     'DELETE /admin/users/:id': async ({ id }) => {
       await db.query('DELETE FROM auth.users WHERE id = $1', [id]);
       return [200, {}];

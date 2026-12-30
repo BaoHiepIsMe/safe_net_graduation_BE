@@ -407,9 +407,12 @@ export class FallEventsRepository {
           clientRequestId: p.clientRequestId,
         })),
       },
-      select: { id: true, clientRequestId: true },
+      select: { id: true, actorUserId: true, clientRequestId: true },
     });
-    return new Map(rows.map((r) => [r.clientRequestId, r.id]));
+    // Request ids are unique per actor, not across all members in a family.
+    return new Map(
+      rows.map((r) => [`${r.actorUserId}:${r.clientRequestId}`, r.id]),
+    );
   }
 
   // A notification for one manager does not cover other managers. Reuse
@@ -422,7 +425,8 @@ export class FallEventsRepository {
   ) {
     const rows = await this.prisma.fallEvent.findMany({
       where: {
-        status: 'detected',
+        // `sos_sent` too: it may have happened during an earlier SOS.
+        status: { in: [...FALL_OPEN_STATUSES] },
         camera_alerts_muted: false,
         updated_at: { gte: from, lt: to },
         Family: { status: 'active' },

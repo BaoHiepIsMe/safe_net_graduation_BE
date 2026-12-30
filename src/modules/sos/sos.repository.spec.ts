@@ -262,10 +262,17 @@ describe('SosRepository critical persistence', () => {
   });
 
   it('uses an actor advisory lock and DB-backed active-incident check', async () => {
-    const { tx, repository } = setup({ active: { id: EVENT } });
+    const activeClientRequestId = crypto.randomUUID();
+    const { tx, repository } = setup({
+      active: { id: EVENT, clientRequestId: activeClientRequestId },
+    });
     await expect(
       repository.trigger(ACTOR, { clientRequestId: REQUEST }, FINGERPRINT),
-    ).resolves.toEqual({ outcome: 'already_active', eventId: EVENT });
+    ).resolves.toEqual({
+      outcome: 'already_active',
+      eventId: EVENT,
+      activeClientRequestId,
+    });
     expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
     expect(tx.sosEvent.create).not.toHaveBeenCalled();
   });

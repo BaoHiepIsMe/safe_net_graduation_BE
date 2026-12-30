@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { ErrorCode } from '../../common/constants/error-codes';
 import {
+  AppError,
   BusinessRuleError,
   ConflictError,
   ForbiddenError,
@@ -97,9 +98,11 @@ export class SosService {
       );
     }
     if (result.outcome === 'already_active') {
-      throw new ConflictError(
-        'An SOS incident is already active',
+      throw new AppError(
         ErrorCode.SOS_ALREADY_ACTIVE,
+        'An SOS incident is already active',
+        HttpStatus.CONFLICT,
+        { activeClientRequestId: result.activeClientRequestId },
       );
     }
     if (result.outcome === 'invalid_device') {

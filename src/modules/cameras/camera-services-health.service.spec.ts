@@ -101,8 +101,34 @@ describe('CameraServicesHealthService', () => {
       { code: 'alerts_waiting', count: 2 },
       { code: 'alerts_lost', count: 1 },
     ]);
-    expect(relay.problems).toEqual([{ code: 'disk_low', count: 1 }]);
+    expect(relay.problems).toEqual([{ code: 'disk_low', count: 0 }]);
     expect(health.problemCount(start)).toBe(5);
+  });
+
+  it.each([0, 1, 9, 10])(
+    'reports the actual free percentage at %i',
+    (diskFreePercent) => {
+      const health = create();
+      health.heard(gateway({ diskFreePercent }), start);
+      expect(health.read(start).gateway.problems).toEqual(
+        diskFreePercent < 10
+          ? [{ code: 'disk_low', count: diskFreePercent }]
+          : [],
+      );
+    },
+  );
+
+  it.each([119999, 120000, 120001])('checks both services at %i ms', (ms) => {
+    const health = create();
+    health.heard(gateway(), start);
+    health.heard(ai(), start);
+    const snapshot = health.read(start + ms);
+    const expected = ms < 120000 ? 'ok' : 'trouble';
+    expect(snapshot.gateway.state).toBe(expected);
+    expect(snapshot.ai.state).toBe(expected);
+    expect(Object.keys(health.silentSince(start + ms))).toHaveLength(
+      ms < 120000 ? 0 : 2,
+    );
   });
 
   it('does not call an alert that was just made a problem', () => {

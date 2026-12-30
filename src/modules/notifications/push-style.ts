@@ -93,6 +93,13 @@ export function pushIdsOf(
     const value = meta[key];
     if (typeof value === 'string' && value.length > 0) ids[key] = value;
   }
+  if (
+    type === 'camera_lying' &&
+    typeof meta.cameraId === 'string' &&
+    meta.cameraId.length > 0
+  ) {
+    ids.cameraId = meta.cameraId;
+  }
   const mainKey = MAIN_ID_KEY[type];
   const main = mainKey ? ids[mainKey] : undefined;
   return { ...ids, id: main ?? notificationId };

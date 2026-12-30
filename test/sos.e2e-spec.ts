@@ -42,7 +42,11 @@ class InMemorySosRepository {
       (event) => event.actorUserId === actorUserId && event.status === 'active',
     );
     if (active)
-      return Promise.resolve({ outcome: 'already_active', eventId: active.id });
+      return Promise.resolve({
+        outcome: 'already_active',
+        eventId: active.id,
+        activeClientRequestId: active.clientRequestId,
+      });
     if (dto.deviceId && dto.deviceId !== DEVICE_A)
       return Promise.resolve({ outcome: 'invalid_device' });
     const at = new Date();
@@ -1037,6 +1041,10 @@ describe('Phase 7 SOS / Emergency (e2e)', () => {
         clientRequestId: crypto.randomUUID(),
       }).expect(409);
       expect(second.body.error.code).toBe('SOS_ALREADY_ACTIVE');
+      expect(second.body.error.details.activeClientRequestId).toBe(
+        sos.events.find((event) => event.id === first.body.data.id)
+          .clientRequestId,
+      );
       expect(
         sos.events.filter(
           (e) => e.actorUserId === USER_A && e.status === 'active',

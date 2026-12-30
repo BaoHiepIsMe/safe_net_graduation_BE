@@ -268,10 +268,14 @@ export class SosRepository {
 
           const active = await tx.sosEvent.findFirst({
             where: { actorUserId, status: 'active' },
-            select: { id: true },
+            select: { id: true, clientRequestId: true },
           });
           if (active)
-            return { outcome: 'already_active' as const, eventId: active.id };
+            return {
+              outcome: 'already_active' as const,
+              eventId: active.id,
+              activeClientRequestId: active.clientRequestId,
+            };
 
           if (dto.deviceId) {
             const device = await tx.device.findFirst({

@@ -159,13 +159,14 @@ export class FallEventsService {
   /**
    * A fall with no SOS behind it would otherwise reach only open apps, so
    * the care managers also get a stored notification and an urgent push.
-   * A fall that sent an SOS is already announced by that SOS; one a manager
-   * already handled is skipped by the repository.
+   * The repository skips a fall that its own SOS announced (not one during
+   * an earlier SOS) and one a manager already handled.
    */
   private async notifyUnanswered(row: FallEventRow) {
     if (
       row.camera_alerts_muted ||
-      row.status !== FALL_OUTCOME_STATUS.sos_failed
+      (row.status !== FALL_OUTCOME_STATUS.sos_failed &&
+        row.status !== FALL_OUTCOME_STATUS.sos_sent)
     )
       return;
     try {
@@ -436,9 +437,12 @@ export class FallEventsService {
             : null,
           note: row.note,
           falseAlarm: row.false_alarm_reported_at !== null,
-          sosEventId: row.sos_client_request_id
-            ? (sosIds.get(row.sos_client_request_id) ?? null)
-            : null,
+          sosEventId:
+            row.sos_client_request_id && row.FamilyMember
+              ? (sosIds.get(
+                  `${row.FamilyMember.userId}:${row.sos_client_request_id}`,
+                ) ?? null)
+              : null,
         },
       ]),
     );

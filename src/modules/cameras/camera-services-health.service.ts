@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { CameraHeartbeatDto } from './dto/camera.dto';
-import { SILENT_MS, type SilentSince } from './camera-monitoring';
+import { isSilent, type SilentSince } from './camera-monitoring';
 
 /** A camera that just came online needs a moment before the AI reads it. */
 const UNREAD_MS = 2 * 60_000;
@@ -61,7 +61,7 @@ export class CameraServicesHealthService {
     const silent: SilentSince = {};
     for (const service of ['gateway', 'ai'] as const) {
       const last = this[service]?.at ?? this.startedAt;
-      if (now - last >= SILENT_MS) silent[service] = new Date(last);
+      if (isSilent(last, now)) silent[service] = new Date(last);
     }
     return silent;
   }
@@ -89,8 +89,7 @@ export class CameraServicesHealthService {
       ]),
       gateway: this.judge(this.gateway, now, (beat) =>
         beat.diskFreePercent < DISK_LOW_PERCENT
-          ? // Zero percent left is a problem too.
-            [{ code: 'disk_low', count: Math.max(beat.diskFreePercent, 1) }]
+          ? [{ code: 'disk_low', count: beat.diskFreePercent }]
           : [],
       ),
     };
@@ -118,7 +117,7 @@ export class CameraServicesHealthService {
       return { state: 'no_data', heardAt, problems: [] };
     }
     if (!last || !isFresh(last, now)) {
-      return now - (last?.at ?? this.startedAt) > SILENT_MS
+      return isSilent(last?.at ?? this.startedAt, now)
         ? {
             state: 'trouble',
             heardAt,
@@ -126,11 +125,13 @@ export class CameraServicesHealthService {
           }
         : { state: 'no_data', heardAt, problems: [] };
     }
-    const problems = check(last.beat).filter((problem) => problem.count);
+    const problems = check(last.beat).filter(
+      (problem) => problem.code === 'disk_low' || problem.count,
+    );
     return { state: problems.length ? 'trouble' : 'ok', heardAt, problems };
   }
 }
 
 function isFresh(last: { at: number } | undefined, now: number) {
-  return last !== undefined && now - last.at <= SILENT_MS;
+  return last !== undefined && !isSilent(last.at, now);
 }

@@ -20,12 +20,13 @@ export const reportFallBodySchema: any = {
       type: 'string',
       enum: ['confirmed_ok', 'sos_sent', 'sos_failed'],
       description:
-        'confirmed_ok = the person pressed "Tôi ổn"; sos_sent = the countdown ran out and the server has the SOS (or one was already open); sos_failed = the countdown ran out but the SOS never reached the server (stored as status detected).',
+        'confirmed_ok = the person pressed "Tôi ổn"; sos_sent = the server has an SOS after immediate help or timeout (or one was already open); sos_failed = the SOS never reached the server (stored as status detected).',
     },
     sosClientRequestId: {
       type: 'string',
       format: 'uuid',
-      description: 'The clientRequestId of the SOS sent for this fall.',
+      description:
+        'The linked SOS clientRequestId, including activeClientRequestId if an SOS was already open.',
     },
     falseAlarm: {
       type: 'boolean',

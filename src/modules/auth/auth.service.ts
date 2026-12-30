@@ -299,7 +299,18 @@ export class AuthService {
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
-    await this.profilesRepository.markPasswordChanged(userId);
+    // The password is changed: a failure below must not report otherwise.
+    try {
+      await this.profilesRepository.markPasswordChanged(userId);
+    } catch {
+      this.logger.warn('Password-change time was not saved after a reset');
+    }
+    try {
+      // The provider ended the sessions: stop their pushes and sockets.
+      await this.sessions.signOutEverywhere(userId);
+    } catch {
+      this.logger.warn('Sign-out after a completed password reset failed');
+    }
 
     return {
       message: 'Đặt lại mật khẩu thành công.',

@@ -78,6 +78,15 @@ describe('pushStyleOf', () => {
 });
 
 describe('pushIdsOf', () => {
+  it('targets the lying camera without exposing floor data or targeting an outage group', () => {
+    const metadata = { cameraId: 'b', floorConfigId: 'floor' };
+    expect(pushIdsOf('camera_lying', 'n', metadata)).toEqual({
+      id: 'n',
+      cameraId: 'b',
+    });
+    expect(pushIdsOf('camera_monitoring', 'n', metadata)).toEqual({ id: 'n' });
+  });
+
   it('uses the SOS event as the main id and drops non-id metadata', () => {
     expect(
       pushIdsOf('sos_alert', 'n-1', {

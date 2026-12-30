@@ -72,7 +72,10 @@ describe('AuthService', () => {
       signedOut: jest.fn().mockResolvedValue(undefined),
       assertNoSos: jest.fn().mockResolvedValue(undefined),
     };
-    sessions = { signOutOthers: jest.fn().mockResolvedValue(undefined) };
+    sessions = {
+      signOutOthers: jest.fn().mockResolvedValue(undefined),
+      signOutEverywhere: jest.fn().mockResolvedValue(undefined),
+    };
 
     updateOwnPassword = jest.fn().mockResolvedValue(null);
     const module: TestingModule = await Test.createTestingModule({
@@ -407,6 +410,39 @@ describe('AuthService', () => {
       service.resetPassword('usr-1', { newPassword: 'NewPassword1!' } as never),
     ).rejects.toBe(blocked);
     expect(adminClient.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  describe('resetting the password', () => {
+    const reset = () =>
+      service.resetPassword('usr-1', { password: 'NewPassword1!' });
+
+    it('signs every device out, also when the change time is not saved', async () => {
+      adminClient.auth.admin.updateUserById.mockResolvedValue({ error: null });
+      await expect(reset()).resolves.toMatchObject({
+        message: 'Đặt lại mật khẩu thành công.',
+      });
+      expect(sessions.signOutEverywhere).toHaveBeenCalledWith('usr-1');
+
+      profilesRepository.markPasswordChanged.mockRejectedValue(new Error('db'));
+      await reset();
+      expect(sessions.signOutEverywhere).toHaveBeenCalledTimes(2);
+    });
+
+    it('signs nobody out when the provider refuses the password', async () => {
+      adminClient.auth.admin.updateUserById.mockResolvedValue({
+        error: { status: 500 },
+      });
+      await expect(reset()).rejects.toMatchObject({ code: expect.any(String) });
+      expect(sessions.signOutEverywhere).not.toHaveBeenCalled();
+    });
+
+    it('stays successful when the sign-out afterwards fails', async () => {
+      adminClient.auth.admin.updateUserById.mockResolvedValue({ error: null });
+      sessions.signOutEverywhere.mockRejectedValue(new Error('db'));
+      await expect(reset()).resolves.toMatchObject({
+        message: 'Đặt lại mật khẩu thành công.',
+      });
+    });
   });
 
   it('uses the Auth-owned email for phone/password login while the phone is unverified', async () => {

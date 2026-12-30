@@ -1,6 +1,10 @@
 import type { Camera, CameraServicePulse } from '../../generated/prisma/client';
 
 export const SILENT_MS = 120_000;
+export function isSilent(last: number, now: number) {
+  return now - last >= SILENT_MS;
+}
+
 export type MonitoringState =
   | 'checking'
   | 'disabled'
@@ -52,7 +56,7 @@ export function evaluateMonitoring(
   now: Date,
 ) {
   const { gateway, ai } = pulses;
-  const expired = (at: Date) => now.getTime() - at.getTime() >= SILENT_MS;
+  const expired = (at: Date) => isSilent(at.getTime(), now.getTime());
   let status: MonitoringState;
   let since = now;
   if (gateway && expired(gateway.at)) {

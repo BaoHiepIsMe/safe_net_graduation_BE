@@ -10,6 +10,23 @@ import { Response, Request } from 'express';
 import { AppError } from '../errors/app.error';
 import { ErrorCode } from '../constants/error-codes';
 
+/**
+ * express refuses a body (too large, unknown charset, cut off) with its own
+ * error, before Nest sees the request: `status` is 4xx, `type` the reason.
+ */
+function isBodyParserError(
+  exception: unknown,
+): exception is Error & { status: number; type: string } {
+  if (!(exception instanceof Error)) return false;
+  const { status, type } = exception as { status?: unknown; type?: unknown };
+  return (
+    typeof type === 'string' &&
+    typeof status === 'number' &&
+    status >= 400 &&
+    status < 500
+  );
+}
+
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
@@ -56,6 +73,14 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         message = exception.message;
         code = this.mapStatusToErrorCode(status);
       }
+    } else if (isBodyParserError(exception)) {
+      status = exception.status;
+      const tooLarge =
+        exception.status === Number(HttpStatus.PAYLOAD_TOO_LARGE);
+      code = tooLarge ? ErrorCode.PAYLOAD_TOO_LARGE : ErrorCode.BAD_REQUEST;
+      message = tooLarge
+        ? 'Dữ liệu gửi lên quá lớn'
+        : 'Không đọc được dữ liệu gửi lên';
     } else {
       // Unhandled/Unknown Exception
       this.logger.error(
@@ -104,6 +129,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return ErrorCode.ACCESS_DENIED;
       case HttpStatus.NOT_FOUND:
         return ErrorCode.RESOURCE_NOT_FOUND;
+      case HttpStatus.PAYLOAD_TOO_LARGE:
+        return ErrorCode.PAYLOAD_TOO_LARGE;
       case HttpStatus.TOO_MANY_REQUESTS:
         return ErrorCode.RATE_LIMIT_EXCEEDED;
       default:

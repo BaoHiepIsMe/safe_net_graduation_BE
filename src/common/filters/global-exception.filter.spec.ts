@@ -43,6 +43,33 @@ describe('GlobalExceptionFilter', () => {
     });
   });
 
+  it('answers 413 for a body over the limit, not 500', () => {
+    const error = Object.assign(new Error('request entity too large'), {
+      status: 413,
+      type: 'entity.too.large',
+    });
+
+    filter.catch(error, mockArgumentsHost);
+
+    expect(mockResponse.status).toHaveBeenCalledWith(413);
+    expect(mockResponse.json).toHaveBeenCalledWith({
+      success: false,
+      error: {
+        code: ErrorCode.PAYLOAD_TOO_LARGE,
+        message: 'Dữ liệu gửi lên quá lớn',
+        details: null,
+      },
+    });
+  });
+
+  it('keeps masking other errors that carry a status', () => {
+    filter.catch(
+      Object.assign(new Error('Secret upstream'), { status: 404 }),
+      mockArgumentsHost,
+    );
+    expect(mockResponse.status).toHaveBeenCalledWith(500);
+  });
+
   it('should mask internal server errors with safe message', () => {
     const error = new Error('Secret DB connection failed');
 

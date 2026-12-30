@@ -170,7 +170,11 @@ export class SosController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Trigger an idempotent manual SOS incident' })
+  @ApiOperation({
+    summary: 'Trigger an idempotent manual SOS incident',
+    description:
+      'On SOS_ALREADY_ACTIVE (409), error.details.activeClientRequestId identifies the caller’s open SOS for a linked fall report.',
+  })
   @ApiBody({ schema: triggerSosBodySchema })
   @ApiResponse({ status: 201, schema: sosEventSuccessSchema })
   @ApiStandardErrors(400, 401, 404, 409, 422, 429, 500)

@@ -99,7 +99,9 @@ describe('FallEventsService', () => {
       review: jest.fn().mockResolvedValue(true),
       sosEventIds: jest
         .fn()
-        .mockResolvedValue(new Map([[SOS_REQUEST, 'sos-1']])),
+        .mockResolvedValue(
+          new Map([[`${CHILD_USER}:${SOS_REQUEST}`, 'sos-1']]),
+        ),
       reportFromCamera: jest.fn(),
       monitoredMemberIds: jest
         .fn()
@@ -150,7 +152,7 @@ describe('FallEventsService', () => {
     expect(notifications.processFallEvent).toHaveBeenCalledWith(FALL);
   });
 
-  it('a fall that sent an SOS or was confirmed ok is not pushed again', async () => {
+  it('leaves a sos_sent fall to the open-SOS rule, and never pushes "Tôi ổn"', async () => {
     const { repository, notifications, service } = setup();
     await service.report(CHILD_USER, {
       clientRequestId: REQUEST,
@@ -158,6 +160,8 @@ describe('FallEventsService', () => {
       outcome: 'sos_sent',
       sosClientRequestId: SOS_REQUEST,
     });
+    expect(notifications.processFallEvent).toHaveBeenCalledWith(FALL);
+    notifications.processFallEvent.mockClear();
     repository.report.mockResolvedValue({
       created: [row({ status: 'confirmed_ok', sos_client_request_id: null })],
       reused: [],

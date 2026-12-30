@@ -375,7 +375,8 @@ export class NotificationsRepository {
    * SOS reached the server): the care recipient's managers. Camera falls:
    * the managers of the member, or, when the camera could not tell who fell,
    * of every accepted member it watches (camera members were chosen on
-   * purpose, so they need not be care recipients). Idempotent per recipient
+   * purpose, so they need not be care recipients). A phone fall during an
+   * earlier SOS alerts whoever that SOS alerted. Idempotent per recipient
    * and fall.
    */
   async createFromFallEvent(fallEventId: string) {
@@ -394,15 +395,15 @@ export class NotificationsRepository {
       await tx.$queryRaw`SELECT 1 FROM "public"."fall_events" WHERE id = ${fallEventId}::uuid FOR SHARE`;
       const current = await openFallRecipients(tx, fallEventId);
       if (!current) return [];
-      const { event, managerUserIds } = current;
-      if (managerUserIds.size === 0) return [];
+      const { event, recipientUserIds, fallViewerIds, earlierSosId } = current;
+      if (recipientUserIds.size === 0) return [];
 
       const recipients = await tx.familyMember.findMany({
         where: {
           familyId: event.family_id,
           status: 'accepted',
           family: { status: 'active' },
-          userId: { in: [...managerUserIds] },
+          userId: { in: [...recipientUserIds] },
         },
         distinct: ['userId'],
         select: {
@@ -434,11 +435,11 @@ export class NotificationsRepository {
         const englishMessage =
           event.source_type === 'camera'
             ? `${camera} detected a possible fall. Check now.`
-            : `${name ? nameWithKinship(name, word, true) : 'A family member'} may have fallen and could not send an SOS. Contact them now.`;
+            : `${name ? nameWithKinship(name, word, true) : 'A family member'} may have fallen ${earlierSosId ? 'while an earlier SOS was still open' : 'and could not send an SOS'}. Contact them now.`;
         const message =
           event.source_type === 'camera'
             ? `${camera} thấy có người có thể vừa bị té ngã. Hãy kiểm tra ngay.`
-            : `${name ? nameWithKinship(name, word, false) : 'Thành viên gia đình'} có thể vừa bị té ngã và chưa gửi được SOS. Hãy liên lạc ngay.`;
+            : `${name ? nameWithKinship(name, word, false) : 'Thành viên gia đình'} có thể vừa bị té ngã ${earlierSosId ? 'khi SOS trước đó còn mở' : 'và chưa gửi được SOS'}. Hãy liên lạc ngay.`;
         const existing = await tx.notification.findUnique({
           where: {
             recipient_user_id_related_table_related_id: {
@@ -464,7 +465,11 @@ export class NotificationsRepository {
             related_table: NOTIFICATION_SOURCE_FALL_EVENT,
             related_id: event.id,
             metadata: {
-              fallEventId: event.id,
+              // Others may open the SOS, not the member's falls.
+              ...(fallViewerIds.has(recipient.userId)
+                ? { fallEventId: event.id }
+                : {}),
+              ...(earlierSosId ? { sosEventId: earlierSosId } : {}),
               memberId: event.member_id,
               cameraId: event.camera_id,
               occurredAt: (event.detected_at ?? new Date()).toISOString(),

@@ -309,6 +309,23 @@ describe('SosService', () => {
     ).rejects.toMatchObject({ code });
   });
 
+  it('returns the active request id to link a fall without creating a second SOS', async () => {
+    const { repository, service } = setup();
+    const activeClientRequestId = crypto.randomUUID();
+    repository.trigger.mockResolvedValue({
+      outcome: 'already_active',
+      eventId: EVENT,
+      activeClientRequestId,
+    });
+    await expect(
+      service.trigger(ACTOR, { clientRequestId: REQUEST }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.SOS_ALREADY_ACTIVE,
+      details: { activeClientRequestId },
+      status: 409,
+    });
+  });
+
   it('hides a foreign/inactive device as not found', async () => {
     const { repository, service } = setup();
     repository.trigger.mockResolvedValue({ outcome: 'invalid_device' });

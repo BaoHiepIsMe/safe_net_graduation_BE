@@ -119,7 +119,7 @@ export async function staleReason(
     case NOTIFICATION_SOURCE_FALL_EVENT: {
       const current = await openFallRecipients(db, id);
       if (!current) return 'source_closed';
-      return current.managerUserIds.has(notification.recipient_user_id)
+      return current.recipientUserIds.has(notification.recipient_user_id)
         ? null
         : 'access_revoked';
     }

@@ -141,7 +141,7 @@ export class NotificationsService {
     return created;
   }
 
-  /** A fall nobody was told about (no SOS reached the server). */
+  /** A fall no SOS announced: none reached the server, or one was open. */
   async processFallEvent(fallEventId: string) {
     const created = await this.repository.createFromFallEvent(fallEventId);
     this.emitCreated(created);
