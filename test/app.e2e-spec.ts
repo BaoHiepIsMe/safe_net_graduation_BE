@@ -148,6 +148,16 @@ describe('Foundation and Phase 1 security (e2e)', () => {
     expect(response.body.data.status).toBe('ok');
   });
 
+  it('GET /health answers for the database too', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .expect(200);
+    expect(response.body.data).toMatchObject({
+      status: 'ok',
+      dependencies: { database: 'available' },
+    });
+  });
+
   it('rejects a missing token on private profile', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/v1/profiles/me')

@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '../../../generated/prisma/client';
 import { ServiceUnavailableError } from '../../../common/errors/app.error';
+import { pgConnection } from '../../../infrastructure/database/pg-connection';
 import type { AdminActor } from './admin-route.decorator';
 
 export type AdminTx = Prisma.TransactionClient;
@@ -48,10 +49,12 @@ export class AdminDb implements OnApplicationShutdown {
   get system(): PrismaClient {
     return (this.connection ??= new PrismaClient({
       transactionOptions: { maxWait: 5_000, timeout: 10_000 },
-      adapter: new PrismaPg({
-        connectionString: this.config.get<string>('admin.databaseUrl'),
-        max: ADMIN_POOL_MAX,
-      }),
+      adapter: new PrismaPg(
+        pgConnection(
+          this.config.get<string>('admin.databaseUrl'),
+          ADMIN_POOL_MAX,
+        ),
+      ),
     }));
   }
 

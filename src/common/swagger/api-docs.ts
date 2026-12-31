@@ -294,16 +294,27 @@ export const livenessDataSchema = {
   },
 };
 
+const dependenciesSchema = {
+  type: 'object',
+  required: ['database'],
+  properties: { database: { type: 'string', example: 'available' } },
+};
+
+export const healthDataSchema = {
+  type: 'object',
+  required: [...livenessDataSchema.required, 'dependencies'],
+  properties: {
+    ...livenessDataSchema.properties,
+    dependencies: dependenciesSchema,
+  },
+};
+
 export const readinessDataSchema = {
   type: 'object',
   required: ['status', 'timestamp', 'dependencies'],
   properties: {
     status: { type: 'string', example: 'ready' },
     timestamp: { type: 'string', format: 'date-time' },
-    dependencies: {
-      type: 'object',
-      required: ['database'],
-      properties: { database: { type: 'string', example: 'available' } },
-    },
+    dependencies: dependenciesSchema,
   },
 };

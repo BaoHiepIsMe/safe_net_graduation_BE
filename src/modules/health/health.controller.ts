@@ -4,6 +4,7 @@ import { HealthService } from './health.service';
 import { Public } from '../../common/decorators/public.decorator';
 import {
   ApiStandardErrors,
+  healthDataSchema,
   livenessDataSchema,
   readinessDataSchema,
   successSchema,
@@ -16,11 +17,11 @@ export class HealthController {
 
   @Public()
   @Get()
-  @ApiOperation({ summary: 'Liveness tương thích ngược' })
-  @ApiResponse({ status: 200, schema: successSchema(livenessDataSchema) })
-  @ApiStandardErrors(429, 500)
+  @ApiOperation({ summary: 'Kiểm tra tiến trình và database' })
+  @ApiResponse({ status: 200, schema: successSchema(healthDataSchema) })
+  @ApiStandardErrors(429, 500, 503)
   getHealth() {
-    return this.healthService.checkLiveness();
+    return this.healthService.checkHealth();
   }
 
   @Public()

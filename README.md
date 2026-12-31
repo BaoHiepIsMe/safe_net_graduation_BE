@@ -90,6 +90,7 @@ Only set `RUN_LIVE_SUPABASE_INTEGRATION=true` against a test/staging Supabase pr
 
 - Base API: `/api/v1`
 - Swagger UI: `/api/docs`
+- Tiến trình và database (503 khi database không trả lời trong 5 giây): `GET /api/v1/health`
 - Liveness: `GET /api/v1/health/live`
 - Readiness: `GET /api/v1/health/ready`
 

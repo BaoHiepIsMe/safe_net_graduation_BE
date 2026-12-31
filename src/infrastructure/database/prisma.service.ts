@@ -2,6 +2,7 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client';
+import { pgConnection } from './pg-connection';
 
 @Injectable()
 export class PrismaService
@@ -21,10 +22,12 @@ export class PrismaService
           10000,
         ),
       },
-      adapter: new PrismaPg({
-        connectionString,
-        max: configService.get<number>('database.poolMax', 5),
-      }),
+      adapter: new PrismaPg(
+        pgConnection(
+          connectionString,
+          configService.get<number>('database.poolMax', 5),
+        ),
+      ),
     });
   }
 
